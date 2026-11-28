@@ -417,10 +417,6 @@ export async function runScoutBlock(deps: ScoutBlockDeps): Promise<ScoutBlockRes
     allSourceIds = [...new Set(allSourceIds)];
     ctx.addFinding('SPECULATIVE_SCOUT', 'insight', `Parallel reformulations: ${reformulations.length} queries, ${allSourceIds.length} total sources after merge`);
   }
-  if (seedIds.length) {
-    allSourceIds = [...new Set([...allSourceIds, ...seedIds])];
-    console.log(`${label} SCOUT: merged ${seedIds.length} seed sources → ${allSourceIds.length} total`);
-  }
   ctx.setScoutSources(allSourceIds);
   ctx.recordAgentTiming('SCOUT', Date.now() - pipelineStart);
 
@@ -525,6 +521,16 @@ export async function runScoutBlock(deps: ScoutBlockDeps): Promise<ScoutBlockRes
   emitProgress(pipelineRunId, "SCOUT", "completed", `Found ${allSourceIds.length} sources`, { blackboard: ctx.getSummary() });
   } // end if (flat scout fallback)
   } // end scout else branch
+
+  // Radar-seed merge — applies to BOTH scout shapes (deep-planner DAG and
+  // flat fallback): the triggering article must reach the corpus whichever
+  // path produced sources. Canary-5/6: on planner runs the flat-block merge
+  // never executed → the triggering news was judged absent → thesis_insufficient.
+  if (seedIds.length && !skipScout) {
+    allSourceIds = [...new Set([...allSourceIds, ...seedIds])];
+    console.log(`${label} SCOUT: merged ${seedIds.length} seed sources → ${allSourceIds.length} total`);
+    ctx.setScoutSources(allSourceIds);
+  }
 
   // Deep-planner path: allSourceIds is populated by DAG node scouts and the
   // flat-scout block above never runs — stats.scout stayed unset, persisting
