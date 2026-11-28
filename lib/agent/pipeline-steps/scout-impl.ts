@@ -470,7 +470,8 @@ export async function scoutImpl(
     'jstage',     // wrong endpoint — real J-STAGE API requires registration
     'scielo',     // api.scielo.org dead, search.scielo.org returns 403
     'elibrary-ru',// needs auth token; HTML scraping fallback broken
-    'apitube',    // HTTP 404 — endpoint gone + requires key
+    // 'apitube' removed from the dead list — the /v1/news/everything endpoint
+    // fix (PR #34) restored it; verified live in prod (10 articles/query).
     'papers-with-code', // domain now 302-redirects to huggingface.co/papers (PwC shut down by Meta, absorbed into HF — hf-papers covers it)
   ]);
   for (const dead of DEAD_PROVIDERS) {
