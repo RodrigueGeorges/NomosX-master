@@ -65,9 +65,11 @@ export async function runArbiterForesight(deps: ArbiterForesightDeps): Promise<A
         ? String((analysis.trajectory as { horizon?: string }).horizon ?? '')
         : undefined,
     );
+    const chainUncertainties = chainDerivation?.uncertainties ?? [];
+    const chainScenarios = chainDerivation?.scenarios ?? [];
     stats.chainScenarios = chainDerivation
       ? {
-          uncertainties: chainDerivation.uncertainties.map(u => ({
+          uncertainties: chainUncertainties.map(u => ({
             linkId: u.linkId, kind: u.kind, downstream: u.downstream,
             claim: u.claim.slice(0, 160),
           })),
@@ -81,37 +83,41 @@ export async function runArbiterForesight(deps: ArbiterForesightDeps): Promise<A
     let election: import('../mc-elector').ElectedScenario | null = null;
     let sentinelDrafts: import('../sentinel-writer').SentinelDraft[] = [];
     let pricedSentinels: NonNullable<import('../editorial-types').CentralScenarioDecision['sentinels']> = [];
-    if (chainDerivation && topSources.length >= 10) {
+    // The asked question is operationalized BEFORE the chain guard: a thin
+    // causal chain must not skip the question ballot — pricing it is what
+    // turns the bound thesis into a forecast (canary-4: a null
+    // chainDerivation [insufficient_uncertainties] skipped the whole vote
+    // block → no qForecast → no forecast rebind → question_substituted at
+    // the gate even though questionSpec was fully resolvable).
+    const { extractQuestionSpec, QUESTION_LINK_ID } = await import('../question-spec');
+    const horizonText = typeof analysis.trajectory === 'object' && analysis.trajectory
+      ? String((analysis.trajectory as { horizon?: string }).horizon ?? '') : undefined;
+    // P0-A: the dispatch-verified forecastQuestion IS the operationalized
+    // question — extractQuestionSpec parses resolution/metric/source/
+    // horizon from it. Fall back to the research question only when no
+    // verified forecast question reached the pipeline (non-dispatch runs).
+    const fq = deps.forecastQuestion?.trim();
+    if (fq) stats.forecastQuestion = fq;
+    // Forecasters price the ASKED question — when a verified forecast
+    // question exists it is what gets resolved, so it (not the research
+    // framing) anchors their QUESTION/search prompts (audit gap #3).
+    const forecasterQuestion = fq || query;
+    const questionSpec = await extractQuestionSpec(forecasterQuestion, horizonText || undefined);
+    if (questionSpec) {
+      stats.questionSpec = questionSpec;
+      if (typeof questionSpec.costUsd === 'number') addCost(questionSpec.costUsd, 'QUESTION_SPEC');
+    }
+    const questionBallot = questionSpec?.resolvable !== false && questionSpec
+      ? [{ linkId: QUESTION_LINK_ID, claim: `RESOLUTION OF THE ASKED QUESTION — ${questionSpec.resolution}` }]
+      : [];
+    if ((chainDerivation || questionBallot.length > 0) && topSources.length >= 10) {
       try {
         const { runSwarmVote, buildLinkCards } = await import('../swarm-forecaster');
-        // Lot 1 question link: operationalize the asked question so the
-        // swarm prices a resolution statement, not just chain links.
-        const { extractQuestionSpec, QUESTION_LINK_ID } = await import('../question-spec');
-        const horizonText = typeof analysis.trajectory === 'object' && analysis.trajectory
-          ? String((analysis.trajectory as { horizon?: string }).horizon ?? '') : undefined;
-        // P0-A: the dispatch-verified forecastQuestion IS the operationalized
-        // question — extractQuestionSpec parses resolution/metric/source/
-        // horizon from it. Fall back to the research question only when no
-        // verified forecast question reached the pipeline (non-dispatch runs).
-        const fq = deps.forecastQuestion?.trim();
-        if (fq) stats.forecastQuestion = fq;
-        // Forecasters price the ASKED question — when a verified forecast
-        // question exists it is what gets resolved, so it (not the research
-        // framing) anchors their QUESTION/search prompts (audit gap #3).
-        const forecasterQuestion = fq || query;
-        const questionSpec = await extractQuestionSpec(forecasterQuestion, horizonText || undefined);
-        if (questionSpec) {
-          stats.questionSpec = questionSpec;
-          if (typeof questionSpec.costUsd === 'number') addCost(questionSpec.costUsd, 'QUESTION_SPEC');
-        }
-        const questionBallot = questionSpec?.resolvable !== false && questionSpec
-          ? [{ linkId: QUESTION_LINK_ID, claim: `RESOLUTION OF THE ASKED QUESTION — ${questionSpec.resolution}` }]
-          : [];
         // Sentinels are drafted first so the same ballots price them.
         const { writeSentinels } = await import('../sentinel-writer');
         const drafted = await writeSentinels({
           question: query,
-          uncertainties: chainDerivation.uncertainties.map(u => ({ linkId: u.linkId, claim: u.claim })),
+          uncertainties: chainUncertainties.map(u => ({ linkId: u.linkId, claim: u.claim })),
           runId: pipelineRunId,
         });
         sentinelDrafts = drafted.sentinels;
@@ -124,7 +130,7 @@ export async function runArbiterForesight(deps: ArbiterForesightDeps): Promise<A
         try {
           const { fetchPredictionMarketData } = await import('../prediction-markets');
           const { captureInput } = await import('../frozen-inputs');
-          const scenarioNames = chainDerivation.scenarios.map(s => s.name).filter(Boolean).slice(0, 5);
+          const scenarioNames = chainScenarios.map(s => s.name).filter(Boolean).slice(0, 5);
           const md = await captureInput('swarm:markets', () => fetchPredictionMarketData(query, scenarioNames));
           if (md.avgProbability != null || md.predictions.length > 0) {
             stats.swarmMarkets = {
@@ -153,11 +159,11 @@ export async function runArbiterForesight(deps: ArbiterForesightDeps): Promise<A
           // Question link first — slice(0,6) inside runSwarmVote must
           // never drop the ballot that prices the asked question.
           ...questionBallot,
-          ...chainDerivation.uncertainties.map(u => ({ linkId: u.linkId, claim: u.claim, dependsOn: u.dependsOn })),
+          ...chainUncertainties.map(u => ({ linkId: u.linkId, claim: u.claim, dependsOn: u.dependsOn })),
           ...drafted.sentinels.map(sn => ({ linkId: sn.voteId, claim: `By ${sn.dueAt}: ${sn.statement} (resolved as: ${sn.resolutionCriteria})` })),
           ...contestedExtras,
         ];
-        const swarmCards = buildLinkCards(topSources, deps.readings, [...chainDerivation.uncertainties, ...contestedExtras]);
+        const swarmCards = buildLinkCards(topSources, deps.readings, [...chainUncertainties, ...contestedExtras]);
         const swarmHorizon = typeof analysis.trajectory === 'object' && analysis.trajectory
           ? String((analysis.trajectory as { horizon?: string }).horizon ?? '') : undefined;
 
@@ -270,7 +276,7 @@ export async function runArbiterForesight(deps: ArbiterForesightDeps): Promise<A
           const priorBinding = (stats as any).thesisBinding;
           if (fq && priorBinding && !priorBinding.absent && !priorBinding.unavailable) {
             const horizon = questionSpec?.horizon || swarmHorizon || 'its horizon';
-            const engines = chainDerivation.uncertainties
+            const engines = chainUncertainties
               .filter(u => u.linkId !== QUESTION_LINK_ID)
               .slice(0, 2)
               .map(u => String(u.claim).slice(0, 140));
@@ -293,7 +299,7 @@ export async function runArbiterForesight(deps: ArbiterForesightDeps): Promise<A
         // participation floor is 2 votes / 2 families, not the card swarm's
         // 8 ballots. Health semantics (split = information) are unchanged.
         const healthOpts = agenticMode ? { minVotesPerLink: 2, minFamilies: 2 } : undefined;
-        const swarmHealth = assessSwarmHealth(forecasts, chainDerivation.uncertainties.map(u => u.linkId), healthOpts);
+        const swarmHealth = assessSwarmHealth(forecasts, [...questionBallot.map(b => b.linkId), ...chainUncertainties.map(u => u.linkId)], healthOpts);
         stats.swarmHealth = swarmHealth;
         // A sentinel is kept only if its own vote is healthy.
         pricedSentinels = sentinelDrafts.flatMap(sn => {
@@ -322,7 +328,7 @@ export async function runArbiterForesight(deps: ArbiterForesightDeps): Promise<A
             stats.swarmSplit = { issues: swarmHealth.issues, electable: true };
             console.log(`${label} SWARM split-electable — proceeding contested: ${swarmHealth.issues.join('; ')}`);
           }
-          if (forecasts.length >= 2) {
+          if (forecasts.length >= 2 && chainDerivation) {
           try {
             // OT-7: fold the resolved track record into the forecasts —
             // systematic overconfidence (avg Brier > 0.20 over ≥20 resolved)
@@ -341,7 +347,7 @@ export async function runArbiterForesight(deps: ArbiterForesightDeps): Promise<A
             }
             const { electScenario } = await import('../mc-elector');
             election = electScenario({
-              scenarios: chainDerivation.scenarios,
+              scenarios: chainScenarios,
               forecasts,
               question: query,
               // Agentic mode: 3 deep forecasters × 1 ballot — the health
@@ -360,7 +366,7 @@ export async function runArbiterForesight(deps: ArbiterForesightDeps): Promise<A
               // Snapshot the election inputs with the run: a resolved
               // sentinel can then re-elect without the pipeline.
               const { buildForecastState } = await import('../forecast-revision');
-              stats.forecastState = buildForecastState(query, chainDerivation.scenarios, forecasts);
+              stats.forecastState = buildForecastState(query, chainScenarios, forecasts);
             }
             if (election) {
               console.log(`${label} ELECTOR: ${election.scenarioId} p=${election.probability.toFixed(3)} contested=${election.contested} dominant=${election.dominant} margin=${(election.dominanceMargin * 100).toFixed(1)}pts winShare=${(election.winShare * 100).toFixed(0)}% runnerUp=${election.runnerUpId ?? 'none'}`);
