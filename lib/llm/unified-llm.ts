@@ -260,7 +260,10 @@ const TASK_ASSIGNMENT: Record<LLMTask, TaskAssignment> = {
 
   // Heavy structured-JSON OUTPUT — GLM-5.2 (128K-class output headroom,
   // reasoning_effort=high on reasoning tasks).
-  analyst_brief:          { provider: "glm", model: GLM_WRITER, timeoutMs: 600_000 },
+  // glm-5.3 burns the full output budget on thinking inside jsonMode and
+  // returns finish=length with empty JSON (measured twice, canary-4) —
+  // kimi rescued both passes via fallback, so it is now the primary.
+  analyst_brief:          { provider: "kimi", model: KIMI_PRO, timeoutMs: 600_000 },
   auto_revision:          { provider: "glm", model: GLM_WRITER, timeoutMs: 600_000 },
   editorial_arbiter:      { provider: "glm", model: GLM_WRITER, timeoutMs: 600_000 },
 
