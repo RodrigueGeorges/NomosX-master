@@ -512,6 +512,16 @@ export async function runPipelineInit(query: string, opts: PipelineCoreOptions) 
   }
   providers = healthyProviders.length >= 3 ? healthyProviders : providers; // fallback if too many blacklisted
 
+  // News floor: a funnel run needs contemporary coverage — a forecast
+  // question about a live event cannot be defended on academic literature
+  // alone (canary-5/6/7: 100%-academic corpus → judge correctly refused
+  // thesis_insufficient on current politics). APITube is the one alive
+  // news wire in prod (gdelt 429, newsapi/tavily/exa breakers open);
+  // searchAPITube self-gates on the key + paidScoutAllowed.
+  if (process.env.APITUBE_API_KEY && !(providers as string[]).includes('apitube')) {
+    providers = [...providers, 'apitube'] as Providers;
+  }
+
   // Zero-cost rehearsal: drop every provider that meters paid API credits.
   // Free public endpoints (OpenAlex, Crossref, feeds, institutional open data)
   // still exercise the full fan-out, checkpointing and reclaim machinery.
