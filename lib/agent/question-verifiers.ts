@@ -66,16 +66,17 @@ Grade the forecast question on:
 - resolvable: true ONLY if a named public source AND a checkable FUTURE resolution date exist (a horizon already in the past is unresolvable; "within N months/years" counts only if it lands in the future);
 - ambiguity: 0 = perfectly defined metric+actor+horizon; 1 = unanswerable mush;
 - onSignal: does the question stay anchored on the SIGNAL provided, not drift to a different event;
+- grounded: the question may only presuppose events, proceedings and actors the SIGNAL supports. A named court case, ruling, negotiation, election or actor that the signal does not mention is an INVENTED referent — even when the question is formally resolvable, no corpus can evidence a proceeding that does not exist (motif ungrounded_referent);
 - trivial: true when the honest answer is already obvious (~0% or ~100%) or the question is mere current-affairs recap with no forecast content.
 
 Output strict JSON:
-{"verdict":"pass"|"reject","motif":"<low_quality|ambiguous|unresolvable|trivial|off_signal|stale_horizon|anti_bias_trivial_no|>","resolvable":true|false,"ambiguity":0.0-1.0,"trivial":true|false}`;
+{"verdict":"pass"|"reject","motif":"<low_quality|ambiguous|unresolvable|trivial|off_signal|stale_horizon|anti_bias_trivial_no|ungrounded_referent|>","resolvable":true|false,"ambiguity":0.0-1.0,"trivial":true|false}`;
 
 const P_ESTIMATE_SYSTEM = `You are a superforecaster giving a quick base-rate estimate. TODAY'S DATE is {{TODAY}}.
 Output strict JSON: {"p": 0.0-1.0, "reason": "<one clause>"}
 p = your honest probability the question resolves YES. Use outside-view base rates, not inside narrative.`;
 
-const MOTIF_RE = /low_quality|ambiguous|unresolvable|trivial|anti_bias|off_signal|verifier_error|stale_horizon|off_signal_terms|anti_bias_trivial/;
+const MOTIF_RE = /low_quality|ambiguous|unresolvable|trivial|anti_bias|off_signal|verifier_error|stale_horizon|off_signal_terms|anti_bias_trivial|ungrounded_referent/;
 
 const STOPWORDS = new Set(('the a an and or of to in for on at by with from as is are was were be been it its this that these those will would could should can may might do does did have has had not no yes what which who whom whose when where why how than then there their they them he she we you i our your his her its'.split(' ')));
 
@@ -221,6 +222,7 @@ export async function verifyDispatchQuestion(input: {
     // verifier_stale_horizon rejections dying WITHOUT a reformulation attempt
     // because the wrapped motifs were missing from this set.
     'verifier_off_signal', 'verifier_stale_horizon', 'verifier_off_signal_terms',
+    'ungrounded_referent', 'verifier_ungrounded_referent',
   ]);
 
   interface EvalResult {
@@ -366,7 +368,7 @@ FORECAST QUESTION TO VERIFY: ${candidate}` },
         maxCostUsd: 0.01,
         runId,
         messages: [
-          { role: 'system', content: `You are the commissioning editor of a forecasting desk. TODAY'S DATE is ${today}. A forecast question was REJECTED by the verifier with motif "${result.motif}". Produce ONE corrected falsifiable forecast question anchored on the SAME signal with a checkable FUTURE dated horizon. Fix exactly what the motif flags: off_signal_terms → stay on the signal's actors/metric; stale_horizon → pick a future date; verifier_unresolvable/verifier_ambiguous → make it concretely resolvable from public data; anti_bias_trivial → target the decision-relevant middle probability. Output strict JSON: {"forecastQuestion":"..."}` },
+          { role: 'system', content: `You are the commissioning editor of a forecasting desk. TODAY'S DATE is ${today}. A forecast question was REJECTED by the verifier with motif "${result.motif}". Produce ONE corrected falsifiable forecast question anchored on the SAME signal with a checkable FUTURE dated horizon. Fix exactly what the motif flags: off_signal_terms → stay on the signal's actors/metric; stale_horizon → pick a future date; verifier_unresolvable/verifier_ambiguous → make it concretely resolvable from public data; ungrounded_referent → drop the invented proceeding/actor and ask only about the event the signal actually reports; anti_bias_trivial → target the decision-relevant middle probability. Output strict JSON: {"forecastQuestion":"..."}` },
           { role: 'user', content: `SIGNAL HEADLINE: ${topicTitle ?? '(none)'}
 SIGNAL CONTEXT: ${signalContext ?? '(none)'}
 RESEARCH FRAMING: ${question}

@@ -119,6 +119,36 @@ describe('verifyDispatchQuestion', () => {
     expect(mockCall.mock.calls.length).toBe(4);
   });
 
+  it('reformulates when the verifier flags an ungrounded_referent (canary-5 pattern)', async () => {
+    // Canary-5: the reformulated question presupposed a "US District Court
+    // for the Northern District of California" proceeding no signal document
+    // described — the pipeline burned a full corpus build before refusing
+    // thesis_insufficient. The verifier must catch invented referents and
+    // the motif must buy one reformulation attempt.
+    const GOOD_VERDICT = JSON.stringify({ verdict: 'pass', resolvable: true, ambiguity: 0.2, trivial: false, motif: '' });
+    mockCall
+      .mockResolvedValueOnce(JSON.stringify({
+        forecastQuestion: 'Will the US District Court for the Northern District of California rule on ICE subpoenas by 2027-06-28?', quality: 75, ambiguity: 0.2,
+        resolvable: true, difficulty: 60, antiBiasRisk: false, verdict: 'pass', motif: '',
+      }))
+      .mockResolvedValueOnce(JSON.stringify({
+        verdict: 'reject', motif: 'ungrounded_referent', resolvable: true, ambiguity: 0.3, trivial: false,
+      }))
+      .mockResolvedValueOnce(JSON.stringify({
+        forecastQuestion: 'Will a federal court rule on the constitutionality of administrative ICE subpoenas by 2027-06-28?',
+      }))
+      .mockResolvedValueOnce(GOOD_VERDICT)
+      .mockResolvedValueOnce(JSON.stringify({ p: 0.4 }));
+    const v = await verifyDispatchQuestion({
+      question: 'How do administrative immigration subpoenas enable the surveillance of civil rights organizations?',
+      topicTitle: 'ICE issues administrative subpoenas to civil rights groups',
+      signalContext: 'Immigration and Customs Enforcement used administrative subpoenas against advocacy organizations',
+    });
+    expect(v.pass).toBe(true);
+    expect(v.forecastQuestion).toContain('constitutionality');
+    expect(mockCall.mock.calls.length).toBe(5);
+  });
+
   it('short questions are rejected without an LLM call', async () => {
     const v = await verifyDispatchQuestion({ question: 'too short' });
     expect(v.pass).toBe(false);
