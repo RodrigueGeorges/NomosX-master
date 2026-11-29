@@ -512,6 +512,26 @@ export async function runPipelineInit(query: string, opts: PipelineCoreOptions) 
   }
   providers = healthyProviders.length >= 3 ? healthyProviders : providers; // fallback if too many blacklisted
 
+  // News floor: a funnel run needs contemporary coverage — a forecast
+  // question about a live event cannot be defended on academic literature
+  // alone (canary-5/6/7: 100%-academic corpus → judge correctly refused
+  // thesis_insufficient on current politics). Every provider listed here
+  // either needs no key (RSS / free endpoint) or self-gates on its own
+  // env var (searchAPITube/searchLinkUp return [] when the key is absent),
+  // so the floor is safe to append unconditionally — dead ones get
+  // absorbed by their circuit breaker after a few calls.
+  const NEWS_FLOOR_PROVIDERS = [
+    'apitube',            // live news wire (APITUBE_API_KEY set in prod)
+    'independent-media',  // keyless RSS: ProPublica/Intercept/OCCRP/Bellingcat/Mediapart…
+    'gdelt-independent',  // keyless GDELT domain-filtered news (breaker absorbs 429s)
+    'linkup',             // paid web/news search (LINKUP_API_KEY set in prod)
+  ] as const;
+  for (const newsProvider of NEWS_FLOOR_PROVIDERS) {
+    if (!(providers as string[]).includes(newsProvider)) {
+      providers = [...providers, newsProvider] as Providers;
+    }
+  }
+
   // Zero-cost rehearsal: drop every provider that meters paid API credits.
   // Free public endpoints (OpenAlex, Crossref, feeds, institutional open data)
   // still exercise the full fan-out, checkpointing and reclaim machinery.
