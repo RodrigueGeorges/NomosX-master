@@ -11,24 +11,43 @@ import { paidScoutAllowed } from '../free-run';
 const APITUBE_API_KEY = process.env.APITUBE_API_KEY || "";
 const APITUBE_ENDPOINT = "https://api.apitube.io/v1/news/everything";
 
+// Free-tier quota is the binding constraint, not req/s: every request costs
+// a credit and the scout fans out dozens of query variations per sweep.
+// Prod 2026-11-29 (canary-9): the fan-out burned the quota → 429s →
+// Retry-After waits × retries → every call exceeded the 90s deadline →
+// blacklisted, zero articles delivered. Cap calls per rolling hour so a few
+// early queries get coverage instead of all queries dying on quota.
+const APITUBE_MAX_CALLS_PER_HOUR = 8;
+const apitubeCallTimestamps: number[] = [];
+
 export async function searchAPITube(query: string, limit = 20): Promise<any[]> {
   if (!paidScoutAllowed() || !APITUBE_API_KEY) {
     console.log(`[SCOUT] APITube: skipped (${!paidScoutAllowed() ? 'FREE RUN' : 'no APITUBE_API_KEY'})`);
     return [];
   }
+  const now = Date.now();
+  while (apitubeCallTimestamps.length && now - apitubeCallTimestamps[0] > 3_600_000) apitubeCallTimestamps.shift();
+  if (apitubeCallTimestamps.length >= APITUBE_MAX_CALLS_PER_HOUR) return [];
+  apitubeCallTimestamps.push(now);
 
   try {
     // /v1/news/everything — boolean query syntax, results envelope,
     // per_page capped by plan (Free=10). 1 point per request.
+    // Long NL queries AND every term → 0 hits: keep the first 6 words.
+    // NOW-3DAYS was too tight for specific topics (0 arts on live queries)
+    // — 30 days still keeps coverage contemporary while recall survives.
     const params = new URLSearchParams({
-      query,
+      query: query.split(/\s+/).slice(0, 6).join(' '),
       per_page: String(Math.min(limit, 10)),
       'language.code': 'en',
-      'published_at.start': 'NOW-3DAYS',
+      'published_at.start': 'NOW-30DAYS',
       'sort.by': 'published_at',
     });
 
-    const data: any = await fetchFromProvider('apitube', `${APITUBE_ENDPOINT}?${params}`, { timeout: 15000, retries: 2, headers: { 'X-API-Key': APITUBE_API_KEY, 'Accept': 'application/json' } });
+    // retries:0 — a 429 here is quota exhaustion, not a transient blip:
+    // retrying burns Retry-After waits up to the 90s call deadline and the
+    // breaker learns nothing. Fail fast, let the breaker trip and shed.
+    const data: any = await fetchFromProvider('apitube', `${APITUBE_ENDPOINT}?${params}`, { timeout: 15000, retries: 0, headers: { 'X-API-Key': APITUBE_API_KEY, 'Accept': 'application/json' } });
     if (!data) {
       console.warn(`[SCOUT/APITube] Request failed`);
       return [];
