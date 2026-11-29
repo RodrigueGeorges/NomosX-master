@@ -517,7 +517,7 @@ export async function runPipelineInit(query: string, opts: PipelineCoreOptions) 
   // alone (canary-5/6/7: 100%-academic corpus → judge correctly refused
   // thesis_insufficient on current politics). Every provider listed here
   // either needs no key (RSS / free endpoint) or self-gates on its own
-  // env var (searchAPITube/searchLinkUp return [] when the key is absent),
+  // env var (searchAPITube returns [] when the key is absent),
   // so the floor is safe to append unconditionally — dead ones get
   // absorbed by their circuit breaker after a few calls.
   const NEWS_FLOOR_PROVIDERS = [
