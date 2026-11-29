@@ -69,6 +69,15 @@ export async function runRankAndEnrichment(deps: RankEnrichmentDeps): Promise<Ra
   } = deps;
   let allSourceIds = deps.allSourceIds;
 
+  // Per-stage budget (plan A.2): ranking + filters may spend at most
+  // RANK_STAGE_BUDGET_MS (default 8min). Optional re-scout rounds below
+  // (CRAG, enrichment, refusal-retry, quota refill) check this before each
+  // wave — an exhausted rank budget skips the round and proceeds with the
+  // corpus already assembled rather than holding the run hostage.
+  const rankStageStart = Date.now();
+  const RANK_STAGE_BUDGET_MS = Number(process.env.NOMOSX_RANK_STAGE_BUDGET_MS ?? 8 * 60_000);
+  const rankBudgetLeft = () => Date.now() - rankStageStart < RANK_STAGE_BUDGET_MS;
+
   // ── STEP 4: RANK (scoped to current SCOUT sourceIds) ──
   // Adaptive diversity: relax constraints when source pool is small (niche/emerging topics)
   const sourcePoolSize = allSourceIds.length;
@@ -308,7 +317,7 @@ export async function runRankAndEnrichment(deps: RankEnrichmentDeps): Promise<Ra
         const ambiguousCount = screened.filter((_s, i) => parsed.scores?.[String(i)] === 1).length;
         const correctCount = correctEarly;
         stats.relevanceScreen = { ...(stats.relevanceScreen ?? {}), coreIds: [...coreIds], correct: correctCount, ambiguous: ambiguousCount };
-        if (!deps.skipRetrieval && ambiguousCount >= Math.max(5, correctCount)) {
+        if (!deps.skipRetrieval && rankBudgetLeft() && ambiguousCount >= Math.max(5, correctCount)) {
           const cragQuery = `${query} — primary evidence, official records, empirical data`;
           console.log(`${label} RELEVANCE SCREEN: corpus dominated by tangential evidence (${ambiguousCount} ambiguous vs ${correctCount} core) — CRAG re-scout for core evidence`);
           ctx.addFinding('RANK', 'warning', `Corpus dominated by tangential evidence: ${ambiguousCount} ambiguous vs ${correctCount} core after screening`);
@@ -396,7 +405,7 @@ export async function runRankAndEnrichment(deps: RankEnrichmentDeps): Promise<Ra
     return { refused: false, topSources, allSourceIds, evidenceRegistry: createEvidenceRegistry(topSources), rankOpts };
   }
 
-  if (enrichmentAssessment.verdict === 'enrich' && enrichmentAssessment.enrichmentQueries.length > 0) {
+  if (enrichmentAssessment.verdict === 'enrich' && enrichmentAssessment.enrichmentQueries.length > 0 && rankBudgetLeft()) {
     console.log(`${label} ENRICHMENT: ${enrichmentAssessment.gaps.length} gaps identified — searching with ${enrichmentAssessment.enrichmentQueries.length} targeted queries`);
     emitProgress(pipelineRunId, "ENRICHMENT", "started", `Filling ${enrichmentAssessment.gaps.length} evidence gaps...`);
 
@@ -482,7 +491,7 @@ export async function runRankAndEnrichment(deps: RankEnrichmentDeps): Promise<Ra
       ? enrichmentAssessment.enrichmentQueries.slice(0, 3)
       : [query]; // fallback to original if no enrichment queries
 
-    if (reformulationQueries.length > 0 && reformulationQueries[0] !== query) {
+    if (reformulationQueries.length > 0 && reformulationQueries[0] !== query && rankBudgetLeft()) {
       console.log(`${label} REFUSAL RETRY: Re-scouting with ${reformulationQueries.length} reformulated queries...`);
       emitProgress(pipelineRunId, "ENRICHMENT", "started", `Retrying with reformulated queries...`);
 
@@ -722,7 +731,7 @@ export async function runRankAndEnrichment(deps: RankEnrichmentDeps): Promise<Ra
         let quotas = await audit();
         let rounds = 0;
         for (const quotaQuery of quotaScoutQueries(quotas.missing, query)) {
-          if (quotas.met) break;
+          if (quotas.met || !rankBudgetLeft()) break;
           rounds++;
           console.log(`${label} CORPUS QUOTA round ${rounds}: missing ${quotas.missing.join(', ')} — targeted re-scout`);
           try {

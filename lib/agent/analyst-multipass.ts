@@ -1078,7 +1078,7 @@ Return JSON:
 }
 
 LANGUAGE: Write in ${lang}.
-MINIMUM ${depth === "strategic" ? "5000" : "2500"} WORDS TOTAL across all text fields. Depth and substance are non-negotiable. For strategic reports, produce comprehensive analysis across all fields — the verdict, anchoringBasis, causalChain, trajectory, rejectedAlternatives, whatToWatch, evidenceAssessment, and keyFindings should each be substantial. Do not abbreviate or summarize — develop each section fully.
+TOTAL LENGTH: target ~3000 words across all prose fields (throughLine, verdict, anchoringBasis, causalChain claim/evidence/warrant text, trajectory, rejectedAlternatives, whatToWatch, evidenceAssessment, keyFindings). HARD CEILING: 3500 words — the publication gate refuses longer notes and repair budget is scarce. Depth is mandatory WITHIN that budget: every sentence must carry a claim, a mechanism, or a cited fact — never volume for its own sake. If the draft would exceed the ceiling, shorten the causalChain and secondary prose, never the citations.
 Output ONLY the JSON object — no markdown, no prose before or after.
 
 CITATION RULES (NON-NEGOTIABLE):
