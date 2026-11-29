@@ -13,6 +13,7 @@ import Parser from 'rss-parser';
 import { httpGet } from '../../http-client';
 import { assertExecutionActive } from '../../worker/execution-scope';
 import { sourceIdHash } from '../source-id';
+import { googleNewsUrlToBing, unwrapBingLink, isBingFeedLink } from '../news-rss-search';
 
 const parser = new Parser({ timeout: 9000 } as any);
 
@@ -142,7 +143,8 @@ export async function searchFeedSet(
             return []; // dead host — cooldown active
           }
           assertExecutionActive();
-          const xml = await httpGet<string>(url, {
+          // GN 503s every prod-IP request — Bing News serves the same site: queries keyless.
+          const xml = await httpGet<string>(googleNewsUrlToBing(url), {
             responseType: 'text',
             timeout: FEED_TIMEOUT_MS,
             retries: 1,
@@ -161,7 +163,9 @@ export async function searchFeedSet(
             .map((item: any) => {
               let title = String(item.title || 'Untitled');
               let sourceName = feed.issuer;
-              if (!feed.direct && title.includes(' - ')) {
+              // "Title - Source" suffix is a Google News format — Bing items
+              // carry no such suffix, splitting would mangle hyphenated titles.
+              if (!feed.direct && !isBingFeedLink(String(item.link || '')) && title.includes(' - ')) {
                 const parts = title.split(' - ');
                 title = parts.slice(0, -1).join(' - ');
                 sourceName = parts[parts.length - 1];
@@ -177,7 +181,7 @@ export async function searchFeedSet(
                 // No date → null; downstream decides, it does not fabricate.
                 year: item.pubDate ? new Date(item.pubDate).getFullYear() : null,
                 doi: null,
-                url: item.link || null,
+                url: item.link ? unwrapBingLink(String(item.link)) : null,
                 pdfUrl: null,
                 oaStatus: 'oa',
                 authors: [{ name: sourceName }],

@@ -260,7 +260,12 @@ function trackProviderCall<T extends any[]>(provider: string, promise: Promise<T
   const deadline = new Promise<T>((resolve) => setTimeout(() => {
     if (settled) return;
     settled = true;
-    recordProviderCall({ provider, success: false, responseMs: Date.now() - start, error: `deadline ${PROVIDER_CALL_DEADLINE_MS / 1000}s exceeded` });
+    // A deadline drop is NOT recorded as provider ill-health: the 90s clock
+    // includes queue-wait behind HTTP_MAX_INFLIGHT and per-provider rate
+    // limiters, so under fan-out congestion dozens of healthy providers were
+    // deadline-dropped simultaneously and blacklisted (canary-9: global-*,
+    // ror-batch, datacite, fred…). A genuinely hung provider still costs its
+    // deadline per call; it just can't kill the whole wave's health score.
     console.warn(`[SCOUT] ${provider}: call deadline ${PROVIDER_CALL_DEADLINE_MS / 1000}s exceeded — dropping results`);
     resolve([] as unknown as T);
   }, PROVIDER_CALL_DEADLINE_MS));

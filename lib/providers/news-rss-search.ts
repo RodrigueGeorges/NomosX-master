@@ -53,6 +53,30 @@ function cleanText(text: string): string {
   return decodeEntities(text.replace(/<!\[CDATA\[|\]\]>/g, '')).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 }
 
+/**
+ * news.google.com/rss/search returns HTTP 503 to the prod datacenter IP on
+ * every query (measured 2026-11-29). ~40 institutional feeds (think-tanks,
+ * global-orgs, global-science, global-intelligence, feed-engine) hardcode GN
+ * search URLs — translate them to the equivalent Bing News search at fetch
+ * time. Bing News handles the site: operator and is keyless (~200ms).
+ */
+export function googleNewsUrlToBing(url: string): string {
+  try {
+    const u = new URL(url);
+    if (u.hostname !== 'news.google.com' || !u.pathname.startsWith('/rss/search')) return url;
+    const q = u.searchParams.get('q');
+    if (!q) return url;
+    return `https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=RSS&setmkt=en-US&setlang=en`;
+  } catch {
+    return url;
+  }
+}
+
+/** True when an RSS item link is a Bing apiclick redirect (GN-translated feed). */
+export function isBingFeedLink(link: string): boolean {
+  return /bing\.com\/news\//i.test(link);
+}
+
 /** Bing wraps every result in apiclick.aspx?…&url=<publisher URL> — unwrap it. */
 export function unwrapBingLink(link: string): string {
   const decoded = decodeEntities(link.trim());
