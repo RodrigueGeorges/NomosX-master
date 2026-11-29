@@ -554,7 +554,7 @@ async function fetchNewsArticleText(url: string, timeout = 20000): Promise<strin
   return fetchViaJinaReader(url);
 }
 
-const NEWS_PROVIDERS = ['gdelt-news', 'newsapi', 'mediastack', 'thenewsapi', 'gnews', 'eventregistry', 'linkup'];
+const NEWS_PROVIDERS = ['gdelt-news', 'newsapi', 'mediastack', 'thenewsapi', 'gnews', 'eventregistry', 'linkup', 'bing-news', 'apitube', 'independent-media', 'gdelt-independent'];
 
 // S20: HTML full-text rescue — sources without DOI/pdfUrl whose landing pages
 // often carry full text or a substantive executive summary (think-tank reports,
