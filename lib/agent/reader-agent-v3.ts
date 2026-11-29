@@ -26,6 +26,7 @@ import { MULTI_DOMAIN_CORPUS } from '../knowledge/multi-domain-corpus';
 import { unpaywallByDoi } from '../providers/unpaywall';
 import { doclingEnabled, doclingParsePdf } from '../quant/docling-client';
 import { env } from '../env';
+import { NEWS_PROVIDERS as SCOUT_NEWS_PROVIDERS } from './pipeline-steps/provider-lists';
 
 // ============================================================================
 // TYPES
@@ -554,7 +555,7 @@ async function fetchNewsArticleText(url: string, timeout = 20000): Promise<strin
   return fetchViaJinaReader(url);
 }
 
-const NEWS_PROVIDERS = ['gdelt-news', 'newsapi', 'mediastack', 'thenewsapi', 'gnews', 'eventregistry', 'linkup', 'bing-news', 'apitube', 'independent-media', 'gdelt-independent'];
+const NEWS_PROVIDERS = [...SCOUT_NEWS_PROVIDERS, 'linkup'];
 
 // S20: HTML full-text rescue — sources without DOI/pdfUrl whose landing pages
 // often carry full text or a substantive executive summary (think-tank reports,

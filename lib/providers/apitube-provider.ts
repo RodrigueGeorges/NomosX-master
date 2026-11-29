@@ -7,6 +7,7 @@
 
 import { fetchFromProvider } from '../http-client';
 import { paidScoutAllowed } from '../free-run';
+import { condenseNewsQuery } from './news-rss-search';
 
 const APITUBE_API_KEY = process.env.APITUBE_API_KEY || "";
 const APITUBE_ENDPOINT = "https://api.apitube.io/v1/news/everything";
@@ -33,11 +34,11 @@ export async function searchAPITube(query: string, limit = 20): Promise<any[]> {
   try {
     // /v1/news/everything — boolean query syntax, results envelope,
     // per_page capped by plan (Free=10). 1 point per request.
-    // Long NL queries AND every term → 0 hits: keep the first 6 words.
+    // Long NL queries AND every term → 0 hits: keep 6 content words.
     // NOW-3DAYS was too tight for specific topics (0 arts on live queries)
     // — 30 days still keeps coverage contemporary while recall survives.
     const params = new URLSearchParams({
-      query: query.split(/\s+/).slice(0, 6).join(' '),
+      query: condenseNewsQuery(query) || query,
       per_page: String(Math.min(limit, 10)),
       'language.code': 'en',
       'published_at.start': 'NOW-30DAYS',

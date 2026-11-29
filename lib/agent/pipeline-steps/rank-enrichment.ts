@@ -29,6 +29,8 @@ export interface RankEnrichmentDeps {
   pipelineStart: number;
   runningCostUsd: number;
   skipRetrieval?: boolean;
+  /** Radar triggering articles — candidates for the forecast evidence lane. */
+  seedSourceIds?: string[];
   pipelineRunId: string;
   rank: (query: string, opts: any) => Promise<any[]>;
   scout: (q: string, provs: Providers, perProv: number) => Promise<any>;
@@ -54,6 +56,10 @@ export interface RankEnrichmentResult {
   /** spread base for downstream gap-fill re-ranks */
   rankOpts: RankOptions;
 }
+
+/** Reserved head-of-corpus slots for reporting on the forecast question. */
+const FORECAST_LANE_SLOTS = 8;
+const FORECAST_LANE_PROVIDERS = ['bing-news', 'apitube', 'independent-media', 'gdelt-independent'] as Providers;
 
 export async function runRankAndEnrichment(deps: RankEnrichmentDeps): Promise<RankEnrichmentResult> {
   const {
@@ -805,6 +811,51 @@ export async function runRankAndEnrichment(deps: RankEnrichmentDeps): Promise<Ra
     } catch (qErr) {
       console.warn(`${label} CORPUS QUOTAS evaluation failed (non-blocking):`, qErr);
       recordDegradedStep(stats, 'CORPUS_QUOTAS', qErr);
+    }
+  }
+
+  // ── FORECAST EVIDENCE LANE — reporting on the asked question, reserved slots ──
+  // Everything above ranks against the RESEARCH question with academic
+  // authority weights, and the thesis judge reads only the first 25 sources.
+  // Prod run afecbb0c (2026-11-29, forecast on a live US policy process):
+  // reader core set = inria/arxiv/openreview/ajol, zero news → the judge
+  // correctly found nothing forecast-bearing. Reporting on the asked event
+  // cannot win an academic ranking, so it gets its own retrieval and rank on
+  // the FORECAST question, its own relevance screen against that question
+  // (only docs scored relevant/core are kept), and the head of the corpus.
+  // Runs last so no later re-rank can reorder or evict the lane.
+  const fqLane = typeof stats.forecastQuestion === 'string' ? stats.forecastQuestion.trim() : '';
+  if (!deps.skipRetrieval && fqLane) {
+    try {
+      const res = await scout(fqLane, FORECAST_LANE_PROVIDERS, 12);
+      const scouted: string[] = Array.isArray(res) ? res.map((s: any) => s.id) : (res?.sourceIds || []);
+      const laneIds = [...new Set([...scouted, ...(deps.seedSourceIds ?? [])])].filter(id => !rejectedSourceIds.has(id));
+      let lane: any[] = laneIds.length
+        ? await rank(fqLane, { limit: FORECAST_LANE_SLOTS * 2, mode: 'balanced', sourceIds: laneIds, minQuality: 0, requireAbstract: false, minAbstractLength: 0, maxPerProvider: FORECAST_LANE_SLOTS * 2, minProviderDiversity: 1 })
+        : [];
+      const ranked = lane.length;
+      if (lane.length) {
+        const { screenSourcesForRelevance } = await import('./relevance-screen');
+        const screen = await screenSourcesForRelevance({ query: fqLane, candidates: lane, label, addCost, costStep: 'FORECAST_LANE_SCREEN' });
+        if (screen) {
+          lane = lane.filter((s: any) => screen.coreIds.has(s.id));
+          if (stats.relevanceScreen?.coreIds) {
+            stats.relevanceScreen.coreIds = [...new Set([...stats.relevanceScreen.coreIds, ...lane.map((s: any) => s.id)])];
+          }
+        }
+        lane = lane.slice(0, FORECAST_LANE_SLOTS);
+        const laneSet = new Set(lane.map((s: any) => s.id));
+        topSources = [...lane, ...topSources.filter((s: any) => !laneSet.has(s.id))];
+        allSourceIds = [...new Set([...allSourceIds, ...laneSet])];
+      }
+      stats.forecastEvidenceLane = {
+        scouted: scouted.length, seeds: deps.seedSourceIds?.length ?? 0, ranked, slotted: lane.length,
+        providers: [...new Set(lane.map((s: any) => s.provider))],
+      };
+      console.log(`${label} FORECAST EVIDENCE LANE: ${scouted.length} scouted + ${deps.seedSourceIds?.length ?? 0} seeds → ${ranked} ranked → ${lane.length} slotted at head (${topSources.length} total)`);
+    } catch (laneErr) {
+      console.warn(`${label} FORECAST EVIDENCE LANE failed (non-blocking):`, laneErr);
+      recordDegradedStep(stats, 'FORECAST_EVIDENCE_LANE', laneErr);
     }
   }
 

@@ -550,7 +550,6 @@ setRateLimiter("gnews", { requestsPerSecond: 1, burstSize: 2 });
 setRateLimiter("eventregistry", { requestsPerSecond: 3, burstSize: 5 });
 setRateLimiter("apitube", { requestsPerSecond: 3, burstSize: 5 });
 setRateLimiter("rss", { requestsPerSecond: 10, burstSize: 15 }); // RSS feeds — generous, most feeds have no rate limit
-setRateLimiter("google-news", { requestsPerSecond: 1, burstSize: 2 }); // Google throttles datacenter IPs aggressively
 setRateLimiter("bing-news", { requestsPerSecond: 2, burstSize: 3 });
 
 // ─── Realtime Data Hub providers ────────────────────────────────────────────

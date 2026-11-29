@@ -14,6 +14,7 @@ import { filterLowQualitySources } from '../providers/source-quality-filter';
 import { createHash } from 'crypto';
 import { captureInput } from './frozen-inputs';
 import { authorityMatch } from './reference-editors';
+import { NEWS_PROVIDERS } from './pipeline-steps/provider-lists';
 
 /**
  * Deterministic rank order: compositeScore desc, then source id asc.
@@ -149,7 +150,7 @@ export async function enhancedRank(
 
   // Post-query filtering for abstract (Prisma doesn't support length in where)
   // News sources are EXEMPT — they have shorter abstracts but are valuable real-time intelligence
-  const newsProviders = ['gdelt-news', 'newsapi', 'mediastack', 'thenewsapi', 'gnews', 'eventregistry'];
+  const newsProviders = NEWS_PROVIDERS;
   // T1 primary-data providers are EXEMPT — datasets carry quantitative value, not prose
   const primaryDataProviders = ['energy-charts', 'smard', 'rte-france', 'energi-data', 'fingrid', 'entsog', 'eurostat', 'treasury-fiscal', 'fred', 'imf', 'worldbank', 'istat', 'open-primitive'];
   if (finalOptions.requireAbstract || (finalOptions.minAbstractLength && finalOptions.minAbstractLength > 0)) {
@@ -191,7 +192,7 @@ export async function enhancedRank(
   // When querying whole DB, use stricter threshold.
   const relevanceThreshold = isScoped ? 0.5 : 1.0;
   // Web and news providers use different vocabulary — exempt from relevance gate
-  const webProviderList = ['linkup', 'gdelt-news', 'newsapi', 'mediastack', 'thenewsapi', 'gnews', 'eventregistry'];
+  const webProviderList = ['linkup', ...NEWS_PROVIDERS];
 
   // ── RELEVANCE PENALTY PRECOMPUTE ──
   // Query terms (stop words removed) used to detect title overlap.
@@ -438,7 +439,7 @@ export async function enhancedRank(
 export type SourceTrustTier = 'canonical' | 'verified' | 'community' | 'untrusted';
 
 export function classifyTrustTier(source: any): { tier: SourceTrustTier; weight: number } {
-  const newsProviders = ['gdelt-news', 'newsapi', 'mediastack', 'thenewsapi', 'gnews', 'eventregistry'];
+  const newsProviders = NEWS_PROVIDERS;
   const isNews = newsProviders.includes(source.provider || '');
 
   // Global consolidated RSS providers (80+ international organizations)
@@ -537,7 +538,7 @@ export function classifyTrustTier(source: any): { tier: SourceTrustTier; weight:
  * No source type is structurally penalized.
  */
 function calculateSourceAuthorityWeight(source: any): number {
-  const newsProviders = ['gdelt-news', 'newsapi', 'mediastack', 'thenewsapi', 'gnews', 'eventregistry'];
+  const newsProviders = NEWS_PROVIDERS;
   const isNews = newsProviders.includes(source.provider || '');
 
   // Recognized institutional providers — reports from these are authoritative

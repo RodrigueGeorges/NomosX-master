@@ -424,6 +424,7 @@ async function runPipelineCore(query: string, opts: PipelineCoreOptions) {
       query, allSourceIds, isStrategic,
       rankOptions: opts.rankOptions,
       skipRetrieval: opts.skipGapFillRetrieval,
+      seedSourceIds: opts.seedSourceIds,
       providers, stats: stats as Record<string, any>, label, pipelineStart,
       runningCostUsd: cost.runningCostUsd, pipelineRunId: pipelineRun.id,
       rank, scout: frozenScout, emitProgress, addCost, ctx, orchState,

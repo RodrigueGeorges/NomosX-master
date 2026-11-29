@@ -1,164 +1,141 @@
 /**
- * NomosX News RSS Search Providers
+ * NomosX keyless news search — Bing News RSS.
  *
- * Queryable, keyless news search over public RSS endpoints:
- * 1. Google News RSS — news.google.com/rss/search?q=… (largest free news index)
- * 2. Bing News RSS — bing.com/news/search?q=…&format=RSS (direct publisher URLs)
+ * bing.com/news/search?q=…&format=RSS is a free public endpoint (no key, no
+ * credit quota). Measured from the prod container 2026-11-29: HTTP 200 in
+ * ~220ms, 10-12 fresh on-topic articles per keyword query.
  *
- * Both are free public endpoints — no API key, no quota contract.
- * They fill the news floor when paid providers (newsapi/tavily/exa/linkup)
- * are dead and GDELT is rate-limited (canary-5/6/7: 100%-academic corpus
- * on current-event forecasts → legitimate thesis_insufficient refusals).
+ * Google News RSS was measured at the same time and returns HTTP 503 to the
+ * prod datacenter IP on every query — deliberately not implemented.
  */
 
 import { fetchFromProvider } from '../http-client';
 
-interface ScoutNewsResult {
-  id: string;
-  provider: string;
-  type: string;
-  title: string;
-  abstract: string | null;
-  url: string | null;
-  pdfUrl: string;
-  year: number;
-  authors: string[];
-  citationCount: number;
-  oaStatus: string;
-  documentType: string;
-  publishedDate: string | null;
-  doi: string | null;
-  topics: string[];
-  jelCodes: string[];
-  institutions: { name: string }[];
-  raw: any;
+const STOPWORDS = new Set([
+  'a', 'an', 'the', 'and', 'or', 'of', 'to', 'in', 'on', 'for', 'by', 'with', 'at', 'from', 'as', 'into', 'than',
+  'is', 'are', 'was', 'were', 'be', 'been', 'will', 'would', 'can', 'could', 'should', 'do', 'does', 'did', 'has', 'have',
+  'how', 'what', 'which', 'who', 'when', 'where', 'why', 'whether', 'that', 'this', 'these', 'those', 'their', 'its', 'it',
+  'current', 'between', 'before', 'after', 'during', 'least', 'most', 'more', 'any', 'new', 'explicitly', 'officially',
+  // Forecast-question scaffolding — verbs and quantifiers no headline carries
+  'hold', 'holds', 'implement', 'implements', 'interact', 'interacts', 'shape', 'shapes', 'create', 'creates', 'address',
+  'addresses', 'report', 'reports', 'show', 'shows', 'release', 'released', 'announce', 'announces', 'become', 'becomes',
+  'reach', 'reaches', 'exceed', 'exceeds', 'remain', 'remains', 'maintain', 'maintains', 'one', 'two', 'three', 'least',
+]);
+
+/**
+ * News engines AND every term: a natural-language scout query returns zero
+ * hits (measured: 0 items on a 17-word question, 10 on its 4 keywords).
+ * Keep the first `max` content words, in order, dropping dates and stopwords.
+ */
+export function condenseNewsQuery(query: string, max = 6): string {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of query.replace(/[^\p{L}\p{N}\s'-]/gu, ' ').split(/\s+/)) {
+    const w = raw.replace(/^['-]+|['-]+$/g, '');
+    const key = w.toLowerCase();
+    if (!w || STOPWORDS.has(key) || seen.has(key)) continue;
+    if (/^\d[\d\/-]*$/.test(w) || (w.length < 3 && w !== w.toUpperCase())) continue;
+    seen.add(key);
+    out.push(w);
+    if (out.length >= max) break;
+  }
+  return out.join(' ');
+}
+
+function decodeEntities(text: string): string {
+  return text
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 }
 
 function cleanText(text: string): string {
-  return text.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  return decodeEntities(text.replace(/<!\[CDATA\[|\]\]>/g, '')).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 }
 
-function makeId(provider: string, raw: string): string {
-  const slug = raw.replace(/[^a-z0-9]/gi, '-').slice(0, 60).toLowerCase();
-  return `${provider}:${slug}`;
+/** Bing wraps every result in apiclick.aspx?…&url=<publisher URL> — unwrap it. */
+export function unwrapBingLink(link: string): string {
+  const decoded = decodeEntities(link.trim());
+  try {
+    const target = new URL(decoded).searchParams.get('url');
+    if (target && /^https?:\/\//i.test(target)) return target;
+  } catch { /* not a URL — fall through */ }
+  return decoded;
 }
 
-interface RSSItem {
-  title: string;
-  link: string;
-  description: string;
-  pubDate: string;
-  source: string;
-}
+const tag = (item: string, name: string): string =>
+  item.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`, 'i'))?.[1]?.trim() ?? '';
 
-/** Lightweight RSS 2.0 / Atom item extraction (no external dependency). */
-function parseRSSItems(xml: string, maxItems: number): RSSItem[] {
-  const items: RSSItem[] = [];
-  const itemRegex = /<(?:item|entry)>([\s\S]*?)<\/(?:item|entry)>/gi;
-  let match;
-  while ((match = itemRegex.exec(xml)) !== null && items.length < maxItems) {
-    const item = match[1];
-    const title = item.match(/<title[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/i)?.[1]?.trim() || '';
-    const link = item.match(/<link[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/link>/i)?.[1]?.trim()
-      || item.match(/<link[^>]*href="([^"]+)"/i)?.[1]?.trim() || '';
-    const description = item.match(/<description[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/description>/i)?.[1]?.trim()
-      || item.match(/<summary[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/summary>/i)?.[1]?.trim() || '';
-    const pubDate = item.match(/<pubDate[^>]*>([\s\S]*?)<\/pubDate>/i)?.[1]?.trim()
-      || item.match(/<published[^>]*>([\s\S]*?)<\/published>/i)?.[1]?.trim()
-      || item.match(/<updated[^>]*>([\s\S]*?)<\/updated>/i)?.[1]?.trim() || '';
-    // Google News / Bing embed the publisher in <source> or append "- Name" to the title
-    const source = item.match(/<source[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/source>/i)?.[1]?.trim() || '';
-    if (title) items.push({ title, link, description, pubDate, source });
+async function fetchBingNews(q: string, limit: number): Promise<any[]> {
+  const url = `https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=RSS&setmkt=en-US&setlang=en`;
+  const xml: string = await fetchFromProvider('bing-news', url, {
+    timeout: 10000,
+    retries: 0,
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (compatible; NomosX Research Bot/1.0)',
+      'Accept': 'application/rss+xml, application/xml, text/xml',
+    },
+    responseType: 'text',
+  });
+  if (!xml) return [];
+
+  const results: any[] = [];
+  for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)) {
+    const item = m[1];
+    const title = cleanText(tag(item, 'title'));
+    const link = unwrapBingLink(tag(item, 'link'));
+    if (!title || !/^https?:\/\//i.test(link)) continue;
+    const pubDate = tag(item, 'pubDate');
+    const parsed = pubDate ? new Date(pubDate) : null;
+    const valid = parsed && !isNaN(parsed.getTime());
+    const source = cleanText(tag(item, 'News:Source')) || new URL(link).hostname.replace(/^www\./, '');
+    results.push({
+      id: `bing-news:${link.replace(/^https?:\/\//, '').replace(/[^a-z0-9]/gi, '-').slice(0, 80).toLowerCase()}`,
+      provider: 'bing-news',
+      type: 'news-article',
+      title: title.slice(0, 500),
+      abstract: cleanText(tag(item, 'description')).slice(0, 2000) || null,
+      url: link,
+      pdfUrl: '',
+      year: valid ? parsed!.getFullYear() : new Date().getFullYear(),
+      authors: [{ name: source }],
+      institutions: [source],
+      citationCount: null,
+      qualityScore: 40,
+      oaStatus: 'open',
+      documentType: 'article',
+      publishedDate: valid ? parsed!.toISOString() : null,
+      doi: null,
+      topics: ['news'],
+      raw: { source, via: 'bing-news', query: q },
+    });
   }
-  return items;
-}
-
-function toResult(item: RSSItem, provider: string, fallbackSource: string): ScoutNewsResult {
-  // Google News titles are "Headline - Publisher"; split for a clean title + real source
-  let title = item.title;
-  let source = item.source || fallbackSource;
-  const dashIdx = title.lastIndexOf(' - ');
-  if (provider === 'google-news' && dashIdx > 20) {
-    source = title.slice(dashIdx + 3).trim() || source;
-    title = title.slice(0, dashIdx).trim();
-  }
-  const year = item.pubDate ? new Date(item.pubDate).getFullYear() : new Date().getFullYear();
-  return {
-    id: makeId(provider, item.link || item.title),
-    provider,
-    type: 'news',
-    title: cleanText(title).slice(0, 500),
-    abstract: cleanText(item.description).slice(0, 2000) || null,
-    url: item.link || null,
-    pdfUrl: '',
-    year: Number.isFinite(year) ? year : new Date().getFullYear(),
-    authors: [source],
-    citationCount: 0,
-    oaStatus: 'open',
-    documentType: 'article',
-    publishedDate: item.pubDate || null,
-    doi: null,
-    topics: ['news', 'wire'],
-    jelCodes: [],
-    institutions: [{ name: source }],
-    raw: { source, via: provider },
-  };
+  // msn.com syndication pages are JS shells — the reader extracts nothing
+  // (measured: 5 chars direct, ~600 via Jina). Original publishers first.
+  const shell = (r: any) => (('.' + new URL(r.url).hostname).endsWith('.msn.com') ? 1 : 0);
+  return results.sort((x, y) => shell(x) - shell(y)).slice(0, limit);
 }
 
 /**
- * Google News RSS search — the largest free news index.
- * Covers ~4,500 English-language sources; results are Google redirect URLs
- * (headline + snippet is the evidence; the reader cannot resolve the redirect).
+ * Recall collapses with every extra ANDed term (measured: 6 words → 0 items,
+ * 5 → 2, 4 → 9 on the same question), so relax from 5 content words down to
+ * 3 until the engine returns a usable page. Requests are ~200ms and unmetered.
  */
-export async function searchGoogleNews(query: string, limit = 25): Promise<ScoutNewsResult[]> {
+export async function searchBingNews(query: string, limit = 25): Promise<any[]> {
   try {
-    const cleanQuery = query.trim();
-    if (!cleanQuery || cleanQuery.length < 5) return [];
-    const url = `https://news.google.com/rss/search?q=${encodeURIComponent(cleanQuery)}&hl=en-US&gl=US&ceid=US:en`;
-    const xml: string = await fetchFromProvider('google-news', url, {
-      timeout: 10000,
-      retries: 1,
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; NomosX Research Bot/1.0)',
-        'Accept': 'application/rss+xml, application/xml, text/xml',
-      },
-      responseType: 'text',
-    });
-    if (!xml) return [];
-    const results = parseRSSItems(xml, limit).map(i => toResult(i, 'google-news', 'Google News'));
-    if (results.length > 0) console.log(`[SCOUT/GoogleNews] Found ${results.length} articles`);
-    return results;
+    let best: any[] = [];
+    let tried = '';
+    for (const max of [5, 4, 3]) {
+      const q = condenseNewsQuery(query, max);
+      if (q.length < 4 || q === tried) continue;
+      tried = q;
+      const results = await fetchBingNews(q, limit);
+      if (results.length > best.length) best = results;
+      if (best.length >= 5) break;
+    }
+    if (best.length > 0) console.log(`[SCOUT/BingNews] Found ${best.length} articles for "${best[0].raw.query}"`);
+    return best;
   } catch (err: any) {
-    if (err.name === 'TimeoutError' || err.name === 'AbortError') return [];
-    console.warn(`[SCOUT/GoogleNews] Error: ${err.message?.slice(0, 100)}`);
-    return [];
-  }
-}
-
-/**
- * Bing News RSS search — keyless, returns direct publisher URLs (reader-fetchable).
- * Same endpoint SearXNG's bing_news engine uses server-side.
- */
-export async function searchBingNews(query: string, limit = 25): Promise<ScoutNewsResult[]> {
-  try {
-    const cleanQuery = query.trim();
-    if (!cleanQuery || cleanQuery.length < 5) return [];
-    const url = `https://www.bing.com/news/search?q=${encodeURIComponent(cleanQuery)}&format=RSS&setmkt=en-US&setlang=en`;
-    const xml: string = await fetchFromProvider('bing-news', url, {
-      timeout: 10000,
-      retries: 1,
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; NomosX Research Bot/1.0)',
-        'Accept': 'application/rss+xml, application/xml, text/xml',
-      },
-      responseType: 'text',
-    });
-    if (!xml) return [];
-    const results = parseRSSItems(xml, limit).map(i => toResult(i, 'bing-news', 'Bing News'));
-    if (results.length > 0) console.log(`[SCOUT/BingNews] Found ${results.length} articles`);
-    return results;
-  } catch (err: any) {
-    if (err.name === 'TimeoutError' || err.name === 'AbortError') return [];
     console.warn(`[SCOUT/BingNews] Error: ${err.message?.slice(0, 100)}`);
     return [];
   }

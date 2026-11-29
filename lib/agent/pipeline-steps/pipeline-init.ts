@@ -524,8 +524,7 @@ export async function runPipelineInit(query: string, opts: PipelineCoreOptions) 
     'apitube',            // live news wire (APITUBE_API_KEY set in prod)
     'independent-media',  // keyless RSS: ProPublica/Intercept/OCCRP/Bellingcat/Mediapart…
     'gdelt-independent',  // keyless GDELT domain-filtered news (breaker absorbs 429s)
-    'google-news',        // keyless Google News RSS search — largest free news index
-    'bing-news',          // keyless Bing News RSS search — direct publisher URLs
+    'bing-news',          // keyless Bing News RSS search (google-news: 503 from prod IP)
   ] as const;
   for (const newsProvider of NEWS_FLOOR_PROVIDERS) {
     if (!(providers as string[]).includes(newsProvider)) {
