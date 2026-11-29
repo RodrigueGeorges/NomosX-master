@@ -284,6 +284,43 @@ export function evaluateCompositionContract(args: {
   };
 }
 
+// ─── Forecast sufficiency (2.2) — post-vote contract replacing the S39
+// refusal for forecast questions. Checked AFTER the question ballot and the
+// forecast recalage: ≥1 recent news, ≥1 base-rate/analogue, ≥2 driver
+// sources, ≥1 data series or market quote. Unmet → targeted search (§4),
+// never a direct refusal. ─────────────────────────────────────────────────
+
+const ANALOGUE_RE = /\b(precedent|histor\w*|analog\w*|previous|past|earlier|similar episode|case stud\w*|base rate|track record|prior episode|19\d{2}|20[0-1]\d)\b/i;
+
+export interface ForecastSufficiencyReport {
+  met: boolean;
+  missing: string[]; // 'forecast_sufficiency:news' | ':base_rate' | ':drivers' | ':series'
+  counts: { newsRecent: number; baseRate: number; drivers: number; seriesOrMarket: number };
+}
+
+export function evaluateForecastSufficiency(args: {
+  sources: CorpusSourceLike[];
+  stats?: Record<string, unknown>;
+  now?: Date;
+}): ForecastSufficiencyReport {
+  const { sources, stats } = args;
+  const now = args.now ?? new Date();
+  const marketQuotes = ((stats?.swarmMarkets as { markets?: unknown[] } | undefined)?.markets ?? []).length;
+  const newsRecent = sources.filter(s => providerClass(s.provider) === 'news' && isRecentSource(s, 18, now)).length;
+  const analogues = sources.filter(s => ANALOGUE_RE.test(`${s.title ?? ''} ${s.abstract ?? ''}`)).length;
+  const baseRate = analogues + (marketQuotes > 0 ? 1 : 0);
+  const drivers = sources.filter(s => ['academic', 'thinktank'].includes(providerClass(s.provider))).length;
+  const seriesOrMarket = sources.filter(s => providerClass(s.provider) === 'series').length + (marketQuotes > 0 ? 1 : 0);
+
+  const missing: string[] = [];
+  if (newsRecent < 1) missing.push('forecast_sufficiency:news');
+  if (baseRate < 1) missing.push('forecast_sufficiency:base_rate');
+  if (drivers < 2) missing.push('forecast_sufficiency:drivers');
+  if (seriesOrMarket < 1) missing.push('forecast_sufficiency:series');
+
+  return { met: missing.length === 0, missing, counts: { newsRecent, baseRate, drivers, seriesOrMarket } };
+}
+
 // ─── Targeted refill queries ──────────────────────────────────────────────
 
 const ENTITY_STOP = new Set(['will', 'the', 'a', 'an', 'of', 'in', 'by', 'to', 'and', 'or', 'for', 'on', 'is', 'are', 'be', 'been', 'that', 'this', 'with', 'from', 'at', 'as']);
@@ -312,6 +349,19 @@ export function needScoutQueries(missing: string[], question: string, domain?: s
         break;
       case 'need_unfilled:domain_majority':
         out.push({ motif, query: `${domain && domain !== 'default' ? domain + ' ' : ''}${terms} analysis` });
+        break;
+      // Forecast-sufficiency motifs (post-vote contract, §2.2)
+      case 'forecast_sufficiency:news':
+        out.push({ motif, query: `${terms} latest` });
+        break;
+      case 'forecast_sufficiency:base_rate':
+        out.push({ motif, query: `${terms} precedent historical analogues` });
+        break;
+      case 'forecast_sufficiency:drivers':
+        out.push({ motif, query: `${terms} drivers mechanism analysis` });
+        break;
+      case 'forecast_sufficiency:series':
+        out.push({ motif, query: `${terms} statistics data series` });
         break;
     }
   }

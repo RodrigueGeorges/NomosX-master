@@ -737,7 +737,13 @@ async function runPipelineCore(query: string, opts: PipelineCoreOptions) {
   // yield a position. Spending the analyst/critic/DA tail on it manufactures
   // a HELD at full price. Refuse now — same economics as corpus_insufficient,
   // one level deeper (not "enough sources?" but "enough SUPPORT?").
-  if (stats.thesisBinding?.absent === 'no_supportable_thesis' || stats.thesisBinding?.unavailable) {
+  // Plan §2.2: for FORECAST questions this refusal is deferred — the thesis
+  // IS the forecast ballot (arbiter rebinds stats.thesisBinding post-vote).
+  // The refusal is replaced by the post-vote forecast-sufficiency contract
+  // after runArbiterForesight, which routes unmet needs to targeted search
+  // instead of refusing.
+  const forecastDeferThesisRefusal = !!opts.forecastQuestion?.trim();
+  if ((stats.thesisBinding?.absent === 'no_supportable_thesis' || stats.thesisBinding?.unavailable) && !forecastDeferThesisRefusal) {
     const reason = stats.thesisBinding.unavailable
       ? 'thesis_evaluation_unavailable: evidence assessment incomplete — retry assessment before analyst spend'
       : `thesis_insufficient: ${topSources.length} sources read but no defensible central claim derivable — refusing before analyst spend`;
@@ -764,6 +770,10 @@ async function runPipelineCore(query: string, opts: PipelineCoreOptions) {
       },
     }).catch(() => {});
     return { briefId: undefined, pipelineRun, stats, html: '', analysis: { refusal: stats.structuredRefusal } as any };
+  }
+  if (forecastDeferThesisRefusal && (stats.thesisBinding?.absent === 'no_supportable_thesis' || stats.thesisBinding?.unavailable)) {
+    console.log(`${label} S39 thesis refusal DEFERRED — forecast question: sufficiency contract runs post-arbiter instead`);
+    stats.thesisBinding = { ...(stats.thesisBinding as Record<string, unknown>), deferredToForecastSufficiency: true } as typeof stats.thesisBinding;
   }
 
   // STEP 6: ANALYSTSTEP 6: ANALYST (brief = V3 multi-pass, strategic = Strategic Analyst) â”€â”€
@@ -1580,6 +1590,42 @@ async function runPipelineCore(query: string, opts: PipelineCoreOptions) {
       stats.institutePosition = institutePosition;
       analysis = { ...analysis, centralScenario: stats.centralScenario, scenarios: institutePosition.scenarios } as typeof analysis;
       console.log(`${label} CENTRAL SCENARIO: ${stats.centralScenario?.name ?? 'missing — publication hold required'}; simulation disagreement=${stats.centralScenario?.simulationDisagrees ?? false}`);
+    }
+    // ── FORECAST SUFFICIENCY (plan §2.2) — post-vote contract replacing the
+    // S39 refusal for forecast questions. The question ballot + forecast
+    // recalage just ran: the forecast is sufficient iff the corpus carries
+    // ≥1 recent news, ≥1 base-rate/analogue (or market quote), ≥2 driver
+    // sources, ≥1 series/market source. Unmet → targeted gap-fill via the
+    // existing processor, then re-check — never a direct refusal. ──
+    if (opts.forecastQuestion?.trim()) {
+      try {
+        const { evaluateForecastSufficiency, needScoutQueries } = await import('./evidence-contract');
+        let suf = evaluateForecastSufficiency({ sources: topSources, stats: stats as Record<string, unknown> });
+        if (!suf.met && !opts.skipGapFillRetrieval) {
+          const providerMap: Record<string, string[]> = {
+            'forecast_sufficiency:news': ['bing-news', 'gdelt-news', 'newsdata', 'independent-media'],
+            'forecast_sufficiency:base_rate': ['openalex', 'crossref', 'semanticscholar', 'jstor'],
+            'forecast_sufficiency:drivers': ['openalex', 'semanticscholar', 'ssrn', 'repec', 'global-think-tanks'],
+            'forecast_sufficiency:series': ['worldbank-data', 'owid', 'datacommons', 'eurostat', 'fred'],
+          };
+          for (const { motif, query: gapQuery } of needScoutQueries(suf.missing, query)) {
+            ctx.requestSourceGap(gapQuery, motif, 'FORECAST_SUFFICIENCY', providerMap[motif], 6);
+          }
+          await processGapRequests('FORECAST_SUFFICIENCY');
+          analysis = gapFillState.analysis;
+          allSourceIds = gapFillState.allSourceIds;
+          reAnalysisBudget = gapFillState.reAnalysisBudget;
+          suf = evaluateForecastSufficiency({ sources: topSources, stats: stats as Record<string, unknown> });
+        }
+        (stats as any).forecastSufficiency = suf;
+        console.log(`${label} FORECAST SUFFICIENCY: ${suf.met ? 'MET' : `UNMET (${suf.missing.join(', ')})`} — news=${suf.counts.newsRecent}/1 baseRate=${suf.counts.baseRate}/1 drivers=${suf.counts.drivers}/2 series=${suf.counts.seriesOrMarket}/1`);
+        if (!suf.met) {
+          ctx.addFinding('ARBITER', 'warning', `Forecast sufficiency unmet post-gap-fill: ${suf.missing.join(', ')}`);
+        }
+      } catch (sufErr) {
+        console.warn(`${label} FORECAST SUFFICIENCY check failed (non-blocking):`, sufErr);
+        recordDegradedStep(stats as Record<string, unknown>, 'FORECAST_SUFFICIENCY', sufErr);
+      }
     }
     // ── PRE-RENDER ADVERSARIAL GATE ──
     // The DA judges the analysis BEFORE the render. A gate-failing verdict

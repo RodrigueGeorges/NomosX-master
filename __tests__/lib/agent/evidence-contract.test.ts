@@ -9,6 +9,7 @@ import {
   domainShare,
   webCorroboration,
   evaluateCompositionContract,
+  evaluateForecastSufficiency,
   needScoutQueries,
 } from '@/lib/agent/evidence-contract';
 
@@ -156,6 +157,43 @@ describe('needScoutQueries', () => {
     expect(qs[0].query).toContain('Vox');
     expect(qs[0].query).toContain('latest');
     expect(qs[1].query).toContain('official');
+  });
+});
+
+describe('evaluateForecastSufficiency (§2.2 post-vote contract)', () => {
+  const fullCorpus = [
+    { provider: 'bing-news', title: 'Coalition talks this week', ...recent() },
+    { provider: 'openalex', title: 'Historical precedents of minority cabinets' },
+    { provider: 'openalex', title: 'Coalition formation drivers' },
+    { provider: 'brookings', title: 'Parliamentary investiture mechanisms' },
+    { provider: 'worldbank-data', title: 'Election series' },
+  ];
+
+  it('met when all four sufficiency legs present', () => {
+    const r = evaluateForecastSufficiency({ sources: fullCorpus });
+    expect(r.met).toBe(true);
+    expect(r.missing).toEqual([]);
+  });
+
+  it('market quote fills base_rate and series legs', () => {
+    const s = fullCorpus.filter(x => !/Historical|series/i.test(x.title!));
+    const r = evaluateForecastSufficiency({ sources: s, stats: { swarmMarkets: { markets: [{ q: 'x' }] } } });
+    expect(r.missing).not.toContain('forecast_sufficiency:base_rate');
+    expect(r.missing).not.toContain('forecast_sufficiency:series');
+  });
+
+  it('each missing leg emits its motif', () => {
+    const r = evaluateForecastSufficiency({ sources: [] });
+    expect(r.missing).toEqual([
+      'forecast_sufficiency:news', 'forecast_sufficiency:base_rate',
+      'forecast_sufficiency:drivers', 'forecast_sufficiency:series',
+    ]);
+  });
+
+  it('stale news does not satisfy the news leg', () => {
+    const s = [{ provider: 'bing-news', title: 'old', ...old }, ...fullCorpus.slice(1)];
+    const r = evaluateForecastSufficiency({ sources: s });
+    expect(r.missing).toContain('forecast_sufficiency:news');
   });
 });
 
