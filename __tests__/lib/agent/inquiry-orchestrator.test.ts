@@ -120,7 +120,7 @@ const makeStats = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-const makePipelineResult = (stats: Record<string, unknown>, id = 'a') => ({
+const makePipelineResult = (stats: Record<string, unknown>, id = 'a', scores: { trustScore?: number; qualityScore?: number } = {}) => ({
   inquiry: {
     id: `inq-${id}`, slug: `inq-${id}-slug`, title: 'Test inquiry', question: 'Q?',
     depth: 'standard', status: 'reviewing', sections: [],
@@ -134,8 +134,8 @@ const makePipelineResult = (stats: Record<string, unknown>, id = 'a') => ({
   html: WORDS_3200,
   stats,
   lineage: stats,
-  trustScore: 71,
-  qualityScore: 62,
+  trustScore: scores.trustScore ?? 71,
+  qualityScore: scores.qualityScore ?? 62,
   format: 'brief',
   readerClaims: Array.from({ length: 6 }, (_, i) => ({ text: `claim ${i}`, sourceRef: i + 1 })),
   refusal: false,
@@ -150,6 +150,13 @@ const REQ = {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  // Unconsumed mockResolvedValueOnce/mockRejectedValueOnce values LEAK into
+  // the next test (mockClear does not drain the once-queue) — a leftover
+  // resolved value was serving the next test's first runPipeline call and
+  // flipping expected statuses (held↔skipped_duplicate↔failed). Drain the
+  // queue and restore a deterministic baseline instead.
+  mockRunPipeline.mockReset();
+  mockRunPipeline.mockResolvedValue(makePipelineResult(makeStats(), 'default'));
   // clearAllMocks keeps implementations — reset the per-test mock values.
   (prisma.brief.findFirst as jest.Mock).mockResolvedValue(null);
   (prisma.pipelineRun.findUnique as jest.Mock).mockResolvedValue(null);
@@ -166,7 +173,9 @@ afterEach(() => {
 
 describe('runAndPublishInquiry — full funnel', () => {
   it('preserves the original artifact instead of regenerating without parent headroom', async () => {
-    mockRunPipeline.mockResolvedValueOnce(makePipelineResult(makeStats(), 'a'));
+    // avgQuality 72 → blended qualityScore 67 = bar(72)−5: P1-B targeted
+    // regen IS warranted on merit — only the parent headroom must block it.
+    mockRunPipeline.mockResolvedValueOnce(makePipelineResult(makeStats({ rank: { avgQuality: 72 } }), 'a'));
     const result = await withExecutionDeadline(39 * 60_000, 'short-dispatch', () => runAndPublishInquiry(REQ));
     expect(result.status).toBe('held');
     expect(mockRunPipeline).toHaveBeenCalledTimes(1);
@@ -174,7 +183,9 @@ describe('runAndPublishInquiry — full funnel', () => {
   });
   it('S32 repro: gate hold → regen runs worse → original HELD still persists', async () => {
     mockRunPipeline
-      .mockResolvedValueOnce(makePipelineResult(makeStats(), 'a'))
+      // avgQuality 72 → blended quality 67 = bar−5: P1-B targeted regen
+      // requires ≥ bar-5 — a far-from-bar hold goes to the next candidate.
+      .mockResolvedValueOnce(makePipelineResult(makeStats({ rank: { avgQuality: 72 } }), 'a'))
       .mockResolvedValueOnce(makePipelineResult(makeStats({
         critic: { overallScore: 20, verdict: 'reject' },
         rank: { avgQuality: 40 },
@@ -238,7 +249,7 @@ describe('runAndPublishInquiry — full funnel', () => {
     // died in the non-critical tail at the 25min cap — the orchestrator
     // discarded it and persisted the worse attempt-1 as HELD.
     mockRunPipeline
-      .mockResolvedValueOnce(makePipelineResult(makeStats(), 'a'))
+      .mockResolvedValueOnce(makePipelineResult(makeStats({ rank: { avgQuality: 72 } }), 'a'))
       .mockRejectedValueOnce(new Error('regen timed out after 1500000ms'));
     // The regen brief + its run row with verdict evals are already durable.
     const regenStats = makeStats({
