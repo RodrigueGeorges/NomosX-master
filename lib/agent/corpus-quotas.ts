@@ -27,6 +27,7 @@ export interface CorpusSourceLike {
   abstract?: string | null;
   url?: string | null;
   provider?: string | null;
+  type?: string | null;
   year?: number | null;
   publishedAt?: string | Date | null;
   date?: string | Date | null;
@@ -84,13 +85,27 @@ export function hasDatedHorizon(query: string): boolean {
 const REGULATORY_PROVIDERS = new Set([
   'eur-lex', 'legifrance', 'govinfo', 'federalregister', 'official-journal',
   'eurlex', 'conseil', 'consilium', 'commission', 'parl', 'lei', 'openjur',
+  'boe', 'vie-publique', 'consilium', 'eu-commission', 'eu-commission-gn',
+  'unoda', 'unsc', 'opcw', 'icc', 'icj', 'ctbto', 'eeas',
 ]);
 const REGULATORY_DOMAINS = [
   'eur-lex.europa.eu', 'consilium.europa.eu', 'commission.europa.eu',
   'legislation.gov.uk', 'legifrance.gouv.fr', 'federalregister.gov',
   'govinfo.gov', 'eur-lex.europa.eu', 'data.europa.eu', 'oj.ec.europa.eu',
+  'boe.es', 'congreso.es', 'senado.es', 'lamoncloa.gob.es',
+  'assemblee-nationale.fr', 'senat.fr', 'conseil-constitutionnel.fr',
+  'vie-publique.fr', 'bundestag.de', 'bundesrat.de', 'parliament.uk',
+  'congress.gov', 'whitehouse.gov', 'camera.it', 'senato.it', 'un.org',
+  'ec.europa.eu', 'eeas.europa.eu', 'icc-cpi.int', 'icj-cij.org',
 ];
 const REGULATORY_TITLE_RE = /\b(regulation|directive|treaty|agreement|decision|recommendation)\s*\(?\s*(EU|EC|of the European)\b|\bOJ\s+L\b|\bOfficial Journal\b|\b(UE)\s*\d{4}\/\d+|\b20\d{2}\/\d+\b/i;
+
+// Expert/institutional analyses explain the rules too: official gazettes
+// outside the EU/FR/US sets (Spain's BOE was absent before 2026-12) never
+// reach the corpus through the provider fan-out, so a think-tank note on the
+// legal-procedural framework is admissible regulatory evidence — a news
+// headline is not.
+const REGULATORY_EXPERT_RE = /\b(constitution|investiture|confidence vote|coalition agreement|majority threshold|electoral law|parliamentary procedure|treaty provision|statute|legal framework|rule[- ]of[- ]law|article\s+\d+|decree|organic law|ley org[aá]nica)\b/i;
 
 const IMPLEMENTATION_RE = /\b(implement|transpos|application|entry into force|first report|annual report|review|guidance|delegated act|implementing act|enforcement|compliance|monitoring|registry|benchmark|free allocation phase)\w*/i;
 
@@ -141,10 +156,12 @@ export function classifyCorpusSource(s: CorpusSourceLike, now: Date = new Date()
   const text = `${title} ${String(s.abstract ?? '').slice(0, 400)}`;
   const year = sourceYear(s, now);
 
+  const expertType = /analysis|report|memo|paper|working/.test(String(s.type ?? '').toLowerCase());
   const regulatory =
     REGULATORY_PROVIDERS.has(provider) ||
     REGULATORY_DOMAINS.some(d => host === d || host.endsWith(`.${d}`)) ||
-    REGULATORY_TITLE_RE.test(title);
+    REGULATORY_TITLE_RE.test(title) ||
+    (expertType && REGULATORY_EXPERT_RE.test(text));
 
   // <18 months ≈ publication year >= current year - 1 (month precision
   // unavailable on most records; conservative by one year).
@@ -275,7 +292,10 @@ export function evaluateCorpusQuotas(opts: {
 export function quotaScoutQueries(missing: string[], query: string): string[] {
   const qs: string[] = [];
   if (missing.includes('regulatory')) {
-    qs.push(`site:eur-lex.europa.eu OR site:consilium.europa.eu OR site:commission.europa.eu ${query} regulation directive official text`);
+    // Jurisdiction-agnostic: EUR-Lex covers the EU but BOE (Spain), Bundesgesetzblatt,
+    // Congress.gov etc. answer with plain legal vocabulary instead of site: filters
+    // (site: queries only parse on the engines that support them).
+    qs.push(`${query} official text law decree gazette constitution official journal regulation`);
   }
   if (missing.includes('implementationRecent')) {
     qs.push(`${query} implementation transposition application report 2025 2026`);

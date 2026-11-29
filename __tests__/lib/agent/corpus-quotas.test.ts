@@ -149,12 +149,12 @@ describe('quotaScoutQueries', () => {
   it('emits targeted queries per missing category, max two rounds', () => {
     const qs = quotaScoutQueries(['regulatory', 'contrary'], 'CBAM 2030 emissions');
     expect(qs.length).toBeLessThanOrEqual(2);
-    expect(qs.some(q => q.includes('eur-lex'))).toBe(true);
+    expect(qs.some(q => q.includes('official'))).toBe(true);
     expect(qs.some(q => q.includes('critic') || q.includes('opposing'))).toBe(true);
     // three missing → only the two highest-priority categories get a round
     const qs3 = quotaScoutQueries(['regulatory', 'contrary', 'implementationRecent'], 'CBAM 2030 emissions');
     expect(qs3.length).toBe(2);
-    expect(qs3.some(q => q.includes('eur-lex'))).toBe(true);
+    expect(qs3.some(q => q.includes('official'))).toBe(true);
   });
   it('returns empty when nothing missing', () => {
     expect(quotaScoutQueries([], 'q')).toEqual([]);

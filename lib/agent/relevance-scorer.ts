@@ -102,7 +102,7 @@ function multiConceptCoverage(
   let matchedClusters = 0;
 
   for (const cluster of clusters) {
-    const matched = cluster.some(kw => lowerText.includes(kw.toLowerCase()));
+    const matched = cluster.some(kw => keywordFraction(kw, lowerText) >= 0.5);
     if (matched) matchedClusters++;
   }
 
@@ -125,6 +125,39 @@ function multiConceptCoverage(
 }
 
 /**
+ * Loose keyword match: exact phrase hit OR ≥60% of the phrase's content words
+ * (len>2) present anywhere in the text. Enhanced-query keywords are scholarly
+ * multi-word phrases ("electoral delimitation", "federal power balance") —
+ * news headlines paraphrase them ("seat redrawing", "PP-Vox pact"), so exact
+ * includes() scored every non-academic source ~0 and the 0.1 filter kept
+ * 8/730 items, starving event corpora (full-run 2026-12-01: Vox question
+ * refused corpus_quota_unmet while bing-news had delivered 100+ articles).
+ */
+function keywordHits(keyword: string, text: string): boolean {
+  const kw = keyword.toLowerCase();
+  if (text.includes(kw)) return true;
+  const words = kw.split(/\s+/).filter(w => w.length > 2);
+  if (words.length < 2) return false;
+  const hits = words.filter(w => text.includes(w)).length;
+  return hits === words.length || hits >= Math.max(2, Math.ceil(words.length * 0.6));
+}
+
+/**
+ * Fractional keyword match — the matched share of a phrase's content words.
+ * News headlines paraphrase scholarly phrasing, so all-or-nothing includes()
+ * gave on-topic articles the same ~0 score as off-topic ones (Vox coalition
+ * article scored 0.047 vs butterfly piece 0.0). "coalition partner" in a text
+ * containing "coalition agreement" earns 0.5, not 0.
+ */
+function keywordFraction(keyword: string, text: string): number {
+  const kw = keyword.toLowerCase();
+  if (text.includes(kw)) return 1;
+  const words = kw.split(/\s+/).filter(w => w.length > 2);
+  if (words.length === 0) return 0;
+  return words.filter(w => text.includes(w)).length / words.length;
+}
+
+/**
  * Compute relevance score for a source given an enhanced query
  */
 export function scoreRelevance(
@@ -139,8 +172,8 @@ export function scoreRelevance(
   // 1. Topic Overlap (40% weight)
   // Count how many query keywords appear in title/abstract
   const queryKeywords = enhancedQuery.keywords.map(k => k.toLowerCase());
-  const keywordsInTitle = queryKeywords.filter(kw => title.includes(kw)).length;
-  const keywordsInAbstract = abstract ? queryKeywords.filter(kw => abstract.includes(kw)).length : 0;
+  const keywordsInTitle = queryKeywords.reduce((sum, kw) => sum + keywordFraction(kw, title), 0);
+  const keywordsInAbstract = abstract ? queryKeywords.reduce((sum, kw) => sum + keywordFraction(kw, abstract), 0) : 0;
   
   // If no abstract, rely more on title
   const titleWeight = abstract ? 0.6 : 1.0;
@@ -405,7 +438,7 @@ export function evaluateWithCARE(
   const matchedClusters: string[][] = [];
   const missingClusters: string[][] = [];
   for (const cluster of clusters) {
-    const matched = cluster.some(kw => allSourceText.includes(kw.toLowerCase()));
+    const matched = cluster.some(kw => keywordHits(kw, allSourceText));
     if (matched) {
       matchedClusters.push(cluster);
     } else {
@@ -427,17 +460,17 @@ export function evaluateWithCARE(
 
       // Check for shared concepts (potential chain link)
       const sharedConcepts = clusters.filter(cluster =>
-        cluster.some(kw => textI.includes(kw.toLowerCase()) && textJ.includes(kw.toLowerCase()))
+        cluster.some(kw => keywordHits(kw, textI) && keywordHits(kw, textJ))
       );
 
       // Check for unique concepts (each source contributes something new)
       const uniqueToI = clusters.filter(cluster =>
-        cluster.some(kw => textI.includes(kw.toLowerCase())) &&
-        !cluster.some(kw => textJ.includes(kw.toLowerCase()))
+        cluster.some(kw => keywordHits(kw, textI)) &&
+        !cluster.some(kw => keywordHits(kw, textJ))
       );
       const uniqueToJ = clusters.filter(cluster =>
-        cluster.some(kw => textJ.includes(kw.toLowerCase())) &&
-        !cluster.some(kw => textI.includes(kw.toLowerCase()))
+        cluster.some(kw => keywordHits(kw, textJ)) &&
+        !cluster.some(kw => keywordHits(kw, textI))
       );
 
       // Multi-hop potential: shared concept + unique concepts on both sides
@@ -462,7 +495,7 @@ export function evaluateWithCARE(
       // Check if this source covers a concept cluster that others miss
       const sourceText = `${source.title} ${source.abstract || ''}`.toLowerCase();
       const uniqueClusters = clusters.filter(cluster =>
-        cluster.some(kw => sourceText.includes(kw.toLowerCase())) &&
+        cluster.some(kw => keywordHits(kw, sourceText)) &&
         !matchedClusters.includes(cluster)
       );
       if (uniqueClusters.length > 0) {
