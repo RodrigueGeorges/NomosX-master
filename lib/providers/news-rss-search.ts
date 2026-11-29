@@ -42,6 +42,32 @@ export function condenseNewsQuery(query: string, max = 6): string {
   return out.join(' ');
 }
 
+/**
+ * Entity-only fallback for news search: proper nouns (capitalized tokens that
+ * are not the first word) plus numbers/years — "Will official final turnout
+ * figures for Spain's November 23, 2026 election exceed…" → "Spain November
+ * 23 2026". Long adjective-dense queries return 0 news hits where the bare
+ * entity set returns pages (canary-10: Spain election corpus missed every
+ * news provider on the full formulation).
+ */
+export function entityNewsQuery(query: string, max = 4): string {
+  const words = query.replace(/[^\p{L}\p{N}\s'-]/gu, ' ').split(/\s+/).filter(Boolean);
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i].replace(/^['-]+|['-]+$/g, '');
+    const key = w.toLowerCase();
+    if (!w || STOPWORDS.has(key) || seen.has(key)) continue;
+    const isProper = i > 0 && /^\p{Lu}/u.test(w);
+    const isNumber = /\d/.test(w);
+    if (!isProper && !isNumber) continue;
+    seen.add(key);
+    out.push(w);
+    if (out.length >= max) break;
+  }
+  return out.join(' ');
+}
+
 function decodeEntities(text: string): string {
   return text
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
@@ -148,11 +174,20 @@ async function fetchBingNews(q: string, limit: number): Promise<any[]> {
 export async function searchBingNews(query: string, limit = 25): Promise<any[]> {
   try {
     let best: any[] = [];
-    let tried = '';
-    for (const max of [5, 4, 3]) {
-      const q = condenseNewsQuery(query, max);
-      if (q.length < 4 || q === tried) continue;
-      tried = q;
+    const tried = new Set<string>();
+    // Relaxation ladder: condensed 5→4→entity-set→3→2. The entity step is the
+    // money shot for event questions — "Spain November 2026" beats
+    // "official final turnout figures" every time.
+    const candidates = [
+      condenseNewsQuery(query, 5),
+      condenseNewsQuery(query, 4),
+      entityNewsQuery(query),
+      condenseNewsQuery(query, 3),
+      condenseNewsQuery(query, 2),
+    ];
+    for (const q of candidates) {
+      if (q.length < 4 || tried.has(q)) continue;
+      tried.add(q);
       const results = await fetchBingNews(q, limit);
       if (results.length > best.length) best = results;
       if (best.length >= 5) break;

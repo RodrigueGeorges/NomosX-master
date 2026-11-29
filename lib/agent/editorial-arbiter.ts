@@ -49,6 +49,18 @@ export interface ArbiterInput {
      *  them, it adds none and prices none. */
     cells?: Array<{ id: string; description: string; probability: number }>;
   } | null;
+  /** The independent forecaster ballot on the asked question (decoupled
+   *  question vote). When present its probability is authoritative for THAT
+   *  question — scenario probabilities describing other futures stay free,
+   *  but any probability assigned to the asked question itself must match,
+   *  or the pre-render binding check rejects the piece (observed live: the
+   *  arbiter wrote 55% where the ballot priced 40% → held). */
+  questionForecast?: {
+    question: string;
+    probability: number;
+    horizon?: string;
+    iqr?: number;
+  } | null;
 }
 
 /**
@@ -316,6 +328,11 @@ ${input.election ? `SWARM-ELECTED SCENARIO (computed by independent-voter swarm 
 Write the scenarios AS IF this branch is the central forecast. Present the runner-up (when contested) as the live alternative with the signals that would flip the call. Every probability you write must match the computed values above — never invent new ones.${electionCells ? `
 SCENARIO SET IS FIXED: return exactly one scenario object per cellId listed under SCENARIOS, each carrying its "cellId" field verbatim and the listed probability. Give each an evocative name and narrate what that combination of link outcomes looks like. Do not add, merge or drop scenarios.` : ''}` : ''}
 
+${input.questionForecast ? `QUESTION BALLOT (independent forecaster vote — authoritative for the asked question):
+- Asked question: ${input.questionForecast.question}
+- Calibrated probability: ${(input.questionForecast.probability * 100).toFixed(0)}%${input.questionForecast.horizon ? ` by ${input.questionForecast.horizon}` : ''}
+Any probability you assign TO THAT QUESTION must equal this value — the ballot is the institute's priced position, stated in the dateline. Scenario probabilities describing other futures remain yours to assign, but the central call on the asked question is pinned: do not write a different figure for it anywhere (verdict, scenarios, inBrief, lede).
+` : ''}
 ${architectBlock}
 
 SOURCES:
