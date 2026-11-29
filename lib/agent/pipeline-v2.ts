@@ -441,6 +441,7 @@ async function runPipelineCore(query: string, opts: PipelineCoreOptions) {
         where: { id: pipelineRun.id },
         data: {
           status: "FAILED",
+          totalCostUsd: cost.runningCostUsd ?? 0,
           finishedAt: new Date(),
           durationMs: Date.now() - pipelineStart,
           error: reason.slice(0, 500),
@@ -619,6 +620,7 @@ async function runPipelineCore(query: string, opts: PipelineCoreOptions) {
       where: { id: pipelineRun.id },
       data: {
         status: "FAILED",
+        totalCostUsd: cost.runningCostUsd ?? 0,
         finishedAt: new Date(),
         durationMs: Date.now() - pipelineStart,
         error: reason.slice(0, 500),
@@ -720,6 +722,7 @@ async function runPipelineCore(query: string, opts: PipelineCoreOptions) {
       where: { id: pipelineRun.id },
       data: {
         status: "FAILED",
+        totalCostUsd: cost.runningCostUsd ?? 0,
         finishedAt: new Date(),
         durationMs: Date.now() - pipelineStart,
         error: reason.slice(0, 500),
@@ -753,6 +756,7 @@ async function runPipelineCore(query: string, opts: PipelineCoreOptions) {
       where: { id: pipelineRun.id },
       data: {
         status: "FAILED",
+        totalCostUsd: cost.runningCostUsd ?? 0,
         finishedAt: new Date(),
         durationMs: Date.now() - pipelineStart,
         error: reason.slice(0, 500),
@@ -888,6 +892,7 @@ async function runPipelineCore(query: string, opts: PipelineCoreOptions) {
       where: { id: pipelineRun.id },
       data: {
         status: "FAILED",
+        totalCostUsd: cost.runningCostUsd ?? 0,
         finishedAt: new Date(),
         durationMs: Date.now() - pipelineStart,
         error: reason.slice(0, 500),
@@ -1119,6 +1124,7 @@ async function runPipelineCore(query: string, opts: PipelineCoreOptions) {
         where: { id: pipelineRun.id },
         data: {
           status: "FAILED",
+          totalCostUsd: cost.runningCostUsd ?? 0,
           finishedAt: new Date(),
           durationMs: Date.now() - pipelineStart,
           error: reason.slice(0, 500),
@@ -1166,6 +1172,7 @@ async function runPipelineCore(query: string, opts: PipelineCoreOptions) {
         where: { id: pipelineRun.id },
         data: {
           status: "FAILED",
+          totalCostUsd: cost.runningCostUsd ?? 0,
           finishedAt: new Date(),
           durationMs: Date.now() - pipelineStart,
           error: reason.slice(0, 500),
@@ -2002,6 +2009,7 @@ Return JSON: {"queries": ["...", "..."]} — one query per gap, same order.`,
       where: { id: pipelineRun.id },
       data: {
         status: "FAILED",
+        totalCostUsd: cost.runningCostUsd ?? 0,
         finishedAt: new Date(),
         durationMs: Date.now() - pipelineStart,
         error: String(error.message ?? error).slice(0, 500),
@@ -2370,7 +2378,7 @@ export async function runPipeline(
         if (timedOutRun) {
           await prisma.pipelineRun.update({
             where: { id: timedOutRun.id },
-            data: { status: "FAILED", finishedAt: new Date(), error: err.message },
+            data: { status: "FAILED", finishedAt: new Date(), error: err.message, totalCostUsd: (err as any).costUsd ?? 0 },
           });
         }
       } catch (cleanupErr) {

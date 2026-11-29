@@ -80,6 +80,13 @@ export async function runReaderBlock(deps: ReaderBlockDeps): Promise<ReaderBlock
     quantDepth, parametricInput,
   } = deps;
 
+  // Per-stage budget (plan A.2): extraction may spend at most
+  // READER_STAGE_BUDGET_MS (default 15min). Batches started past the budget
+  // are skipped — downstream proceeds with the readings already extracted
+  // rather than the run dying in the tail.
+  const readerStageStart = Date.now();
+  const READER_STAGE_BUDGET_MS = Number(process.env.NOMOSX_READER_STAGE_BUDGET_MS ?? 15 * 60_000);
+
   // ── STEP 5: READER V3 + FRAMING + QUANT (parallel) ──
   emitProgress(pipelineRunId, "READER", "started", `Deep extraction from ${topSources.length} sources...`);
   console.log(`${label} READER V3: deep extraction from ${topSources.length} sources (domain: ${detectedDomain})`);
@@ -129,6 +136,11 @@ export async function runReaderBlock(deps: ReaderBlockDeps): Promise<ReaderBlock
       // Dead scope → stop extracting: a timed-out run was observed marching
       // through every remaining batch before unwinding.
       assertExecutionActive();
+      if (Date.now() - readerStageStart > READER_STAGE_BUDGET_MS) {
+        console.log(`${label} READER BUDGET: ${Math.round((Date.now() - readerStageStart) / 60000)}min spent > ${READER_STAGE_BUDGET_MS / 60000}min cap — keeping ${fresh.length} extracted readings, skipping remaining batches`);
+        stats.readerBudgetTruncated = true;
+        break;
+      }
       const batchIdx = b / READER_BATCH;
       const slice = sourcesToRead.slice(b, b + READER_BATCH);
       // Batch names carry a corpus fingerprint: with priorReadings reuse the

@@ -997,18 +997,18 @@ LANGUAGE: Write in ${question.match(/[àâäéèêëïîôùûüÿæœç]/i) ? '
 
 QUALITY STANDARD: This report will be read by senior decision-makers. Every claim must be substantiated. Every recommendation must be evidence-based. Intellectual rigor is paramount.
 
-LENGTH REQUIREMENTS (NON-NEGOTIABLE — the LLM MUST respect these minimums):
-- executiveSummary: MINIMUM 600 words (not 500)
-- literatureOverview: MINIMUM 1000 words (not 800)
-- theoreticalFrameworks: MINIMUM 600 words (not 500)
-- methodologicalApproaches: MINIMUM 600 words (not 500)
-- consensus: MINIMUM 500 words (not 400)
-- controversies: MINIMUM 500 words (not 400)
-- emergingTrends: MINIMUM 400 words (not 300)
-- debate.position1.arguments: MINIMUM 500 words (not 400)
-- debate.position2.arguments: MINIMUM 500 words (not 400)
-- debate.synthesis: MINIMUM 400 words (not 300)
-- conclusion: MINIMUM 500 words (not 400), MUST be different from executiveSummary
+LENGTH REQUIREMENTS (bounded — the report targets ~3000 words of prose, HARD CEILING 3500; structured/list fields below count toward structure, not prose):
+- executiveSummary: 300-400 words
+- literatureOverview: 400-500 words
+- theoreticalFrameworks: 250-350 words
+- methodologicalApproaches: 200-300 words
+- consensus: 200-300 words
+- controversies: 200-300 words
+- emergingTrends: 150-250 words
+- debate.position1.arguments: 200-300 words
+- debate.position2.arguments: 200-300 words
+- debate.synthesis: 150-200 words
+- conclusion: 250-350 words, MUST be different from executiveSummary
 - keyFindings: MINIMUM 7 findings (not 5)
 - themes: MINIMUM 4 themes (not 3)
 - scenarios: MINIMUM 4 scenarios (not 3)
