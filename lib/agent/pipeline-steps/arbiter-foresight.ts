@@ -417,6 +417,17 @@ export async function runArbiterForesight(deps: ArbiterForesightDeps): Promise<A
             })),
           }
         : null,
+      // Pin the asked question's priced probability the same way an election
+      // pins a branch: without it the arbiter authored a different figure for
+      // the same event (live: 55% written vs 40% balloted → binding hold).
+      questionForecast: fq && typeof (stats.questionForecast as { probability?: number } | undefined)?.probability === 'number'
+        ? {
+            question: fq,
+            probability: (stats.questionForecast as { probability: number }).probability,
+            horizon: (stats.questionSpec as { horizon?: string } | undefined)?.horizon,
+            iqr: (stats.questionForecast as { iqr?: number } | undefined)?.iqr,
+          }
+        : null,
     });
     stats.editorialArbiter = {
       confidence: institutePosition.confidence,

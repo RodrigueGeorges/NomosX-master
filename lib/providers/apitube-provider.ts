@@ -7,7 +7,7 @@
 
 import { fetchFromProvider } from '../http-client';
 import { paidScoutAllowed } from '../free-run';
-import { condenseNewsQuery } from './news-rss-search';
+import { condenseNewsQuery, entityNewsQuery } from './news-rss-search';
 
 const APITUBE_API_KEY = process.env.APITUBE_API_KEY || "";
 const APITUBE_ENDPOINT = "https://api.apitube.io/v1/news/everything";
@@ -48,12 +48,29 @@ export async function searchAPITube(query: string, limit = 20): Promise<any[]> {
     // retries:0 — a 429 here is quota exhaustion, not a transient blip:
     // retrying burns Retry-After waits up to the 90s call deadline and the
     // breaker learns nothing. Fail fast, let the breaker trip and shed.
-    const data: any = await fetchFromProvider('apitube', `${APITUBE_ENDPOINT}?${params}`, { timeout: 15000, retries: 0, headers: { 'X-API-Key': APITUBE_API_KEY, 'Accept': 'application/json' } });
+    let data: any = await fetchFromProvider('apitube', `${APITUBE_ENDPOINT}?${params}`, { timeout: 15000, retries: 0, headers: { 'X-API-Key': APITUBE_API_KEY, 'Accept': 'application/json' } });
     if (!data) {
       console.warn(`[SCOUT/APITube] Request failed`);
       return [];
     }
-    const articles = data?.articles || data?.data || data?.results || [];
+    let articles = data?.articles || data?.data || data?.results || [];
+
+    // Empty on the condensed phrasing → ONE entity-set retry ("Spain November
+    // 2026" style). A wasted second credit beats a wasted first one — same
+    // relaxation ladder as bing-news (canary-10: full formulations starved).
+    if (Array.isArray(articles) && articles.length === 0) {
+      const entityQ = entityNewsQuery(query);
+      if (entityQ.length >= 4 && entityQ !== params.get('query')) {
+        while (apitubeCallTimestamps.length && Date.now() - apitubeCallTimestamps[0] > 3_600_000) apitubeCallTimestamps.shift();
+        if (apitubeCallTimestamps.length < APITUBE_MAX_CALLS_PER_HOUR) {
+          apitubeCallTimestamps.push(Date.now());
+          params.set('query', entityQ);
+          const retry = await fetchFromProvider('apitube', `${APITUBE_ENDPOINT}?${params}`, { timeout: 15000, retries: 0, headers: { 'X-API-Key': APITUBE_API_KEY, 'Accept': 'application/json' } }).catch(() => null);
+          const retryArticles = retry?.articles || retry?.data || retry?.results || [];
+          if (Array.isArray(retryArticles) && retryArticles.length > 0) articles = retryArticles;
+        }
+      }
+    }
 
     if (!Array.isArray(articles)) {
       console.warn('[SCOUT/APITube] unexpected response format');
