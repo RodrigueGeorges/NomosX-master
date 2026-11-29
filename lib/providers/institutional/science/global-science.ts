@@ -14,6 +14,7 @@
 import Parser from 'rss-parser';
 import { httpGet } from '../../../http-client';
 import { assertExecutionActive } from '../../../worker/execution-scope';
+import { googleNewsUrlToBing, unwrapBingLink, isBingFeedLink } from '../../news-rss-search';
 
 const parser = new Parser({
   headers: {
@@ -104,7 +105,7 @@ export async function searchGlobalScience(query: string, limit = 20): Promise<an
         }
 
         assertExecutionActive();
-        const xml = await httpGet<string>(url, {
+        const xml = await httpGet<string>(googleNewsUrlToBing(url), {
           responseType: 'text', timeout: 15000, retries: 0, cache: false,
           headers: { 'User-Agent': 'Mozilla/5.0 (compatible; NomosXBot/1.0)', Accept: 'application/rss+xml,application/xml,text/xml' },
         });
@@ -122,7 +123,7 @@ export async function searchGlobalScience(query: string, limit = 20): Promise<an
           .map((item: any) => {
             let title = String(item.title || 'Untitled');
             let sourceName = feedConfig.issuer;
-            if (!feedConfig.direct && title.includes(' - ')) {
+            if (!feedConfig.direct && !isBingFeedLink(String(item.link || item.guid || '')) && title.includes(' - ')) {
               const parts = title.split(' - ');
               title = parts.slice(0, -1).join(' - ');
               sourceName = parts[parts.length - 1];
@@ -135,7 +136,7 @@ export async function searchGlobalScience(query: string, limit = 20): Promise<an
               abstract: item.contentSnippet || item.content || '',
               year: item.pubDate ? new Date(item.pubDate).getFullYear() : new Date().getFullYear(),
               doi: null,
-              url: item.link || null,
+              url: item.link ? unwrapBingLink(String(item.link)) : null,
               pdfUrl: null,
               oaStatus: 'oa',
               authors: [{ name: sourceName }],

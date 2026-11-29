@@ -550,6 +550,7 @@ setRateLimiter("gnews", { requestsPerSecond: 1, burstSize: 2 });
 setRateLimiter("eventregistry", { requestsPerSecond: 3, burstSize: 5 });
 setRateLimiter("apitube", { requestsPerSecond: 3, burstSize: 5 });
 setRateLimiter("rss", { requestsPerSecond: 10, burstSize: 15 }); // RSS feeds — generous, most feeds have no rate limit
+setRateLimiter("bing-news", { requestsPerSecond: 2, burstSize: 3 });
 
 // ─── Realtime Data Hub providers ────────────────────────────────────────────
 setRateLimiter("gdelt", { requestsPerSecond: 1, burstSize: 2 }); // GDELT GKG/doc API

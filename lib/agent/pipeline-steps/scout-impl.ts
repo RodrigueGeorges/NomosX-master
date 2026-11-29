@@ -67,6 +67,7 @@ import { searchPreprintsOrg } from "../../providers/preprints/preprints-org";
 import { searchDryad } from "../../providers/preprints/dryad";
 import { searchGDELTNews, searchNewsAPI, searchMediaStack, searchTheNewsAPI, searchGNews, searchEventRegistry } from "../../providers/news-scout-providers";
 import { searchIndependentMedia, searchGDELTIndependent } from "../../providers/independent-media-provider";
+import { searchBingNews } from "../../providers/news-rss-search";
 // Grey Literature
 import { searchOverton } from "../../providers/overton";
 // Foreign Academic Sources — Non-Western databases
@@ -259,7 +260,12 @@ function trackProviderCall<T extends any[]>(provider: string, promise: Promise<T
   const deadline = new Promise<T>((resolve) => setTimeout(() => {
     if (settled) return;
     settled = true;
-    recordProviderCall({ provider, success: false, responseMs: Date.now() - start, error: `deadline ${PROVIDER_CALL_DEADLINE_MS / 1000}s exceeded` });
+    // A deadline drop is NOT recorded as provider ill-health: the 90s clock
+    // includes queue-wait behind HTTP_MAX_INFLIGHT and per-provider rate
+    // limiters, so under fan-out congestion dozens of healthy providers were
+    // deadline-dropped simultaneously and blacklisted (canary-9: global-*,
+    // ror-batch, datacite, fred…). A genuinely hung provider still costs its
+    // deadline per call; it just can't kill the whole wave's health score.
     console.warn(`[SCOUT] ${provider}: call deadline ${PROVIDER_CALL_DEADLINE_MS / 1000}s exceeded — dropping results`);
     resolve([] as unknown as T);
   }, PROVIDER_CALL_DEADLINE_MS));
@@ -908,6 +914,10 @@ export async function scoutImpl(
     if (providerSet.has("independent-media")) allPromises.push(trackProviderCall("independent-media", searchIndependentMedia(sq, Math.min(30, perProvider))));
     if (providerSet.has("gdelt-independent")) allPromises.push(trackProviderCall("gdelt-independent", searchGDELTIndependent(sq, Math.min(20, perProvider))));
 
+    // KEYLESS NEWS SEARCH — Bing News RSS (free public endpoint, no key, no
+    // credit quota) — the news floor when paid providers and GDELT are dead
+    if (providerSet.has("bing-news")) allPromises.push(trackProviderCall("bing-news", searchBingNews(sq, Math.min(25, perProvider))));
+
     // GREY LITERATURE — Overton: 20M+ policy documents from governments, think tanks, IGOs worldwide
     if (providerSet.has("overton")) allPromises.push(trackProviderCall("overton", searchOverton(sq, Math.min(25, perProvider))));
 
@@ -983,6 +993,7 @@ export async function scoutImpl(
       "tavily", "exa", "apitube",
       "gdelt-news", "newsapi", "mediastack", "thenewsapi", "gnews", "eventregistry",
       "independent-media", "gdelt-independent",
+      "bing-news",
       // Grey Literature
       "overton",
       // Foreign Academic Sources

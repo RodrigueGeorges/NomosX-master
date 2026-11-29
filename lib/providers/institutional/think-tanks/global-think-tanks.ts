@@ -16,6 +16,7 @@
 import Parser from 'rss-parser';
 import { httpGet } from '../../../http-client';
 import { assertExecutionActive } from '../../../worker/execution-scope';
+import { googleNewsUrlToBing, unwrapBingLink, isBingFeedLink } from '../../news-rss-search';
 
 const parser = new Parser({
   headers: {
@@ -173,7 +174,7 @@ function feedText(v: any): string {
 function mapFeedItem(item: any, feedConfig: FeedConfig) {
   let title = feedText(item.title) || 'Untitled';
   let sourceName = feedConfig.issuer;
-  if (!feedConfig.direct && title.includes(' - ')) {
+  if (!feedConfig.direct && !isBingFeedLink(String(item.link || item.guid || '')) && title.includes(' - ')) {
     const parts = title.split(' - ');
     title = parts.slice(0, -1).join(' - ');
     sourceName = parts[parts.length - 1];
@@ -187,7 +188,7 @@ function mapFeedItem(item: any, feedConfig: FeedConfig) {
     abstract: feedText(item.contentSnippet) || feedText(item.content),
     year: feedText(item.pubDate) ? new Date(feedText(item.pubDate)).getFullYear() : new Date().getFullYear(),
     doi: null,
-    url: link || null,
+    url: link ? unwrapBingLink(link) : null,
     pdfUrl: null,
     oaStatus: 'oa',
     authors: [{ name: sourceName }],
@@ -195,7 +196,7 @@ function mapFeedItem(item: any, feedConfig: FeedConfig) {
     topics: [feedConfig.domain],
     jelCodes: [],
     citationCount: null,
-    raw: { source: feedConfig.direct ? 'rss' : 'google-news', feed: feedConfig.provider, domain: feedConfig.domain },
+    raw: { source: feedConfig.direct ? 'rss' : 'bing-news', feed: feedConfig.provider, domain: feedConfig.domain },
   };
 }
 
@@ -252,7 +253,7 @@ export async function searchGlobalThinkTanks(query: string, limit = 25): Promise
         }
 
         assertExecutionActive();
-        const xml = await httpGet<string>(url, {
+        const xml = await httpGet<string>(googleNewsUrlToBing(url), {
           responseType: 'text', timeout: 15000, retries: 0, cache: false,
           headers: { 'User-Agent': 'Mozilla/5.0 (compatible; NomosXBot/1.0)', Accept: 'application/rss+xml,application/xml,text/xml' },
         });
