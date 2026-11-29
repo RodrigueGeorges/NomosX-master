@@ -80,7 +80,7 @@ function depthToPipelineFormat(
       // the 80min cap during the post-DA verification tail with a complete
       // artifact already rendered (DA overhaul had just produced the first
       // non-veto verdict in a month).
-      base = { format: "memo", options: { perProvider: 30, timeoutMs: Number(process.env.NOMOSX_MEMO_TIMEOUT_MS) || (isFreeRun() ? 10_800_000 : 7_200_000) } };
+      base = { format: "memo", options: { perProvider: 30, timeoutMs: Number(process.env.NOMOSX_MEMO_TIMEOUT_MS) || 10_800_000 } };
       break;
     case "deep":
       // Article — deeper brief pipeline (NOT strategic), more sources.
@@ -90,7 +90,7 @@ function depthToPipelineFormat(
         format: "brief",
         options: {
           perProvider: 50,
-          timeoutMs: Number(process.env.NOMOSX_DEEP_TIMEOUT_MS) || (isFreeRun() ? 10_800_000 : 7_200_000), // 120min paid — same degraded-provider rationale as memo
+          timeoutMs: Number(process.env.NOMOSX_DEEP_TIMEOUT_MS) || 10_800_000, // 180min — canary 10 ended at 143min inside the gate tail
           rankOptions: { requireAbstract: false, minQuality: 0 },
         },
       };

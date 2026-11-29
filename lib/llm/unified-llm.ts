@@ -140,14 +140,14 @@ const FAMILY_PROVIDER: Record<LLMFamily, LLMProvider> = {
 // "freepool" is appended LAST in every chain: the free-tier safety net only
 // engages once every paid provider is suspended or exhausted.
 const CROSS_FAMILY_FALLBACK: Record<LLMFamily, LLMFamily[]> = {
-  deepseek: ["openai", "kimi", "glm", "freepool"],
-  glm: ["openai", "kimi", "deepseek", "freepool"],
+  deepseek: ["kimi", "glm", "anthropic", "freepool"],
+  glm: ["kimi", "deepseek", "anthropic", "freepool"],
   openai: ["kimi", "deepseek", "glm", "freepool"],
-  anthropic: ["openai", "kimi", "deepseek", "freepool"],
-  kimi: ["openai", "deepseek", "glm", "freepool"],
+  anthropic: ["kimi", "deepseek", "glm", "freepool"],
+  kimi: ["deepseek", "glm", "anthropic", "freepool"],
   // google: removed — no GOOGLE_API_KEY configured; entry kept for type completeness
   google: ["kimi", "glm", "freepool"],
-  freepool: ["kimi", "glm", "openai"],
+  freepool: ["kimi", "glm", "anthropic"],
 };
 
 /** Opposite family for the fact_check / citation_verification independence rule. */
@@ -776,6 +776,11 @@ let kimiClient: OpenAI | null = null;
 let googleClient: OpenAI | null = null;
 
 function getOpenAIClient(): OpenAI | null {
+  // OpenAI is not part of the funded stack (deepseek/glm/kimi/anthropic). A
+  // stale or invalid OPENAI_API_KEY used to route real calls — including a
+  // streaming reroute of anthropic→openai — into 401 storms (fact_check
+  // degraded through canary 10). Explicit opt-in only.
+  if (env.NOMOSX_ENABLE_OPENAI !== '1') return null;
   if (!env.OPENAI_API_KEY) return null;
   if (!openaiClient) {
     openaiClient = new OpenAI({ apiKey: env.OPENAI_API_KEY });
@@ -2467,7 +2472,14 @@ export async function streamLLM(
   }
 
   if (provider === "anthropic") {
-    provider = getOpenAIClient() ? "openai" : (getDeepSeekClient() ? "deepseek" : provider);
+    // Native Claude path — the old reroute sent anthropic streams to OpenAI
+    // (dead key in prod → 401 storms; Claude streaming never actually used
+    // Claude). callAnthropic streams internally for heavy tasks to stay under
+    // the 10-minute non-streaming limit; emit the final content as a single
+    // chunk like the freepool path.
+    const response = await callAnthropic(request, resolveModelForTask("anthropic", task));
+    onChunk(response.content);
+    return response;
   }
 
   const client = getClientForProvider(provider) as OpenAI | null;

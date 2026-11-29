@@ -30,6 +30,11 @@ const config = {
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'mjs', 'cjs', 'json', 'node'],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/$1',
+    // The SWC transform emits NodeNext-style specifiers ('../providers/orcid.js')
+    // for extensionless TS imports — strip the .js so jest re-resolves with
+    // .ts preferred (moduleFileExtensions above). Legacy .js-only providers
+    // (business/*) still resolve via their real .js twin.
+    '^(\\.{1,2}/.*)\\.js$': '$1',
     // next-intl ships ESM-only dist files; stub the middleware factory in tests.
     '^next-intl/middleware$': '<rootDir>/__tests__/__mocks__/next-intl-middleware.js',
     '^next-intl/routing$': '<rootDir>/__tests__/__mocks__/next-intl-routing.js',

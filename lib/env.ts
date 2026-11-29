@@ -92,6 +92,11 @@ const envSchema = z.object({
   // metered embeddings skipped, maxPublications clamped to 1. See free-run.ts.
   NOMOSX_FREE_RUN: z.string().optional(),
 
+  // OpenAI is not part of the funded LLM stack (deepseek/glm/kimi/anthropic).
+  // A stale key used to route calls — including a streaming reroute of
+  // anthropic→openai — into 401 storms. Set '1' to re-enable explicitly.
+  NOMOSX_ENABLE_OPENAI: z.string().optional(),
+
   // Admin
   ADMIN_KEY: z.string().optional(),
   

@@ -16,7 +16,10 @@ export function isEditorialV2Enabled(): boolean {
  *  (3 000–3 500 words, scenario work). Env overrides for validation runs. */
 export function getPipelineMaxBudgetUsd(isStrategic: boolean, editorialV2: boolean): number {
   if (!isStrategic) {
-    return parseFloat(process.env.NOMOSX_BRIEF_BUDGET_USD ?? '') || 1.5;
+    // $1.5 killed the repair tail live (canary 10: $1.73 spent → gate-retry
+    // aborted mid-repair → HELD on a publishable note). $2.5 leaves room for
+    // one critic→repair→gate-retry cycle after a bound thesis.
+    return parseFloat(process.env.NOMOSX_BRIEF_BUDGET_USD ?? '') || 2.5;
   }
   return parseFloat(process.env.NOMOSX_STRATEGIC_BUDGET_USD ?? '') || (editorialV2 ? 5.0 : 4.0);
 }
