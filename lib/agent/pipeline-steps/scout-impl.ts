@@ -67,6 +67,7 @@ import { searchPreprintsOrg } from "../../providers/preprints/preprints-org";
 import { searchDryad } from "../../providers/preprints/dryad";
 import { searchGDELTNews, searchNewsAPI, searchMediaStack, searchTheNewsAPI, searchGNews, searchEventRegistry } from "../../providers/news-scout-providers";
 import { searchIndependentMedia, searchGDELTIndependent } from "../../providers/independent-media-provider";
+import { searchGoogleNews, searchBingNews } from "../../providers/news-rss-search";
 // Grey Literature
 import { searchOverton } from "../../providers/overton";
 // Foreign Academic Sources — Non-Western databases
@@ -908,6 +909,11 @@ export async function scoutImpl(
     if (providerSet.has("independent-media")) allPromises.push(trackProviderCall("independent-media", searchIndependentMedia(sq, Math.min(30, perProvider))));
     if (providerSet.has("gdelt-independent")) allPromises.push(trackProviderCall("gdelt-independent", searchGDELTIndependent(sq, Math.min(20, perProvider))));
 
+    // KEYLESS NEWS SEARCH — Google News + Bing News RSS (free public endpoints,
+    // no key) — the news floor when paid providers and GDELT are dead
+    if (providerSet.has("google-news")) allPromises.push(trackProviderCall("google-news", searchGoogleNews(sq, Math.min(25, perProvider))));
+    if (providerSet.has("bing-news")) allPromises.push(trackProviderCall("bing-news", searchBingNews(sq, Math.min(25, perProvider))));
+
     // GREY LITERATURE — Overton: 20M+ policy documents from governments, think tanks, IGOs worldwide
     if (providerSet.has("overton")) allPromises.push(trackProviderCall("overton", searchOverton(sq, Math.min(25, perProvider))));
 
@@ -983,6 +989,7 @@ export async function scoutImpl(
       "tavily", "exa", "apitube",
       "gdelt-news", "newsapi", "mediastack", "thenewsapi", "gnews", "eventregistry",
       "independent-media", "gdelt-independent",
+      "google-news", "bing-news",
       // Grey Literature
       "overton",
       // Foreign Academic Sources

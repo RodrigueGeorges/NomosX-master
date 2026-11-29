@@ -105,6 +105,8 @@ export type Providers = Array<
   | "gdelt-news" | "newsapi" | "mediastack" | "thenewsapi" | "gnews" | "eventregistry"
   // Independent Media — investigative journalism, heterodox voices, Global South
   | "independent-media" | "gdelt-independent"
+  // Keyless queryable news search (public RSS endpoints)
+  | "google-news" | "bing-news"
   // Think tanks & Policy Labs
   | "lawzero" | "govai" | "iaps" | "caip" | "aipi"
   | "cset" | "ainow" | "datasociety" | "abundance" | "caidp"
@@ -163,6 +165,8 @@ export const ALL_PROVIDERS = [
   'gdelt-news', 'newsapi', 'mediastack', 'thenewsapi', 'gnews', 'eventregistry',
   // Independent Media — investigative journalism, heterodox voices, Global South
   'independent-media', 'gdelt-independent',
+  // Keyless queryable news search (public RSS endpoints)
+  'google-news', 'bing-news',
   // Web search
   'linkup',
   // Sciences Humaines & Sociales
@@ -230,7 +234,7 @@ export const ALL_PROVIDERS = [
 
 export const NEWS_PROVIDERS = [
   'gdelt-news', 'newsapi', 'mediastack', 'thenewsapi', 'gnews', 'eventregistry',
-  'independent-media', 'gdelt-independent', 'newsdata'
+  'independent-media', 'gdelt-independent', 'newsdata', 'google-news', 'bing-news'
 ];
 
 export const ACADEMIC_PROVIDERS = [
