@@ -865,6 +865,56 @@ export async function runAndPublishInquiry(
       }
     }
 
+    // ── FINAL JUDGE (plan §3.3) — one Sonnet 5.5 call per publication
+    // candidate, after the deterministic gate passed. A cross-family senior
+    // editor confirms coherence, thesis↔position match, and that no
+    // unsupported probability is claimed. A judge veto downgrades to hold —
+    // an unavailable judge is advisory (recorded, never blocking). ──
+    if (g.decision === 'publish' && process.env.NOMOSX_FINAL_JUDGE !== '0') {
+      try {
+        const { callLLM } = await import('../llm/unified-llm');
+        const plainText = aHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 24000);
+        const verdict = await callLLM({
+          task: 'final_judge',
+          jsonMode: true,
+          temperature: 0.1,
+          maxTokens: 400,
+          maxCostUsd: 0.05,
+          messages: [
+            {
+              role: 'system',
+              content: `You are the senior editor of a forecasting think tank making the final publication decision on ONE candidate note. Judge strictly:
+- Coherence: does the analysis support the stated thesis end-to-end?
+- Position match: does the published probability/verdict match the reasoning?
+- Unsupported claims: any numeric claim or probability asserted without evidence?
+Return JSON: {"publishable": true|false, "reason": "<one sentence>", "fatalIssue": "<the single worst defect or empty>"}`,
+            },
+            { role: 'user', content: `QUESTION: ${question}\n\nNOTE (final artifact):\n${plainText}` },
+          ],
+        });
+        costUsd += verdict.costUsd ?? 0;
+        const parsed = JSON.parse(verdict.content || '{}') as { publishable?: boolean; reason?: string; fatalIssue?: string };
+        (pipeline.stats as Record<string, unknown>).finalJudge = {
+          publishable: parsed.publishable, reason: String(parsed.reason ?? '').slice(0, 300),
+          fatalIssue: String(parsed.fatalIssue ?? '').slice(0, 300), costUsd: verdict.costUsd,
+        };
+        if (parsed.publishable === false) {
+          console.log(`[InquiryOrchestrator] FINAL JUDGE veto: ${parsed.reason} — downgrading publish → hold`);
+          g = {
+            ...g,
+            decision: 'hold',
+            checks: [...g.checks, {
+              checkType: 'final_judge', passed: false,
+              details: String(parsed.fatalIssue || parsed.reason || 'final judge veto').slice(0, 300),
+            }],
+          };
+        }
+      } catch (fjErr) {
+        console.warn('[InquiryOrchestrator] Final judge unavailable (advisory, non-blocking):', fjErr);
+        recordDegradedStep(pipeline.stats as Record<string, unknown>, 'FINAL_JUDGE', fjErr);
+      }
+    }
+
     return {
       scores, html: aHtml, wordCount: aWordCount, sourceIds: aSourceIds,
       pubType: aPubType, da: aDa, fatalChallenges: aFatal, signOff: aSignOff,

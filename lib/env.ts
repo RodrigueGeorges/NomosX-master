@@ -31,6 +31,7 @@ const envSchema = z.object({
   // No default: a default here shadows the routed writer model in
   // unified-llm.ts (run 12 wrote every analysis on glm-4.5 because of it).
   GLM_MODEL: z.string().optional(),
+  GLM_JSON_MODEL: z.string().optional(),
   GLM_MODEL_FAST: z.string().optional().default("glm-4.5-air"),
   
   // Academic APIs (optional keys, have fallback URLs)

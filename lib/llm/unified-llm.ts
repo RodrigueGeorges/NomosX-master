@@ -77,6 +77,8 @@ export type LLMTask =
   | "primary_data_synthesis"
   // Policy stress test — multi-archetype risk review
   | "stress_test"
+  // Final judge — plan §3.3: Sonnet 5.5, once per publication candidate
+  | "final_judge"
   // Legacy task names — kept for backward compat during migration, mapped in LEGACY_TASK_ALIAS
   | "classification"
   | "extraction"
@@ -225,6 +227,11 @@ const GLM_FAST = "glm-4.5-air";
  *  flagship the z.ai account can access (glm-5.4 → 403 permission), same
  *  $1.4/$4.4 pricing as 5.2 with a 1M context — strict upgrade. */
 const GLM_WRITER = env.GLM_MODEL || "glm-5.3";
+/** Plan §3.2: glm-5.3 burns its output budget on thinking inside jsonMode
+ *  and returns finish=length with empty JSON (measured twice, canary-4).
+ *  glm-5.2 does not always-think (glmAlwaysThinks matches 5.3+ only), so
+ *  structured-JSON tasks pin to it — thinking stays disableable. */
+const GLM_JSON = env.GLM_JSON_MODEL || "glm-5.2";
 const KIMI_PRO = "kimi-k3.1-pro";
 const DEEPSEEK_PRO = env.DEEPSEEK_MODEL_REASONING || "deepseek-v4-pro";
 
@@ -253,10 +260,11 @@ const TASK_ASSIGNMENT: Record<LLMTask, TaskAssignment> = {
   // cross-family chain falls back to Kimi K3.1 Pro while OpenAI/others
   // are suspended. reader_v3 stays on the volume tier (glm-4.5-air).
   reader_v3:              { provider: "glm", model: GLM_FAST, timeoutMs: 300_000 },
-  strategic_analyst:      { provider: "glm", model: GLM_WRITER, timeoutMs: 600_000 },
-  harvard_council:        { provider: "glm", model: GLM_WRITER, timeoutMs: 600_000 },
-  // Contre-analyse — Claude §2: Kimi K3.1 Pro (family ≠ rédacteur GLM).
-  elenchus:               { provider: "kimi", model: KIMI_PRO, timeoutMs: 600_000 },
+  strategic_analyst:      { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 },
+  harvard_council:        { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 },
+  // Contre-analyse — plan §3.1 juge ≠ producteur: analyst_brief produit sur
+  // Kimi K3.1 Pro, donc elenchus juge sur DeepSeek V4 Pro (autre famille).
+  elenchus:               { provider: "deepseek", model: DEEPSEEK_PRO, timeoutMs: 600_000 },
 
   // Heavy structured-JSON OUTPUT — GLM-5.2 (128K-class output headroom,
   // reasoning_effort=high on reasoning tasks).
@@ -264,12 +272,12 @@ const TASK_ASSIGNMENT: Record<LLMTask, TaskAssignment> = {
   // returns finish=length with empty JSON (measured twice, canary-4) —
   // kimi rescued both passes via fallback, so it is now the primary.
   analyst_brief:          { provider: "kimi", model: KIMI_PRO, timeoutMs: 600_000 },
-  auto_revision:          { provider: "glm", model: GLM_WRITER, timeoutMs: 600_000 },
-  editorial_arbiter:      { provider: "glm", model: GLM_WRITER, timeoutMs: 600_000 },
+  auto_revision:          { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 },
+  editorial_arbiter:      { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 },
 
   // Precision / structure — GLM-5.2 writing tier.
-  meta_analysis:          { provider: "glm", model: GLM_WRITER, timeoutMs: 90_000 },
-  structural_editor:      { provider: "glm", model: GLM_WRITER, timeoutMs: 60_000 },
+  meta_analysis:          { provider: "glm", model: GLM_JSON, timeoutMs: 90_000 },
+  structural_editor:      { provider: "glm", model: GLM_JSON, timeoutMs: 60_000 },
 
   // Conversational / utility — GLM fast tier
   studiox:                { provider: "glm", model: GLM_FAST, timeoutMs: 60_000 },
@@ -278,9 +286,13 @@ const TASK_ASSIGNMENT: Record<LLMTask, TaskAssignment> = {
   query_reformulation:    { provider: "glm", model: GLM_FAST, timeoutMs: 30_000 },
 
   // Primary data synthesis — GLM-5.2 writing tier.
-  primary_data_synthesis: { provider: "glm", model: GLM_WRITER, timeoutMs: 600_000 },
-  // Policy stress test — contre-analyse: Kimi K3.1 Pro (family ≠ rédacteur).
-  stress_test: { provider: "kimi", model: KIMI_PRO, timeoutMs: 600_000 },
+  primary_data_synthesis: { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 },
+  // Policy stress test — contre-analyse: DeepSeek V4 Pro (plan §3.1,
+  // family ≠ producer Kimi).
+  stress_test: { provider: "deepseek", model: DEEPSEEK_PRO, timeoutMs: 600_000 },
+  // Final judge — plan §3.3: Claude Sonnet 5.5, once per publication
+  // candidate at the publication control.
+  final_judge: { provider: "anthropic", model: "claude-sonnet-5-5", timeoutMs: 300_000 },
 
   // Legacy aliases — never read directly (normalizeTask() redirects before lookup),
   // kept so LLMTask stays a superset and TS doesn't complain about missing keys.
@@ -288,8 +300,8 @@ const TASK_ASSIGNMENT: Record<LLMTask, TaskAssignment> = {
   extraction:             { provider: "glm", model: GLM_FAST, timeoutMs: 120_000 },
   citation:               { provider: "glm", model: GLM_FAST, timeoutMs: 60_000 },
   analysis:               { provider: "glm", model: GLM_FAST, timeoutMs: 120_000 },
-  strategic_analysis:     { provider: "glm", model: GLM_WRITER, timeoutMs: 600_000 },
-  critique:               { provider: "kimi", model: KIMI_PRO, timeoutMs: 120_000 },
+  strategic_analysis:     { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 },
+  critique:               { provider: "deepseek", model: DEEPSEEK_PRO, timeoutMs: 120_000 },
   rewrite:                { provider: "glm", model: GLM_FAST, timeoutMs: 120_000 },
   reflection:             { provider: "glm", model: GLM_FAST, timeoutMs: 30_000 },
   // V3.2: New tasks for 2026 innovations
@@ -1245,6 +1257,12 @@ export function getModelForTask(task: LLMTask, provider?: LLMProvider): string {
   const normalized = normalizeTask(task);
   const resolvedProvider = provider ?? TASK_ASSIGNMENT[normalized].provider;
   return resolveModelForTask(resolvedProvider, normalized);
+}
+
+/** Public helper: the primary provider a task routes to (family === provider 1:1
+ *  today — used by tests asserting judge ≠ producer assignments). */
+export function getProviderForTask(task: LLMTask): LLMProvider {
+  return TASK_ASSIGNMENT[normalizeTask(task)].provider;
 }
 
 export interface LLMRequest {
