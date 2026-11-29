@@ -105,6 +105,12 @@ function isAuthRejection(error: unknown): boolean {
 // Check synchronously at module load (fire and forget)
 export { checkOpenAlexKeyExhausted };
 
+/** True while the premium key is exhausted/absent → callers should treat the
+ * effective rate as the 2 req/s polite pool and avoid wide parallel fan-out. */
+export function isOpenAlexKeyExhausted(): boolean {
+  return !env.OPENALEX_API_KEY || openAlexKeyStillExhausted();
+}
+
 /** Auth query-string suffix shared by every OpenAlex endpoint caller. */
 export function openAlexAuthParam(): string {
   if (env.OPENALEX_API_KEY && !openAlexKeyStillExhausted()) {

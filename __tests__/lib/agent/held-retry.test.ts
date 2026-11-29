@@ -28,6 +28,15 @@ jest.mock('@/lib/agent/budget-manager', () => ({
   checkBudgetGate: jest.fn().mockResolvedValue('ok'),
   recordSpend: jest.fn().mockResolvedValue(undefined),
 }));
+jest.mock('@/lib/agent/question-verifiers', () => ({
+  verifyDispatchQuestion: jest.fn(async ({ question }: { question: string }) => ({
+    pass: true,
+    motif: undefined,
+    costUsd: 0,
+    forecastQuestion: question,
+    checks: { quality: 1, ambiguity: 0, resolvable: true, difficulty: 0.5, antiBiasRisk: false },
+  })),
+}));
 jest.mock('@/lib/db', () => ({
   prisma: {
     vertical: { findUnique: jest.fn(), findFirst: jest.fn().mockResolvedValue(null), findMany: jest.fn().mockResolvedValue([]) },

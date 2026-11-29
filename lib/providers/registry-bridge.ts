@@ -934,8 +934,17 @@ export async function searchExtendedProviders(query: string, options: any = {}) 
   const { isProviderHealthy, isProviderEmptyDegraded, recordProviderCall } = await import('../agent/provider-health-tracker');
   const healthyRest = knownRest.filter(p => isProviderHealthy(p) && !isProviderEmptyDegraded(p));
 
+  // On the OpenAlex polite pool (2 req/s — premium key exhausted or absent),
+  // ~30 parallel institutional calls per query ⇒ guaranteed 90s scout
+  // deadline drops (canary 9/10: extended-registry/consolidated-institutions
+  // storms). Cap the fan-out: partial coverage beats zero coverage. Premium
+  // tier (10 req/s) keeps the full fan-out.
+  const { isOpenAlexKeyExhausted } = await import('./openalex');
+  const fanCap = isOpenAlexKeyExhausted() ? 12 : Number.POSITIVE_INFINITY;
+  const fanRest = healthyRest.length > fanCap ? healthyRest.slice(0, fanCap) : healthyRest;
+
   const tasks: Array<Promise<RegistrySearchResult[]>> =
-    healthyRest.map(p => {
+    fanRest.map(p => {
       const start = Date.now();
       return searchRegistry(p, query, { limit, ...options })
         .then(rs => {
