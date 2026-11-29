@@ -817,6 +817,52 @@ export async function runRankAndEnrichment(deps: RankEnrichmentDeps): Promise<Ra
         stats.corpusQuotas = { ...priorQuotas, recent: { count: recentCount, required: RECENT_REQUIRED, met: recentCount >= RECENT_REQUIRED } };
         console.log(`${label} RECENCY QUOTA: ${recentCount}/${RECENT_REQUIRED} sources <18mo — ${recentCount >= RECENT_REQUIRED ? 'MET' : 'UNMET'}`);
       }
+
+      // ── COMPOSITION CONTRACT (Phase 1.2) — typed needs over the ranked
+      // corpus: ≥3 recent news, ≥1 official/series, ≥70% in-domain providers.
+      // Unmet needs emit need_unfilled:<type> motifs consumed by the
+      // corrective loop — and one bounded targeted refill round here, never a
+      // direct refusal. ──
+      try {
+        const { evaluateCompositionContract, needScoutQueries } = await import('../evidence-contract');
+        const contractDomain = (stats as any).primaryDomain ?? (stats as any).domain ?? 'default';
+        const contractNow = new Date();
+        let contract = evaluateCompositionContract({ question: query, sources: topSources, domain: contractDomain, now: contractNow });
+        if (contract.applied && !contract.met) {
+          const contractQueries = needScoutQueries(contract.missing, query, contractDomain);
+          if (contractQueries.length > 0 && rankBudgetLeft()) {
+            const cq = contractQueries[0];
+            console.log(`${label} COMPOSITION CONTRACT refill: ${contract.missing.join(', ')} — "${cq.query.slice(0, 80)}"`);
+            try {
+              const res = await scout(cq.query, providers, isStrategic ? 10 : 6);
+              const newIds = Array.isArray(res) ? res.map((s: any) => s.id) : (res?.sourceIds || []);
+              const fresh = newIds.filter((id: string) => !allSourceIds.includes(id) && !rejectedSourceIds.has(id));
+              if (fresh.length) {
+                allSourceIds = [...allSourceIds, ...fresh];
+                lateAdditions = true;
+                const reranked = (await rank(query, { ...rankOpts, sourceIds: allSourceIds }))
+                  .filter((s: any) => !rejectedSourceIds.has(s.id) && !offTopicProviders.has(s.provider));
+                if (reranked.length > topSources.length) {
+                  topSources.length = 0;
+                  topSources.push(...reranked);
+                }
+              }
+            } catch (ccErr) {
+              console.warn(`${label} COMPOSITION refill scout failed (non-blocking):`, ccErr);
+              recordDegradedStep(stats, 'COMPOSITION_RESCOUT', ccErr);
+            }
+            contract = evaluateCompositionContract({ question: query, sources: topSources, domain: contractDomain, now: contractNow });
+          }
+        }
+        stats.evidenceContract = contract;
+        console.log(`${label} COMPOSITION CONTRACT: ${contract.applied ? (contract.met ? 'MET' : `UNMET (${contract.missing.join(', ')})`) : 'n/a'} — newsRecent=${contract.counts.newsRecent} officialOrSeries=${contract.counts.officialOrSeries} domain=${contract.counts.domainSharePct}% webProviders=${contract.web.distinctProviders}`);
+        if (contract.applied && !contract.met) {
+          ctx.addFinding('RANK', 'warning', `Composition contract unmet: ${contract.missing.join(', ')} (newsRecent=${contract.counts.newsRecent}/3, officialOrSeries=${contract.counts.officialOrSeries}/1, domain=${contract.counts.domainSharePct}%/70)`);
+        }
+      } catch (contractErr) {
+        console.warn(`${label} COMPOSITION CONTRACT evaluation failed (non-blocking):`, contractErr);
+        recordDegradedStep(stats, 'COMPOSITION_CONTRACT', contractErr);
+      }
     } catch (qErr) {
       console.warn(`${label} CORPUS QUOTAS evaluation failed (non-blocking):`, qErr);
       recordDegradedStep(stats, 'CORPUS_QUOTAS', qErr);

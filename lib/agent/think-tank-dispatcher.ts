@@ -328,6 +328,11 @@ async function preflightSourceCheck(researchQuestion: string, domain?: string): 
   reformulatedQuestion: string | null;
   subAngles: string[];
   strategy: string;
+  /** Phase 1.3 — typed-needs coverage of the probed pool: a subject is
+   *  engaged when its critical needs (recent news + official/series) are
+   *  coverable, not just when academic bases return hits. */
+  needsMissing: string[];
+  contractApplied: boolean;
 }> {
   // Use the adaptive evidence gatherer — it decomposes, searches, and reassesses
   const { gatherEvidence } = await import('./evidence-gatherer');
@@ -338,16 +343,32 @@ async function preflightSourceCheck(researchQuestion: string, domain?: string): 
     includeWeb: true, // Enable web search + news + institutional providers
   });
 
+  // Phase 1.1/1.3 — composition contract on the probed pool. The gatherer
+  // samples academic + web + news; the contract checks whether the typed
+  // needs of the question are coverable. Advisory here (dispatch still keys
+  // on `viable`) — the motif feeds the corrective loop downstream.
+  let contract: { applied: boolean; met: boolean; missing: string[] } = { applied: false, met: true, missing: [] };
+  try {
+    const { evaluateCompositionContract } = await import('./evidence-contract');
+    contract = evaluateCompositionContract({
+      question: researchQuestion,
+      sources: result.sources.map(s => ({ id: s.id, title: s.title, provider: s.provider, year: typeof s.year === 'number' ? s.year : (Number(s.year) || undefined) })),
+      domain: domain ?? 'default',
+    });
+  } catch { /* contract evaluation is advisory — never block preflight */ }
+
   return {
     viable: result.viable,
     academicCount: result.sources.length,
-    details: `strategy=${result.strategy}, subAngles=${result.subAngles.length}, semantic=${Math.round(result.semanticScore * 100)}%`,
+    details: `strategy=${result.strategy}, subAngles=${result.subAngles.length}, semantic=${Math.round(result.semanticScore * 100)}%${contract.applied ? `, needs=${contract.met ? 'met' : contract.missing.join(',')}` : ''}`,
     semanticAligned: result.semanticScore >= 0.5,
     semanticScore: result.semanticScore,
     semanticReasoning: result.semanticReasoning,
     reformulatedQuestion: result.reformulatedQuestion,
     subAngles: result.subAngles,
     strategy: result.strategy,
+    needsMissing: contract.missing,
+    contractApplied: contract.applied,
   };
 }
 
