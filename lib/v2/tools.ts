@@ -68,8 +68,12 @@ async function cascade(defs: ProviderDef[], tag: string, { query, beforeDate, li
   const batches = await Promise.allSettled(defs.map(async d => {
     try {
       const run = await d.load();
+      const p = run(query, Math.min(limit, 15), beforeDate);
+      // Swallow late rejections — a race loser rejecting after the race
+      // resolved is an unhandled rejection and crashes the process.
+      p.catch(() => {});
       const r = await Promise.race([
-        run(query, Math.min(limit, 15), beforeDate),
+        p,
         new Promise<any[]>((_, rej) => setTimeout(() => rej(new Error('timeout')), PER_PROVIDER_MS)),
       ]);
       return Array.isArray(r) ? r : ((r as any)?.results ?? (r as any)?.items ?? []);

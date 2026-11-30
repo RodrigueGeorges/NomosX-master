@@ -46,8 +46,12 @@ const queue = [...questions];
 await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
   for (let q; (q = queue.shift());) {
     try {
+      const p = engine.forecast(q, { dueDate: q.forecastDueDate });
+      // Swallow late rejections — a timed-out engine rejecting after the
+      // race resolved crashes Node on unhandled rejection.
+      p.catch(() => {});
       const r = await Promise.race([
-        engine.forecast(q, { dueDate: q.forecastDueDate }),
+        p,
         new Promise((_, rej) => setTimeout(() => rej(new Error('question timeout')), QUESTION_TIMEOUT_MS)),
       ]);
       const p = Math.min(0.97, Math.max(0.03, Number(r.probability)));

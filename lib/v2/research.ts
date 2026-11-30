@@ -78,9 +78,12 @@ async function subAgent(sq: SubQ, beforeDate?: string, maxCalls = SUBAGENT_CALLS
     if (!tool) continue;
     try {
       // Hard per-call deadline — a slow provider wave must not stall the
-      // loop into the per-question timeout.
+      // loop into the per-question timeout. p.catch swallows late
+      // rejections from the race loser (unhandled-rejection crash guard).
+      const p = tool({ query: String(cmd.query ?? sq.question).slice(0, 300), beforeDate, limit: 8 });
+      p.catch(() => {});
       const found = await Promise.race([
-        tool({ query: String(cmd.query ?? sq.question).slice(0, 300), beforeDate, limit: 8 }),
+        p,
         new Promise<Evidence[]>((_, rej) => setTimeout(() => rej(new Error('tool deadline')), TOOL_CALL_DEADLINE_MS)),
       ]);
       if (!found.length) emptyCalls.push(`${toolName}(${String(cmd.query).slice(0, 60)})`);
