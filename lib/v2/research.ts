@@ -34,7 +34,7 @@ async function plan(question: string, beforeDate?: string): Promise<SubQ[]> {
     maxTokens: 900,
     temperature: 0.3,
     messages: [
-      { role: 'system', content: 'You decompose a forecasting question into research sub-questions. Reply ONLY JSON {"sub":[{"view":"outside"|"inside","question":"..."}]}. outside = base rates, historical analogues, similar resolved questions. inside = current news, decisions, data, market odds. 3-5 sub-questions total, ≥1 outside.' },
+      { role: 'system', content: 'You decompose a forecasting question into research sub-questions. Reply ONLY JSON {"sub":[{"view":"outside"|"inside","question":"..."}]}. outside = base rates, historical analogues, similar resolved questions. inside = current news, decisions, data, market odds. 3-5 sub-questions total, ≥1 outside. If the question is about a specific statistic, index, price, rate or data series, one sub-question MUST explicitly target the official data series (name it).' },
       { role: 'user', content: `Forecast question (research must only use material published before ${beforeDate ?? 'today'}):\n${question}` },
     ],
   });
@@ -59,7 +59,7 @@ async function subAgent(sq: SubQ, beforeDate?: string): Promise<{ synthesis: str
       provider: 'deepseek', model: process.env.DEEPSEEK_MODEL_FAST || 'deepseek-flash',
       jsonMode: true, maxTokens: 700, temperature: 0.4,
       messages: [
-        { role: 'system', content: `You are a research sub-agent. Available tools: ${toolList}. Reply ONLY JSON: {"action":"tool","tool":"<name>","query":"<query>"} or {"action":"done","synthesis":"<≤600 words, cite sources by index>"}. Only material published before ${beforeDate ?? 'today'} counts.` },
+        { role: 'system', content: `You are a research sub-agent. Available tools: ${toolList}. Reply ONLY JSON: {"action":"tool","tool":"<name>","query":"<query>"} or {"action":"done","synthesis":"<≤600 words, cite sources by index>"}. Only material published before ${beforeDate ?? 'today'} counts. Prefer "data" for statistics/series, "markets" for market-implied odds, "news"+"web" for current events, "scholar" for mechanisms and base rates.` },
         { role: 'user', content: `Sub-question (${sq.view} view): ${sq.question}\n\nEvidence so far:\n${sources.map((s, i) => `[${i}] (${s.date ?? 'n.d.'}) ${s.title} — ${s.text.slice(0, 200)}`).join('\n') || '(none)'}` },
       ],
     });

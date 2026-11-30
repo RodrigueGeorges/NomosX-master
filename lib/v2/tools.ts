@@ -71,17 +71,55 @@ export const web: Tool = async ({ query, beforeDate, limit = 10 }) => {
   return news({ query, beforeDate, limit }); // SearXNG/Perplexity keys absent → reuse news channel
 };
 
-// ─── scholar: mechanisms & base rates, on demand only ────────────────
+// ─── scholar: mechanisms & base rates — provider cascade ─────────────
+// OpenAlex/Semantic Scholar rate-limit and exhaust regularly; the corpus
+// can't depend on one API. Cascade over every scholarly client in the
+// repo: each is wrapped, results deduped by DOI/URL, dates filtered.
+// Order = free/unkeyed breadth first, rate-limited pools last.
+const SCHOLAR_PROVIDERS: Array<{ name: string; run: (q: string, n: number, before?: string) => Promise<any[]> }> = [
+  { name: 'europepmc', run: async (q, n) => (await import('../providers/europepmc')).searchEuropePMC(q, n) },
+  { name: 'crossref', run: async (q, n) => (await import('../providers/crossref')).searchCrossref(q, n) },
+  { name: 'arxiv', run: async (q, n) => (await import('../providers/arxiv')).searchArxiv(q, n) },
+  { name: 'hal', run: async (q, n) => (await import('../providers/hal')).searchHAL(q, n) },
+  { name: 'doaj', run: async (q, n) => (await import('../providers/doaj')).searchDOAJ(q, n) },
+  { name: 'datacite', run: async (q, n) => (await import('../providers/datacite-provider')).searchDataCite(q, n) },
+  { name: 'osti', run: async (q, n) => (await import('../providers/osti-provider')).searchOSTI(q, n) },
+  { name: 'openalex', run: async (q, n, before) => (await import('../providers/openalex')).searchOpenAlex(q, n, before ? { filter: `to_publication_date:${before}` } : undefined) },
+  { name: 'semanticscholar', run: async (q, n) => (await import('../providers/semantic-scholar-api')).searchSemanticScholarGraph(q, n) },
+  { name: 'core', run: async (q, n) => (await import('../providers/core')).searchCORE(q, n) },
+];
+
+const pickDate = (r: any): string | null => {
+  const raw = r.publication_date ?? r.publishedDate ?? r.published ?? r.created ?? r.date
+    ?? r.issued?.['date-parts']?.[0]?.join('-') ?? (r.year ? `${r.year}-01-01` : null);
+  if (!raw) return null;
+  const d = String(raw).slice(0, 10);
+  return /^\d{4}(-\d{2})?(-\d{2})?$/.test(d) ? d : null;
+};
+const pickText = (r: any): string => r.abstract ?? r.abstractText ?? r.description ?? r.summary ?? '';
+const pickUrl = (r: any): string | null => r.doi ? `https://doi.org/${String(r.doi).replace(/^https?:\/\/doi.org\//, '')}` : (r.url ?? r.link ?? r.id ?? null);
+
 export const scholar: Tool = async ({ query, beforeDate, limit = 10 }) => {
+  const seen = new Set<string>();
   const out: Evidence[] = [];
-  try {
-    const { searchOpenAlex } = await import('../providers/openalex');
-    const filter = beforeDate ? `to_publication_date:${beforeDate}` : undefined;
-    for (const r of await searchOpenAlex(query, limit, filter ? { filter } : undefined)) {
-      const date = r.publication_date ?? (r.year ? `${r.year}-01-01` : null);
-      if (ok(date, beforeDate)) out.push(norm({ title: r.title, url: r.doi ?? r.url ?? r.id, date, text: r.abstract }, 'scholar:openalex'));
+  const batches = await Promise.allSettled(
+    SCHOLAR_PROVIDERS.map(p => Promise.race([
+      p.run(query, Math.min(limit, 15), beforeDate),
+      new Promise<any[]>((_, rej) => setTimeout(() => rej(new Error('tool timeout')), 20000)),
+    ])),
+  );
+  for (const [i, b] of batches.entries()) {
+    if (b.status !== 'fulfilled') continue;
+    for (const r of b.value ?? []) {
+      const key = String(r.doi ?? r.url ?? r.id ?? r.title ?? '').toLowerCase();
+      if (!key || seen.has(key)) continue;
+      const date = pickDate(r);
+      if (!ok(date, beforeDate)) continue;
+      seen.add(key);
+      out.push(norm({ title: r.title ?? r.name, url: pickUrl(r), date, text: pickText(r) }, `scholar:${SCHOLAR_PROVIDERS[i].name}`));
+      if (out.length >= limit * 2) return out;
     }
-  } catch { /* breaker tripped → empty */ }
+  }
   return out;
 };
 
