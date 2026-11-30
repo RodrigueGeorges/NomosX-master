@@ -1,0 +1,260 @@
+{
+  "engine": "v2",
+  "bank": "eval/backtest/questions-30.json",
+  "n": 30,
+  "scored": 30,
+  "failed": 0,
+  "brier": 0.1859,
+  "costUsd": 1.542,
+  "durationMs": 3077479,
+  "calibration": [
+    {
+      "lo": 0,
+      "n": 8,
+      "meanP": 0.051,
+      "freqY": 0
+    },
+    {
+      "lo": 0.1,
+      "n": 1,
+      "meanP": 0.105,
+      "freqY": 1
+    },
+    {
+      "lo": 0.3,
+      "n": 13,
+      "meanP": 0.378,
+      "freqY": 0.308
+    },
+    {
+      "lo": 0.4,
+      "n": 5,
+      "meanP": 0.404,
+      "freqY": 0.6
+    },
+    {
+      "lo": 0.6,
+      "n": 2,
+      "meanP": 0.663,
+      "freqY": 0.5
+    },
+    {
+      "lo": 0.8,
+      "n": 1,
+      "meanP": 0.852,
+      "freqY": 1
+    }
+  ],
+  "results": [
+    {
+      "id": "metaculus:37137",
+      "p": 0.04018658725248713,
+      "y": 0,
+      "costUsd": 0.05383884,
+      "searches": 105
+    },
+    {
+      "id": "acled:717189ea4297d2bd8c71130f9f4df7f17e710022e01f1af1d6ab7ed0a1af3905",
+      "p": 0.34953093737131113,
+      "y": 0,
+      "costUsd": 0.05307108000000001,
+      "searches": 102
+    },
+    {
+      "id": "yfinance:EBAY",
+      "p": 0.4040088974985752,
+      "y": 1,
+      "costUsd": 0.049831,
+      "searches": 68
+    },
+    {
+      "id": "yfinance:FCX",
+      "p": 0.4073129146154217,
+      "y": 0,
+      "costUsd": 0.0499022,
+      "searches": 67
+    },
+    {
+      "id": "fred:MORTGAGE15US",
+      "p": 0.38448698324964975,
+      "y": 1,
+      "costUsd": 0.06263488,
+      "searches": 69
+    },
+    {
+      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.07110.D",
+      "p": 0.40240905192950127,
+      "y": 1,
+      "costUsd": 0.06279560000000001,
+      "searches": 57
+    },
+    {
+      "id": "wikipedia:525f772e4241cb45932d075914c04d30d8f96888991e72c70aa6ddb2553a6e15",
+      "p": 0.36193946873830657,
+      "y": 0,
+      "costUsd": 0.07263955999999999,
+      "searches": 87
+    },
+    {
+      "id": "fred:DBAA",
+      "p": 0.4073354244762367,
+      "y": 0,
+      "costUsd": 0.10872764,
+      "searches": 59
+    },
+    {
+      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.07747.D",
+      "p": 0.3796559536352755,
+      "y": 0,
+      "costUsd": 0.0721348,
+      "searches": 114
+    },
+    {
+      "id": "dbnomics:ECB_EXR_D.E02.FIM.NN00.A",
+      "p": 0.08950300547153522,
+      "y": 0,
+      "costUsd": 0.05652016,
+      "searches": 73
+    },
+    {
+      "id": "yfinance:SWKS",
+      "p": 0.39095685739664204,
+      "y": 0,
+      "costUsd": 0.020607359999999998,
+      "searches": 11
+    },
+    {
+      "id": "dbnomics:ECB_FM_D.U2.EUR.4F.KR.MRR_RT.LEV",
+      "p": 0.06592038417524622,
+      "y": 0,
+      "costUsd": 0.046792639999999996,
+      "searches": 25
+    },
+    {
+      "id": "fred:BAMLC0A4CBBB",
+      "p": 0.37965983077675847,
+      "y": 1,
+      "costUsd": 0.06072288000000001,
+      "searches": 78
+    },
+    {
+      "id": "dbnomics:ECB_YC_B.U2.EUR.4F.G_N_A.SV_C_YM.PY_16Y11M",
+      "p": 0.3942089941672494,
+      "y": 0,
+      "costUsd": 0.03053224,
+      "searches": 28
+    },
+    {
+      "id": "yfinance:APA",
+      "p": 0.3958359921156161,
+      "y": 0,
+      "costUsd": 0.04724304,
+      "searches": 70
+    },
+    {
+      "id": "fred:CARACBW027SBOG",
+      "p": 0.6517761187739675,
+      "y": 0,
+      "costUsd": 0.08869260000000001,
+      "searches": 90
+    },
+    {
+      "id": "metaculus:41804",
+      "p": 0.03,
+      "y": 0,
+      "costUsd": 0.07044848000000001,
+      "searches": 75
+    },
+    {
+      "id": "acled:83df1cdcf4de44a5db87a93f685229ca6a0aa0d5432db04ec977900ea7d0ff79",
+      "p": 0.03,
+      "y": 0,
+      "costUsd": 0.046089439999999995,
+      "searches": 51
+    },
+    {
+      "id": "metaculus:39128",
+      "p": 0.6746950743517174,
+      "y": 1,
+      "costUsd": 0.04553895999999999,
+      "searches": 63
+    },
+    {
+      "id": "wikipedia:29c188aea14fb8a9bc4846f9a8f28fc46dd6010917d4a34aed7dd6e1baba8fdf",
+      "p": 0.03,
+      "y": 0,
+      "costUsd": 0.05616608,
+      "searches": 92
+    },
+    {
+      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.07027.D",
+      "p": 0.38731559026223183,
+      "y": 1,
+      "costUsd": 0.04154356000000001,
+      "searches": 72
+    },
+    {
+      "id": "fred:T5YIE",
+      "p": 0.39095685739664204,
+      "y": 0,
+      "costUsd": 0.0176886,
+      "searches": 9
+    },
+    {
+      "id": "fred:EFFR",
+      "p": 0.10475634167565823,
+      "y": 1,
+      "costUsd": 0.06357392,
+      "searches": 101
+    },
+    {
+      "id": "kalshi:KXMIDTERMMOV-MI04D-P4",
+      "p": 0.08950300547153522,
+      "y": 0,
+      "costUsd": 0.04861348,
+      "searches": 48
+    },
+    {
+      "id": "acled:5e0f48ed23e8b207af7d5c36ad278e1cf9e302a5dbbc8fb1d1f9b2ad166f1954",
+      "p": 0.03,
+      "y": 0,
+      "costUsd": 0.030885960000000004,
+      "searches": 32
+    },
+    {
+      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.61976.D",
+      "p": 0.384489570112293,
+      "y": 1,
+      "costUsd": 0.03860308,
+      "searches": 37
+    },
+    {
+      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.78897.D",
+      "p": 0.39258043141946397,
+      "y": 0,
+      "costUsd": 0.03096568,
+      "searches": 4
+    },
+    {
+      "id": "yfinance:DIS",
+      "p": 0.4007293938276226,
+      "y": 1,
+      "costUsd": 0.01520408,
+      "searches": 0
+    },
+    {
+      "id": "manifold:5CU68Sc52N",
+      "p": 0.3263483255792697,
+      "y": 0,
+      "costUsd": 0.052475360000000006,
+      "searches": 38
+    },
+    {
+      "id": "polymarket:0x35fc6fb38021d969a3e0987a7eb51517acfc3b1a3faf3ebfd31afc3874a876d7",
+      "p": 0.852005937881519,
+      "y": 1,
+      "costUsd": 0.04789464,
+      "searches": 24
+    }
+  ]
+}

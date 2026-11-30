@@ -1,6 +1,6 @@
 {
-  "a": 0.8509,
-  "b": -0.4501,
-  "fittedOn": "eval/backtest/runs/v2-30.json",
+  "a": 0.9091,
+  "b": 0.0202,
+  "fittedOn": "eval/backtest/runs/v2-30-fixed.json",
   "n": 30
 }

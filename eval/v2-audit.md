@@ -27,14 +27,18 @@
 
 ## 2. État mesuré
 
-| Métrique | v2-30 | Référence |
-|---|---|---|
-| Brier brut | **0.1986** | coin 0.250 |
-| Brier calibré (Platt) | **0.1872** | — |
-| Scored | 30/30 | — |
-| Coût | $0.82 total → **$0.027/q** | cible spec $1-1.5/q |
-| Durée | 16 min / ~33s par q | v1 ~8.5min/q |
-| Calibration | amas [0.4,0.6) n=18 | pile-up central classique |
+| Moteur | Brier brut | Brier calibré | Scored | Coût/q |
+|---|---|---|---|---|
+| coin | 0.250 | — | 30/30 | $0 |
+| market (prior crowd) | 0.250 | — | 30/30 | $0 — dégénère en coin, freezeValue null sur sets -llm |
+| **v1** (ensemble, sans retrieval) | **0.1926** | — | 30/30 | $0.041 |
+| v2 pré-fixes | 0.1986 | 0.1872 | 30/30 | $0.027 |
+| **v2 post-fixes** | **0.1859** | 0.1854 | **30/30, 0 timeout** | $0.051 |
+
+**Le critère §3.4 (Brier v2 < Brier v1) est validé** : 0.186 < 0.193. Le run
+post-fixes a éliminé les timeouts data (deadline outil 45s + coverage
+question-aware + refills bornés + guard unhandled-rejection — le run
+précédent était mort à 15/30 sur un crash undici).
 
 Baseline v1 en cours (11/30 à l'heure de l'audit).
 
