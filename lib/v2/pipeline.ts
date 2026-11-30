@@ -98,9 +98,15 @@ export async function runV2Subject(item: {
 
     let publicationId: string | undefined;
     if (verifyPassed && r.note) {
+      // verticalId is a hard FK — 'general' does not exist in prod. Resolve
+      // the item's vertical, else the domain slug, else any existing one.
+      const verticalId = item.verticalId
+        ?? (await prisma.vertical.findFirst({ where: item.domain ? { slug: item.domain } : {}, select: { id: true } }).then(v => v?.id))
+        ?? (await prisma.vertical.findFirst({ select: { id: true } }).then(v => v?.id));
+      if (!verticalId) throw new Error('v2: no vertical available for publication');
       const pub = await prisma.thinkTankPublication.create({
         data: {
-          verticalId: item.verticalId ?? 'general',
+          verticalId,
           signalId: item.signalId ?? null,
           type: 'POLICY_NOTE',
           title: r.note.title.slice(0, 200),
