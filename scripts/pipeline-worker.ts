@@ -130,6 +130,23 @@ async function main() {
   const { registerAllJobHandlers } = await import('../lib/worker/job-handlers');
   registerAllJobHandlers();
 
+  // Orphan reap (single-worker deployment): every pipelineRun still RUNNING
+  // at process start belongs to a worker that died — deploy SIGKILL, crash,
+  // OOM. Its deadline enforcement died with it, so the row would stay RUNNING
+  // forever, blocking the DUPLICATE-RUN guard and hiding the spend. Mark it
+  // FAILED so the cycle can re-dispatch the subject.
+  try {
+    const reaped = await prisma.pipelineRun.updateMany({
+      where: { status: 'RUNNING' },
+      data: { status: 'FAILED', error: 'interrupted: worker restart — reaped at boot (deploy/crash)' },
+    });
+    if (reaped.count > 0) {
+      console.log(`[pipeline-worker] reaped ${reaped.count} orphaned RUNNING pipeline run(s)`);
+    }
+  } catch (err) {
+    console.warn('[pipeline-worker] orphan reap failed (continuing):', err);
+  }
+
   // Temporal orchestration (opt-in): when TEMPORAL_ENABLED=1, poll the Cloud
   // task queue in-process alongside the PG job loop — each claims its own
   // queue, no double execution. Signal management stays with this process's
