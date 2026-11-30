@@ -24,4 +24,14 @@ const market = {
   },
 };
 
-export const ENGINES = { coin, market };
+// v1: the existing agentic-forecaster ensemble (3 families, iterative,
+// question+background cards — no live retrieval). Loaded under tsx only.
+const v1 = {
+  name: 'v1',
+  forecast: async (q) => {
+    const m = await import('./backtest-v1-adapter.ts');
+    return (m.forecast ?? m.default?.forecast)(q);
+  },
+};
+
+export const ENGINES = { coin, market, v1 };

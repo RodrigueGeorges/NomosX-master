@@ -37,19 +37,25 @@ const bank = JSON.parse(readFileSync(BANK, 'utf8'));
 const questions = LIMIT > 0 ? bank.questions.slice(0, LIMIT) : bank.questions;
 console.log(`[backtest] engine=${ENGINE} n=${questions.length} bank=${BANK}`);
 
+const CONCURRENCY = Math.max(1, Number(arg('concurrency', 1)));
 const results = [];
 let costUsd = 0;
 const t0 = Date.now();
-for (const q of questions) {
-  try {
-    const r = await engine.forecast(q, { dueDate: q.forecastDueDate });
-    const p = Math.min(0.97, Math.max(0.03, Number(r.probability)));
-    results.push({ id: q.id, p, y: q.resolvedTo, costUsd: r.costUsd ?? 0, searches: r.searches ?? 0 });
-    costUsd += r.costUsd ?? 0;
-  } catch (err) {
-    results.push({ id: q.id, p: null, y: q.resolvedTo, error: String(err?.message ?? err).slice(0, 200) });
+const queue = [...questions];
+await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
+  for (let q; (q = queue.shift());) {
+    try {
+      const r = await engine.forecast(q, { dueDate: q.forecastDueDate });
+      const p = Math.min(0.97, Math.max(0.03, Number(r.probability)));
+      results.push({ id: q.id, p, y: q.resolvedTo, costUsd: r.costUsd ?? 0, searches: r.searches ?? 0 });
+      costUsd += r.costUsd ?? 0;
+      console.log(`  ✓ ${q.id} p=${p.toFixed(2)} y=${q.resolvedTo} ($${(r.costUsd ?? 0).toFixed(3)}) [${results.length}/${questions.length}]`);
+    } catch (err) {
+      results.push({ id: q.id, p: null, y: q.resolvedTo, error: String(err?.message ?? err).slice(0, 200) });
+      console.log(`  ✗ ${q.id} — ${String(err?.message ?? err).slice(0, 120)}`);
+    }
   }
-}
+}));
 
 const scored = results.filter(r => r.p !== null);
 const brier = scored.reduce((s, r) => s + (r.p - r.y) ** 2, 0) / Math.max(1, scored.length);
