@@ -84,7 +84,7 @@ export async function runV2Subject(item: {
     await prisma.prediction.create({
       data: {
         claim: question,
-        horizon: 'forecast',
+        horizon: question.match(/\b(20\d{2})\b/)?.[1] ?? String(new Date().getFullYear() + 1),
         probability,
         confidence: probability >= 0.7 || probability <= 0.3 ? 'SUPPORTED' : 'EMERGING',
         resolutionCriteria: `Resolves as stated: ${question}`,

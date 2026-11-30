@@ -33,8 +33,10 @@ const norm = (e: Partial<Evidence>, source: string): Evidence => ({
 });
 
 const pickDate = (r: any): string | null => {
+  // Year-only → 12-31 (conservative): better to drop a borderline source
+  // than to leak a post-cutoff document into the backtest.
   const raw = r.publication_date ?? r.publishedDate ?? r.published ?? r.pubDate ?? r.created ?? r.date
-    ?? r.issued?.['date-parts']?.[0]?.join('-') ?? (r.year ? `${r.year}-01-01` : null);
+    ?? r.issued?.['date-parts']?.[0]?.join('-') ?? (r.year ? `${r.year}-12-31` : null);
   if (!raw) return null;
   const d = String(raw).slice(0, 10);
   return /^\d{4}(-\d{2})?(-\d{2})?$/.test(d) ? d : null;
@@ -88,7 +90,7 @@ async function cascade(defs: ProviderDef[], tag: string, { query, beforeDate, li
       out.push(norm({ title: pickTitle(r), url: pickUrl(r), date, text: pickText(r) }, `${tag}:${defs[i].name}`));
     }
   }
-  return out;
+  return out.slice(0, limit * 4);
 }
 
 // ─── NEWS: every news provider in the repo ────────────────────────────
@@ -231,11 +233,12 @@ export const data: Tool = async (input) => {
     const { fetchMacroSeries } = await import('../agent/macro-series');
     const r = await fetchMacroSeries(input.query);
     for (const s of ((r as any)?.series ?? []).slice(0, 6)) {
-      const date = s.latestDate ?? s.asOf ?? null;
+      const pts = s.points ?? [];
+      const date = pts.length ? String(pts[pts.length - 1].t) : null;
       if (ok(date, input.beforeDate)) out.push(norm({
-        title: s.name ?? s.id ?? input.query,
+        title: s.label ?? input.query,
         url: s.url ?? null, date,
-        text: `${s.name ?? 'series'}: latest=${s.latest ?? s.value ?? '?'} ${s.unit ?? ''} (${s.provider ?? s.source ?? 'data'})`,
+        text: `${s.label ?? 'series'}: latest=${s.latest ?? '?'} ${s.unit ?? ''} trend=${s.trend ?? '?'}${s.changePct != null ? ` change=${s.changePct.toFixed(1)}%` : ''} n=${pts.length}`,
       }, 'data:macro'));
     }
   } catch { /* series extractor optional */ }
@@ -248,12 +251,18 @@ export const markets: Tool = async ({ query, beforeDate }) => {
   try {
     const { fetchPredictionMarketData } = await import('../agent/prediction-markets');
     const r: any = await fetchPredictionMarketData(query);
-    return (r?.predictions ?? []).slice(0, 8).map((p: any) => norm({
+    const out: Evidence[] = (r?.predictions ?? []).slice(0, 8).map((p: any) => norm({
       title: p.marketQuestion ?? p.title ?? query,
       url: p.url ?? null,
       date: null,
-      text: `${p.source ?? 'market'} odds: ${Math.round((p.probability ?? p.price ?? 0) * 100)}%`,
+      text: `${p.source ?? 'market'} odds: ${Math.round((p.probability ?? p.price ?? 0) * 100)}% (vol ${Math.round(p.volume ?? 0)})`,
     }, 'markets'));
+    // The market-implied aggregate is the single most valuable datum.
+    if (r?.avgProbability != null) out.unshift(norm({
+      title: `Market-implied aggregate: ${query}`.slice(0, 200), url: null, date: null,
+      text: `Weighted market probability: ${Math.round(r.avgProbability * 100)}% across ${r.predictions?.length ?? 0} markets`,
+    }, 'markets:aggregate'));
+    return out;
   } catch {
     return [];
   }

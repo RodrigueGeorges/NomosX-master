@@ -51,6 +51,7 @@ async function plan(question: string, beforeDate?: string): Promise<SubQ[]> {
 /** One sub-agent: bounded tool loop (JSON commands), then a synthesis. */
 async function subAgent(sq: SubQ, beforeDate?: string): Promise<{ synthesis: string; sources: Evidence[]; costUsd: number }> {
   const sources: Evidence[] = [];
+  const emptyCalls: string[] = [];
   let costUsd = 0;
   let synthesis = '';
   const toolList = Object.keys(TOOLS).join(', ');
@@ -59,8 +60,8 @@ async function subAgent(sq: SubQ, beforeDate?: string): Promise<{ synthesis: str
       provider: 'deepseek', model: process.env.DEEPSEEK_MODEL_FAST || 'deepseek-flash',
       jsonMode: true, maxTokens: 700, temperature: 0.4,
       messages: [
-        { role: 'system', content: `You are a research sub-agent. Available tools: ${toolList}. Reply ONLY JSON: {"action":"tool","tool":"<name>","query":"<query>"} or {"action":"done","synthesis":"<≤600 words, cite sources by index>"}. Only material published before ${beforeDate ?? 'today'} counts. Prefer "data" for statistics/series, "markets" for market-implied odds, "news"+"web" for current events, "scholar" for mechanisms and base rates.` },
-        { role: 'user', content: `Sub-question (${sq.view} view): ${sq.question}\n\nEvidence so far:\n${sources.map((s, i) => `[${i}] (${s.date ?? 'n.d.'}) ${s.title} — ${s.text.slice(0, 200)}`).join('\n') || '(none)'}` },
+        { role: 'system', content: `You are a research sub-agent. Available tools: ${toolList}. Reply ONLY JSON: {"action":"tool","tool":"<name>","query":"<query>"} or {"action":"done","synthesis":"<≤600 words, cite sources by index>"}. Only material published before ${beforeDate ?? 'today'} counts. Prefer "data" for statistics/series, "markets" for market-implied odds, "news"+"web" for current events, "scholar" for mechanisms and base rates. A tool that returned nothing must not be called again with the same query — pivot to another tool or rephrase.` },
+        { role: 'user', content: `Sub-question (${sq.view} view): ${sq.question}\n\nEvidence so far:\n${sources.map((s, i) => `[${i}] (${s.date ?? 'n.d.'}) ${s.title} — ${s.text.slice(0, 200)}`).join('\n') || '(none)'}${emptyCalls.length ? `\n\nEMPTY/FAILED CALLS (do not repeat): ${emptyCalls.join(' | ')}` : ''}` },
       ],
     });
     costUsd += (r as any).costUsd ?? 0;
@@ -70,12 +71,14 @@ async function subAgent(sq: SubQ, beforeDate?: string): Promise<{ synthesis: str
       synthesis = String(cmd.synthesis ?? '').slice(0, 3600);
       break;
     }
-    const tool = TOOLS[String(cmd.tool)];
+    const toolName = String(cmd.tool);
+    const tool = TOOLS[toolName];
     if (!tool) continue;
     try {
       const found = await tool({ query: String(cmd.query ?? sq.question).slice(0, 300), beforeDate, limit: 8 });
+      if (!found.length) emptyCalls.push(`${toolName}(${String(cmd.query).slice(0, 60)})`);
       for (const e of found) if (!sources.some(s => s.url && s.url === e.url)) sources.push(e);
-    } catch { /* tool failed → next iteration */ }
+    } catch { emptyCalls.push(`${toolName}(error)`); }
   }
   return { synthesis, sources: sources.slice(0, 25), costUsd };
 }
@@ -84,7 +87,7 @@ function coverage(d: Dossier): string[] {
   const gaps: string[] = [];
   const recent = d.sources.filter(s => s.source.startsWith('news') && s.date && Date.now() - +new Date(s.date) < 90 * 864e5);
   if (recent.length < 3) gaps.push('recent_news');
-  if (!d.sources.some(s => s.source === 'data' || /official|gov|central bank|eurostat|insee|fred|world bank/i.test(s.title))) gaps.push('official_or_series');
+  if (!d.sources.some(s => s.source.startsWith('data') || /official|gov|central bank|eurostat|insee|fred|world bank/i.test(s.title))) gaps.push('official_or_series');
   if (!/base rate|base-rate|historical frequency|prior|analog/i.test(d.outsideView)) gaps.push('base_rate');
   return gaps;
 }
@@ -110,5 +113,13 @@ export async function research(question: string, opts: { beforeDate?: string; ru
     else dossier.insideView += '\n\n' + r.synthesis;
     dossier.gaps = coverage(dossier);
   }
+  // Dossier-level dedup — sub-agents dedup internally, not across each other.
+  const seen = new Set<string>();
+  dossier.sources = dossier.sources.filter(s => {
+    const k = (s.url ?? `${s.source}|${s.title}`).toLowerCase();
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
   return dossier;
 }

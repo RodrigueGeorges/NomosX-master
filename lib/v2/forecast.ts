@@ -38,17 +38,17 @@ const MEMBERS: Array<{ name: string; provider: string; model?: string }> = [
   { name: 'deepseek-2', provider: 'deepseek', model: 'deepseek-v4-pro' },
 ];
 
-const PROMPT = (q: string, d: Dossier) => [
-  { role: 'system' as const, content: 'You are a calibrated forecaster. Steps: (1) state the base rate for this question class, (2) list adjustments from the dossier evidence, (3) give a probability. Reply ONLY JSON {"baseRate":0-1,"adjustments":"...","probability":0-1,"reasoning":"≤200 words"}.' },
+const PROMPT = (q: string, d: Dossier, asOf?: string) => [
+  { role: 'system' as const, content: `You are a calibrated forecaster.${asOf ? ` Today is ${asOf} — you must ignore any knowledge of events after that date.` : ''} Steps: (1) state the base rate for this question class, (2) list adjustments from the dossier evidence, (3) give a probability. Reply ONLY JSON {"baseRate":0-1,"adjustments":"...","probability":0-1,"reasoning":"≤200 words"}.` },
   { role: 'user' as const, content: `QUESTION: ${q}\n\nOUTSIDE VIEW:\n${d.outsideView.slice(0, 4000)}\n\nINSIDE VIEW:\n${d.insideView.slice(0, 4000)}\n\nKEY SOURCES:\n${d.sources.slice(0, 20).map((s, i) => `[${i}] (${s.date ?? 'n.d.'}) ${s.title} — ${s.text.slice(0, 150)}`).join('\n')}` },
 ];
 
-async function memberForecast(m: typeof MEMBERS[number], q: string, d: Dossier): Promise<MemberForecast> {
+async function memberForecast(m: typeof MEMBERS[number], q: string, d: Dossier, asOf?: string): Promise<MemberForecast> {
   try {
     const r = await callLLM({
       provider: m.provider as any, model: m.model,
       jsonMode: true, maxTokens: 1200, temperature: 0.5,
-      messages: PROMPT(q, d),
+      messages: PROMPT(q, d, asOf),
     });
     const j = JSON.parse(r.content);
     return {
@@ -75,8 +75,8 @@ export function calibrate(p: number, params = plattParams): number {
 export let plattParams = { a: 1, b: 0 };
 export function setPlattParams(a: number, b: number) { plattParams = { a, b }; }
 
-export async function forecast(question: string, dossier: Dossier): Promise<AggregateResult> {
-  const members = await Promise.all(MEMBERS.map(m => memberForecast(m, question, dossier)));
+export async function forecast(question: string, dossier: Dossier, opts: { asOf?: string } = {}): Promise<AggregateResult> {
+  const members = await Promise.all(MEMBERS.map(m => memberForecast(m, question, dossier, opts.asOf)));
   const valid = members.filter(m => m.probability !== null && Number.isFinite(m.probability)) as Array<MemberForecast & { probability: number }>;
   let costUsd = members.reduce((s, m) => s + m.costUsd, 0);
   if (valid.length < 3) throw new Error(`forecast: only ${valid.length}/5 members returned`);
@@ -93,7 +93,7 @@ export async function forecast(question: string, dossier: Dossier): Promise<Aggr
         provider: 'anthropic', model: 'claude-sonnet-5-5',
         jsonMode: true, maxTokens: 900, temperature: 0.3,
         messages: [
-          { role: 'system', content: 'You adjudicate disagreeing forecasts. Read the members\' probabilities and reasoning, then give the best-calibrated probability. Reply ONLY JSON {"probability":0-1,"why":"≤100 words"}.' },
+          { role: 'system', content: `You adjudicate disagreeing forecasts.${opts.asOf ? ` Today is ${opts.asOf} — ignore post-date knowledge.` : ''} Read the members' probabilities and reasoning, then give the best-calibrated probability. Reply ONLY JSON {"probability":0-1,"why":"≤100 words"}.` },
           { role: 'user', content: `QUESTION: ${question}\n\nMEMBERS:\n${valid.map(m => `- ${m.member}: p=${m.probability} (base rate ${m.baseRate}) — ${m.reasoning.slice(0, 300)}`).join('\n')}\n\nPooled estimate: ${rawMean.toFixed(3)}` },
         ],
       });

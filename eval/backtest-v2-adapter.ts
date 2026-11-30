@@ -16,7 +16,7 @@ try {
 
 export async function forecast(q: BankQuestion) {
   const dossier = await research(q.question, { beforeDate: q.forecastDueDate, runId: `bt-${q.id}` });
-  const agg = await aggregate(q.question, dossier);
+  const agg = await aggregate(q.question, dossier, { asOf: q.forecastDueDate });
   return {
     probability: agg.probability,
     costUsd: dossier.costUsd + agg.costUsd,
