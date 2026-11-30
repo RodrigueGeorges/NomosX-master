@@ -94,6 +94,8 @@ export interface IntelligentScoutResult {
   costUsd: number;
   durationMs: number;
   adaptiveDepth: number; // How many iterations were needed
+  /** Awaits cut by the hard total budget (0 = step finished inside it). */
+  budgetCuts?: number;
   banditAllocation: Array<{ lens: LensType; budget: number; yield: number }>;
 }
 
@@ -775,7 +777,32 @@ export async function runIntelligentScout(
   // Wall-clock budget: a single scout pass can balloon to 20+ min when dead
   // providers stack timeouts × retries × query variations. Cap the whole
   // adaptive loop — partial evidence beats a killed pipeline.
-  const SCOUT_WALL_BUDGET_MS = Number(process.env.INTELLIGENT_SCOUT_BUDGET_MS ?? 8 * 60 * 1000);
+  const SCOUT_WALL_BUDGET_MS = Number(process.env.INTELLIGENT_SCOUT_BUDGET_MS ?? 5 * 60 * 1000);
+  // HARD total budget for the whole step (loop + gap fills + lens agents +
+  // self-fetch + tensions). The loop budget above was only checked BETWEEN
+  // calls: one slow provider fan-out, the gap-fill searches and the whole
+  // lens-agent phase (≤18 sequential self-fetch scouts) ran unbounded —
+  // measured in prod 2026-11-30: 8, 10, 16 and 27.5 min for this step alone,
+  // i.e. the reader started at minute 28-43 of a 75-min subject.
+  // Every await below is raced against the remaining budget; a call that
+  // loses the race contributes nothing (partial evidence beats a dead run).
+  const SCOUT_TOTAL_BUDGET_MS = Number(process.env.INTELLIGENT_SCOUT_TOTAL_BUDGET_MS ?? 8 * 60 * 1000);
+  const remainingMs = () => SCOUT_TOTAL_BUDGET_MS - (Date.now() - startTime);
+  let budgetCuts = 0;
+  const within = async <T>(work: () => Promise<T>, fallback: T): Promise<T> => {
+    const ms = remainingMs();
+    if (ms <= 0) { budgetCuts++; return fallback; }
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      return await Promise.race([
+        work(),
+        new Promise<T>(resolve => { timer = setTimeout(() => { budgetCuts++; resolve(fallback); }, ms); }),
+      ]);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  };
+  const emptySearch: Awaited<ReturnType<typeof searchFn>> = [];
 
   while (iteration < config.maxIterations) {
     iteration++;
@@ -798,7 +825,7 @@ export async function runIntelligentScout(
       assertExecutionActive();
       if (Date.now() - startTime > SCOUT_WALL_BUDGET_MS) break;
       try {
-        const results = await searchFn(query, lens.providers, perProvider);
+        const results = await within(() => searchFn(query, lens.providers, perProvider), emptySearch);
         for (const r of results) {
           lensSources.push({
             ...r,
@@ -831,7 +858,7 @@ export async function runIntelligentScout(
         const gapLens = lenses.find(l => l.type === gap);
         if (gapLens) {
           // Force search this gap lens
-          const gapResults = await searchFn(gapLens.queries[0], gapLens.providers, 15);
+          const gapResults = await within(() => searchFn(gapLens.queries[0], gapLens.providers, 15), emptySearch);
           for (const r of gapResults) {
             allSources.push({ ...r, lensType: gap, relevanceScore: 0.5, diversityScore: 0 });
           }
@@ -865,7 +892,7 @@ export async function runIntelligentScout(
       const agentResults = await Promise.all(
         lenses.map(async (lens) => {
           const lensSources = filtered.kept.filter(s => s.lensType === lens.type);
-          return runLensAgent(lens, question, lensSources);
+          return within(() => runLensAgent(lens, question, lensSources), null as Awaited<ReturnType<typeof runLensAgent>>);
         })
       );
 
@@ -889,7 +916,7 @@ export async function runIntelligentScout(
           const fetchProviders = own.length > 0 ? own : (lens?.providers ?? []);
           for (const fq of insight.fetchQueries.slice(0, 2)) {
             try {
-              const fetched = await searchFn(fq, fetchProviders, 10);
+              const fetched = await within(() => searchFn(fq, fetchProviders, 10), emptySearch);
               for (const r of fetched) {
                 selfFetchSources.push({ ...r, lensType: insight.lensType, relevanceScore: 0.5, diversityScore: 0 });
               }
@@ -914,7 +941,7 @@ export async function runIntelligentScout(
       // injecting worker outputs verbatim without checking coherence.
       // Lenses SHOULD disagree; the analyst must see the axes of debate. ──
       if (lensInsights.length >= 2) {
-        const tensionResult = await checkLensTensions(question, lensInsights);
+        const tensionResult = await within(() => checkLensTensions(question, lensInsights), null as Awaited<ReturnType<typeof checkLensTensions>>);
         if (tensionResult) {
           lensTensions = tensionResult.tensions;
           totalCost += tensionResult.costUsd;
@@ -947,6 +974,9 @@ export async function runIntelligentScout(
 
   const durationMs = Date.now() - startTime;
   const banditAllocation = bandit.getAllocation();
+  if (budgetCuts > 0) {
+    console.warn(`[IntelligentScout] Hard budget ${SCOUT_TOTAL_BUDGET_MS / 60000}min: ${budgetCuts} call(s) cut — proceeding with ${filtered.kept.length} sources`);
+  }
 
   console.log(`[IntelligentScout] Done: ${filtered.kept.length} sources, diversity=${Math.round(diversityScore * 100)}%, consensus=${Math.round(consensusScore * 100)}%, scenarioRichness=${Math.round(scenarioRichness * 100)}%, ${durationMs}ms`);
 
@@ -969,6 +999,7 @@ export async function runIntelligentScout(
     costUsd: totalCost,
     durationMs,
     adaptiveDepth: iteration,
+    budgetCuts,
     banditAllocation,
   };
 }

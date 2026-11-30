@@ -52,3 +52,29 @@ describe('§3.3 final judge', () => {
     expect(getModelForTask('final_judge')).toBe('claude-sonnet-5-5');
   });
 });
+
+describe('judge independence on the EFFECTIVE chain (prod 2026-11-30: deepseek suspended → judges ran on kimi)', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { applyJudgeIndependence, JUDGE_TASKS } = require('@/lib/llm/unified-llm');
+
+  it('strips the producer provider from every judge chain when the assigned judge is down', () => {
+    // deepseek down → cross-family chain starts with kimi (the analyst)
+    for (const t of ['elenchus', 'stress_test', 'fact_check', 'citation_verification'] as LLMTask[]) {
+      expect(JUDGE_TASKS.has(t)).toBe(true);
+      expect(applyJudgeIndependence(t, undefined, ['kimi', 'glm', 'freepool'])).toEqual(['glm', 'freepool']);
+    }
+  });
+
+  it('final judge falls to a non-producer family when anthropic is unavailable', () => {
+    expect(applyJudgeIndependence('final_judge', undefined, ['kimi', 'deepseek', 'glm'])[0]).toBe('deepseek');
+  });
+
+  it('honours a declared producer family', () => {
+    expect(applyJudgeIndependence('fact_check', 'glm', ['glm', 'deepseek', 'kimi'])).toEqual(['deepseek', 'kimi']);
+  });
+
+  it('never empties the chain and leaves producer tasks alone', () => {
+    expect(applyJudgeIndependence('elenchus', undefined, ['kimi'])).toEqual(['kimi']);
+    expect(applyJudgeIndependence('analyst_brief', undefined, ['kimi', 'glm'])).toEqual(['kimi', 'glm']);
+  });
+});

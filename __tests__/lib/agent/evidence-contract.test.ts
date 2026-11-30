@@ -205,3 +205,26 @@ describe('domainShare', () => {
     expect(d.outOfDomain.sort()).toEqual(['pubmed', 'wanfang']);
   });
 });
+
+describe('contract binds the forecast question, refill targets need-capable providers', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const ec = require('../../../lib/agent/evidence-contract');
+
+  it('a bare radar topic derives no critical need; its forecast question does', () => {
+    const topic = 'journalist source protection national security reporting';
+    const fq = "Will the United States Congress pass a federal shield law protecting journalists' sources by December 31, 2027?";
+    expect(ec.evaluateCompositionContract({ question: topic, sources: [] }).applied).toBe(false);
+    const bound = ec.evaluateCompositionContract({ question: `${fq} ${topic}`, sources: [] });
+    expect(bound.applied).toBe(true);
+    expect(bound.missing).toEqual(expect.arrayContaining(['need_unfilled:news', 'need_unfilled:official_or_series']));
+  });
+
+  it('routes each unmet need to providers of the matching class', () => {
+    const news: string[] = ec.needRefillProviders(['need_unfilled:news']);
+    expect(news.length).toBeGreaterThan(0);
+    for (const p of news) expect(ec.providerClass(p)).toBe('news');
+    const official: string[] = ec.needRefillProviders(['need_unfilled:official_or_series']);
+    for (const p of official) expect(['official', 'series']).toContain(ec.providerClass(p));
+    expect(ec.needRefillProviders(['need_unfilled:domain_majority'])).toEqual([]);
+  });
+});

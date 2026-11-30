@@ -336,6 +336,31 @@ function keyTerms(question: string): string {
  * the academic phrasing; official refill searches the institutional
  * vocabulary; domain-majority failure re-scouts with the domain's own terms.
  */
+/**
+ * Providers able to fill a missing need. A refill that re-scouts the run's
+ * own provider set cannot change the corpus composition: the set that
+ * produced a news-less or official-less corpus produces another one
+ * (observed 2026-11-30: contract unmet with newsRecent=0, no refill effect).
+ * Feed providers are dispatchable by id at runtime.
+ */
+export function needRefillProviders(missing: string[]): string[] {
+  const out: string[] = [];
+  for (const motif of missing) {
+    if (motif === 'need_unfilled:news' || motif === 'forecast_sufficiency:news') {
+      // class 'news' only — the contract counts providerClass === 'news';
+      // generic web providers (apitube, searxng) would not fill the need.
+      out.push('bing-news', 'independent-media', 'gdelt-independent', 'gdelt-news', 'newsdata', 'mega-press');
+    } else if (motif === 'need_unfilled:official_or_series' || motif === 'forecast_sufficiency:series') {
+      out.push('overton', 'worldbank-docs', 'un', 'oecd', 'imf', 'worldbank', 'eurostat', 'eur-lex',
+        'federal-register', 'govinfo', 'worldbank-data', 'owid', 'fred', 'datacommons',
+        'reliefweb', 'who-direct', 'consolidated-institutions');
+    } else if (motif === 'forecast_sufficiency:base_rate' || motif === 'forecast_sufficiency:drivers') {
+      out.push('overton', 'global-think-tanks', 'mega-thinktanks', 'brookings', 'rand', 'openalex', 'crossref');
+    }
+  }
+  return [...new Set(out)];
+}
+
 export function needScoutQueries(missing: string[], question: string, domain?: string): { motif: string; query: string }[] {
   const terms = keyTerms(question);
   const out: { motif: string; query: string }[] = [];

@@ -21,10 +21,12 @@ import { getExecutionDeadlineAt, getTightestExecutionBudgetMs } from '../../work
 import { captureInputSync } from '../frozen-inputs';
 
 const STRATEGIC_DEADLINE_MS = 4_500_000;
-// Subject budget per the correction plan (A.2): producer work on one subject
-// targets ≤75min; the kill switch stays at options.timeoutMs (3h) so the
-// repair/verify/persist tail still completes.
-const BRIEF_DEADLINE_MS = Number(process.env.NOMOSX_BRIEF_DEADLINE_MS ?? 4_500_000);
+// Fallback deadlines for DETACHED callers only: inside runPipeline the
+// enclosing execution scope (options.timeoutMs — 90min strategic, 65min
+// brief) always wins in runDeadlineAt. These must therefore never exceed
+// the kill bound of their format: a 75min brief fallback against a 65min
+// kill let guards admit work the scope would then abort.
+const BRIEF_DEADLINE_MS = Number(process.env.NOMOSX_BRIEF_DEADLINE_MS ?? 3_900_000);
 const FREE_DEADLINE_MS = 10_800_000;
 
 function deadlineBudgetMs(isStrategic: boolean): number {

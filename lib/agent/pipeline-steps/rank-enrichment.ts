@@ -77,6 +77,13 @@ export async function runRankAndEnrichment(deps: RankEnrichmentDeps): Promise<Ra
   const rankStageStart = Date.now();
   const RANK_STAGE_BUDGET_MS = Number(process.env.NOMOSX_RANK_STAGE_BUDGET_MS ?? 8 * 60_000);
   const rankBudgetLeft = () => Date.now() - rankStageStart < RANK_STAGE_BUDGET_MS;
+  // Contract correctors (corpus-quota refill, composition-contract refill)
+  // own a reserve BEYOND the rank budget. Sharing the 8-min cap let the
+  // optional waves (CRAG, enrichment, reformulation) spend it all, so the
+  // refill that could have prevented a refusal never ran — observed
+  // 2026-11-30: corpusQuotas.rounds=0 then corpus_quota_unmet refusal.
+  const REFILL_RESERVE_MS = Number(process.env.NOMOSX_RANK_REFILL_RESERVE_MS ?? 4 * 60_000);
+  const refillBudgetLeft = () => Date.now() - rankStageStart < RANK_STAGE_BUDGET_MS + REFILL_RESERVE_MS;
 
   // ── STEP 4: RANK (scoped to current SCOUT sourceIds) ──
   // Adaptive diversity: relax constraints when source pool is small (niche/emerging topics)
@@ -731,7 +738,7 @@ export async function runRankAndEnrichment(deps: RankEnrichmentDeps): Promise<Ra
         let quotas = await audit();
         let rounds = 0;
         for (const quotaQuery of quotaScoutQueries(quotas.missing, query)) {
-          if (quotas.met || !rankBudgetLeft()) break;
+          if (quotas.met || !refillBudgetLeft()) break;
           rounds++;
           console.log(`${label} CORPUS QUOTA round ${rounds}: missing ${quotas.missing.join(', ')} — targeted re-scout`);
           try {
@@ -832,17 +839,30 @@ export async function runRankAndEnrichment(deps: RankEnrichmentDeps): Promise<Ra
       // corrective loop — and one bounded targeted refill round here, never a
       // direct refusal. ──
       try {
-        const { evaluateCompositionContract, needScoutQueries } = await import('../evidence-contract');
+        const { evaluateCompositionContract, needScoutQueries, needRefillProviders } = await import('../evidence-contract');
         const contractDomain = (stats as any).primaryDomain ?? (stats as any).domain ?? 'default';
         const contractNow = new Date();
-        let contract = evaluateCompositionContract({ question: query, sources: topSources, domain: contractDomain, now: contractNow });
+        // The contract binds the question the note FORECASTS, not the radar
+        // topic title: "journalist source protection national security
+        // reporting" derives academic-only needs and passes with 0 news and
+        // 0 official sources, while its forecast question ("Will Congress
+        // pass … by 2027?") needs both (observed 2026-11-30).
+        const contractQuestion = (typeof (stats as any).forecastQuestion === 'string' && (stats as any).forecastQuestion.trim())
+          ? `${(stats as any).forecastQuestion.trim()} ${query}`
+          : query;
+        let contract = evaluateCompositionContract({ question: contractQuestion, sources: topSources, domain: contractDomain, now: contractNow });
+        let contractRefills = 0;
         if (contract.applied && !contract.met) {
-          const contractQueries = needScoutQueries(contract.missing, query, contractDomain);
-          if (contractQueries.length > 0 && rankBudgetLeft()) {
-            const cq = contractQueries[0];
+          const refillQuestion = (typeof (stats as any).forecastQuestion === 'string' && (stats as any).forecastQuestion.trim()) || query;
+          const contractQueries = needScoutQueries(contract.missing, refillQuestion, contractDomain).slice(0, 2);
+          for (const cq of contractQueries) {
+            if (!refillBudgetLeft()) break;
+            if (!contract.missing.includes(cq.motif)) continue;
+            contractRefills++;
             console.log(`${label} COMPOSITION CONTRACT refill: ${contract.missing.join(', ')} — "${cq.query.slice(0, 80)}"`);
             try {
-              const res = await scout(cq.query, providers, isStrategic ? 10 : 6);
+              const refillProviders = Array.from(new Set([...needRefillProviders([cq.motif]), ...providers])) as Providers;
+              const res = await scout(cq.query, refillProviders, isStrategic ? 10 : 6);
               const newIds = Array.isArray(res) ? res.map((s: any) => s.id) : (res?.sourceIds || []);
               const fresh = newIds.filter((id: string) => !allSourceIds.includes(id) && !rejectedSourceIds.has(id));
               if (fresh.length) {
@@ -859,10 +879,10 @@ export async function runRankAndEnrichment(deps: RankEnrichmentDeps): Promise<Ra
               console.warn(`${label} COMPOSITION refill scout failed (non-blocking):`, ccErr);
               recordDegradedStep(stats, 'COMPOSITION_RESCOUT', ccErr);
             }
-            contract = evaluateCompositionContract({ question: query, sources: topSources, domain: contractDomain, now: contractNow });
+            contract = evaluateCompositionContract({ question: contractQuestion, sources: topSources, domain: contractDomain, now: contractNow });
           }
         }
-        stats.evidenceContract = contract;
+        stats.evidenceContract = { ...contract, refills: contractRefills, evaluatedOn: contractQuestion.slice(0, 160) };
         console.log(`${label} COMPOSITION CONTRACT: ${contract.applied ? (contract.met ? 'MET' : `UNMET (${contract.missing.join(', ')})`) : 'n/a'} — newsRecent=${contract.counts.newsRecent} officialOrSeries=${contract.counts.officialOrSeries} domain=${contract.counts.domainSharePct}% webProviders=${contract.web.distinctProviders}`);
         if (contract.applied && !contract.met) {
           ctx.addFinding('RANK', 'warning', `Composition contract unmet: ${contract.missing.join(', ')} (newsRecent=${contract.counts.newsRecent}/3, officialOrSeries=${contract.counts.officialOrSeries}/1, domain=${contract.counts.domainSharePct}%/70)`);
@@ -920,6 +940,22 @@ export async function runRankAndEnrichment(deps: RankEnrichmentDeps): Promise<Ra
       console.warn(`${label} FORECAST EVIDENCE LANE failed (non-blocking):`, laneErr);
       recordDegradedStep(stats, 'FORECAST_EVIDENCE_LANE', laneErr);
     }
+  }
+
+  // The lane runs after the composition contract and adds the reporting the
+  // contract counts — re-evaluate so stats describe the corpus the reader
+  // actually receives (otherwise newsRecent stays at its pre-lane value).
+  if (fqLane && (stats as any).evidenceContract?.applied) {
+    try {
+      const { evaluateCompositionContract } = await import('../evidence-contract');
+      const prior = (stats as any).evidenceContract;
+      const final = evaluateCompositionContract({
+        question: `${fqLane} ${query}`, sources: topSources,
+        domain: (stats as any).primaryDomain ?? (stats as any).domain ?? 'default',
+      });
+      (stats as any).evidenceContract = { ...final, refills: prior.refills ?? 0, evaluatedOn: prior.evaluatedOn, preLane: { met: prior.met, missing: prior.missing, counts: prior.counts } };
+      console.log(`${label} COMPOSITION CONTRACT (final, post-lane): ${final.met ? 'MET' : `UNMET (${final.missing.join(', ')})`} — newsRecent=${final.counts.newsRecent} officialOrSeries=${final.counts.officialOrSeries} domain=${final.counts.domainSharePct}%`);
+    } catch { /* telemetry refresh — never block */ }
   }
 
   orchState.sourcesFound = topSources.length;

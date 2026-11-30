@@ -299,7 +299,22 @@ export async function runArbiterForesight(deps: ArbiterForesightDeps): Promise<A
         // participation floor is 2 votes / 2 families, not the card swarm's
         // 8 ballots. Health semantics (split = information) are unchanged.
         const healthOpts = agenticMode ? { minVotesPerLink: 2, minFamilies: 2 } : undefined;
-        const swarmHealth = assessSwarmHealth(forecasts, [...questionBallot.map(b => b.linkId), ...chainUncertainties.map(u => u.linkId)], healthOpts);
+        // Agentic forecasters return the question ballot separately
+        // (questionForecast) and never as a link-0 row in `forecasts`, while
+        // the health check requires every ballot link — so every agentic run
+        // with a question ballot reported "link 0: no forecast" and was
+        // declared unhealthy regardless of its votes (prod 2026-11-30: 3
+        // valid votes / 3 families → swarm_unhealthy on both complete runs).
+        // The health input gets the question ballot; `forecasts` (elector
+        // input) is left untouched.
+        const healthForecasts = qForecast && questionBallot.length > 0 && !forecasts.some(f => f.linkId === QUESTION_LINK_ID)
+          ? [...forecasts, {
+              linkId: QUESTION_LINK_ID, claim: questionBallot[0].claim,
+              probability: qForecast.probability, variance: 0, iqr: qForecast.iqr,
+              validVotes: qForecast.validVotes, families: qForecast.families, contested: qForecast.contested,
+            }]
+          : forecasts;
+        const swarmHealth = assessSwarmHealth(healthForecasts, [...questionBallot.map(b => b.linkId), ...chainUncertainties.map(u => u.linkId)], healthOpts);
         stats.swarmHealth = swarmHealth;
         // A sentinel is kept only if its own vote is healthy.
         pricedSentinels = sentinelDrafts.flatMap(sn => {

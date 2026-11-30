@@ -159,6 +159,7 @@ export async function runScoutEnrichmentAndIndex(deps: ScoutEnrichmentIndexDeps)
       adaptiveDepth: eclecticResult.adaptiveDepth,
       costUsd: eclecticResult.costUsd,
       durationMs: eclecticResult.durationMs,
+      budgetCuts: eclecticResult.budgetCuts ?? 0,
     };
   } catch (err) {
     console.warn(`${label} INTELLIGENT SCOUT: failed (non-blocking, continuing with existing sources):`, err instanceof Error ? err.message : String(err));

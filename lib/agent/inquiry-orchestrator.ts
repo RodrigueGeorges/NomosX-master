@@ -1267,15 +1267,27 @@ Return JSON: {"publishable": true|false, "reason": "<one sentence>", "fatalIssue
         // when the chain-link set is unavailable (fail-closed on sentinels).
         ((typeof f.linkId === 'number') && f.linkId > 0 && f.linkId < 9000)
         && (chainLinkIds.size === 0 || (typeof f.linkId === 'number' && chainLinkIds.has(f.linkId))));
-      return fc.length
+      // No conditioned chain link was voted (thin causal chain) but the
+      // asked question itself was: its ballot IS the vote this run cast.
+      // Reporting 'no data' there hid a healthy 3-family question ballot.
+      const qf = pipeline.stats.questionForecast as { validVotes?: number; families?: number } | undefined;
+      const rows = fc.length
+        ? fc
+        : (typeof qf?.validVotes === 'number' && typeof qf?.families === 'number'
+            ? [{ validVotes: qf.validVotes, families: qf.families }]
+            : []);
+      return rows.length
         ? {
-            valid: Math.min(...fc.map(f => f.validVotes)),
-            families: Math.min(...fc.map(f => f.families)),
+            valid: Math.min(...rows.map(f => f.validVotes)),
+            families: Math.min(...rows.map(f => f.families)),
             converged: health?.healthy === true || health?.splitElectable === true,
             split: health?.healthy !== true && health?.splitElectable === true,
           }
         : undefined;
     })(),
+    // Same participation bar as the health check and the elector
+    // (arbiter-foresight: agentic = 3 deep forecasters, floor 2).
+    swarmMinValidVotes: (pipeline.stats.swarmForecasts as { mode?: string } | undefined)?.mode === 'agentic' ? 2 : 8,
     resolvablePredictions: (pipeline.stats.predictions as { registered?: number } | undefined)?.registered,
     // fatalChallenges is a COUNT (aFatal), not an array — the previous
     // Array.isArray guard made this permanently undefined.
@@ -1486,9 +1498,27 @@ Return JSON: {"publishable": true|false, "reason": "<one sentence>", "fatalIssue
     process.env.NOMOSX_REQUIRE_SWARM_ELECTION !== "0" &&
     pipeline.stats.centralScenarioRequired === true
   ) {
-    const failedForesight = binaryChecks.filter(
+    let failedForesight = binaryChecks.filter(
       c => (c.id === 'scenarios_from_chain' || c.id === 'swarm_healthy') && !c.passed,
     );
+    // OPT-IN editorial policy (default OFF — an operator decision, not a
+    // bug fix): a forecast note whose causal chain is too thin to build
+    // electable scenario cells can still publish its VOTED question
+    // probability. Conditions: the bound thesis is the forecast, the
+    // question ballot is healthy, and the only failed foresight check is the
+    // missing chain election. Recorded as electionHoldWaived.
+    if (
+      process.env.NOMOSX_QUESTION_BALLOT_ELECTION === '1' &&
+      failedForesight.length === 1 && failedForesight[0].id === 'scenarios_from_chain' &&
+      (pipeline.stats.thesisBinding as { origin?: string } | undefined)?.origin === 'forecast' &&
+      (pipeline.stats.chainScenarios as { reason?: string } | undefined)?.reason === 'insufficient_uncertainties'
+    ) {
+      ((pipeline.stats as Record<string, unknown>).publicationGate as Record<string, unknown>).electionHoldWaived = {
+        reason: 'question_ballot_election', detail: failedForesight[0].detail,
+      };
+      console.log('[InquiryOrchestrator] election hold waived — healthy question ballot, thin causal chain (NOMOSX_QUESTION_BALLOT_ELECTION=1)');
+      failedForesight = [];
+    }
     if (failedForesight.length > 0) {
       status = "held";
       ((pipeline.stats as Record<string, unknown>).publicationGate as Record<string, unknown>).electionHold = {

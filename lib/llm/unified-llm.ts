@@ -509,10 +509,14 @@ const cbMemory: Record<string, CBState> = {}; // in-process fallback
 // P2: Pre-suspend providers with known account issues (balance/credit exhausted)
 // This prevents wasted calls and timeouts before the circuit breaker would naturally trip.
 // Configurable via LLM_PRE_SUSPENDED (comma-separated). Defaults to accounts
-// with confirmed dead credit or no key configured (anthropic, deepseek 402,
-// google — no GOOGLE_API_KEY). glm-4.5/4.6 is live on z.ai as of 2026-09.
+// with confirmed dead credit or no key configured (anthropic — prod key
+// returns 401 invalid x-api-key as of 2026-11-30; google — no usable key).
+// DeepSeek was in this default and silently disabled every judge routed to
+// it (elenchus/stress_test/fact_check): the account is funded, so it is
+// live by default. Set LLM_PRE_SUSPENDED=google once the Anthropic key is
+// replaced to re-enable the Sonnet final judge.
 const SUSPENDED_PROVIDERS = new Set<string>(
-  (process.env.LLM_PRE_SUSPENDED ?? 'anthropic,deepseek,google')
+  (process.env.LLM_PRE_SUSPENDED ?? 'anthropic,google')
     .split(',')
     .map(s => s.trim())
     .filter(Boolean),
@@ -1203,6 +1207,31 @@ function resolvePrimaryProvider(request: LLMRequest): LLMProvider {
   }
 
   return TASK_ASSIGNMENT[task].provider;
+}
+
+/** Tasks whose output JUDGES text another model produced. */
+export const JUDGE_TASKS: ReadonlySet<LLMTask> = new Set<LLMTask>([
+  "fact_check", "citation_verification", "elenchus", "stress_test", "final_judge",
+]);
+
+/**
+ * Judge ≠ producer must hold on the EFFECTIVE provider, not only in the
+ * routing table: when the assigned judge family is down, the cross-family
+ * chain starts with kimi — the analyst's own family — and the note ends up
+ * judged by its producer (observed in prod 2026-11-30: deepseek suspended,
+ * every judge ran on kimi). Strips the producer's provider from the chain.
+ * The producer defaults to the analyst_brief provider when the caller did
+ * not declare one. Never empties the chain: a degraded judge beats none.
+ */
+export function applyJudgeIndependence<P extends string>(
+  task: LLMTask,
+  producerFamily: LLMFamily | undefined,
+  chain: readonly P[],
+): P[] {
+  if (!JUDGE_TASKS.has(task)) return [...chain];
+  const banned: string = producerFamily ? FAMILY_PROVIDER[producerFamily] : TASK_ASSIGNMENT.analyst_brief.provider;
+  const filtered = chain.filter(p => p !== banned);
+  return filtered.length > 0 ? filtered : [...chain];
 }
 
 /**
@@ -2085,16 +2114,11 @@ async function callLLMProvider(request: LLMRequest): Promise<LLMResponse> {
   // (auto-confirmation, audit finding). Strip it; never empty the chain.
   {
     const vTask = normalizeTask(request.task);
-    if (request.producerFamily && (vTask === "fact_check" || vTask === "citation_verification")) {
-      const banned = FAMILY_PROVIDER[request.producerFamily];
-      const filtered = orderedProviders.filter(p => p !== banned);
-      if (filtered.length > 0) {
-        if (filtered.length !== orderedProviders.length) {
-          console.warn(`[LLM] ${vTask}: excluding producer family '${request.producerFamily}' (${banned}) from fallback chain`);
-        }
-        orderedProviders.length = 0;
-        orderedProviders.push(...filtered);
-      }
+    const filtered = applyJudgeIndependence(vTask, request.producerFamily, orderedProviders);
+    if (filtered.length !== orderedProviders.length) {
+      console.warn(`[LLM] ${vTask}: producer family excluded from judge chain → ${filtered.join(' > ')}`);
+      orderedProviders.length = 0;
+      orderedProviders.push(...filtered);
     }
   }
 

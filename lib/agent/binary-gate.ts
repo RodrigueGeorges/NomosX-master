@@ -44,6 +44,10 @@ export interface BinaryGateInput {
   /** Swarm vote telemetry (OT-4): valid votes, distinct model families, MC
    *  convergence flag. */
   swarmVotes?: { valid: number; families: number; converged: boolean; split?: boolean };
+  /** Participation floor per link. The card swarm casts ≥8 ballots; agentic
+   *  mode is 3 deep forecasters × 1 ballot, health floor 2 — the hard-coded 8
+   *  made swarm_healthy unreachable for every agentic run. Default 8. */
+  swarmMinValidVotes?: number;
   /** Unanswered sourced objections from the red team / DA. */
   unansweredObjections?: number;
   /** Count of OPEN predictions with a resolvable dueAt/horizon. */
@@ -85,9 +89,9 @@ export function evaluateBinaryGate(input: BinaryGateInput): BinaryGateCheck[] {
   const s = input.swarmVotes;
   checks.push({
     id: 'swarm_healthy',
-    passed: !!s && s.valid >= 8 && s.families >= 2 && s.converged,
+    passed: !!s && s.valid >= (input.swarmMinValidVotes ?? 8) && s.families >= 2 && s.converged,
     detail: s
-      ? `min ${s.valid} valid votes per link / min ${s.families} families per link / ${s.split ? 'contested (IQR split, participation floors held)' : `healthy=${s.converged}`} (need ≥8, ≥2, healthy-or-contested)`
+      ? `min ${s.valid} valid votes per link / min ${s.families} families per link / ${s.split ? 'contested (IQR split, participation floors held)' : `healthy=${s.converged}`} (need ≥${input.swarmMinValidVotes ?? 8}, ≥2, healthy-or-contested)`
       : 'no data — swarm voter not yet active (OT-4)',
   });
 
