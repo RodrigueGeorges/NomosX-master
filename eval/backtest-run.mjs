@@ -1,0 +1,84 @@
+#!/usr/bin/env node
+/**
+ * Backtest runner — v2 §0.1/§0.3.
+ *
+ * Runs a forecasting engine over the resolved-question bank and reports the
+ * Brier score (mean squared error of probabilities vs 0/1 resolutions),
+ * calibration buckets, cost and duration. Deterministic scoring, no LLM judge.
+ *
+ * Engine contract (eval/backtest-engines.mjs):
+ *   async forecast(question, ctx) → { probability: number, costUsd?: number,
+ *                                     searches?: number, reasoning?: string }
+ * `question` carries `forecastDueDate` — engines MUST bound retrieval to
+ * documents published before it (leakage rule).
+ *
+ * Usage:
+ *   node eval/backtest-run.mjs --engine coin [--bank eval/backtest/questions-30.json]
+ *     [--limit 30] [--out eval/backtest/runs/run-<ts>.json]
+ */
+
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { ENGINES } from './backtest-engines.mjs';
+
+function arg(name, dflt) {
+  const i = process.argv.indexOf(`--${name}`);
+  return i >= 0 ? process.argv[i + 1] : dflt;
+}
+const ENGINE = arg('engine', 'coin');
+const BANK = arg('bank', 'eval/backtest/questions-30.json');
+const LIMIT = Number(arg('limit', 0));
+const OUT = arg('out', null);
+
+const engine = ENGINES[ENGINE];
+if (!engine) { console.error(`unknown engine "${ENGINE}" — have: ${Object.keys(ENGINES).join(', ')}`); process.exit(2); }
+
+const bank = JSON.parse(readFileSync(BANK, 'utf8'));
+const questions = LIMIT > 0 ? bank.questions.slice(0, LIMIT) : bank.questions;
+console.log(`[backtest] engine=${ENGINE} n=${questions.length} bank=${BANK}`);
+
+const results = [];
+let costUsd = 0;
+const t0 = Date.now();
+for (const q of questions) {
+  try {
+    const r = await engine.forecast(q, { dueDate: q.forecastDueDate });
+    const p = Math.min(0.97, Math.max(0.03, Number(r.probability)));
+    results.push({ id: q.id, p, y: q.resolvedTo, costUsd: r.costUsd ?? 0, searches: r.searches ?? 0 });
+    costUsd += r.costUsd ?? 0;
+  } catch (err) {
+    results.push({ id: q.id, p: null, y: q.resolvedTo, error: String(err?.message ?? err).slice(0, 200) });
+  }
+}
+
+const scored = results.filter(r => r.p !== null);
+const brier = scored.reduce((s, r) => s + (r.p - r.y) ** 2, 0) / Math.max(1, scored.length);
+
+// Calibration: 10 buckets, mean predicted vs observed frequency.
+const buckets = Array.from({ length: 10 }, (_, i) => ({ lo: i / 10, n: 0, pSum: 0, ySum: 0 }));
+for (const r of scored) {
+  const b = buckets[Math.min(9, Math.floor(r.p * 10))];
+  b.n++; b.pSum += r.p; b.ySum += r.y;
+}
+const calibration = buckets.filter(b => b.n > 0).map(b => ({
+  lo: +b.lo.toFixed(1), n: b.n, meanP: +(b.pSum / b.n).toFixed(3), freqY: +(b.ySum / b.n).toFixed(3),
+}));
+
+const report = {
+  engine: ENGINE, bank: BANK, n: questions.length, scored: scored.length,
+  failed: results.length - scored.length,
+  brier: +brier.toFixed(4),
+  costUsd: +costUsd.toFixed(3),
+  durationMs: Date.now() - t0,
+  calibration,
+  results,
+};
+
+console.log(`[backtest] brier=${report.brier} scored=${report.scored}/${report.n} cost=$${report.costUsd} ${(report.durationMs / 1000).toFixed(0)}s`);
+for (const c of calibration) console.log(`  p∈[${c.lo},${(c.lo + 0.1).toFixed(1)}) n=${c.n} meanP=${c.meanP} freq=${c.freqY}`);
+
+if (OUT) {
+  mkdirSync(dirname(OUT), { recursive: true });
+  writeFileSync(OUT, JSON.stringify(report, null, 2));
+  console.log(`[backtest] wrote ${OUT}`);
+}
