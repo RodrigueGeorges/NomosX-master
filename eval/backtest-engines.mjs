@@ -13,9 +13,10 @@
 // Baseline: constant 0.5 — the sanity floor (Brier 0.25).
 const coin = { name: 'coin', forecast: async () => ({ probability: 0.5 }) };
 
-// Baseline: market prior — uses the community/market snapshot embedded in
-// the bank when present (freeze_datetime_value), else 0.5. Upper reference:
-// beating this is the real bar.
+// Baseline: market prior — uses freeze_datetime_value from the bank when
+// present. NOTE: the "-llm" question sets ship it as null (human-tournament
+// sets only), so this degrades to coin — the real external bar is the
+// ForecastBench leaderboard (see eval/v2-audit.md §2).
 const market = {
   name: 'market',
   forecast: async (q) => {

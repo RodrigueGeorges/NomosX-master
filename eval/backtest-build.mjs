@@ -83,6 +83,8 @@ for (const rp of resFiles) {
       resolutionCriteria: q.resolution_criteria ?? '',
       url: q.url ?? null,
       forecastDueDate: res.forecast_due_date,   // research must be < this date
+      // Crowd/market forecast at freeze time — the real reference bar.
+      freezeValue: typeof q.freeze_datetime_value === 'number' ? q.freeze_datetime_value : null,
       resolutionDate: r.resolution_date,
       resolvedTo: r.resolved_to,                 // 0 or 1
     });

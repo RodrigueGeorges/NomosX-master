@@ -11,6 +11,7 @@
       "resolutionCriteria": "Resolves to the outcome of the question found at https://www.metaculus.com/questions/37137.",
       "url": "https://www.metaculus.com/questions/37137",
       "forecastDueDate": "2026-09-27",
+      "freezeValue": null,
       "resolutionDate": "2026-11-03",
       "resolvedTo": 0
     },
@@ -23,6 +24,7 @@
       "resolutionCriteria": "Resolves to the market close price at https://finance.yahoo.com/quote/EBAY for the resolution date. If the resolution date coincides with a day the market is closed (weekend, holiday, etc.) the previous market close price is used.",
       "url": "https://finance.yahoo.com/quote/EBAY",
       "forecastDueDate": "2026-08-02",
+      "freezeValue": null,
       "resolutionDate": "2026-10-31",
       "resolvedTo": 1
     },
@@ -35,6 +37,7 @@
       "resolutionCriteria": "Resolves to the value calculated from the ACLED dataset once the data is published.",
       "url": "https://acleddata.com/",
       "forecastDueDate": "2026-07-05",
+      "freezeValue": null,
       "resolutionDate": "2026-10-03",
       "resolvedTo": 0
     },
@@ -47,6 +50,7 @@
       "resolutionCriteria": "Resolves to the market close price at https://finance.yahoo.com/quote/FCX for the resolution date. If the resolution date coincides with a day the market is closed (weekend, holiday, etc.) the previous market close price is used.",
       "url": "https://finance.yahoo.com/quote/FCX",
       "forecastDueDate": "2026-06-21",
+      "freezeValue": null,
       "resolutionDate": "2026-06-28",
       "resolvedTo": 0
     },
@@ -59,6 +63,7 @@
       "resolutionCriteria": "Resolves to the value found at https://db.nomics.world/meteofrance/TEMPERATURE/celsius.07110.D once the data is published.",
       "url": "https://db.nomics.world/meteofrance/TEMPERATURE/celsius.07110.D",
       "forecastDueDate": "2026-06-07",
+      "freezeValue": null,
       "resolutionDate": "2026-07-07",
       "resolvedTo": 1
     },
@@ -71,6 +76,7 @@
       "resolutionCriteria": "Resolves to the value found at https://fred.stlouisfed.org/series/MORTGAGE15US once the data is published.",
       "url": "https://fred.stlouisfed.org/series/MORTGAGE15US",
       "forecastDueDate": "2026-07-19",
+      "freezeValue": null,
       "resolutionDate": "2026-07-26",
       "resolvedTo": 1
     },
@@ -83,6 +89,7 @@
       "resolutionCriteria": "Resolves to the value found at https://fred.stlouisfed.org/series/DBAA once the data is published.",
       "url": "https://fred.stlouisfed.org/series/DBAA",
       "forecastDueDate": "2026-06-21",
+      "freezeValue": null,
       "resolutionDate": "2026-06-28",
       "resolvedTo": 0
     },
@@ -95,6 +102,7 @@
       "resolutionCriteria": "Resolves to the value calculated from https://en.wikipedia.org/wiki/FIDE_rankings on the resolution date.",
       "url": "https://en.wikipedia.org/wiki/FIDE_rankings",
       "forecastDueDate": "2026-09-27",
+      "freezeValue": null,
       "resolutionDate": "2026-10-27",
       "resolvedTo": 0
     },
@@ -107,6 +115,7 @@
       "resolutionCriteria": "Resolves to the value found at https://db.nomics.world/meteofrance/TEMPERATURE/celsius.07747.D once the data is published.",
       "url": "https://db.nomics.world/meteofrance/TEMPERATURE/celsius.07747.D",
       "forecastDueDate": "2026-08-16",
+      "freezeValue": null,
       "resolutionDate": "2026-09-15",
       "resolvedTo": 0
     },
@@ -119,6 +128,7 @@
       "resolutionCriteria": "Resolves to the value found at https://fred.stlouisfed.org/series/BAMLC0A4CBBB once the data is published.",
       "url": "https://fred.stlouisfed.org/series/BAMLC0A4CBBB",
       "forecastDueDate": "2026-07-19",
+      "freezeValue": null,
       "resolutionDate": "2026-10-17",
       "resolvedTo": 1
     },
@@ -131,6 +141,7 @@
       "resolutionCriteria": "Resolves to the value found at https://db.nomics.world/ECB/EXR/D.E02.FIM.NN00.A once the data is published.",
       "url": "https://db.nomics.world/ECB/EXR/D.E02.FIM.NN00.A",
       "forecastDueDate": "2026-10-11",
+      "freezeValue": null,
       "resolutionDate": "2026-11-10",
       "resolvedTo": 0
     },
@@ -143,6 +154,7 @@
       "resolutionCriteria": "Resolves to the value found at https://db.nomics.world/ECB/FM/D.U2.EUR.4F.KR.MRR_RT.LEV once the data is published.",
       "url": "https://db.nomics.world/ECB/FM/D.U2.EUR.4F.KR.MRR_RT.LEV",
       "forecastDueDate": "2026-10-11",
+      "freezeValue": null,
       "resolutionDate": "2026-11-10",
       "resolvedTo": 0
     },
@@ -155,6 +167,7 @@
       "resolutionCriteria": "Resolves to the market close price at https://finance.yahoo.com/quote/SWKS for the resolution date. If the resolution date coincides with a day the market is closed (weekend, holiday, etc.) the previous market close price is used.",
       "url": "https://finance.yahoo.com/quote/SWKS",
       "forecastDueDate": "2026-06-21",
+      "freezeValue": null,
       "resolutionDate": "2026-07-21",
       "resolvedTo": 0
     },
@@ -167,6 +180,7 @@
       "resolutionCriteria": "Resolves to the value found at https://db.nomics.world/ECB/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.PY_16Y11M once the data is published.",
       "url": "https://db.nomics.world/ECB/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.PY_16Y11M",
       "forecastDueDate": "2026-09-27",
+      "freezeValue": null,
       "resolutionDate": "2026-10-04",
       "resolvedTo": 0
     },
@@ -179,6 +193,7 @@
       "resolutionCriteria": "Resolves to the market close price at https://finance.yahoo.com/quote/APA for the resolution date. If the resolution date coincides with a day the market is closed (weekend, holiday, etc.) the previous market close price is used.",
       "url": "https://finance.yahoo.com/quote/APA",
       "forecastDueDate": "2026-08-30",
+      "freezeValue": null,
       "resolutionDate": "2026-09-29",
       "resolvedTo": 0
     },
@@ -191,6 +206,7 @@
       "resolutionCriteria": "Resolves to the value found at https://fred.stlouisfed.org/series/CARACBW027SBOG once the data is published.",
       "url": "https://fred.stlouisfed.org/series/CARACBW027SBOG",
       "forecastDueDate": "2026-10-25",
+      "freezeValue": null,
       "resolutionDate": "2026-11-24",
       "resolvedTo": 0
     },
@@ -203,6 +219,7 @@
       "resolutionCriteria": "Resolves to the value calculated from the ACLED dataset once the data is published.",
       "url": "https://acleddata.com/",
       "forecastDueDate": "2026-06-21",
+      "freezeValue": null,
       "resolutionDate": "2026-06-28",
       "resolvedTo": 0
     },
@@ -215,6 +232,7 @@
       "resolutionCriteria": "Resolves to the outcome of the question found at https://www.metaculus.com/questions/39128.",
       "url": "https://www.metaculus.com/questions/39128",
       "forecastDueDate": "2026-09-13",
+      "freezeValue": null,
       "resolutionDate": "2026-11-01",
       "resolvedTo": 1
     },
@@ -227,6 +245,7 @@
       "resolutionCriteria": "Resolves to the outcome of the question found at https://www.metaculus.com/questions/41804.",
       "url": "https://www.metaculus.com/questions/41804",
       "forecastDueDate": "2026-09-27",
+      "freezeValue": null,
       "resolutionDate": "2026-10-10",
       "resolvedTo": 0
     },
@@ -239,6 +258,7 @@
       "resolutionCriteria": "Resolves to the value found at https://fred.stlouisfed.org/series/EFFR once the data is published.",
       "url": "https://fred.stlouisfed.org/series/EFFR",
       "forecastDueDate": "2026-06-07",
+      "freezeValue": null,
       "resolutionDate": "2026-09-05",
       "resolvedTo": 1
     },
@@ -251,6 +271,7 @@
       "resolutionCriteria": "Resolves to the value calculated from https://en.wikipedia.org/wiki/List_of_infectious_diseases on the resolution date.",
       "url": "https://en.wikipedia.org/wiki/List_of_infectious_diseases",
       "forecastDueDate": "2026-08-16",
+      "freezeValue": null,
       "resolutionDate": "2026-11-14",
       "resolvedTo": 0
     },
@@ -263,6 +284,7 @@
       "resolutionCriteria": "Resolves to the value found at https://db.nomics.world/meteofrance/TEMPERATURE/celsius.07027.D once the data is published.",
       "url": "https://db.nomics.world/meteofrance/TEMPERATURE/celsius.07027.D",
       "forecastDueDate": "2026-07-19",
+      "freezeValue": null,
       "resolutionDate": "2026-07-26",
       "resolvedTo": 1
     },
@@ -275,6 +297,7 @@
       "resolutionCriteria": "Resolves to the outcome of the question found at https://kalshi.com/markets/kxmidtermmov/x/kxmidtermmov-mi04d.",
       "url": "https://kalshi.com/markets/kxmidtermmov/x/kxmidtermmov-mi04d",
       "forecastDueDate": "2026-10-11",
+      "freezeValue": null,
       "resolutionDate": "2026-11-03",
       "resolvedTo": 0
     },
@@ -287,6 +310,7 @@
       "resolutionCriteria": "Resolves to the value found at https://fred.stlouisfed.org/series/T5YIE once the data is published.",
       "url": "https://fred.stlouisfed.org/series/T5YIE",
       "forecastDueDate": "2026-09-13",
+      "freezeValue": null,
       "resolutionDate": "2026-09-20",
       "resolvedTo": 0
     },
@@ -299,6 +323,7 @@
       "resolutionCriteria": "Resolves to the value calculated from the ACLED dataset once the data is published.",
       "url": "https://acleddata.com/",
       "forecastDueDate": "2026-09-13",
+      "freezeValue": null,
       "resolutionDate": "2026-10-13",
       "resolvedTo": 0
     },
@@ -311,6 +336,7 @@
       "resolutionCriteria": "Resolves to the value found at https://db.nomics.world/meteofrance/TEMPERATURE/celsius.61976.D once the data is published.",
       "url": "https://db.nomics.world/meteofrance/TEMPERATURE/celsius.61976.D",
       "forecastDueDate": "2026-08-16",
+      "freezeValue": null,
       "resolutionDate": "2026-08-23",
       "resolvedTo": 1
     },
@@ -323,6 +349,7 @@
       "resolutionCriteria": "Resolves to the value found at https://db.nomics.world/meteofrance/TEMPERATURE/celsius.78897.D once the data is published.",
       "url": "https://db.nomics.world/meteofrance/TEMPERATURE/celsius.78897.D",
       "forecastDueDate": "2026-06-21",
+      "freezeValue": null,
       "resolutionDate": "2026-07-21",
       "resolvedTo": 0
     },
@@ -335,6 +362,7 @@
       "resolutionCriteria": "Resolves to the outcome of the question found at https://manifold.markets/HillaryClinton/strait-of-hormuz-traffic-returns-to-ShRpNyAIO9.",
       "url": "https://manifold.markets/HillaryClinton/strait-of-hormuz-traffic-returns-to-ShRpNyAIO9",
       "forecastDueDate": "2026-07-19",
+      "freezeValue": null,
       "resolutionDate": "2026-08-15",
       "resolvedTo": 0
     },
@@ -347,6 +375,7 @@
       "resolutionCriteria": "Resolves to the market close price at https://finance.yahoo.com/quote/DIS for the resolution date. If the resolution date coincides with a day the market is closed (weekend, holiday, etc.) the previous market close price is used.",
       "url": "https://finance.yahoo.com/quote/DIS",
       "forecastDueDate": "2026-07-19",
+      "freezeValue": null,
       "resolutionDate": "2026-08-18",
       "resolvedTo": 1
     },
@@ -359,6 +388,7 @@
       "resolutionCriteria": "Resolves to the outcome of the question found at https://polymarket.com/market/will-the-workers-party-nominate-lula-for-president-of-brazil-by-august-15.",
       "url": "https://polymarket.com/market/will-the-workers-party-nominate-lula-for-president-of-brazil-by-august-15",
       "forecastDueDate": "2026-06-07",
+      "freezeValue": null,
       "resolutionDate": "2026-08-15",
       "resolvedTo": 1
     }

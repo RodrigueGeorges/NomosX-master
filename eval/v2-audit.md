@@ -36,7 +36,19 @@
 | Durée | 16 min / ~33s par q | v1 ~8.5min/q |
 | Calibration | amas [0.4,0.6) n=18 | pile-up central classique |
 
-Baseline v1 en cours (11/30 à l'heure de l'audit). Moteur `market` (prior communauté ForecastBench) jamais lancé — **c'est la vraie barre, pas coin** : lancer `--engine market` coûte $0 et donne la référence haute.
+Baseline v1 en cours (11/30 à l'heure de l'audit).
+
+**Référence externe** : les sets `-llm` de ForecastBench ne portent pas de `freeze_datetime_value` (null — réservés aux sets tournoi humains) → le moteur `market` dégénère en coin. La vraie barre est le **leaderboard ForecastBench** (`leaderboards/csv/leaderboard_dataset.csv`, Brier Skill Score) :
+
+| Rang | Système | BSS |
+|---|---|---|
+| ~#1-5 | Grok 4.20 Beta / Google DeepMind top | 0.168 |
+| — | **Superforecaster median** | 0.158 |
+| — | Mantic 2026-03 | 0.140 |
+| — | GLM-5 / Claude-Opus-4-6 zero-shot + crowd | ~0.127 |
+| — | **Public median forecast** | 0.124 |
+
+`freezeValue` est désormais extrait par le builder (pour les sets qui le portent) ; `questions*.json` reconstruits (échantillon identique, seed figé).
 
 ## 3. Conformité à la spec, par étape
 
