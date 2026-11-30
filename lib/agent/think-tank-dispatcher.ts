@@ -1177,6 +1177,7 @@ export async function executeDispatchQueue(
   // (concurrency-1) × per-item cost (~$0.5-1.5). Reserve a per-item estimate
   // per in-flight worker so the guard trips BEFORE the overspend.
   let inFlight = 0;
+  let v2Routed = 0;      // §6.1: subjects routed to the v2 engine this cycle
   const inFlightReserveUsd = Math.max(0, parseFloat(process.env.THINK_TANK_INFLIGHT_RESERVE_USD ?? '1.5') || 0);
   // Checkpoint writes serialize on a tail promise: concurrent onItemDone
   // calls each snapshot the shared doneKeys set — chaining prevents a
@@ -1369,7 +1370,22 @@ export async function executeDispatchQueue(
       // catch eventually persists steps.totalCostUsd — the id lets the catch
       // below recover the real spend instead of reporting $0 to the budget.
       const itemExecutionId = randomUUID();
-      result = await withExecutionDeadline(DISPATCH_TIMEOUT_MS, 'runAndPublishInquiry', () =>
+      // v2 progressive cutover (§6.1): the first N fresh subjects per cycle
+      // run the new engine instead of the v1 pipeline. Off by default until
+      // the frozen-set gate (≥8/10 publishable) passes.
+      const v2Budget = Number(process.env.NOMOSX_V2_SUBJECTS ?? 0);
+      const routeV2 = isFreshSubject && !!item.forecastQuestion && v2Routed < v2Budget
+        ? (v2Routed++, true) : false;
+      result = routeV2
+        ? await withExecutionDeadline(DISPATCH_TIMEOUT_MS, 'runV2Subject', async () => {
+            const { runV2Subject } = await import('../v2/pipeline');
+            const r = await runV2Subject(item, itemExecutionId);
+            return r as unknown as InquiryPublishResult;
+          }).catch((err: unknown) => ({
+            status: 'failed' as const, trustScore: 0, qualityScore: 0, wordCount: 0,
+            costUsd: 0, durationMs: DISPATCH_TIMEOUT_MS, error: err instanceof Error ? err.message : String(err),
+          }) as InquiryPublishResult)
+        : await withExecutionDeadline(DISPATCH_TIMEOUT_MS, 'runAndPublishInquiry', () =>
         runAndPublishInquiry({
           question: item.question,
           depth: item.depth,
