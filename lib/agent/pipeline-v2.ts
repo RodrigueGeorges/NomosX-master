@@ -2300,7 +2300,7 @@ export async function runPipeline(
   // Free runs: serialized freepool + TPM pacing + ~90s/call free endpoints
   // make every phase ~2-3x slower — the 65/75min caps abort mid-analyst.
   const freeRun = process.env.NOMOSX_FREE_RUN === '1' || process.env.NOMOSX_FREE_RUN === 'true';
-  const timeoutMs = options.timeoutMs ?? (freeRun ? 10_800_000 : isStrategic ? 4_500_000 : 3_900_000); // free: 180min | 75min strategic, 65min brief/memo — critic-repair re-analysis + deep-planner node scouts need headroom
+  const timeoutMs = options.timeoutMs ?? (freeRun ? 10_800_000 : isStrategic ? 5_400_000 : 3_900_000); // free: 180min | 90min strategic, 65min brief/memo — the 75min producer discipline is enforced by headroom guards + the repair reserve; the hard kill needs ~15min of tail headroom (verify→eval→render→gate), otherwise runs die mid-tail at TRUST/DA with the artifact nearly done (observed: 2 timeout kills in one cycle, 2026-11-30)
 
   // DOSSIER = extended strategic report — wider corpus and more ranked sources
   // so a €699 dossier produces a materially deeper deliverable than a strategic report.
