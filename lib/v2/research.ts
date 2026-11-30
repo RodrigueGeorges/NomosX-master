@@ -48,14 +48,16 @@ async function plan(question: string, beforeDate?: string): Promise<SubQ[]> {
   }
 }
 
+const TOOL_CALL_DEADLINE_MS = 45_000;
+
 /** One sub-agent: bounded tool loop (JSON commands), then a synthesis. */
-async function subAgent(sq: SubQ, beforeDate?: string): Promise<{ synthesis: string; sources: Evidence[]; costUsd: number }> {
+async function subAgent(sq: SubQ, beforeDate?: string, maxCalls = SUBAGENT_CALLS): Promise<{ synthesis: string; sources: Evidence[]; costUsd: number }> {
   const sources: Evidence[] = [];
   const emptyCalls: string[] = [];
   let costUsd = 0;
   let synthesis = '';
   const toolList = Object.keys(TOOLS).join(', ');
-  for (let i = 0; i < SUBAGENT_CALLS; i++) {
+  for (let i = 0; i < maxCalls; i++) {
     const r = await callLLM({
       provider: 'deepseek', model: process.env.DEEPSEEK_MODEL_FAST || 'deepseek-flash',
       jsonMode: true, maxTokens: 700, temperature: 0.4,
@@ -67,7 +69,7 @@ async function subAgent(sq: SubQ, beforeDate?: string): Promise<{ synthesis: str
     costUsd += (r as any).costUsd ?? 0;
     let cmd: any;
     try { cmd = JSON.parse(r.content); } catch { break; }
-    if (cmd.action === 'done' || i === SUBAGENT_CALLS - 1) {
+    if (cmd.action === 'done' || i === maxCalls - 1) {
       synthesis = String(cmd.synthesis ?? '').slice(0, 3600);
       break;
     }
@@ -75,7 +77,12 @@ async function subAgent(sq: SubQ, beforeDate?: string): Promise<{ synthesis: str
     const tool = TOOLS[toolName];
     if (!tool) continue;
     try {
-      const found = await tool({ query: String(cmd.query ?? sq.question).slice(0, 300), beforeDate, limit: 8 });
+      // Hard per-call deadline — a slow provider wave must not stall the
+      // loop into the per-question timeout.
+      const found = await Promise.race([
+        tool({ query: String(cmd.query ?? sq.question).slice(0, 300), beforeDate, limit: 8 }),
+        new Promise<Evidence[]>((_, rej) => setTimeout(() => rej(new Error('tool deadline')), TOOL_CALL_DEADLINE_MS)),
+      ]);
       if (!found.length) emptyCalls.push(`${toolName}(${String(cmd.query).slice(0, 60)})`);
       for (const e of found) if (!sources.some(s => s.url && s.url === e.url)) sources.push(e);
     } catch { emptyCalls.push(`${toolName}(error)`); }
@@ -85,8 +92,11 @@ async function subAgent(sq: SubQ, beforeDate?: string): Promise<{ synthesis: str
 
 function coverage(d: Dossier): string[] {
   const gaps: string[] = [];
+  // Data-heavy questions (a series answers them) may legitimately lack
+  // recent news — don't burn refills chasing an impossible gap.
+  const dataHeavy = d.sources.filter(s => s.source.startsWith('data')).length >= 2;
   const recent = d.sources.filter(s => s.source.startsWith('news') && s.date && Date.now() - +new Date(s.date) < 90 * 864e5);
-  if (recent.length < 3) gaps.push('recent_news');
+  if (!dataHeavy && recent.length < 3) gaps.push('recent_news');
   if (!d.sources.some(s => s.source.startsWith('data') || /official|gov|central bank|eurostat|insee|fred|world bank/i.test(s.title))) gaps.push('official_or_series');
   if (!/base rate|base-rate|historical frequency|prior|analog/i.test(d.outsideView)) gaps.push('base_rate');
   return gaps;
@@ -106,7 +116,7 @@ export async function research(question: string, opts: { beforeDate?: string; ru
   dossier.gaps = coverage(dossier);
   for (let i = 0; i < REFILL_MAX && dossier.gaps.length; i++) {
     const gap = dossier.gaps[0];
-    const r = await subAgent({ view: gap === 'base_rate' ? 'outside' : 'inside', question: `Find ${gap.replace(/_/g, ' ')} evidence for: ${question}` }, opts.beforeDate);
+    const r = await subAgent({ view: gap === 'base_rate' ? 'outside' : 'inside', question: `Find ${gap.replace(/_/g, ' ')} evidence for: ${question}` }, opts.beforeDate, 4);
     dossier.costUsd += r.costUsd;
     dossier.sources.push(...r.sources);
     if (gap === 'base_rate') dossier.outsideView += '\n\n' + r.synthesis;
