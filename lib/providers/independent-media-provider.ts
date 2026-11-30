@@ -96,11 +96,24 @@ const INDEPENDENT_FEEDS: RSSFeed[] = [
   { name: 'Novara Media', url: 'https://novaramedia.com/feed/', domain: 'novaramedia.com', tier: 'B', language: 'en', category: 'heterodox' },
 ];
 
+// Per-feed failure memory: a dead feed (DNS down, host gone, repeated 429s)
+// is hit once per scout query — a run issues a dozen queries, so one dead
+// feed produced a retry storm burning the wall-clock budget. After 2
+// consecutive failures a feed is skipped for 30min (process-local; a fresh
+// deploy re-probes once).
+const feedFailures = new Map<string, { fails: number; skipUntil: number }>();
+const FEED_TRIP_AFTER = 2;
+const FEED_SKIP_MS = 30 * 60 * 1000;
+
 /**
  * Parse a simple RSS/Atom feed and return articles matching the query.
  * Uses a lightweight XML parser (no external dependency).
  */
 async function fetchRSSFeed(feed: RSSFeed, query: string, limit: number): Promise<ScoutNewsResult[]> {
+  const state = feedFailures.get(feed.url);
+  if (state && state.fails >= FEED_TRIP_AFTER && Date.now() < state.skipUntil) {
+    return [];
+  }
   try {
     const keywords = query.toLowerCase().split(/\s+/).filter(w => w.length >= 3);
     if (keywords.length === 0) return [];
@@ -114,6 +127,7 @@ async function fetchRSSFeed(feed: RSSFeed, query: string, limit: number): Promis
       },
       responseType: 'text',
     });
+    feedFailures.delete(feed.url);
     if (!xml) {
       console.warn(`[SCOUT/${feed.name}] No data returned`);
       return [];
@@ -175,7 +189,10 @@ async function fetchRSSFeed(feed: RSSFeed, query: string, limit: number): Promis
     return results;
   } catch (err: any) {
     if (err.name === 'TimeoutError' || err.name === 'AbortError') return [];
-    console.warn(`[SCOUT/${feed.name}] Error: ${err.message?.slice(0, 100)}`);
+    const prev = feedFailures.get(feed.url)?.fails ?? 0;
+    feedFailures.set(feed.url, { fails: prev + 1, skipUntil: Date.now() + FEED_SKIP_MS });
+    console.warn(`[SCOUT/${feed.name}] Error: ${err.message?.slice(0, 100)}` +
+      (prev + 1 >= FEED_TRIP_AFTER ? ` — feed skipped for ${FEED_SKIP_MS / 60000}min` : ''));
     return [];
   }
 }
