@@ -38,6 +38,7 @@ const questions = LIMIT > 0 ? bank.questions.slice(0, LIMIT) : bank.questions;
 console.log(`[backtest] engine=${ENGINE} n=${questions.length} bank=${BANK}`);
 
 const CONCURRENCY = Math.max(1, Number(arg('concurrency', 1)));
+const QUESTION_TIMEOUT_MS = Number(arg('question-timeout-ms', 15 * 60 * 1000));
 const results = [];
 let costUsd = 0;
 const t0 = Date.now();
@@ -45,7 +46,10 @@ const queue = [...questions];
 await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
   for (let q; (q = queue.shift());) {
     try {
-      const r = await engine.forecast(q, { dueDate: q.forecastDueDate });
+      const r = await Promise.race([
+        engine.forecast(q, { dueDate: q.forecastDueDate }),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('question timeout')), QUESTION_TIMEOUT_MS)),
+      ]);
       const p = Math.min(0.97, Math.max(0.03, Number(r.probability)));
       results.push({ id: q.id, p, y: q.resolvedTo, costUsd: r.costUsd ?? 0, searches: r.searches ?? 0 });
       costUsd += r.costUsd ?? 0;
