@@ -27,6 +27,7 @@ export interface EvalRescoreDeps {
   readings: any[];
   label: string;
   isBudgetConstrained: () => boolean;
+  isRepairBudgetConstrained?: () => boolean;
   addCost: (usd: number | undefined, step: string) => void;
   tagEval: <T extends Record<string, any>>(entry: T, artifact: 'analysis' | 'html') => T;
   /** DA re-judge context — required only when a stale analysis-tagged
@@ -72,13 +73,13 @@ export async function rescoreStaleAnalysisEvals(deps: EvalRescoreDeps): Promise<
   const {
     stats, analysis, analysisArtifactVersion, query, detectedDomain,
     positioningBrief, topSources, readings, label,
-    isBudgetConstrained, addCost, tagEval,
+    isBudgetConstrained, isRepairBudgetConstrained, addCost, tagEval,
   } = deps;
 
   const staleKeys = staleAnalysisEvalKeys(stats, analysisArtifactVersion);
   const failedKeys = failedAnalysisEvalKeys(stats);
   const keys = [...new Set([...staleKeys, ...failedKeys])];
-  if (keys.length === 0 || isBudgetConstrained()) return;
+  if (keys.length === 0 || (isRepairBudgetConstrained?.() ?? isBudgetConstrained())) return;
 
   console.log(`${label} EVAL RE-SCORE: ${[
     staleKeys.length ? `stale(${staleKeys.join(',')})` : null,

@@ -770,6 +770,7 @@ export async function runAndPublishInquiry(
           criticPanel: p.stats.criticPanel as { dimensions?: { dimension: string; score: number; findings: string[]; mustFix: boolean }[] } | undefined,
           trustComponents: (p.stats.criticalLoop as { components?: Record<string, number | null> } | undefined)?.components as import('./revision-controller').RevisionInput['trustComponents'],
           budgetConstrained: (p.stats.budgetConstrained as boolean | undefined) === true,
+          correctorOutcomes: (p.stats.correctorOutcomes ??= []) as { corrector: string; resolved: boolean; note: string }[],
         });
         costUsd += revision.costUsd;
         if (revision.changed) {

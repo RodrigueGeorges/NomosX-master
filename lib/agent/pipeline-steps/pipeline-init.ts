@@ -428,10 +428,14 @@ export async function runPipelineInit(query: string, opts: PipelineCoreOptions) 
     if (typeof amount === "number" && Number.isFinite(amount) && amount > 0) {
       recordExecutionCost(amount);
       cost.runningCostUsd += amount;
-      // Cost-aware early exit: at 80% budget, degrade gracefully
-      if (!cost.budgetDegraded && cost.runningCostUsd > maxBudget * 0.8) {
+      // Cost-aware early exit: at 70% budget, degrade gracefully — the
+      // remaining 30% is RESERVED for correctors (plan §4.2): producer
+      // steps cannot spend the repair reserve; repair-side admissions use
+      // isRepairBudgetConstrained (100%), so the tail always has room to
+      // fix the artifact (canary-10 bug: the 80% guard killed repair tails).
+      if (!cost.budgetDegraded && cost.runningCostUsd > maxBudget * 0.7) {
         cost.budgetDegraded = true;
-        console.warn(`${label} BUDGET GUARD: 80% threshold reached ($${cost.runningCostUsd.toFixed(4)}/$${maxBudget}) — degrading gracefully`);
+        console.warn(`${label} BUDGET GUARD: 70% threshold reached ($${cost.runningCostUsd.toFixed(4)}/$${maxBudget}) — degrading producers; repair reserve open`);
         flags.runDebateStep = false;
         flags.runMetaAnalysisStep = false;
         flags.runDevilsAdvocateStep = false;
@@ -467,6 +471,9 @@ export async function runPipelineInit(query: string, opts: PipelineCoreOptions) 
     }
   }
   function isBudgetConstrained() { return cost.budgetDegraded; }
+  // Repair-side admission: correctors own the 70–100% reserve. They are
+  // constrained only when the run has actually spent past maxBudget.
+  function isRepairBudgetConstrained() { return cost.runningCostUsd > maxBudget; }
 
   // â”€â”€ Resolve providers: smart selection (async, history-aware) or explicit â”€â”€
   let providers: Providers;
@@ -707,7 +714,7 @@ export async function runPipelineInit(query: string, opts: PipelineCoreOptions) 
     worldModelInjection, worldModelReliableSources, worldModelControversies,
     worldEvolverInjection, worldEvolverState, prmModel, selfPlayInjection,
     ctx, providers, perProvider, provenSkill, maxBudget,
-    flags, cost, selfCorrect, addCost, isBudgetConstrained,
+    flags, cost, selfCorrect, addCost, isBudgetConstrained, isRepairBudgetConstrained,
     pipelineRun, durableKey, durable, idempotencyKey,
   };
 }

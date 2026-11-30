@@ -71,6 +71,7 @@ export interface PersistenceTailDeps {
   addCost: (usd: number | undefined, step: string) => void;
   /** When true the paid fact-checker recheck is skipped (free verifiers still re-run). */
   isBudgetConstrained?: () => boolean;
+  isRepairBudgetConstrained?: () => boolean;
   /** Sprint 28 eval tagging — integrity re-verify re-tags refreshed evals. */
   tagEval?: <T extends Record<string, any>>(entry: T, artifact: 'analysis' | 'html') => T;
 }
@@ -367,7 +368,7 @@ export async function runPersistenceTail(deps: PersistenceTailDeps): Promise<{ b
     const staleNow = collectStaleEvaluations();
     const integrityStale = staleNow.filter(k =>
       ['claimGrounding', 'citationVerifier', 'factChecker', 'symbolicVerifier'].includes(k));
-    if (integrityStale.length > 0 && !(deps.isBudgetConstrained?.() ?? false) && deps.tagEval) {
+    if (integrityStale.length > 0 && !(deps.isRepairBudgetConstrained?.() ?? deps.isBudgetConstrained?.() ?? false) && deps.tagEval) {
       const tagEval = deps.tagEval;
       const rechecked: string[] = [];
       const trustBefore = stats.criticalLoop?.finalScore ?? null;

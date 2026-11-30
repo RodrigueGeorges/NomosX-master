@@ -48,6 +48,7 @@ export interface GapFillDeps {
   emitProgress: (runId: string, step: PipelineStep, status: 'completed' | 'started' | 'failed' | 'skipped', message: string, metadata?: Record<string, any>) => void;
   addCost: (usd: number | undefined, step: string) => void;
   isBudgetConstrained: () => boolean;
+  isRepairBudgetConstrained?: () => boolean;
   /** Regen mode: the corpus is fixed — never scout new sources. Gap requests
    * are still drained/resolved so late-stage agents don't stall. */
   skipRetrieval?: boolean;
@@ -112,7 +113,8 @@ export function createGapRequestProcessor(deps: GapFillDeps) {
     const budgetFloor = phase === 'producer' ? REPAIR_REANALYSIS_RESERVE : 0;
     const reHeadroomMs = Number(process.env.GAPFILL_REANALYSIS_HEADROOM_MS ?? 1_800_000);
     const reHasTime = hasRunHeadroom(deps.pipelineStart, isStrategic, reHeadroomMs);
-    if (deps.skipRetrieval || state.reAnalysisBudget <= budgetFloor || deps.isBudgetConstrained() || !reHasTime) {
+    const budgetBlocked = phase === 'repair' ? (deps.isRepairBudgetConstrained?.() ?? deps.isBudgetConstrained()) : deps.isBudgetConstrained();
+    if (deps.skipRetrieval || state.reAnalysisBudget <= budgetFloor || budgetBlocked || !reHasTime) {
       // Fixed-corpus regen: drain the requests and resolve their signals —
       // scouting new sources would invalidate priorReadings and blow the
       // bounded regen window.
@@ -257,7 +259,7 @@ export function createGapRequestProcessor(deps: GapFillDeps) {
             let candidateScore: number | null = null;
             let adopt = true;
             let adoptedCriticResult: any = null;
-            if (priorCriticScore != null && deps.criticScoreFn && !deps.isBudgetConstrained()) {
+            if (priorCriticScore != null && deps.criticScoreFn && !(deps.isRepairBudgetConstrained?.() ?? deps.isBudgetConstrained())) {
               const rescore = await deps.criticScoreFn(reResult.analysis);
               if (rescore) {
                 addCost(rescore.costUsd, 'GAPFILL_RESCORE');
@@ -406,7 +408,7 @@ export async function runGapFillStage(deps: GapFillDeps): Promise<void> {
     state, query, topSources, slimReadings, detectedDomain, isStrategic,
     providers, rankOpts, stats, label, pipelineRunId, analystDecision, orchState,
     fullContextBlock, skipRetrieval,
-    emitProgress, addCost, isBudgetConstrained, bumpAnalysisArtifact,
+    emitProgress, addCost, isBudgetConstrained, isRepairBudgetConstrained, bumpAnalysisArtifact,
     analystMultipass, rank, scout, ctx,
   } = deps;
 
@@ -441,7 +443,7 @@ export async function runGapFillStage(deps: GapFillDeps): Promise<void> {
       // score floors the swap when the candidate rescored materially worse.
       const priorCriticScore = typeof stats.critic?.overallScore === 'number' ? stats.critic.overallScore : null;
       let adoptedCriticResult: any = null;
-      if (adopt && priorCriticScore != null && deps.criticScoreFn && !isBudgetConstrained()) {
+      if (adopt && priorCriticScore != null && deps.criticScoreFn && !(isRepairBudgetConstrained?.() ?? isBudgetConstrained())) {
         const rescore = await deps.criticScoreFn(reAnalysis);
         if (rescore) {
           addCost(rescore.costUsd, 'GAPFILL_RESCORE');
@@ -484,7 +486,7 @@ export async function runGapFillStage(deps: GapFillDeps): Promise<void> {
       // AUTONOMY: convert coverage gaps into targeted re-search requests.
       // Previously these were only logged — now they feed the gap-fill loop.
       // Skipped in fixed-corpus regen — the requests could never be scouted.
-      if (!skipRetrieval && !isBudgetConstrained() && orchState.iteration < orchState.maxIterations) {
+      if (!skipRetrieval && !(isRepairBudgetConstrained?.() ?? isBudgetConstrained()) && orchState.iteration < orchState.maxIterations) {
         try {
           const gapQueries = await generateGapQueries(query, gaps.slice(0, 3));
           let queued = 0;

@@ -30,6 +30,7 @@ export interface CriticBlockDeps {
   fullContextBlock: string | undefined;
   isStrategic: boolean;
   isBudgetConstrained: () => boolean;
+  isRepairBudgetConstrained?: () => boolean;
   orchState: { iteration: number; maxIterations: number };
   analystMultipass: (query: string, sources: any[], readings: any[], opts?: any) => Promise<any>;
   bumpAnalysisArtifact: () => void;
@@ -59,7 +60,7 @@ export interface CriticBlockResult {
 export async function runCriticBlock(deps: CriticBlockDeps): Promise<CriticBlockResult> {
   const {
     topSources, readings, slimReadings, stats, label, query, detectedDomain,
-    positioningBrief, fullContextBlock, isStrategic, isBudgetConstrained,
+    positioningBrief, fullContextBlock, isStrategic, isBudgetConstrained, isRepairBudgetConstrained,
     orchState, analystMultipass, bumpAnalysisArtifact, tagEval, addCost,
     emitProgress, pipelineRunId, pipelineStart, ctx, selfCorrector, processGapRequests,
   } = deps;
@@ -312,7 +313,7 @@ export async function runCriticBlock(deps: CriticBlockDeps): Promise<CriticBlock
   if (!enoughTime && sameCorpusRepair) {
     console.log(`${label} CRITIC REPAIR: skipped — ${Math.round(elapsedMs / 60000)}min elapsed, repair would overrun the timeout tail`);
   }
-  if (sameCorpusRepair && enoughTime && !isBudgetConstrained() &&
+  if (sameCorpusRepair && enoughTime && !(isRepairBudgetConstrained?.() ?? isBudgetConstrained()) &&
       orchState.iteration < orchState.maxIterations && reAnalysisBudget > 0) {
     reAnalysisBudget--;
     deps.state.reAnalysisBudget = reAnalysisBudget;
@@ -518,7 +519,7 @@ export async function runCriticBlock(deps: CriticBlockDeps): Promise<CriticBlock
   // claims, convert them into targeted evidence requests on the blackboard.
   // This gives the critic a real actuator — it can pull evidence, not just
   // complain about its absence. Consumed by processGapRequests below. ──
-  if (savedCriticResult && !isBudgetConstrained() && orchState.iteration < orchState.maxIterations) {
+  if (savedCriticResult && !(isRepairBudgetConstrained?.() ?? isBudgetConstrained()) && orchState.iteration < orchState.maxIterations) {
     try {
       const unsupportedClaims = (savedCriticResult.claims || [])
         // Evidence requests target genuine evidence gaps: unsupported claims
@@ -572,7 +573,7 @@ export async function runCriticBlock(deps: CriticBlockDeps): Promise<CriticBlock
   // before rendering. The claim-level critic asks "are these claims true?";
   // the outline critic asks "did we investigate the right dimensions?".
   // Missing dimensions become targeted retrieval requests on the blackboard. ──
-  if (!isBudgetConstrained() && orchState.iteration < orchState.maxIterations) {
+  if (!(isRepairBudgetConstrained?.() ?? isBudgetConstrained()) && orchState.iteration < orchState.maxIterations) {
     try {
       const { critiqueOutline } = await import('../outline-critic');
       const outlineResult = await critiqueOutline(query, analysis, topSources.length, deps.requiredDimensions);

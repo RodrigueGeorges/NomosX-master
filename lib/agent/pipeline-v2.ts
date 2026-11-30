@@ -223,6 +223,7 @@ async function runPipelineCore(query: string, opts: PipelineCoreOptions) {
     rejectionHandler, selfCorrector, witnessCtx, witnessLearningInjection,
     worldModelInjection, worldModelControversies, selfPlayInjection, prmModel,
     ctx, providers, perProvider, flags, cost, selfCorrect, addCost, isBudgetConstrained,
+    isRepairBudgetConstrained,
     pipelineRun, durableKey, durable, idempotencyKey,
   } = init;
   // Publication language target — verticals declare 'en'|'fr'; every analyst
@@ -1014,7 +1015,7 @@ async function runPipelineCore(query: string, opts: PipelineCoreOptions) {
     detectedDomain, isStrategic, fullContextBlock, providers, rankOpts,
     stats: stats as Record<string, any>, label, pipelineRunId: pipelineRun.id,
     pipelineStart,
-    analystDecision, orchState, emitProgress, addCost, isBudgetConstrained,
+    analystDecision, orchState, emitProgress, addCost, isBudgetConstrained, isRepairBudgetConstrained,
     bumpAnalysisArtifact, analystMultipass, rank, scout: frozenScout, ctx,
     skipRetrieval: opts.skipGapFillRetrieval === true,
     // Gap-fill merges bypass the rank-phase topical screen — vet newcomers
@@ -1215,7 +1216,7 @@ async function runPipelineCore(query: string, opts: PipelineCoreOptions) {
     const criticOut = await runCriticBlock({
       state: gapFillState, topSources, readings, slimReadings,
       stats: stats as Record<string, any>, label, query, detectedDomain,
-      positioningBrief, fullContextBlock, isStrategic, isBudgetConstrained,
+      positioningBrief, fullContextBlock, isStrategic, isBudgetConstrained, isRepairBudgetConstrained,
       orchState,
       analystMultipass, bumpAnalysisArtifact, tagEval, addCost,
       emitProgress, pipelineRunId: pipelineRun.id, pipelineStart, ctx, selfCorrector,
@@ -1237,7 +1238,7 @@ async function runPipelineCore(query: string, opts: PipelineCoreOptions) {
       await rescoreStaleAnalysisEvals({
         stats, analysis, analysisArtifactVersion, query, detectedDomain,
         positioningBrief, topSources, readings, label,
-        isBudgetConstrained, addCost, tagEval,
+        isBudgetConstrained, isRepairBudgetConstrained, addCost, tagEval,
         isStrategic, // debateContext does not exist yet at this point in the pipeline
         onCriticRescored: r => { savedCriticResult = r; },
       });
@@ -1411,7 +1412,7 @@ async function runPipelineCore(query: string, opts: PipelineCoreOptions) {
         label,
         bumpHtmlArtifact,
         tagEval,
-        isBudgetConstrained,
+        isBudgetConstrained, isRepairBudgetConstrained,
         addCost,
       });
     }
@@ -1648,11 +1649,11 @@ async function runPipelineCore(query: string, opts: PipelineCoreOptions) {
     // (observed live: mission started at ~T-30min, run died mid-reader).
     const daMissionHeadroomMs = Number(process.env.DA_MISSION_HEADROOM_MS ?? 3_000_000);
     const daMissionHasTime = hasRunHeadroom(pipelineStart, isStrategic, daMissionHeadroomMs);
-    if (daPreFails && !isBudgetConstrained() && !daMissionHasTime) {
+    if (daPreFails && !isRepairBudgetConstrained() && !daMissionHasTime) {
       console.log(`${label} DA EVIDENCE MISSION: skipped — ${Math.round(remainingRunMs(pipelineStart, isStrategic) / 60000)}min left < mission estimate; gap queries persisted for the retry instead`);
       stats.daEvidenceMissionSkipped = 'insufficient_headroom';
     }
-    if (daPreFails && !isBudgetConstrained() && daMissionHasTime) {
+    if (daPreFails && !isRepairBudgetConstrained() && daMissionHasTime) {
       // A fatal challenge like "no comparative evidence for X" is EVIDENCE-
       // BOUND — no rewrite can invent the missing sources. First convert the
       // adversary's challenges into retrieval missions: post them as source
@@ -1778,7 +1779,7 @@ Return JSON: {"queries": ["...", "..."]} — one query per gap, same order.`,
     if (daStillFails && !daRewriteHasTime) {
       console.log(`${label} DA PRE-RENDER REPAIR: skipped — ${Math.round(remainingRunMs(pipelineStart, isStrategic) / 60000)}min left, rewrite would overrun the deadline tail`);
     }
-    if (daStillFails && daRewriteHasTime && reAnalysisBudget > 0 && !isBudgetConstrained()) {
+    if (daStillFails && daRewriteHasTime && reAnalysisBudget > 0 && !isRepairBudgetConstrained()) {
       reAnalysisBudget--;
       try {
         const killShotBlock = `\n\n## ADVERSARIAL REPAIR — FATAL CHALLENGES TO RESOLVE\nThe adversarial reviewer found your analysis structurally indefensible (${daPre.verdict}, publishability ${daPre.publishabilityScore}/100). Your rewrite MUST resolve every challenge below — a rewrite that ignores them fails again:\n${(daPre.topChallenges as Array<{ text?: string }> ?? []).slice(0, 3).map((c, i) => `${i + 1}. ${String(c?.text ?? '').slice(0, 280)}`).join('\n')}\nKill shot: ${String(daPre.killShot ?? '').slice(0, 300)}`;
@@ -1830,7 +1831,7 @@ Return JSON: {"queries": ["...", "..."]} — one query per gap, same order.`,
               await rescoreStaleAnalysisEvals({
                 stats, analysis, analysisArtifactVersion, query, detectedDomain,
                 positioningBrief, topSources, readings, label,
-                isBudgetConstrained, addCost, tagEval,
+                isBudgetConstrained, isRepairBudgetConstrained, addCost, tagEval,
                 isStrategic, debateContext,
                 onCriticRescored: r => { savedCriticResult = r; },
               });
@@ -1936,7 +1937,7 @@ Return JSON: {"queries": ["...", "..."]} — one query per gap, same order.`,
       collectStaleEvaluations,
       selfCorrectRollbacks: 0,
       pipelineCtx: ctx,
-      isBudgetConstrained,
+      isBudgetConstrained, isRepairBudgetConstrained,
       addCost,
       debateContext,
       pipelineStart,
@@ -1986,7 +1987,7 @@ Return JSON: {"queries": ["...", "..."]} — one query per gap, same order.`,
       await runDaPostRepairRecheck({
         label, query, html, topSources, detectedDomain, isStrategic, debateContext,
         stats: stats as Record<string, any>, htmlArtifactVersion,
-        isBudgetConstrained, addCost, tagEval, pipelineStart,
+        isBudgetConstrained, isRepairBudgetConstrained, addCost, tagEval, pipelineStart,
       });
     }
     phaseMark('qualityTail');
@@ -2006,7 +2007,7 @@ Return JSON: {"queries": ["...", "..."]} — one query per gap, same order.`,
     durableKey, memoryBlock, readerMemoryBlock, readings,
     witnessCtx, useWorldModel, worldModelControversies, usePRM, prmModel,
     useRagasEval, useSelfEvolution, useMixtureOfAgents, addCost,
-    isBudgetConstrained, tagEval,
+    isBudgetConstrained, isRepairBudgetConstrained, tagEval,
   });
   html = tail.html;
   phaseMark('persisted');

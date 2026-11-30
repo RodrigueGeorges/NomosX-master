@@ -43,6 +43,8 @@ export interface TailStepContext {
   /** Live PipelineContext — steps post/respond to signals through it. */
   pipelineCtx?: any;
   isBudgetConstrained?: () => boolean;
+  /** Repair-side budget predicate — correctors own the 70-100% reserve. */
+  isRepairBudgetConstrained?: () => boolean;
   addCost?: (usd: number | undefined, label: string) => void;
   debateContext?: string;
   /** Run start (epoch ms) — wall-clock headroom guards for non-critical

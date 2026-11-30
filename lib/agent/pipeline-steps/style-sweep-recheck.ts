@@ -26,7 +26,7 @@ const DA_RECHECK_HEADROOM_MS = 9 * 60 * 1000;
 export async function runStyleSweepRecheck(ctx: TailStepContext): Promise<void> {
   const { stats, topSources, query, label } = ctx;
   const pipelineCtx = ctx.pipelineCtx;
-  const isBudgetConstrained = ctx.isBudgetConstrained ?? (() => false);
+  const isBudgetConstrained = ctx.isRepairBudgetConstrained ?? ctx.isBudgetConstrained ?? (() => false);
   const addCost = ctx.addCost ?? (() => {});
 
   // LOT 5.1/5.7: Style gates + numerical gate on final HTML

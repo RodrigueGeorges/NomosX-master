@@ -22,6 +22,7 @@ export interface VerificationBlockDeps {
   tagEval: <T extends Record<string, any>>(entry: T, artifact: 'analysis' | 'html') => T;
   /** When true the paid fact-repair revision edit is skipped (legacy sanitize only). */
   isBudgetConstrained?: () => boolean;
+  isRepairBudgetConstrained?: () => boolean;
   addCost?: (usd: number | undefined, step: string) => void;
 }
 
@@ -265,7 +266,7 @@ export async function runVerificationBlock(deps: VerificationBlockDeps): Promise
       // unsupported figure) instead of shipping fatal discrepancies.
       // Skipped when budget-constrained.
       let fatalNow = factResult.fatalIssues;
-      if (!(deps.isBudgetConstrained?.() ?? false)) {
+      if (!(deps.isRepairBudgetConstrained?.() ?? deps.isBudgetConstrained?.() ?? false)) {
         try {
           const { repairFactualDiscrepancies } = await import('../fact-repair');
           const rev = await repairFactualDiscrepancies(

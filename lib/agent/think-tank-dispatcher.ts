@@ -1149,10 +1149,14 @@ export async function executeDispatchQueue(
   // (2x target, bounded by pool size) keeps cost bounded — each candidate
   // runs exactly once, no infinite retry.
   const maxAttempts = Math.min(items.length, maxExecutions * 2);
-  // Claude §1.2: fresh-subject cap — distinct from maxAttempts (which also
-  // covers held-retry/watch obligations and fallback spares).
+  // Claude §1.2 + plan §4.4: the cap counts subjects that REACHED THE
+  // ANALYST (real spend), not launches — an early refusal (corpus quota,
+  // thin corpus, thesis gate) frees the slot so replacements are actually
+  // engaged. Launches are still bounded (6/cycle) to cap total spend.
   const CYCLE_MAX_NEW_SUBJECTS = Math.max(1, Number(process.env.NOMOSX_CYCLE_MAX_SUBJECTS ?? 3) || 3);
-  let freshSubjects = 0;
+  const CYCLE_MAX_LAUNCHES = Math.max(CYCLE_MAX_NEW_SUBJECTS, Number(process.env.NOMOSX_CYCLE_MAX_LAUNCHES ?? 6) || 6);
+  let freshSubjects = 0;   // reached the analyst
+  let freshLaunches = 0;   // dispatched (bounded)
   // Sequential-by-default dispatch: a spare candidate only pays when the head
   // item actually failed (published >= maxExecutions stops the loop before the
   // spare launches). Speculative pipelining (PASTE pattern, arXiv 2603.18897)
@@ -1193,8 +1197,8 @@ export async function executeDispatchQueue(
       // prior obligations and do not consume the fresh-subject budget —
       // they remain bounded by maxAttempts and the budget guard.
       const isFreshSubject = !!item.forecastQuestion && !item.retryAttempt;
-      if (isFreshSubject && freshSubjects >= CYCLE_MAX_NEW_SUBJECTS) {
-        console.log(`[ThinkTank] CYCLE CAP: "${item.question.slice(0, 60)}" — ${freshSubjects} fresh subjects already dispatched this cycle (cap ${CYCLE_MAX_NEW_SUBJECTS}), skipped`);
+      if (isFreshSubject && (freshSubjects >= CYCLE_MAX_NEW_SUBJECTS || freshLaunches >= CYCLE_MAX_LAUNCHES)) {
+        console.log(`[ThinkTank] CYCLE CAP: "${item.question.slice(0, 60)}" — ${freshSubjects} analyst subjects / ${freshLaunches} launches this cycle (caps ${CYCLE_MAX_NEW_SUBJECTS}/${CYCLE_MAX_LAUNCHES}), skipped`);
         skipped++;
         continue;
       }
@@ -1357,7 +1361,7 @@ export async function executeDispatchQueue(
       // launch (all skip checks passed); under concurrency this keeps the
       // pull-gate accurate. A $0 reserve release never consumes an attempt.
       executed++;
-      if (isFreshSubject) freshSubjects++;
+      if (isFreshSubject) freshLaunches++;
       inFlight++;
       assertExecutionActive();
       // Pre-generate the pipeline executionId: when the dispatch timeout
@@ -1432,6 +1436,28 @@ export async function executeDispatchQueue(
       // The release result below replaces `result` — bank the pipeline's spend
       // now or the cycle's cost accounting would report a $0 run.
       pipelineCostUsd += result.costUsd;
+
+      // Plan §4.4 — the subject cap counts runs that reached the analyst.
+      // An early refusal (corpus quota, thin corpus, thesis gate) frees the
+      // slot for a replacement; everything else consumed real analyst spend.
+      if (isFreshSubject) {
+        let reachedAnalyst = result.status !== 'failed';
+        if (!reachedAnalyst) {
+          try {
+            const row = await prisma.pipelineRun.findUnique({
+              where: { id: itemExecutionId },
+              select: { steps: true },
+            });
+            const steps = (row?.steps ?? {}) as Record<string, unknown>;
+            const refusal = (steps.structuredRefusal as { reason?: string } | undefined)?.reason ?? '';
+            reachedAnalyst = !refusal;
+            if (!reachedAnalyst) {
+              console.log(`[ThinkTank] EARLY REFUSAL (no analyst spend): ${refusal.slice(0, 100)} — slot freed for a replacement`);
+            }
+          } catch { reachedAnalyst = true; /* read failed — count conservatively */ }
+        }
+        if (reachedAnalyst) freshSubjects++;
+      }
 
       // Freshly certified → release it into this slot (topic-faithful).
       if (result.status === 'ready' && result.publicationId) {

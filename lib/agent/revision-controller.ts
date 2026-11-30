@@ -57,6 +57,9 @@ export interface RevisionInput {
   };
   criticPanel?: { dimensions?: { dimension: string; score: number; findings: string[]; mustFix: boolean }[] };
   budgetConstrained?: boolean;
+  // Plan §4.5 — per-corrector success telemetry: callers pass a stats-backed
+  // array; every resolver outcome lands here for the frozen-set report.
+  correctorOutcomes?: { corrector: string; resolved: boolean; note: string }[];
 }
 
 export interface RevisionResult {
@@ -239,6 +242,16 @@ export async function reviseForGate(input: RevisionInput): Promise<RevisionResul
     }
   }
 
+  // length_excess (plan §4.1) — the forecast_contract's word_cap_exceeded
+  // motif routes to the compressor: small model, thesis + numbers +
+  // citations preserved verbatim, only redundancy cut.
+  const forecastContractFailed = input.gate.checks.find(c => c.checkType === 'forecast_contract' && !c.passed);
+  if (forecastContractFailed && /word_cap_exceeded/.test(forecastContractFailed.details)) {
+    bus.post('length_excess', 'Piece exceeds the 3500-word publication cap — compress without touching thesis, numbers or citations', {
+      postedBy: 'GATE', intensity: 0.75, ttlMs: 30 * 60 * 1000,
+    });
+  }
+
   // word_count failure → the piece is too thin. Route to the substance
   // resolver with an expansion directive rather than holding the artifact.
   if (failed.has('word_count')) {
@@ -363,6 +376,23 @@ export async function reviseForGate(input: RevisionInput): Promise<RevisionResul
     return { resolved: false, note: `0 edits applied (${copy.skipped} rejected)` };
   }, { batch: true });
 
+  bus.registerResolver('length_excess', async (_signals: AgentSignal[], c: RevisionCtx) => {
+    if (c.input.budgetConstrained) return { resolved: false, note: 'budget constrained' };
+    try {
+      const { compressForLength } = await import('./compressor');
+      const r = await compressForLength(c.html);
+      c.costUsd += r.costUsd;
+      if (r.changed) {
+        c.html = r.html;
+        (c as RevisionCtx & { lengthCompressed?: boolean }).lengthCompressed = true;
+        return { resolved: true, note: `compressed ${r.beforeWords}→${r.afterWords} words` };
+      }
+      return { resolved: false, note: r.reason ?? 'compression rejected' };
+    } catch (err) {
+      return { resolved: false, note: `compressor error: ${String((err as Error)?.message ?? err).slice(0, 120)}` };
+    }
+  }, { batch: true });
+
   // ── Sweep: goal-directed resolution — signals serving unmet mission
   // targets are boosted, bounded to one resolution per signal type. ──
   const mission: Mission = {
@@ -377,12 +407,21 @@ export async function reviseForGate(input: RevisionInput): Promise<RevisionResul
       centralScenarioOk: !failed.has('central_scenario'),
     },
     maxResolutions: 4,
-    onResolve: (s, r) => ctx.actions.push(`${s.type}: ${r.resolved ? 'resolved' : 'failed'} — ${r.note ?? ''}`.slice(0, 160)),
+    onResolve: (s, r) => {
+      ctx.actions.push(`${s.type}: ${r.resolved ? 'resolved' : 'failed'} — ${r.note ?? ''}`.slice(0, 160));
+      input.correctorOutcomes?.push({ corrector: s.type, resolved: r.resolved, note: (r.note ?? '').slice(0, 120) });
+    },
   });
 
   // ── Final integrity guards — revert everything if revision regressed ──
   const citationRegressed = citationCount(ctx.html) < originalCitations;
-  const wordsCollapsed = wordCount(ctx.html) < originalWords * 0.8;
+  // An intentional compression is measured against a substance floor, not
+  // 80% of an overlong original — otherwise every successful word_cap fix
+  // would self-revert.
+  const lengthCompressed = (ctx as RevisionCtx & { lengthCompressed?: boolean }).lengthCompressed === true;
+  const wordsCollapsed = lengthCompressed
+    ? wordCount(ctx.html) < 800
+    : wordCount(ctx.html) < originalWords * 0.8;
   let scenarioBroken = false;
   if (input.requireCentralScenario || input.centralScenario) {
     const rendered = parseEditorialInquiry(ctx.html)?.centralScenario;

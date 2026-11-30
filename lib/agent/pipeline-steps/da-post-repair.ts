@@ -32,6 +32,7 @@ export interface DaPostRepairDeps {
   stats: Record<string, any>;
   htmlArtifactVersion: number;
   isBudgetConstrained: () => boolean;
+  isRepairBudgetConstrained?: () => boolean;
   addCost: (usd: number, label: string) => void;
   tagEval: <T extends Record<string, any>>(entry: T, artifact: 'analysis' | 'html') => T;
   pipelineStart?: number;
@@ -40,14 +41,14 @@ export interface DaPostRepairDeps {
 export async function runDaPostRepairRecheck(deps: DaPostRepairDeps): Promise<void> {
   const {
     label, query, html, topSources, detectedDomain, isStrategic,
-    debateContext, stats, htmlArtifactVersion, isBudgetConstrained, addCost, tagEval,
+    debateContext, stats, htmlArtifactVersion, isBudgetConstrained, isRepairBudgetConstrained, addCost, tagEval,
     pipelineStart,
   } = deps;
 
   const daEval = stats.devilsAdvocate as Record<string, unknown> | undefined;
   const daStale = daEval && !daEval.error && daEval.evaluatedArtifact === 'html'
     && typeof daEval.artifactVersion === 'number' && daEval.artifactVersion !== htmlArtifactVersion;
-  if (!daStale || stats.devilsAdvocatePostRepair || isBudgetConstrained()) return;
+  if (!daStale || stats.devilsAdvocatePostRepair || (isRepairBudgetConstrained?.() ?? isBudgetConstrained())) return;
   if (!hasRunHeadroom(pipelineStart, isStrategic, DA_POST_REPAIR_HEADROOM_MS)) {
     console.log(`${label} DA POST-REPAIR RECHECK: skipped — ${Math.round(remainingRunMs(pipelineStart, isStrategic) / 60000)}min left < ${Math.round(DA_POST_REPAIR_HEADROOM_MS / 60000)}min needed; stale verdict stands (gate fails freshness closed)`);
     stats.devilsAdvocatePostRepair = { skipped: 'insufficient_headroom' };
