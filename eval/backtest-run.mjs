@@ -55,7 +55,7 @@ await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
         new Promise((_, rej) => setTimeout(() => rej(new Error('question timeout')), QUESTION_TIMEOUT_MS)),
       ]);
       const p = Math.min(0.97, Math.max(0.03, Number(r.probability)));
-      results.push({ id: q.id, p, y: q.resolvedTo, costUsd: r.costUsd ?? 0, searches: r.searches ?? 0 });
+      results.push({ id: q.id, p, y: q.resolvedTo, costUsd: r.costUsd ?? 0, searches: r.searches ?? 0, reasoning: r.reasoning ?? null });
       costUsd += r.costUsd ?? 0;
       console.log(`  ✓ ${q.id} p=${p.toFixed(2)} y=${q.resolvedTo} ($${(r.costUsd ?? 0).toFixed(3)}) [${results.length}/${questions.length}]`);
     } catch (err) {

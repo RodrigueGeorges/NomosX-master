@@ -88,6 +88,14 @@ Rules: the probability ${pct}% appears verbatim in Position and nowhere else cla
     costUsd += (c as any).costUsd ?? 0;
   } catch { /* keep unverified draft */ }
 
+  // Deterministic probability alignment (§4.3): the written number IS the
+  // aggregate — never left to the model. If the Position section lacks it,
+  // inject it verbatim.
+  if (!markdown.includes(`${pct}%`)) {
+    markdown = markdown.replace(/^(##\s*Position[^\n]*\n)/m,
+      `$1\n**Our probability: ${pct}%.**\n`);
+  }
+
   const words = wordCount(markdown);
   return {
     title: markdown.match(/^#\s+(.+)$/m)?.[1]?.trim() ?? question.slice(0, 80),

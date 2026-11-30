@@ -21,6 +21,11 @@ export async function forecast(q: BankQuestion) {
     probability: agg.probability,
     costUsd: dossier.costUsd + agg.costUsd,
     searches: dossier.sources.length,
-    reasoning: `spread=${agg.spread.toFixed(2)} gaps=[${dossier.gaps.join(',')}] sup=${agg.supervisorUsed}`,
+    // Per-member probabilities ride in reasoning — enables member-level
+    // Brier analysis to pick the real 5th member (spec §3.1).
+    reasoning: JSON.stringify({
+      spread: +agg.spread.toFixed(3), gaps: dossier.gaps, sup: agg.supervisorUsed,
+      members: Object.fromEntries(agg.members.map(m => [m.member, m.probability])),
+    }),
   };
 }

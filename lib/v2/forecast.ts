@@ -30,12 +30,20 @@ export interface AggregateResult {
   costUsd: number;
 }
 
+// Spec §3.1: the 5th member is a second draw of the backtest-best member.
+// NOMOSX_V2_FIFTH_MEMBER="provider/model" overrides; default deepseek.
+const fifth = (() => {
+  const spec = process.env.NOMOSX_V2_FIFTH_MEMBER ?? 'deepseek/deepseek-v4-pro';
+  const [provider, model] = spec.split('/');
+  return { name: `${provider}-2`, provider, model };
+})();
+
 const MEMBERS: Array<{ name: string; provider: string; model?: string }> = [
   { name: 'sonnet', provider: 'anthropic', model: 'claude-sonnet-5-5' },
   { name: 'kimi', provider: 'kimi', model: 'kimi-k3.1-pro' },
   { name: 'deepseek', provider: 'deepseek', model: 'deepseek-v4-pro' },
   { name: 'glm', provider: 'glm', model: 'glm-5.2' },
-  { name: 'deepseek-2', provider: 'deepseek', model: 'deepseek-v4-pro' },
+  fifth,
 ];
 
 const PROMPT = (q: string, d: Dossier, asOf?: string) => [

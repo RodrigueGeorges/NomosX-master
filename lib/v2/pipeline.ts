@@ -41,9 +41,24 @@ export async function runV2Subject(item: {
   signalId?: string;
   domain?: string;
 }, runId: string): Promise<V2SubjectResult> {
-  const question = (item.forecastQuestion?.trim() || item.question).trim();
   const started = Date.now();
   try {
+    // §1 — question verified by a non-planner family before any research
+    // spend; a rejected question returns early and the dispatcher moves to
+    // the next radar candidate.
+    const { verifyQuestion } = await import('./question');
+    const vq = await verifyQuestion(item.forecastQuestion?.trim() || item.question);
+    if (!vq.ok) {
+      await prisma.pipelineRun.create({
+        data: {
+          id: runId, question: item.question, status: 'FAILED',
+          error: `v2 question rejected: ${vq.reasons.join('; ').slice(0, 300)}`,
+          steps: { engine: 'v2', stage: 'question', reasons: vq.reasons },
+        },
+      }).catch(() => {});
+      return { status: 'failed', trustScore: 0, qualityScore: 0, wordCount: 0, costUsd: vq.costUsd, durationMs: Date.now() - started, error: `question rejected: ${vq.reasons.join('; ')}` };
+    }
+    const question = (vq.refined ?? item.forecastQuestion?.trim() ?? item.question).trim();
     const r = await runV2(question, { runId });
     const probability = r.probability;
     const pct = Math.round(probability * 100);

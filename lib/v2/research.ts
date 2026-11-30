@@ -102,6 +102,10 @@ function coverage(d: Dossier): string[] {
   if (!dataHeavy && recent.length < 3) gaps.push('recent_news');
   if (!d.sources.some(s => s.source.startsWith('data') || /official|gov|central bank|eurostat|insee|fred|world bank/i.test(s.title))) gaps.push('official_or_series');
   if (!/base rate|base-rate|historical frequency|prior|analog/i.test(d.outsideView)) gaps.push('base_rate');
+  // Spec §2.3 — key web facts must be corroborated by 2 independent
+  // sources. Proxy: the inside view must rest on ≥2 distinct providers.
+  const providers = new Set(d.sources.filter(s => s.source.startsWith('news') || s.source.startsWith('web')).map(s => s.source));
+  if (d.insideView && providers.size < 2) gaps.push('corroboration');
   return gaps;
 }
 
@@ -117,7 +121,8 @@ export async function research(question: string, opts: { beforeDate?: string; ru
   dossier.insideView = subs.map((s, i) => s.view === 'inside' ? results[i].synthesis : '').filter(Boolean).join('\n\n');
 
   dossier.gaps = coverage(dossier);
-  for (let i = 0; i < REFILL_MAX && dossier.gaps.length; i++) {
+  const budget = Number(process.env.NOMOSX_V2_RESEARCH_BUDGET_USD ?? 0.5);
+  for (let i = 0; i < REFILL_MAX && dossier.gaps.length && dossier.costUsd < budget; i++) {
     const gap = dossier.gaps[0];
     const r = await subAgent({ view: gap === 'base_rate' ? 'outside' : 'inside', question: `Find ${gap.replace(/_/g, ' ')} evidence for: ${question}` }, opts.beforeDate, 4);
     dossier.costUsd += r.costUsd;
