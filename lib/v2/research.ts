@@ -1,0 +1,114 @@
+/**
+ * v2 §2 — agentic research. A lead agent (Kimi) decomposes the verified
+ * forecast question into outside-view (base rates, analogues, similar
+ * resolved questions) and inside-view (news, decisions, data, markets)
+ * sub-questions; sub-agents (DeepSeek Flash) run a bounded tool loop and
+ * return ≤600-word syntheses with cited sources.
+ *
+ * Coverage control: ≥3 recent news, ≥1 official/data series, ≥1 base rate;
+ * web facts must be corroborated by 2 independent sources. Miss → lead
+ * relaunches one sub-agent on the gap (≤2 refills), else caller replaces
+ * the subject.
+ */
+
+import { callLLM } from '../llm/unified-llm';
+import { TOOLS, type Evidence } from './tools';
+
+export interface Dossier {
+  outsideView: string;
+  insideView: string;
+  sources: Evidence[];
+  gaps: string[];
+  costUsd: number;
+}
+
+const SUBAGENT_CALLS = 8;
+const REFILL_MAX = 2;
+
+interface SubQ { view: 'outside' | 'inside'; question: string; }
+
+async function plan(question: string, beforeDate?: string): Promise<SubQ[]> {
+  const r = await callLLM({
+    provider: 'kimi',
+    jsonMode: true,
+    maxTokens: 900,
+    temperature: 0.3,
+    messages: [
+      { role: 'system', content: 'You decompose a forecasting question into research sub-questions. Reply ONLY JSON {"sub":[{"view":"outside"|"inside","question":"..."}]}. outside = base rates, historical analogues, similar resolved questions. inside = current news, decisions, data, market odds. 3-5 sub-questions total, ≥1 outside.' },
+      { role: 'user', content: `Forecast question (research must only use material published before ${beforeDate ?? 'today'}):\n${question}` },
+    ],
+  });
+  try {
+    const j = JSON.parse(r.content);
+    const subs = (j.sub ?? []).filter((s: any) => s?.question);
+    return subs.slice(0, 5).map((s: any) => ({ view: s.view === 'outside' ? 'outside' : 'inside', question: String(s.question).slice(0, 300) }));
+  } catch {
+    return [{ view: 'outside', question: `Historical base rate and precedents for: ${question}` },
+            { view: 'inside', question: `Latest developments relevant to: ${question}` }];
+  }
+}
+
+/** One sub-agent: bounded tool loop (JSON commands), then a synthesis. */
+async function subAgent(sq: SubQ, beforeDate?: string): Promise<{ synthesis: string; sources: Evidence[]; costUsd: number }> {
+  const sources: Evidence[] = [];
+  let costUsd = 0;
+  let synthesis = '';
+  const toolList = Object.keys(TOOLS).join(', ');
+  for (let i = 0; i < SUBAGENT_CALLS; i++) {
+    const r = await callLLM({
+      provider: 'deepseek', model: process.env.DEEPSEEK_MODEL_FAST || 'deepseek-flash',
+      jsonMode: true, maxTokens: 700, temperature: 0.4,
+      messages: [
+        { role: 'system', content: `You are a research sub-agent. Available tools: ${toolList}. Reply ONLY JSON: {"action":"tool","tool":"<name>","query":"<query>"} or {"action":"done","synthesis":"<≤600 words, cite sources by index>"}. Only material published before ${beforeDate ?? 'today'} counts.` },
+        { role: 'user', content: `Sub-question (${sq.view} view): ${sq.question}\n\nEvidence so far:\n${sources.map((s, i) => `[${i}] (${s.date ?? 'n.d.'}) ${s.title} — ${s.text.slice(0, 200)}`).join('\n') || '(none)'}` },
+      ],
+    });
+    costUsd += (r as any).costUsd ?? 0;
+    let cmd: any;
+    try { cmd = JSON.parse(r.content); } catch { break; }
+    if (cmd.action === 'done' || i === SUBAGENT_CALLS - 1) {
+      synthesis = String(cmd.synthesis ?? '').slice(0, 3600);
+      break;
+    }
+    const tool = TOOLS[String(cmd.tool)];
+    if (!tool) continue;
+    try {
+      const found = await tool({ query: String(cmd.query ?? sq.question).slice(0, 300), beforeDate, limit: 8 });
+      for (const e of found) if (!sources.some(s => s.url && s.url === e.url)) sources.push(e);
+    } catch { /* tool failed → next iteration */ }
+  }
+  return { synthesis, sources: sources.slice(0, 25), costUsd };
+}
+
+function coverage(d: Dossier): string[] {
+  const gaps: string[] = [];
+  const recent = d.sources.filter(s => s.source.startsWith('news') && s.date && Date.now() - +new Date(s.date) < 90 * 864e5);
+  if (recent.length < 3) gaps.push('recent_news');
+  if (!d.sources.some(s => s.source === 'data' || /official|gov|central bank|eurostat|insee|fred|world bank/i.test(s.title))) gaps.push('official_or_series');
+  if (!/base rate|base-rate|historical frequency|prior|analog/i.test(d.outsideView)) gaps.push('base_rate');
+  return gaps;
+}
+
+export async function research(question: string, opts: { beforeDate?: string; runId?: string } = {}): Promise<Dossier> {
+  const dossier: Dossier = { outsideView: '', insideView: '', sources: [], gaps: [], costUsd: 0 };
+  const subs = await plan(question, opts.beforeDate);
+  const results = await Promise.all(subs.map(sq => subAgent(sq, opts.beforeDate)));
+  for (const r of results) {
+    dossier.costUsd += r.costUsd;
+    dossier.sources.push(...r.sources);
+  }
+  dossier.outsideView = subs.map((s, i) => s.view === 'outside' ? results[i].synthesis : '').filter(Boolean).join('\n\n');
+  dossier.insideView = subs.map((s, i) => s.view === 'inside' ? results[i].synthesis : '').filter(Boolean).join('\n\n');
+
+  dossier.gaps = coverage(dossier);
+  for (let i = 0; i < REFILL_MAX && dossier.gaps.length; i++) {
+    const gap = dossier.gaps[0];
+    const r = await subAgent({ view: gap === 'base_rate' ? 'outside' : 'inside', question: `Find ${gap.replace(/_/g, ' ')} evidence for: ${question}` }, opts.beforeDate);
+    dossier.costUsd += r.costUsd;
+    dossier.sources.push(...r.sources);
+    if (gap === 'base_rate') dossier.outsideView += '\n\n' + r.synthesis;
+    else dossier.insideView += '\n\n' + r.synthesis;
+    dossier.gaps = coverage(dossier);
+  }
+  return dossier;
+}

@@ -34,4 +34,13 @@ const v1 = {
   },
 };
 
-export const ENGINES = { coin, market, v1 };
+// v2: research dossier (date-bounded tools) + 5-member aggregate.
+const v2 = {
+  name: 'v2',
+  forecast: async (q) => {
+    const m = await import('./backtest-v2-adapter.ts');
+    return (m.forecast ?? m.default?.forecast)(q);
+  },
+};
+
+export const ENGINES = { coin, market, v1, v2 };

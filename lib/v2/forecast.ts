@@ -1,0 +1,113 @@
+/**
+ * v2 §3 — five independent forecasts on the research dossier, logit-mean
+ * aggregation, supervisor adjudication when spread > 20 points, Platt
+ * calibration fitted on the backtest, clamps 3–97%.
+ *
+ * Members on 4 distinct families (errors partially cancel):
+ * anthropic/sonnet, kimi, deepseek-pro, glm(no-thinking), + one repeat of
+ * the backtest-best member (default deepseek).
+ */
+
+import { callLLM } from '../llm/unified-llm';
+import type { Dossier } from './research';
+
+export interface MemberForecast {
+  member: string;
+  provider: string;
+  probability: number | null;
+  baseRate: number | null;
+  reasoning: string;
+  costUsd: number;
+}
+
+export interface AggregateResult {
+  probability: number;          // final, calibrated, clamped
+  rawMean: number;
+  spread: number;               // max - min member p
+  contested: boolean;
+  supervisorUsed: boolean;
+  members: MemberForecast[];
+  costUsd: number;
+}
+
+const MEMBERS: Array<{ name: string; provider: string; model?: string }> = [
+  { name: 'sonnet', provider: 'anthropic', model: 'claude-sonnet-5-5' },
+  { name: 'kimi', provider: 'kimi', model: 'kimi-k3.1-pro' },
+  { name: 'deepseek', provider: 'deepseek', model: 'deepseek-v4-pro' },
+  { name: 'glm', provider: 'glm', model: 'glm-5.2' },
+  { name: 'deepseek-2', provider: 'deepseek', model: 'deepseek-v4-pro' },
+];
+
+const PROMPT = (q: string, d: Dossier) => [
+  { role: 'system' as const, content: 'You are a calibrated forecaster. Steps: (1) state the base rate for this question class, (2) list adjustments from the dossier evidence, (3) give a probability. Reply ONLY JSON {"baseRate":0-1,"adjustments":"...","probability":0-1,"reasoning":"≤200 words"}.' },
+  { role: 'user' as const, content: `QUESTION: ${q}\n\nOUTSIDE VIEW:\n${d.outsideView.slice(0, 4000)}\n\nINSIDE VIEW:\n${d.insideView.slice(0, 4000)}\n\nKEY SOURCES:\n${d.sources.slice(0, 20).map((s, i) => `[${i}] (${s.date ?? 'n.d.'}) ${s.title} — ${s.text.slice(0, 150)}`).join('\n')}` },
+];
+
+async function memberForecast(m: typeof MEMBERS[number], q: string, d: Dossier): Promise<MemberForecast> {
+  try {
+    const r = await callLLM({
+      provider: m.provider as any, model: m.model,
+      jsonMode: true, maxTokens: 1200, temperature: 0.5,
+      messages: PROMPT(q, d),
+    });
+    const j = JSON.parse(r.content);
+    return {
+      member: m.name, provider: m.provider,
+      probability: clamp01(Number(j.probability)),
+      baseRate: clamp01(Number(j.baseRate)),
+      reasoning: String(j.reasoning ?? '').slice(0, 1200),
+      costUsd: (r as any).costUsd ?? 0,
+    };
+  } catch {
+    return { member: m.name, provider: m.provider, probability: null, baseRate: null, reasoning: 'failed', costUsd: 0 };
+  }
+}
+
+const clamp01 = (x: number) => (Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : NaN);
+const logit = (p: number) => Math.log(p / (1 - p));
+const invLogit = (x: number) => 1 / (1 + Math.exp(-x));
+
+/** Platt parameters — refit on the backtest; defaults are identity. */
+export function calibrate(p: number, params = plattParams): number {
+  const z = params.a * logit(p) + params.b;
+  return invLogit(z);
+}
+export let plattParams = { a: 1, b: 0 };
+export function setPlattParams(a: number, b: number) { plattParams = { a, b }; }
+
+export async function forecast(question: string, dossier: Dossier): Promise<AggregateResult> {
+  const members = await Promise.all(MEMBERS.map(m => memberForecast(m, question, dossier)));
+  const valid = members.filter(m => m.probability !== null && Number.isFinite(m.probability)) as Array<MemberForecast & { probability: number }>;
+  let costUsd = members.reduce((s, m) => s + m.costUsd, 0);
+  if (valid.length < 3) throw new Error(`forecast: only ${valid.length}/5 members returned`);
+
+  const ps = valid.map(m => m.probability);
+  const spread = Math.max(...ps) - Math.min(...ps);
+  let rawMean = invLogit(ps.reduce((s, p) => s + logit(Math.min(0.99, Math.max(0.01, p))), 0) / ps.length);
+  let supervisorUsed = false;
+
+  if (spread > 0.20) {
+    supervisorUsed = true;
+    try {
+      const r = await callLLM({
+        provider: 'anthropic', model: 'claude-sonnet-5-5',
+        jsonMode: true, maxTokens: 900, temperature: 0.3,
+        messages: [
+          { role: 'system', content: 'You adjudicate disagreeing forecasts. Read the members\' probabilities and reasoning, then give the best-calibrated probability. Reply ONLY JSON {"probability":0-1,"why":"≤100 words"}.' },
+          { role: 'user', content: `QUESTION: ${question}\n\nMEMBERS:\n${valid.map(m => `- ${m.member}: p=${m.probability} (base rate ${m.baseRate}) — ${m.reasoning.slice(0, 300)}`).join('\n')}\n\nPooled estimate: ${rawMean.toFixed(3)}` },
+        ],
+      });
+      costUsd += (r as any).costUsd ?? 0;
+      const j = JSON.parse(r.content);
+      const sp = clamp01(Number(j.probability));
+      if (Number.isFinite(sp)) rawMean = sp;
+    } catch { /* keep pooled value */ }
+  }
+
+  const calibrated = calibrate(rawMean);
+  return {
+    probability: Math.min(0.97, Math.max(0.03, calibrated)),
+    rawMean, spread, contested: spread > 0.20, supervisorUsed,
+    members, costUsd,
+  };
+}

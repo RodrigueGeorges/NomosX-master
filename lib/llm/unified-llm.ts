@@ -1695,7 +1695,7 @@ async function callAnthropic(request: LLMRequest, model: string, signal?: AbortS
           model,
           max_tokens: effectiveMaxTokens,
           ...(isNewClaude ? {} : { temperature: request.temperature ?? 0.2 }),
-          ...(isNewClaude && !shouldThink ? { thinking: { type: "disabled" as const } } : {}),
+          ...(isNewClaude && !shouldThink ? { thinking: { type: "between_tools" as const } } : {}),
           system: systemMessage,
           messages: userMessages.map((m) => ({
             role: m.role as "user" | "assistant",
@@ -1726,7 +1726,7 @@ async function callAnthropic(request: LLMRequest, model: string, signal?: AbortS
         model,
         max_tokens: effectiveMaxTokens,
         ...(isNewClaude ? {} : { temperature: request.temperature ?? 0.2 }),
-        ...(isNewClaude && !shouldThink ? { thinking: { type: "disabled" as const } } : {}),
+        ...(isNewClaude && !shouldThink ? { thinking: { type: "between_tools" as const } } : {}),
         system: systemMessage,
         messages: userMessages.map((m) => ({
           role: m.role as "user" | "assistant",
