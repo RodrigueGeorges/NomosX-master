@@ -1,8 +1,13 @@
 /**
  * v2 research tools — six tools, one output shape, one contract:
  * every tool accepts `beforeDate` and returns only material published
- * before it (leakage guard for the backtest). Providers are called as
- * tools, never fanned out.
+ * before it (leakage guard for the backtest).
+ *
+ * DATA PROFUSION: each tool cascades over every relevant provider client
+ * in the repo (~100 total) — parallel wave, 20s per-provider race,
+ * dedup by DOI/URL, per-provider failure isolated. No single point of
+ * failure: the run keeps its evidence when OpenAlex, S2, CORE or the
+ * news keys are down.
  */
 
 export interface Evidence {
@@ -27,120 +32,217 @@ const norm = (e: Partial<Evidence>, source: string): Evidence => ({
   text: String(e.text ?? '').slice(0, 800),
 });
 
-// ─── news: recent + historical news ──────────────────────────────────
-export const news: Tool = async ({ query, beforeDate, limit = 15 }) => {
-  const out: Evidence[] = [];
-  try {
-    const { searchBingNews } = await import('../providers/news-rss-search');
-    for (const r of await searchBingNews(query, limit)) {
-      const date = r.publishedDate ?? r.pubDate ?? null;
-      if (ok(date, beforeDate)) out.push(norm({ title: r.title, url: r.url ?? r.link, date, text: r.description ?? r.abstract }, 'news:bing'));
-    }
-  } catch { /* provider down → next */ }
-  try {
-    const { searchAPITube } = await import('../providers/apitube-provider');
-    for (const r of await searchAPITube(query, limit)) {
-      const date = r.publishedAt ?? r.publishedDate ?? r.date ?? null;
-      if (ok(date, beforeDate)) out.push(norm({ title: r.title, url: r.url ?? r.href, date, text: r.description ?? r.body ?? r.abstract }, 'news:apitube'));
-    }
-  } catch { /* absent key or down */ }
-  return out.slice(0, limit * 2);
-};
-
-// ─── web: general web search (Exa if keyed, else news fallback) ───────
-export const web: Tool = async ({ query, beforeDate, limit = 10 }) => {
-  const key = process.env.EXA_API_KEY;
-  if (key) {
-    try {
-      const res = await fetch('https://api.exa.ai/search', {
-        method: 'POST',
-        headers: { 'x-api-key': key, 'content-type': 'application/json' },
-        body: JSON.stringify({
-          query, numResults: limit,
-          ...(beforeDate ? { endPublishedDate: `${beforeDate}T23:59:59Z` } : {}),
-          contents: { text: { maxCharacters: 700 } },
-        }),
-      });
-      if (res.ok) {
-        const j = await res.json() as any;
-        return (j.results ?? []).map((r: any) =>
-          norm({ title: r.title, url: r.url, date: r.publishedDate ?? null, text: r.text }, 'web:exa'));
-      }
-    } catch { /* fall through to fallback */ }
-  }
-  return news({ query, beforeDate, limit }); // SearXNG/Perplexity keys absent → reuse news channel
-};
-
-// ─── scholar: mechanisms & base rates — provider cascade ─────────────
-// OpenAlex/Semantic Scholar rate-limit and exhaust regularly; the corpus
-// can't depend on one API. Cascade over every scholarly client in the
-// repo: each is wrapped, results deduped by DOI/URL, dates filtered.
-// Order = free/unkeyed breadth first, rate-limited pools last.
-const SCHOLAR_PROVIDERS: Array<{ name: string; run: (q: string, n: number, before?: string) => Promise<any[]> }> = [
-  { name: 'europepmc', run: async (q, n) => (await import('../providers/europepmc')).searchEuropePMC(q, n) },
-  { name: 'crossref', run: async (q, n) => (await import('../providers/crossref')).searchCrossref(q, n) },
-  { name: 'arxiv', run: async (q, n) => (await import('../providers/arxiv')).searchArxiv(q, n) },
-  { name: 'hal', run: async (q, n) => (await import('../providers/hal')).searchHAL(q, n) },
-  { name: 'doaj', run: async (q, n) => (await import('../providers/doaj')).searchDOAJ(q, n) },
-  { name: 'datacite', run: async (q, n) => (await import('../providers/datacite-provider')).searchDataCite(q, n) },
-  { name: 'osti', run: async (q, n) => (await import('../providers/osti-provider')).searchOSTI(q, n) },
-  { name: 'openalex', run: async (q, n, before) => (await import('../providers/openalex')).searchOpenAlex(q, n, before ? { filter: `to_publication_date:${before}` } : undefined) },
-  { name: 'semanticscholar', run: async (q, n) => (await import('../providers/semantic-scholar-api')).searchSemanticScholarGraph(q, n) },
-  { name: 'core', run: async (q, n) => (await import('../providers/core')).searchCORE(q, n) },
-];
-
 const pickDate = (r: any): string | null => {
-  const raw = r.publication_date ?? r.publishedDate ?? r.published ?? r.created ?? r.date
+  const raw = r.publication_date ?? r.publishedDate ?? r.published ?? r.pubDate ?? r.created ?? r.date
     ?? r.issued?.['date-parts']?.[0]?.join('-') ?? (r.year ? `${r.year}-01-01` : null);
   if (!raw) return null;
   const d = String(raw).slice(0, 10);
   return /^\d{4}(-\d{2})?(-\d{2})?$/.test(d) ? d : null;
 };
-const pickText = (r: any): string => r.abstract ?? r.abstractText ?? r.description ?? r.summary ?? '';
-const pickUrl = (r: any): string | null => r.doi ? `https://doi.org/${String(r.doi).replace(/^https?:\/\/doi.org\//, '')}` : (r.url ?? r.link ?? r.id ?? null);
+const pickText = (r: any): string =>
+  r.abstract ?? r.abstractText ?? r.description ?? r.summary ?? r.body ?? r.snippet ?? '';
+const pickUrl = (r: any): string | null =>
+  r.doi ? `https://doi.org/${String(r.doi).replace(/^https?:\/\/doi.org\//, '')}` : (r.url ?? r.link ?? r.href ?? r.id ?? null);
+const pickTitle = (r: any): string => r.title ?? r.name ?? r.headline ?? '';
 
-export const scholar: Tool = async ({ query, beforeDate, limit = 10 }) => {
+type ProviderRun = (q: string, n: number, before?: string) => Promise<any[]>;
+interface ProviderDef { name: string; load: () => Promise<ProviderRun>; }
+
+/** Lazy provider ref — import + export name resolved on first use. */
+const P = (name: string, path: string, fn: string): ProviderDef => ({
+  name,
+  load: async () => {
+    const m: any = await import(path);
+    const f = m[fn] ?? m.default?.[fn];
+    if (typeof f !== 'function') throw new Error(`${name}: no ${fn}`);
+    return f as ProviderRun;
+  },
+});
+
+const PER_PROVIDER_MS = 20_000;
+
+/** One parallel wave over a provider registry: dedup, date-filter, cap. */
+async function cascade(defs: ProviderDef[], tag: string, { query, beforeDate, limit = 15 }: ToolInput): Promise<Evidence[]> {
+  const batches = await Promise.allSettled(defs.map(async d => {
+    try {
+      const run = await d.load();
+      const r = await Promise.race([
+        run(query, Math.min(limit, 15), beforeDate),
+        new Promise<any[]>((_, rej) => setTimeout(() => rej(new Error('timeout')), PER_PROVIDER_MS)),
+      ]);
+      return Array.isArray(r) ? r : ((r as any)?.results ?? (r as any)?.items ?? []);
+    } catch {
+      return [];
+    }
+  }));
   const seen = new Set<string>();
   const out: Evidence[] = [];
-  const batches = await Promise.allSettled(
-    SCHOLAR_PROVIDERS.map(p => Promise.race([
-      p.run(query, Math.min(limit, 15), beforeDate),
-      new Promise<any[]>((_, rej) => setTimeout(() => rej(new Error('tool timeout')), 20000)),
-    ])),
-  );
   for (const [i, b] of batches.entries()) {
     if (b.status !== 'fulfilled') continue;
-    for (const r of b.value ?? []) {
-      const key = String(r.doi ?? r.url ?? r.id ?? r.title ?? '').toLowerCase();
+    for (const r of b.value) {
+      const key = String(r.doi ?? r.url ?? r.link ?? r.id ?? pickTitle(r)).toLowerCase();
       if (!key || seen.has(key)) continue;
       const date = pickDate(r);
       if (!ok(date, beforeDate)) continue;
       seen.add(key);
-      out.push(norm({ title: r.title ?? r.name, url: pickUrl(r), date, text: pickText(r) }, `scholar:${SCHOLAR_PROVIDERS[i].name}`));
-      if (out.length >= limit * 2) return out;
+      out.push(norm({ title: pickTitle(r), url: pickUrl(r), date, text: pickText(r) }, `${tag}:${defs[i].name}`));
     }
   }
   return out;
+}
+
+// ─── NEWS: every news provider in the repo ────────────────────────────
+const NEWS: ProviderDef[] = [
+  P('bing', '../providers/news-rss-search', 'searchBingNews'),
+  P('apitube', '../providers/apitube-provider', 'searchAPITube'),
+  P('newsdata', '../providers/newsdata-provider', 'searchNewsData'),
+  P('newsapi', '../providers/news-scout-providers', 'searchNewsAPI'),
+  P('mediastack', '../providers/news-scout-providers', 'searchMediaStack'),
+  P('thenewsapi', '../providers/news-scout-providers', 'searchTheNewsAPI'),
+  P('gnews', '../providers/news-scout-providers', 'searchGNews'),
+  P('eventregistry', '../providers/news-scout-providers', 'searchEventRegistry'),
+  P('gdelt', '../providers/news-scout-providers', 'searchGDELTNews'),
+  P('independent', '../providers/independent-media-provider', 'searchIndependentMedia'),
+  P('gdelt-independent', '../providers/independent-media-provider', 'searchGDELTIndependent'),
+  P('tavily-news', '../providers/tavily-provider', 'searchTavilyNews'),
+  P('google-books', '../providers/google-books-provider', 'searchGoogleBooks'),
+];
+export const news: Tool = (input) => cascade(NEWS, 'news', input);
+
+// ─── WEB: general web search ──────────────────────────────────────────
+const WEB: ProviderDef[] = [
+  P('exa', '../providers/exa-provider', 'searchExa'),
+  P('tavily', '../providers/tavily-provider', 'searchTavily'),
+  P('jina', '../providers/jina-search', 'searchJina'),
+  P('searxng', '../providers/searxng', 'searchSearxng'),
+  P('linkup', '../providers/linkup-sdk', 'searchLinkUp'),
+];
+export const web: Tool = async (input) => {
+  const r = await cascade(WEB, 'web', input);
+  return r.length ? r : news(input); // unkeyed web providers → news channel
 };
 
-// ─── data: numeric series ─────────────────────────────────────────────
-export const data: Tool = async ({ query, beforeDate }) => {
+// ─── SCHOLAR: every academic client (mechanisms, base rates) ──────────
+const SCHOLAR: ProviderDef[] = [
+  P('europepmc', '../providers/europepmc', 'searchEuropePMC'),
+  P('crossref', '../providers/crossref', 'searchCrossref'),
+  P('arxiv', '../providers/arxiv', 'searchArxiv'),
+  P('hal', '../providers/hal', 'searchHAL'),
+  P('doaj', '../providers/doaj', 'searchDOAJ'),
+  P('pubmed', '../providers/pubmed', 'searchPubMed'),
+  P('openaire', '../providers/openaire', 'searchOpenAIRE'),
+  P('repec', '../providers/repec', 'searchRePEc'),
+  P('philpapers', '../providers/philpapers', 'searchPhilPapers'),
+  P('ssrn', '../providers/ssrn', 'searchSSRN'),
+  P('eric', '../providers/eric', 'searchERIC'),
+  P('dblp', '../providers/dblp', 'searchDBLP'),
+  P('isidore', '../providers/isidore', 'searchISIDORE'),
+  P('persee', '../providers/persee', 'searchPersee'),
+  P('nber', '../providers/nber', 'searchNBER'),
+  P('plos', '../providers/open-access-providers', 'searchPLOS'),
+  P('datacite', '../providers/datacite-provider', 'searchDataCite'),
+  P('osti', '../providers/osti-provider', 'searchOSTI'),
+  P('springer', '../providers/springer-provider', 'searchSpringer'),
+  P('thesesfr', '../providers/thesesfr', 'searchThesesFr'),
+  P('zbmath', '../providers/zbmath', 'searchZbMath'),
+  P('zenodo', '../providers/zenodo', 'searchZenodo'),
+  P('dimensions', '../providers/dimensions-provider', 'searchDimensions'),
+  P('lens', '../providers/lens-provider', 'searchLens'),
+  P('openreview', '../providers/institutional/academic/openreview', 'searchOpenReview'),
+  P('biorxiv', '../providers/institutional/academic/biorxiv', 'searchBioRxiv'),
+  P('mit-dspace', '../providers/institutional/academic/mit-dspace', 'searchMITDSpace'),
+  P('harvard-dash', '../providers/institutional/academic/harvard-dash', 'searchHarvardDASH'),
+  P('osf', '../providers/preprints/osf', 'searchOSF'),
+  P('preprints-org', '../providers/preprints/preprints-org', 'searchPreprintsOrg'),
+  P('chemrxiv', '../providers/preprints/chemrxiv', 'searchChemRxiv'),
+  P('scielo', '../providers/foreign/scielo', 'searchSciELO'),
+  P('cyberleninka', '../providers/foreign/cyberleninka', 'searchCyberLeninka'),
+  P('jstage', '../providers/foreign/jstage', 'searchJStage'),
+  P('ajol', '../providers/global-south/ajol', 'searchAJOL'),
+  P('dialnet', '../providers/global-south/dialnet', 'searchDialnet'),
+  P('political-science', '../providers/political-science', 'searchPoliticalScience'),
+  P('sociology', '../providers/sociology', 'searchSociology'),
+  P('psychology', '../providers/psychology', 'searchPsychology'),
+  P('history', '../providers/history', 'searchHistory'),
+  P('geography', '../providers/geography', 'searchGeography'),
+  P('business', '../providers/business', 'searchBusiness'),
+  P('biology', '../providers/biology', 'searchBiology'),
+  P('chemistry', '../providers/chemistry', 'searchChemistry'),
+  P('hf-papers', '../providers/hf-papers-provider', 'searchHuggingFacePapers'),
+  // rate-limited pools last — they fail fast via their own breakers
+  P('openalex', '../providers/openalex', 'searchOpenAlex'),
+  P('semanticscholar', '../providers/semantic-scholar-api', 'searchSemanticScholarGraph'),
+  P('core', '../providers/core', 'searchCORE'),
+  P('base', '../providers/base', 'searchBase'),
+];
+export const scholar: Tool = (input) => cascade(SCHOLAR, 'scholar', input);
+
+// ─── DATA: statistics, official sources, datasets ─────────────────────
+const DATA: ProviderDef[] = [
+  P('fred', '../providers/institutional/economics/fred', 'searchFRED'),
+  P('ecb', '../providers/macro/ecb-api', 'searchECB'),
+  P('eurostat', '../providers/macro/eurostat-api', 'searchEurostat'),
+  P('insee', '../providers/macro/insee-api', 'searchINSEE'),
+  P('worldbank-data', '../providers/worldbank-data', 'searchWorldBankData'),
+  P('imf', '../providers/institutional/economic/imf', 'searchIMF'),
+  P('oecd', '../providers/institutional/economic/oecd', 'searchOECD'),
+  P('bis', '../providers/institutional/economic/bis', 'searchBIS'),
+  P('fao', '../providers/fao', 'searchFAO'),
+  P('melodi', '../providers/melodi', 'searchMelodi'),
+  P('data-europa', '../providers/data-europa-provider', 'searchDataEuropa'),
+  P('ilostat', '../providers/stats-data', 'searchILOSTAT'),
+  P('owid', '../providers/stats-data', 'searchOWID'),
+  P('ucdp', '../providers/stats-data', 'searchUCDP'),
+  P('comtrade', '../providers/stats-keys', 'searchComtrade'),
+  P('bls', '../providers/stats-keys', 'searchBLS'),
+  P('census', '../providers/stats-keys', 'searchCensus'),
+  P('acled', '../providers/stats-keys', 'searchACLED'),
+  P('unhcr', '../providers/stats-keys', 'searchUNHCR'),
+  P('hdx', '../providers/stats-keys', 'searchHDX'),
+  P('fts', '../providers/stats-keys', 'searchFTS'),
+  P('reliefweb', '../providers/stats-keys', 'searchReliefWeb'),
+  P('estatjp', '../providers/stats-keys', 'searchEStatJP'),
+  P('kosis', '../providers/stats-keys', 'searchKOSIS'),
+  P('datacommons', '../providers/stats-keys', 'searchDataCommons'),
+  P('openmeteo', '../providers/stats-keys', 'searchOpenMeteo'),
+  P('ember', '../providers/stats-keys', 'searchEmber'),
+  P('unsdg', '../providers/stats-keys', 'searchUNSDG'),
+  P('gleif', '../providers/stats-keys', 'searchGLEIF'),
+  P('eia', '../providers/stats-keys', 'searchEIA'),
+  P('ons', '../providers/stats-keys', 'searchONS'),
+  P('ibge', '../providers/stats-keys', 'searchIBGE'),
+  P('vdem', '../providers/stats-keys', 'searchVdem'),
+  P('who-gho', '../providers/who-gho', 'searchWHOGHO'),
+  P('unodc', '../providers/unodc', 'searchUNODC'),
+  P('openfda', '../providers/stats-keys', 'searchOpenFDA'),
+  P('congress', '../providers/stats-keys', 'searchCongress'),
+  P('wikidata', '../providers/stats-keys', 'searchWikidata'),
+  P('wikipedia', '../providers/stats-keys', 'searchWikipedia'),
+  P('federal-register', '../providers/open-access-providers', 'searchFederalRegister'),
+  P('sec-edgar', '../providers/open-access-providers', 'searchSECEdgar'),
+  P('worldbank-docs', '../providers/open-access-providers', 'searchWorldBankDocs'),
+  P('cordis', '../providers/open-access-providers', 'searchCORDIS'),
+  P('overton', '../providers/overton', 'searchOverton'),
+];
+export const data: Tool = async (input) => {
+  // Macro series extraction stays first (structured series, not docs)…
+  const out: Evidence[] = [];
   try {
     const { fetchMacroSeries } = await import('../agent/macro-series');
-    const r = await fetchMacroSeries(query);
-    const series = (r as any)?.series ?? [];
-    return series.slice(0, 8).map((s: any) => norm({
-      title: s.name ?? s.id ?? query,
-      url: s.url ?? null,
-      date: s.latestDate ?? s.asOf ?? null,
-      text: `${s.name ?? 'series'}: latest=${s.latest ?? s.value ?? '?'} ${s.unit ?? ''} (${s.provider ?? s.source ?? 'data'})`,
-    }, 'data')).filter((e: Evidence) => ok(e.date, beforeDate));
-  } catch {
-    return [];
-  }
+    const r = await fetchMacroSeries(input.query);
+    for (const s of ((r as any)?.series ?? []).slice(0, 6)) {
+      const date = s.latestDate ?? s.asOf ?? null;
+      if (ok(date, input.beforeDate)) out.push(norm({
+        title: s.name ?? s.id ?? input.query,
+        url: s.url ?? null, date,
+        text: `${s.name ?? 'series'}: latest=${s.latest ?? s.value ?? '?'} ${s.unit ?? ''} (${s.provider ?? s.source ?? 'data'})`,
+      }, 'data:macro'));
+    }
+  } catch { /* series extractor optional */ }
+  return out.concat(await cascade(DATA, 'data', input));
 };
 
-// ─── markets: live market odds (skipped in backtest — live odds leak) ──
+// ─── MARKETS: live odds (skipped in backtest — live odds leak) ─────────
 export const markets: Tool = async ({ query, beforeDate }) => {
   if (beforeDate && beforeDate < new Date().toISOString().slice(0, 10)) return [];
   try {
@@ -157,10 +259,8 @@ export const markets: Tool = async ({ query, beforeDate }) => {
   }
 };
 
-// ─── read: fetch one page/PDF in full ─────────────────────────────────
-export const read: Tool = async ({ query, limit = 1 }) => {
-  // `query` here is a URL. Plain fetch + tag strip — the deep reader
-  // (PDF cascade, Unpaywall, Wayback) stays in v1's reader for now.
+// ─── READ: fetch one page/PDF in full ─────────────────────────────────
+export const read: Tool = async ({ query }) => {
   try {
     const res = await fetch(query, { signal: AbortSignal.timeout(20000), headers: { 'user-agent': 'NomosX Research Bot' } });
     if (!res.ok) return [];
