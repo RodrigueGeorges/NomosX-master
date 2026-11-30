@@ -160,3 +160,41 @@ describe('quotaScoutQueries', () => {
     expect(quotaScoutQueries([], 'q')).toEqual([]);
   });
 });
+
+describe('quotaRefillProviders', () => {
+  it('routes regulatory/implementation misses to official-capable providers', async () => {
+    const { quotaRefillProviders } = await import('../../../lib/agent/corpus-quotas');
+    const ps = quotaRefillProviders(['regulatory']);
+    // Must include gazette-class AND UN-system humanitarian officials —
+    // the epidemic-financing refusal happened because the refill scouted
+    // the run's academic provider set only.
+    expect(ps).toContain('eur-lex');
+    expect(ps).toContain('unhcr');
+    expect(ps).toContain('reliefweb');
+    expect(ps).toContain('unsc');
+    expect(new Set(ps).size).toBe(ps.length);
+  });
+  it('routes exAnte to modelling-capable sources and contrary to web/news', async () => {
+    const { quotaRefillProviders } = await import('../../../lib/agent/corpus-quotas');
+    expect(quotaRefillProviders(['exAnte'])).toContain('overton');
+    expect(quotaRefillProviders(['contrary'])).toContain('bing-news');
+    expect(quotaRefillProviders([])).toEqual([]);
+  });
+});
+
+describe('UN-system regulatory domains', () => {
+  it('counts UN-agency publications as regulatory evidence', () => {
+    const r = classifyCorpusSource(src({
+      url: 'https://www.unhcr.org/reports/health-financing-framework-2025',
+      title: 'UNHCR Health Financing Framework',
+      year: 2026,
+    }), NOW);
+    expect(r.regulatory).toBe(true);
+    const r2 = classifyCorpusSource(src({
+      url: 'https://reliefweb.int/report/world/pandemic-fund-allocation-2026',
+      title: 'Pandemic Fund allocation update',
+      year: 2026,
+    }), NOW);
+    expect(r2.regulatory).toBe(true);
+  });
+});

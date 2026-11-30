@@ -722,7 +722,7 @@ export async function runRankAndEnrichment(deps: RankEnrichmentDeps): Promise<Ra
   // motif corpus_quota_unmet:<missing>.
   if (!deps.skipRetrieval && topSources.length > 0) {
     try {
-      const { detectPolicyQuestion, evaluateCorpusQuotas, classifyContraryStances, quotaScoutQueries } = await import('../corpus-quotas');
+      const { detectPolicyQuestion, evaluateCorpusQuotas, classifyContraryStances, quotaScoutQueries, quotaRefillProviders } = await import('../corpus-quotas');
       if (detectPolicyQuestion(query)) {
         const audit = async () => {
           const stances = await classifyContraryStances({ query, sources: topSources, addCost });
@@ -735,7 +735,15 @@ export async function runRankAndEnrichment(deps: RankEnrichmentDeps): Promise<Ra
           rounds++;
           console.log(`${label} CORPUS QUOTA round ${rounds}: missing ${quotas.missing.join(', ')} — targeted re-scout`);
           try {
-            const res = await scout(quotaQuery, providers, isStrategic ? 12 : 8);
+            // Route to the providers that can fill the missing bucket — the
+            // run's provider set is often academic-only and can never yield
+            // regulatory/official material (observed: epidemic-financing
+            // refusal, 45 academic sources, regulatory bucket unreachable).
+            const refillProviders = Array.from(new Set([
+              ...quotaRefillProviders(quotas.missing),
+              ...providers,
+            ])) as Providers;
+            const res = await scout(quotaQuery, refillProviders, isStrategic ? 12 : 8);
             const newIds = Array.isArray(res) ? res.map((s: any) => s.id) : (res?.sourceIds || []);
             const fresh = newIds.filter((id: string) => !allSourceIds.includes(id) && !rejectedSourceIds.has(id));
             if (!fresh.length) continue;

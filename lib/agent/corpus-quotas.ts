@@ -97,6 +97,13 @@ const REGULATORY_DOMAINS = [
   'vie-publique.fr', 'bundestag.de', 'bundesrat.de', 'parliament.uk',
   'congress.gov', 'whitehouse.gov', 'camera.it', 'senato.it', 'un.org',
   'ec.europa.eu', 'eeas.europa.eu', 'icc-cpi.int', 'icj-cij.org',
+  // UN-system primary institutional domains — for humanitarian/security
+  // policy questions (epidemic financing, displacement, sanctions) the
+  // binding framework lives in UN agencies, not national gazettes. Their
+  // official publications are the same evidence grade as a gazette text.
+  'unhcr.org', 'reliefweb.int', 'ocha.org', 'unocha.org', 'who.int',
+  'unicef.org', 'wfp.org', 'iom.int', 'unfpa.org', 'ohchr.org',
+  'unesco.org', 'fao.org', 'unodc.org', 'press.un.org', 'documents.un.org',
 ];
 const REGULATORY_TITLE_RE = /\b(regulation|directive|treaty|agreement|decision|recommendation)\s*\(?\s*(EU|EC|of the European)\b|\bOJ\s+L\b|\bOfficial Journal\b|\b(UE)\s*\d{4}\/\d+|\b20\d{2}\/\d+\b/i;
 
@@ -307,4 +314,37 @@ export function quotaScoutQueries(missing: string[], query: string): string[] {
     qs.push(`${query} criticism opposing evidence failures drawbacks debate`);
   }
   return qs.slice(0, 2); // at most two refill rounds, per the lot rule
+}
+
+/**
+ * Providers that can actually fill a missing bucket — the observed failure
+ * mode (epidemic-financing run, 2026-11-30): the refill re-scouted the run's
+ * academic provider set, which structurally cannot yield regulatory texts.
+ * Each missing bucket routes to the provider class that produces it.
+ * `unsc`/`unoda`/`icj`/`icc`/`boe`/`govinfo` are feed providers — not in the
+ * Providers union but dispatchable by id at runtime (same contract as
+ * FORECAST_LANE_PROVIDERS).
+ */
+export function quotaRefillProviders(missing: string[]): string[] {
+  const out: string[] = [];
+  if (missing.includes('regulatory') || missing.includes('implementationRecent')) {
+    out.push(
+      // Gazettes & treaty bodies — the providers the bucket recognizes
+      'eur-lex', 'legifrance', 'vie-publique', 'federal-register', 'sec-edgar',
+      'govinfo', 'boe', 'eu-commission', 'unsc', 'unoda', 'icj', 'icc', 'eeas',
+      // UN-system & humanitarian officials (REGULATORY_DOMAINS coverage)
+      'un', 'undp', 'unctad', 'unhcr', 'reliefweb', 'ocha-fts', 'who-direct',
+      'unesco', 'fao', 'unodc', 'data-gouv', 'nara', 'uk-archives',
+      // Policy grey literature — official reports fill implementation mass
+      'overton', 'worldbank-docs', 'data-europa',
+    );
+  }
+  if (missing.includes('exAnte')) {
+    out.push('overton', 'oecd', 'worldbank', 'imf', 'rand', 'brookings',
+      'ecfr', 'swp', 'sipri', 'france-strategie', 'global-think-tanks', 'mega-thinktanks');
+  }
+  if (missing.includes('contrary')) {
+    out.push('bing-news', 'gdelt-news', 'independent-media', 'searxng', 'apitube');
+  }
+  return [...new Set(out)];
 }
