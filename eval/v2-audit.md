@@ -78,6 +78,17 @@ Baseline v1 en cours (11/30 à l'heure de l'audit).
 9. Dédup sources par sub-agent mais pas entre sub-agents → dédup au niveau dossier.
 10. Cascade sans cap de sortie (48 scholar providers → ~700 items) → `4×limit`.
 
+## 4b. Verdict E2E post-fixes (smoke EFFR>5%, $0.138)
+
+Étape 1 livrée (`question.ts`), corroboration en coverage, 5e membre
+configurable, probabilité injectée déterministe. Le gate §5 a correctement
+TENU une note défectueuse : valeur courante de l'EFFR absente (datum clé
+d'une question-seuil), outside view = analogues narratifs sans fréquence
+quantitative, sources citées hors-sujet. → levier restant : pour les
+questions-seuil sur série, la valeur courante de la série doit être
+promue en tête d'inside view ; la fréquence historique franchissant le
+seuil serait calculable depuis les points de la série.
+
 ## 5. Risques résiduels (non corrigés, par ordre d'impact)
 
 - **Pile-up calibration [0.4-0.6)** — 18/30 prédictions au centre. Platt aide (a<1 resserre) mais la cause est en amont : les membres ne reçoivent pas de "similar resolved questions" structurées — l'outside view repose sur ce que le sub-agent scholar trouve. Levier : tool `market` en backtest est vide par design (anti-fuite) — envisager une banque d'analogues résolus comme source.

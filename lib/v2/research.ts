@@ -139,5 +139,13 @@ export async function research(question: string, opts: { beforeDate?: string; ru
     seen.add(k);
     return true;
   });
+  // Rank sources for the forecast/write prompts: series values and market
+  // odds carry the load-bearing numbers — they lead, narrative follows.
+  const rank = (s: Evidence) =>
+    s.source.startsWith('data:macro') ? 0
+    : s.source.startsWith('markets') ? 1
+    : s.source.startsWith('data') ? 2
+    : s.source.startsWith('news') || s.source.startsWith('web') ? 3 : 4;
+  dossier.sources.sort((a, b) => rank(a) - rank(b));
   return dossier;
 }

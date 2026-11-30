@@ -236,13 +236,24 @@ export const data: Tool = async (input) => {
   try {
     const { fetchMacroSeries } = await import('../agent/macro-series');
     const r = await fetchMacroSeries(input.query);
+    // Threshold questions ("will X exceed/remain above N?") get a real
+    // historical base rate computed from the series' own points.
+    const thAbove = /(?:above|over|exceed|greater than|more than|at least|surpass)\s*\$?\s*(\d+(?:[.,]\d+)?)/i.exec(input.query);
+    const thBelow = /(?:below|under|less than|fewer than|at most)\s*\$?\s*(\d+(?:[.,]\d+)?)/i.exec(input.query);
     for (const s of ((r as any)?.series ?? []).slice(0, 6)) {
       const pts = s.points ?? [];
       const date = pts.length ? String(pts[pts.length - 1].t) : null;
+      let baseRate = '';
+      for (const [dir, m] of [['above', thAbove], ['below', thBelow]] as const) {
+        if (!m || pts.length < 10) continue;
+        const th = parseFloat(m[1].replace(',', '.'));
+        const share = pts.filter((p: any) => dir === 'above' ? p.v > th : p.v < th).length / pts.length;
+        baseRate += ` | historical frequency ${dir} ${th}: ${(share * 100).toFixed(1)}% of ${pts.length} obs`;
+      }
       if (ok(date, input.beforeDate)) out.push(norm({
         title: s.label ?? input.query,
         url: s.url ?? null, date,
-        text: `${s.label ?? 'series'}: latest=${s.latest ?? '?'} ${s.unit ?? ''} trend=${s.trend ?? '?'}${s.changePct != null ? ` change=${s.changePct.toFixed(1)}%` : ''} n=${pts.length}`,
+        text: `${s.label ?? 'series'}: latest=${s.latest ?? '?'} ${s.unit ?? ''} trend=${s.trend ?? '?'}${s.changePct != null ? ` change=${s.changePct.toFixed(1)}%` : ''} n=${pts.length}${baseRate}`,
       }, 'data:macro'));
     }
   } catch { /* series extractor optional */ }
