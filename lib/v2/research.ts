@@ -50,6 +50,30 @@ async function plan(question: string, beforeDate?: string): Promise<SubQ[]> {
 
 const TOOL_CALL_DEADLINE_MS = 45_000;
 
+/** Tolerant command parser — models emit single objects, arrays, or
+ *  concatenated {...}{...} objects when they want parallel calls. */
+function parseCmds(content: string): any[] {
+  try {
+    const j = JSON.parse(content);
+    return Array.isArray(j) ? j : [j];
+  } catch {
+    const objs: any[] = [];
+    let depth = 0, start = -1;
+    for (let k = 0; k < content.length; k++) {
+      const ch = content[k];
+      if (ch === '{') { if (depth === 0) start = k; depth++; }
+      else if (ch === '}') {
+        depth--;
+        if (depth === 0 && start >= 0) {
+          try { objs.push(JSON.parse(content.slice(start, k + 1))); } catch { /* partial object */ }
+          start = -1;
+        }
+      }
+    }
+    return objs;
+  }
+}
+
 /** One sub-agent: bounded tool loop (JSON commands), then a synthesis. */
 async function subAgent(sq: SubQ, beforeDate?: string, maxCalls = SUBAGENT_CALLS): Promise<{ synthesis: string; sources: Evidence[]; costUsd: number }> {
   const sources: Evidence[] = [];
@@ -62,33 +86,37 @@ async function subAgent(sq: SubQ, beforeDate?: string, maxCalls = SUBAGENT_CALLS
       provider: 'deepseek', model: process.env.DEEPSEEK_MODEL_FAST || 'deepseek-flash',
       jsonMode: true, maxTokens: 700, temperature: 0.4,
       messages: [
-        { role: 'system', content: `You are a research sub-agent. Available tools: ${toolList}. Reply ONLY JSON: {"action":"tool","tool":"<name>","query":"<query>"} or {"action":"done","synthesis":"<≤600 words, cite sources by index>"}. Only material published before ${beforeDate ?? 'today'} counts. Prefer "data" for statistics/series, "markets" for market-implied odds, "news"+"web" for current events, "scholar" for mechanisms and base rates. A tool that returned nothing must not be called again with the same query — pivot to another tool or rephrase.` },
+        { role: 'system', content: `You are a research sub-agent. Available tools: ${toolList}. Reply ONLY JSON: {"action":"tool","tool":"<name>","query":"<query>"} or a JSON ARRAY of up to 3 tool actions to run in parallel, or {"action":"done","synthesis":"<≤600 words, cite sources by index>"}. Only material published before ${beforeDate ?? 'today'} counts. Prefer "data" for statistics/series, "markets" for market-implied odds, "news"+"web" for current events, "scholar" for mechanisms and base rates. A tool that returned nothing must not be called again with the same query — pivot to another tool or rephrase.` },
         { role: 'user', content: `Sub-question (${sq.view} view): ${sq.question}\n\nEvidence so far:\n${sources.map((s, i) => `[${i}] (${s.date ?? 'n.d.'}) ${s.title} — ${s.text.slice(0, 200)}`).join('\n') || '(none)'}${emptyCalls.length ? `\n\nEMPTY/FAILED CALLS (do not repeat): ${emptyCalls.join(' | ')}` : ''}` },
       ],
     });
     costUsd += (r as any).costUsd ?? 0;
-    let cmd: any;
-    try { cmd = JSON.parse(r.content); } catch { break; }
-    if (cmd.action === 'done' || i === maxCalls - 1) {
-      synthesis = String(cmd.synthesis ?? '').slice(0, 3600);
+    const cmds = parseCmds(r.content);
+    if (!cmds.length) break;
+    if (cmds.some(c => c?.action === 'done') || i === maxCalls - 1) {
+      synthesis = String(cmds.find(c => c?.action === 'done')?.synthesis ?? '').slice(0, 3600);
       break;
     }
-    const toolName = String(cmd.tool);
-    const tool = TOOLS[toolName];
-    if (!tool) continue;
-    try {
-      // Hard per-call deadline — a slow provider wave must not stall the
-      // loop into the per-question timeout. p.catch swallows late
-      // rejections from the race loser (unhandled-rejection crash guard).
-      const p = tool({ query: String(cmd.query ?? sq.question).slice(0, 300), beforeDate, limit: 8 });
-      p.catch(() => {});
-      const found = await Promise.race([
-        p,
-        new Promise<Evidence[]>((_, rej) => setTimeout(() => rej(new Error('tool deadline')), TOOL_CALL_DEADLINE_MS)),
-      ]);
-      if (!found.length) emptyCalls.push(`${toolName}(${String(cmd.query).slice(0, 60)})`);
-      for (const e of found) if (!sources.some(s => s.url && s.url === e.url)) sources.push(e);
-    } catch { emptyCalls.push(`${toolName}(error)`); }
+    // Models naturally emit several lookups per turn — run up to 3 in
+    // parallel instead of burning one loop iteration per tool.
+    const acts = cmds.filter(c => c?.action === 'tool' && TOOLS[String(c.tool)]).slice(0, 3);
+    await Promise.all(acts.map(async cmd => {
+      const toolName = String(cmd.tool);
+      const tool = TOOLS[toolName];
+      try {
+        // Hard per-call deadline — a slow provider wave must not stall the
+        // loop into the per-question timeout. p.catch swallows late
+        // rejections from the race loser (unhandled-rejection crash guard).
+        const p = tool({ query: String(cmd.query ?? sq.question).slice(0, 300), beforeDate, limit: 8 });
+        p.catch(() => {});
+        const found = await Promise.race([
+          p,
+          new Promise<Evidence[]>((_, rej) => setTimeout(() => rej(new Error('tool deadline')), TOOL_CALL_DEADLINE_MS)),
+        ]);
+        if (!found.length) emptyCalls.push(`${toolName}(${String(cmd.query).slice(0, 60)})`);
+        for (const e of found) if (!sources.some(s => s.url && s.url === e.url)) sources.push(e);
+      } catch { emptyCalls.push(`${toolName}(error)`); }
+    }));
   }
   return { synthesis, sources: sources.slice(0, 25), costUsd };
 }
