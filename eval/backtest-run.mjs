@@ -61,7 +61,7 @@ if (RESUME && OUT) {
   try {
     const prior = JSON.parse(readFileSync(OUT, 'utf8'));
     for (const r of prior.results ?? []) {
-      if (!r?.id || results.some(x => x.id === r.id)) continue;
+      if (!r?.id || r.p === null || results.some(x => x.id === r.id)) continue;
       results.push(r);
       costUsd += r.costUsd ?? 0;
     }
