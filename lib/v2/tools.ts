@@ -272,12 +272,60 @@ async function fetchFredDirect(seriesId: string, query: string, beforeDate?: str
   }
 }
 
+/** Direct DBnomics fetch — ids look like ECB_EXR_D.E02.FIM.NN00.A which
+ *  splits to provider ECB / dataset EXR / series D.E02.FIM.NN00.A. */
+async function fetchDbnomicsDirect(key: string, query: string, beforeDate?: string): Promise<Evidence[]> {
+  const parts = key.split(/_(.+)/); // [provider, rest]
+  if (parts.length < 2) return [];
+  const provider = parts[0];
+  const rest = parts[1].split(/_(.+)/);
+  if (rest.length < 2) return [];
+  const [dataset, series] = rest;
+  try {
+    const url = `https://api.db.nomics.world/v22/series/${encodeURIComponent(provider)}/${encodeURIComponent(dataset)}/${encodeURIComponent(series)}?observations=1`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+    if (!res.ok) return [];
+    const data: any = await res.json();
+    const doc = data?.series?.docs?.[0];
+    if (!doc) return [];
+    const periods: string[] = doc.period ?? [];
+    const values: any[] = doc.value ?? [];
+    const pts = periods.map((t, i) => ({ t: String(t), v: parseFloat(String(values[i])) }))
+      .filter(p => p.t && Number.isFinite(p.v));
+    if (pts.length < 3) return [];
+    const usable = beforeDate ? pts.filter(p => p.t < beforeDate) : pts;
+    if (usable.length < 3) return [];
+    const vs = usable.map(p => p.v);
+    const latest = vs[vs.length - 1];
+    const latestDate = usable[usable.length - 1].t;
+    const name = String(doc.series_name ?? series).slice(0, 120);
+    let text = `${name}: latest=${latest} as of ${latestDate} (n=${vs.length})`;
+    const qUp = /increas|rise|higher|grow|up\b|gain/i.test(query);
+    const qDown = /decreas|fall|lower|drop|down\b|declin|lose/i.test(query);
+    if ((qUp || qDown) && vs.length >= 24) {
+      const ups = vs.slice(1).filter((v: number, i: number) => v > vs[i]).length;
+      const stepFreq = ups / (vs.length - 1);
+      const tail = vs.slice(-13);
+      const recentUps = tail.length > 1 ? tail.slice(1).filter((v: number, i: number) => v > tail[i]).length / (tail.length - 1) : null;
+      text += ` | increase base rate: ${(stepFreq * 100).toFixed(0)}% of consecutive periods`
+        + (recentUps != null ? ` | recent momentum: ${(recentUps * 100).toFixed(0)}% of last 12 moves up` : '');
+    }
+    return [norm({ title: `DBnomics ${provider}/${dataset} — ${name}`, url: `https://db.nomics.world/${provider}/${dataset}/${series}`, date: latestDate, text }, 'data:macro')];
+  } catch {
+    return [];
+  }
+}
+
 export const data: Tool = async (input) => {
   // Macro series extraction stays first (structured series, not docs)…
   const out: Evidence[] = [];
   // Exact resolution series when the question carries one (bench ids and
   // any production question naming its FRED series).
-  if (input.seriesKey) out.push(...await fetchFredDirect(input.seriesKey, input.query, input.beforeDate));
+  if (input.seriesKey) {
+    out.push(...input.seriesKey.startsWith('dbn:')
+      ? await fetchDbnomicsDirect(input.seriesKey.slice(4), input.query, input.beforeDate)
+      : await fetchFredDirect(input.seriesKey, input.query, input.beforeDate));
+  }
   try {
     const { fetchMacroSeries } = await import('../agent/macro-series');
     const r = await fetchMacroSeries(input.query);
