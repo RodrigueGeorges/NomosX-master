@@ -83,23 +83,32 @@ async function subAgent(sq: SubQ, beforeDate?: string, maxCalls = SUBAGENT_CALLS
   let parseFails = 0;
   const toolList = Object.keys(TOOLS).join(', ');
   for (let i = 0; i < maxCalls; i++) {
-    const r = await callLLM({
-      provider: 'deepseek', model: process.env.DEEPSEEK_MODEL_FAST || 'deepseek-flash',
-      // 1200 tokens — 700 truncated multi-action replies at finish=length,
-      // losing the turn entirely.
-      jsonMode: true, maxTokens: 1200, temperature: 0.4,
-      messages: [
-        { role: 'system', content: `You are a research sub-agent. Available tools: ${toolList}. Reply ONLY JSON: {"action":"tool","tool":"<name>","query":"<query>"} or a JSON ARRAY of up to 3 tool actions to run in parallel, or {"action":"done","synthesis":"<≤600 words, cite sources by index>"}. Only material published before ${beforeDate ?? 'today'} counts. Prefer "data" for statistics/series, "markets" for market-implied odds, "news"+"web" for current events, "scholar" for mechanisms and base rates. A tool that returned nothing must not be called again with the same query — pivot to another tool or rephrase.` },
-        { role: 'user', content: `Sub-question (${sq.view} view): ${sq.question}\n\nEvidence so far:\n${sources.map((s, i) => `[${i}] (${s.date ?? 'n.d.'}) ${s.title} — ${s.text.slice(0, 200)}`).join('\n') || '(none)'}${emptyCalls.length ? `\n\nEMPTY/FAILED CALLS (do not repeat): ${emptyCalls.join(' | ')}` : ''}` },
-      ],
-    });
+    // jsonMode OFF — unified-llm hard-rejects unparseable JSON in jsonMode,
+    // but multi-action replies are concatenated objects (valid input for
+    // parseCmds, invalid as a single JSON doc). Hard validation would throw
+    // before the tolerant parser ever runs, killing the sub-agent.
+    let r: any;
+    try {
+      r = await callLLM({
+        provider: 'deepseek', model: process.env.DEEPSEEK_MODEL_FAST || 'deepseek-flash',
+        maxTokens: 1200, temperature: 0.4,
+        messages: [
+          { role: 'system', content: `You are a research sub-agent. Available tools: ${toolList}. Reply ONLY JSON: {"action":"tool","tool":"<name>","query":"<query>"} or a JSON ARRAY of up to 3 tool actions to run in parallel, or {"action":"done","synthesis":"<≤600 words, cite sources by index>"}. Only material published before ${beforeDate ?? 'today'} counts. Prefer "data" for statistics/series, "markets" for market-implied odds, "news"+"web" for current events, "scholar" for mechanisms and base rates. A tool that returned nothing must not be called again with the same query — pivot to another tool or rephrase.` },
+          { role: 'user', content: `Sub-question (${sq.view} view): ${sq.question}\n\nEvidence so far:\n${sources.map((s, i) => `[${i}] (${s.date ?? 'n.d.'}) ${s.title} — ${s.text.slice(0, 200)}`).join('\n') || '(none)'}${emptyCalls.length ? `\n\nEMPTY/FAILED CALLS (do not repeat): ${emptyCalls.join(' | ')}` : ''}` },
+        ],
+      });
+    } catch {
+      parseFails++;
+      if (parseFails >= 2) break;
+      continue;
+    }
     costUsd += (r as any).costUsd ?? 0;
     const cmds = parseCmds(r.content);
     // An unparseable reply must not kill the loop — tolerate one wasted
     // turn, break only on the second consecutive failure (the v4 run had
     // sub-agents returning 0 sources from a single bad first reply).
     if (!cmds.length) {
-      parseFails = (parseFails ?? 0) + 1;
+      parseFails++;
       if (parseFails >= 2) break;
       continue;
     }
@@ -151,7 +160,9 @@ function coverage(d: Dossier): string[] {
 export async function research(question: string, opts: { beforeDate?: string; runId?: string } = {}): Promise<Dossier> {
   const dossier: Dossier = { outsideView: '', insideView: '', sources: [], gaps: [], costUsd: 0 };
   const subs = await plan(question, opts.beforeDate);
-  const results = await Promise.all(subs.map(sq => subAgent(sq, opts.beforeDate)));
+  // allSettled — one dying sub-agent must not take the others down.
+  const settled = await Promise.allSettled(subs.map(sq => subAgent(sq, opts.beforeDate)));
+  const results = settled.map((s, i) => s.status === 'fulfilled' ? s.value : { synthesis: '', sources: [], costUsd: 0 });
   for (const r of results) {
     dossier.costUsd += r.costUsd;
     dossier.sources.push(...r.sources);
