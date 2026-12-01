@@ -4,9 +4,12 @@
 `eval/backtest/runs/v2-30-v8.json` is complete: **brier 0.1957**, scored 30/30,
 cost $1.746, 2432s. This is worse than **v5=0.1874** and v1=0.1926.
 Calibration caveat: v5 ran with the v4 Platt fit (`a=1.1744,b=-0.4323`),
-while v8 intentionally ran with identity Platt. Re-fitting v8 in-sample gives
-`a=0.7743,b=-0.3251` and brier **0.1890** — still slightly worse than v5's
-reported 0.1874, but the raw 0.1957 gap overstates the regression.
+while v8 intentionally ran with identity Platt. Inverting that monotone v4
+transform recovers an approximate raw v5 brier of **0.1929**; the like-for-like
+raw v8−v5 gap is therefore only **+0.0028**, not +0.0083. Re-fitting v8
+in-sample gives `a=0.7743,b=-0.3251` and brier **0.1890**, but a leave-one-out
+Platt evaluation on v8 is **0.2138** — at n=30 the in-sample fit is not
+trustworthy as evidence of improvement.
 
 Important correction found while bisecting: the belief state was computed in
 `research()` but was never injected into the forecaster prompt. The completed
@@ -28,7 +31,11 @@ Regression pattern: v8 has 17/30 predictions in `[0.4,0.6)` vs 10/30 in v5.
 The largest degradations are mostly NO questions drifting upward toward the
 centre (ECB_EXR +0.145 brier, FCX +0.142, SWKS +0.118, APA +0.104). This is
 consistent with noisy analogues/base rates pulling members toward 0.5, but at
-n=30 provider stochasticity is also large.
+n=30 provider stochasticity is also large. A paired bootstrap of the raw-ish
+v8−v5 per-question brier deltas gives mean +0.0028 with 95% CI approximately
+[-0.031,+0.036] (14 worse, 16 better) — the completed v8 regression is not
+statistically distinguishable from noise, and much of the apparent gap was a
+calibration artifact.
 
 ## v9 — substituted-provider re-baseline
 Env toggles added and typechecked:
@@ -107,6 +114,13 @@ Interpretation: compare `b0s0` vs `b0s1` for the marginal effect of
 similar_questions; compare `b1s1` vs `b0s1` for the marginal effect of an
 actually injected belief prior. Keep the noise caveat: n=30, temperature >0,
 no paired seeding. The missing B1S0 cell means interactions are unmeasured.
+
+Offline exposure diagnostic on the 30-question subset: exact-question lexical
+matches find ≥3 bank analogues for 24/30 questions, but the analogue positive
+rate does not separate outcomes (mean 0.419 for questions resolving NO vs
+0.411 for YES). The current corpus/matcher may therefore act mostly as a
+centring prior rather than genuine class evidence; treat a raw-brier benefit
+with care because it can duplicate what Platt calibration would have learned.
 
 The runner now supports `--resume` from the checkpoint in `--out`, so an
 interrupted paid run can be continued without redoing completed questions.
