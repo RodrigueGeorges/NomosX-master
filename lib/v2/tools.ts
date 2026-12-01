@@ -240,6 +240,11 @@ export const data: Tool = async (input) => {
     // historical base rate computed from the series' own points.
     const thAbove = /(?:above|over|exceed|greater than|more than|at least|surpass)\s*\$?\s*(\d+(?:[.,]\d+)?)/i.exec(input.query);
     const thBelow = /(?:below|under|less than|fewer than|at most)\s*\$?\s*(\d+(?:[.,]\d+)?)/i.exec(input.query);
+    // Direction questions ("will X have increased / be higher?") — the
+    // dominant failure mode at the v4 run (fred brier 0.35): frequency of
+    // increases over consecutive periods + over longer windows.
+    const qUp = /increas|rise|higher|grow|up\b|gain/i.test(input.query);
+    const qDown = /decreas|fall|lower|drop|down\b|declin|lose/i.test(input.query);
     for (const s of ((r as any)?.series ?? []).slice(0, 6)) {
       const pts = s.points ?? [];
       const date = pts.length ? String(pts[pts.length - 1].t) : null;
@@ -249,6 +254,21 @@ export const data: Tool = async (input) => {
         const th = parseFloat(m[1].replace(',', '.'));
         const share = pts.filter((p: any) => dir === 'above' ? p.v > th : p.v < th).length / pts.length;
         baseRate += ` | historical frequency ${dir} ${th}: ${(share * 100).toFixed(1)}% of ${pts.length} obs`;
+      }
+      if ((qUp || qDown) && pts.length >= 24) {
+        const vs = pts.map((p: any) => p.v).filter((v: any) => Number.isFinite(v));
+        const ups = vs.slice(1).filter((v: number, i: number) => v > vs[i]).length;
+        const stepFreq = ups / (vs.length - 1);
+        // Longer-window frequency (~1/8 of the series) — closer to the
+        // horizon these questions ask about.
+        const k = Math.max(2, Math.floor(vs.length / 8));
+        const wUps = vs.slice(k).filter((v: number, i: number) => v > vs[i]).length;
+        const winFreq = wUps / (vs.length - k);
+        // Recent momentum: share of increases among the last 12 moves.
+        const tail = vs.slice(-13);
+        const recentUps = tail.length > 1 ? tail.slice(1).filter((v: number, i: number) => v > tail[i]).length / (tail.length - 1) : null;
+        baseRate += ` | increase base rate: ${(stepFreq * 100).toFixed(0)}% of consecutive periods, ${(winFreq * 100).toFixed(0)}% over ${k}-period windows`
+          + (recentUps != null ? ` | recent momentum: ${(recentUps * 100).toFixed(0)}% of last 12 moves up` : '');
       }
       if (ok(date, input.beforeDate)) out.push(norm({
         title: s.label ?? input.query,

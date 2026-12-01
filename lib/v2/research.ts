@@ -80,6 +80,7 @@ async function subAgent(sq: SubQ, beforeDate?: string, maxCalls = SUBAGENT_CALLS
   const emptyCalls: string[] = [];
   let costUsd = 0;
   let synthesis = '';
+  let parseFails = 0;
   const toolList = Object.keys(TOOLS).join(', ');
   for (let i = 0; i < maxCalls; i++) {
     const r = await callLLM({
@@ -94,7 +95,15 @@ async function subAgent(sq: SubQ, beforeDate?: string, maxCalls = SUBAGENT_CALLS
     });
     costUsd += (r as any).costUsd ?? 0;
     const cmds = parseCmds(r.content);
-    if (!cmds.length) break;
+    // An unparseable reply must not kill the loop — tolerate one wasted
+    // turn, break only on the second consecutive failure (the v4 run had
+    // sub-agents returning 0 sources from a single bad first reply).
+    if (!cmds.length) {
+      parseFails = (parseFails ?? 0) + 1;
+      if (parseFails >= 2) break;
+      continue;
+    }
+    parseFails = 0;
     if (cmds.some(c => c?.action === 'done') || i === maxCalls - 1) {
       synthesis = String(cmds.find(c => c?.action === 'done')?.synthesis ?? '').slice(0, 3600);
       break;
