@@ -31,9 +31,9 @@ export interface AggregateResult {
 }
 
 // Spec §3.1: the 5th member is a second draw of the backtest-best member.
-// NOMOSX_V2_FIFTH_MEMBER="provider/model" overrides; default deepseek.
+// NOMOSX_V2_FIFTH_MEMBER="provider/model" overrides; default glm — best member at the 30q backtest (brier 0.176 vs deepseek 0.188).
 const fifth = (() => {
-  const spec = process.env.NOMOSX_V2_FIFTH_MEMBER ?? 'deepseek/deepseek-v4-pro';
+  const spec = process.env.NOMOSX_V2_FIFTH_MEMBER ?? 'glm/glm-5.2';
   const [provider, model] = spec.split('/');
   return { name: `${provider}-2`, provider, model };
 })();
