@@ -10,8 +10,10 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const runPath = process.argv[2] ?? 'eval/backtest/runs/v2-30-v4.json';
 const r = JSON.parse(readFileSync(runPath, 'utf8'));
+const dropFit30 = process.argv.includes('--holdout');
+const fit30 = dropFit30 ? new Set(JSON.parse(readFileSync('eval/backtest/questions-30.json', 'utf8')).questions.map(q => q.id)) : new Set();
 const members = {};
-for (const x of r.results.filter(q => q.p !== null && q.reasoning)) {
+for (const x of r.results.filter(q => q.p !== null && q.reasoning && !fit30.has(q.id))) {
   let j; try { j = JSON.parse(x.reasoning); } catch { continue; }
   if (!j.members) continue;
   for (const [m, p] of Object.entries(j.members)) {

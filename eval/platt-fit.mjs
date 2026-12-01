@@ -13,7 +13,9 @@ const run = JSON.parse(readFileSync(file, 'utf8'));
 const bank = JSON.parse(readFileSync('eval/backtest/questions.json', 'utf8'));
 const domainOf = Object.fromEntries(bank.questions.map(q => [q.id, q.domain ?? 'other']));
 
-const pts = run.results.filter(r => r.p !== null).map(r => {
+const dropFit30 = process.argv.includes('--holdout');
+const fit30 = dropFit30 ? new Set(JSON.parse(readFileSync('eval/backtest/questions-30.json', 'utf8')).questions.map(q => q.id)) : new Set();
+const pts = run.results.filter(r => r.p !== null && !fit30.has(r.id)).map(r => {
   let p = r.p;
   try {
     const j = JSON.parse(r.reasoning ?? 'null');
