@@ -30,6 +30,21 @@ const BANK = arg('bank', 'eval/backtest/questions-30.json');
 const LIMIT = Number(arg('limit', 0));
 const OUT = arg('out', null);
 
+// Network noise (socket closes, HTTP2 stream errors, late rejections)
+// must never kill a multi-hour paid run — log and continue. Anything else
+// still crashes.
+const NET_ERR = /UND_ERR_SOCKET|fetch failed|ECONNRESET|ECONNREFUSED|ETIMEDOUT|EPIPE|other side closed|socket hang up/i;
+process.on('uncaughtException', err => {
+  const msg = `${err?.code ?? ''} ${err?.message ?? err}`;
+  if (NET_ERR.test(msg)) { console.error(`[backtest] swallowed provider socket error: ${msg.slice(0, 120)}`); return; }
+  console.error(err); process.exit(1);
+});
+process.on('unhandledRejection', err => {
+  const msg = `${(err)?.code ?? ''} ${(err)?.message ?? err}`;
+  if (NET_ERR.test(msg)) { console.error(`[backtest] swallowed late rejection: ${msg.slice(0, 120)}`); return; }
+  console.error(err); process.exit(1);
+});
+
 const engine = ENGINES[ENGINE];
 if (!engine) { console.error(`unknown engine "${ENGINE}" — have: ${Object.keys(ENGINES).join(', ')}`); process.exit(2); }
 
@@ -40,6 +55,15 @@ console.log(`[backtest] engine=${ENGINE} n=${questions.length} bank=${BANK}`);
 const CONCURRENCY = Math.max(1, Number(arg('concurrency', 1)));
 const QUESTION_TIMEOUT_MS = Number(arg('question-timeout-ms', 15 * 60 * 1000));
 const results = [];
+function checkpoint() {
+  if (!OUT) return;
+  try {
+    const scored = results.filter(r => r.p !== null);
+    const brier = scored.reduce((sm, r) => sm + (r.p - r.y) ** 2, 0) / Math.max(1, scored.length);
+    mkdirSync(dirname(OUT), { recursive: true });
+    writeFileSync(OUT, JSON.stringify({ engine: ENGINE, bank: BANK, n: questions.length, scored: scored.length, partial: true, brier: +brier.toFixed(4), results }, null, 2));
+  } catch { /* checkpoint best-effort */ }
+}
 let costUsd = 0;
 const t0 = Date.now();
 const queue = [...questions];
@@ -58,9 +82,11 @@ await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
       results.push({ id: q.id, p, y: q.resolvedTo, costUsd: r.costUsd ?? 0, searches: r.searches ?? 0, reasoning: r.reasoning ?? null });
       costUsd += r.costUsd ?? 0;
       console.log(`  ✓ ${q.id} p=${p.toFixed(2)} y=${q.resolvedTo} ($${(r.costUsd ?? 0).toFixed(3)}) [${results.length}/${questions.length}]`);
+      checkpoint();
     } catch (err) {
       results.push({ id: q.id, p: null, y: q.resolvedTo, error: String(err?.message ?? err).slice(0, 200) });
       console.log(`  ✗ ${q.id} — ${String(err?.message ?? err).slice(0, 120)}`);
+      checkpoint();
     }
   }
 }));
