@@ -127,12 +127,54 @@ interrupted paid run can be continued without redoing completed questions.
 It also exits explicitly after writing the final report so provider sockets
 cannot hang a sequential driver.
 
+## v9 bisection result — complete
+
+All three cells scored 30/30 with no final failures (one transient
+15-minute timeout in b0s1 was retried successfully at a 30-minute cap).
+Costs were about $1.06 per cell, far below the original estimate.
+
+| cell | config | raw brier | cost | mean p |
+|---|---|---:|---:|---:|
+| b0s0 | belief off, similar off | 0.2063 | $1.07 | 0.396 |
+| b0s1 | belief off, similar on | **0.1964** | $1.06 | 0.401 |
+| b1s1 | belief on, similar on | 0.2040 | $1.07 | 0.398 |
+
+Paired per-question bootstrap deltas:
+
+| comparison | mean Δ brier | bootstrap 95% CI | direction |
+|---|---:|---:|---|
+| b0s1 − b0s0 (similar effect) | **−0.0099** | [−0.0314, +0.0141] | 19 better / 9 worse, median −0.0058 |
+| b1s1 − b0s1 (belief effect) | **+0.0076** | [−0.0118, +0.0246] | 10 better / 19 worse, median +0.0037 |
+| b1s1 − b0s0 | −0.0023 | [−0.0127, +0.0076] | noise |
+
+Decision: use **belief OFF + similar_questions ON** for the next measurement.
+The evidence is directional, not statistically decisive. similar_questions is
+helpful in most paired questions but one large ECB rate-loss still dominates
+part of the effect; excluding that single outlier the mean benefit would be
+about −0.022. Belief is mildly harmful and behaves as an anchor: member
+probabilities sit within mean absolute deviation 0.044 of the belief posterior.
+Base rates remain heavily pegged at exactly 0.5 across all providers, so the
+outside-view brick is not producing strong numerical priors.
+
+Refits on b0s1: global Platt `a=0.8385,b=-0.3798`, in-sample raw 0.1963 →
+0.1875, but leave-one-out evaluation worsens to about 0.203 at n≈30 — treat
+this as a train-time calibration hypothesis, not evidence. Member weights are
+near uniform (`sonnet .2466`, `google .2504`, `deepseek .2460`, `freepool
+.2570`); freepool was the best single member (0.1899) but not by a meaningful
+margin. The 200-question bank contains the 30 fit questions, so validation
+must report both all-200 and the 170-question holdout excluding those ids.
+
 ## Next steps in order
-1. If the best bisected config beats v5=0.1874, refit Platt on that run:
-   `node eval/platt-fit.mjs eval/backtest/runs/<best>.json` then commit platt.json
-2. member-fit: `node eval/member-fit.mjs eval/backtest/runs/<best>.json`
-3. 200-question bank run with the selected env config:
-   `--bank eval/backtest/questions.json --concurrency 3` (~$10-12, ~3-4h) — enables hierarchical Platt + real member weights
+1. 200-question bank run is launched with belief off + similar on:
+   `eval/backtest/runs/v2-200-v9-b0s1.json`, log `v2-200-v9-b0s1.log`.
+   It uses the n=30 Platt/member fits above; score the 170 non-overlapping
+   questions separately because the 30 fit ids are inside the bank.
+2. When it finishes, refit Platt/member weights on the 170 holdout only if
+   the fit questions cannot be separated cleanly; otherwise compare raw and
+   calibrated performance before adopting them.
+3. Enlarge/upgrade similar_questions only if the lever remains non-harmful:
+   52k OpenForesight questions or full Metaculus export, plus aggregate
+   frequency output rather than a bare list of analogues.
 4. Enlarge similar_questions corpus only if the lever is not harmful: 52k OpenForesight questions or full Metaculus export (bank-only today)
 5. v2.1 quantitative track: Chronos-2/TimesFM for fred/dbnomics questions (worst cohort 0.35-0.40)
 6. §0.2 frozen set: re-record 10 subjects via scripts/replay-run.ts --record, measure ≥8/10 publishable
