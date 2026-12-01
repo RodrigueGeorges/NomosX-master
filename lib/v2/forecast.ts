@@ -1,11 +1,13 @@
 /**
  * v2 §3 — five independent forecasts on the research dossier, logit-mean
- * aggregation, supervisor adjudication when spread > 20 points, Platt
- * calibration fitted on the backtest, clamps 3–97%.
+ * aggregation, supervisor adjudication when spread > 20 points, hierarchical
+ * Platt calibration fitted on the backtest, clamps 2–98%.
  *
  * Members on 4 distinct families (errors partially cancel):
- * anthropic/sonnet, kimi, deepseek-pro, glm(no-thinking), + one repeat of
- * the backtest-best member (default deepseek).
+ * anthropic/sonnet, kimi, gemini-flash (web-search capable — replaces
+ * deepseek-v4-pro, worst forecaster on the ForecastBench leaderboard per the
+ * validation on resolved data), glm(no-thinking), + one repeat of the
+ * backtest-best member (default glm).
  */
 
 import { callLLM } from '../llm/unified-llm';
@@ -41,7 +43,7 @@ const fifth = (() => {
 const MEMBERS: Array<{ name: string; provider: string; model?: string }> = [
   { name: 'sonnet', provider: 'anthropic', model: 'claude-sonnet-5-5' },
   { name: 'kimi', provider: 'kimi', model: 'kimi-k3.1-pro' },
-  { name: 'deepseek', provider: 'deepseek', model: 'deepseek-v4-pro' },
+  { name: 'gemini', provider: 'gemini', model: 'gemini-3.8-flash' },
   { name: 'glm', provider: 'glm', model: 'glm-5.2' },
   fifth,
 ];
@@ -75,13 +77,16 @@ const clamp01 = (x: number) => (Number.isFinite(x) ? Math.min(1, Math.max(0, x))
 const logit = (p: number) => Math.log(p / (1 - p));
 const invLogit = (x: number) => 1 / (1 + Math.exp(-x));
 
-/** Platt parameters — refit on the backtest; defaults are identity. */
-export function calibrate(p: number, params = plattParams): number {
-  const z = params.a * logit(p) + params.b;
+/** Hierarchical Platt — global slope `a`, per-family intercept in
+ * `families` (measured −4.4% brier vs −0.8% for a global fit on resolved
+ * ForecastBench data). Unknown family falls back to the global intercept. */
+export function calibrate(p: number, family?: string, params = plattParams): number {
+  const b = (family ? params.families?.[family] : undefined) ?? params.b;
+  const z = params.a * logit(p) + b;
   return invLogit(z);
 }
-export let plattParams = { a: 1, b: 0 };
-export function setPlattParams(a: number, b: number) { plattParams = { a, b }; }
+export let plattParams: { a: number; b: number; families?: Record<string, number> } = { a: 1, b: 0 };
+export function setPlattParams(a: number, b: number, families?: Record<string, number>) { plattParams = { a, b, families }; }
 
 /** Member weights (inverse-Brier, shrunk toward uniform) — fitted by
  * eval/member-fit.mjs; absent file = uniform. Keyed by base member name. */
@@ -89,7 +94,7 @@ export let memberWeights: Record<string, number> = {};
 export function setMemberWeights(w: Record<string, number>) { memberWeights = w; }
 const weightOf = (name: string) => memberWeights[name.replace(/-2$/, '')] ?? 1;
 
-export async function forecast(question: string, dossier: Dossier, opts: { asOf?: string } = {}): Promise<AggregateResult> {
+export async function forecast(question: string, dossier: Dossier, opts: { asOf?: string; family?: string } = {}): Promise<AggregateResult> {
   const members = await Promise.all(MEMBERS.map(m => memberForecast(m, question, dossier, opts.asOf)));
   const valid = members.filter(m => m.probability !== null && Number.isFinite(m.probability)) as Array<MemberForecast & { probability: number }>;
   let costUsd = members.reduce((s, m) => s + m.costUsd, 0);
@@ -125,9 +130,9 @@ export async function forecast(question: string, dossier: Dossier, opts: { asOf?
     } catch { /* keep pooled value */ }
   }
 
-  const calibrated = calibrate(rawMean);
+  const calibrated = calibrate(rawMean, opts.family);
   return {
-    probability: Math.min(0.97, Math.max(0.03, calibrated)),
+    probability: Math.min(0.98, Math.max(0.02, calibrated)),
     rawMean, spread, contested: spread > 0.20, supervisorUsed,
     members, costUsd,
   };

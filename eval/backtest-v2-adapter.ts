@@ -11,7 +11,7 @@ import type { BankQuestion } from './backtest-v1-adapter';
 // after each bank run; absent file = identity calibration.
 try {
   const p = JSON.parse(readFileSync('eval/backtest/platt.json', 'utf8'));
-  setPlattParams(p.a, p.b);
+  setPlattParams(p.a, p.b, p.families);
 } catch { /* no params yet */ }
 
 // Member weights fitted by eval/member-fit.mjs — absent = uniform.
@@ -26,7 +26,7 @@ export async function forecast(q: BankQuestion) {
   const seriesKey = q.id.startsWith('fred:') ? q.id.slice(5)
     : q.id.startsWith('dbnomics:') ? `dbn:${q.id.slice(9)}` : undefined;
   const dossier = await research(q.question, { beforeDate: q.forecastDueDate, runId: `bt-${q.id}`, seriesKey });
-  const agg = await aggregate(q.question, dossier, { asOf: q.forecastDueDate });
+  const agg = await aggregate(q.question, dossier, { asOf: q.forecastDueDate, family: (q as any).domain });
   return {
     probability: agg.probability,
     costUsd: dossier.costUsd + agg.costUsd,

@@ -14,12 +14,20 @@
 import { callLLM } from '../llm/unified-llm';
 import { TOOLS, type Evidence } from './tools';
 
+export interface BeliefState {
+  probability: number;
+  evidenceFor: string;
+  evidenceAgainst: string;
+  openQuestions: string;
+}
+
 export interface Dossier {
   outsideView: string;
   insideView: string;
   sources: Evidence[];
   gaps: string[];
   costUsd: number;
+  belief?: BeliefState;
 }
 
 const SUBAGENT_CALLS = 8;
@@ -93,7 +101,7 @@ async function subAgent(sq: SubQ, beforeDate?: string, maxCalls = SUBAGENT_CALLS
         provider: 'deepseek', model: process.env.DEEPSEEK_MODEL_FAST || 'deepseek-flash',
         maxTokens: 1200, temperature: 0.4,
         messages: [
-          { role: 'system', content: `You are a research sub-agent. Available tools: ${toolList}. Reply ONLY JSON: {"action":"tool","tool":"<name>","query":"<query>"} or a JSON ARRAY of up to 3 tool actions to run in parallel, or {"action":"done","synthesis":"<≤600 words, cite sources by index>"}. Only material published before ${beforeDate ?? 'today'} counts. Prefer "data" for statistics/series, "markets" for market-implied odds, "news"+"web" for current events, "scholar" for mechanisms and base rates. A tool that returned nothing must not be called again with the same query — pivot to another tool or rephrase.` },
+          { role: 'system', content: `You are a research sub-agent. Available tools: ${toolList}. Reply ONLY JSON: {"action":"tool","tool":"<name>","query":"<query>"} or a JSON ARRAY of up to 3 tool actions to run in parallel, or {"action":"done","synthesis":"<≤600 words, cite sources by index>"}. Only material published before ${beforeDate ?? 'today'} counts. Prefer "data" for statistics/series, "markets" for market-implied odds, "news"+"web" for current events, "scholar" for mechanisms, "similar_questions" for resolved analogues and base-rate frequencies. A tool that returned nothing must not be called again with the same query — pivot to another tool or rephrase.` },
           { role: 'user', content: `Sub-question (${sq.view} view): ${sq.question}\n\nEvidence so far:\n${sources.map((s, i) => `[${i}] (${s.date ?? 'n.d.'}) ${s.title} — ${s.text.slice(0, 200)}`).join('\n') || '(none)'}${emptyCalls.length ? `\n\nEMPTY/FAILED CALLS (do not repeat): ${emptyCalls.join(' | ')}` : ''}` },
         ],
       });
@@ -191,6 +199,39 @@ export async function research(question: string, opts: { beforeDate?: string; ru
     else dossier.insideView += '\n\n' + r.synthesis;
     dossier.gaps = coverage(dossier);
   }
+  // Belief state (Bayesian Linguistic Forecaster brick) — the lead agent
+  // compresses the dossier into a posterior + evidence for/against. This
+  // state, not raw pages, is what the forecasters receive as a prior.
+  if (dossier.costUsd < budget && (dossier.outsideView || dossier.insideView)) {
+    try {
+      const br = await callLLM({
+        provider: 'kimi',
+        jsonMode: true, maxTokens: 700, temperature: 0.3,
+        messages: [
+          { role: 'system', content: `You are the lead research agent maintaining a belief state. Given the evidence dossier, output your current posterior. Reply ONLY JSON {"probability":0-1,"evidenceFor":"≤120 words","evidenceAgainst":"≤120 words","openQuestions":"≤60 words"}.${opts.beforeDate ? ` Today is ${opts.beforeDate} — ignore anything after.` : ''}` },
+          { role: 'user', content: `QUESTION: ${question}
+
+OUTSIDE VIEW:
+${dossier.outsideView.slice(0, 3000)}
+
+INSIDE VIEW:
+${dossier.insideView.slice(0, 3000)}` },
+        ],
+      });
+      dossier.costUsd += (br as any).costUsd ?? 0;
+      const bj = JSON.parse(br.content);
+      const bp = Number(bj.probability);
+      if (Number.isFinite(bp)) {
+        dossier.belief = {
+          probability: Math.min(0.98, Math.max(0.02, bp)),
+          evidenceFor: String(bj.evidenceFor ?? '').slice(0, 800),
+          evidenceAgainst: String(bj.evidenceAgainst ?? '').slice(0, 800),
+          openQuestions: String(bj.openQuestions ?? '').slice(0, 400),
+        };
+      }
+    } catch { /* belief state optional — forecasters fall back to raw views */ }
+  }
+
   // Dossier-level dedup — sub-agents dedup internally, not across each other.
   const seen = new Set<string>();
   dossier.sources = dossier.sources.filter(s => {

@@ -410,4 +410,44 @@ export const read: Tool = async ({ query }) => {
   }
 };
 
-export const TOOLS: Record<string, Tool> = { news, web, scholar, data, markets, read };
+// ─── SIMILAR_QUESTIONS: resolved analogues for the outside view ──────
+// Keyword-overlap search over the resolved-question bank (ForecastBench/
+// Metaculus etc). Leakage control: a question only counts if it RESOLVED
+// before `beforeDate` — its outcome was knowable at forecast time.
+let bankCache: any[] | null = null;
+function questionBank(): any[] {
+  if (bankCache) return bankCache;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const path = require('path');
+    const bank = require(path.resolve(process.cwd(), 'eval/backtest/questions.json'));
+    bankCache = bank.questions ?? [];
+  } catch { bankCache = []; }
+  return bankCache ?? [];
+}
+
+const STOP = new Set('the a an of in to will be by on for and or is it at as from that this with before after what which who how much many does do'.split(' '));
+
+export const similar_questions: Tool = async ({ query, beforeDate, limit }) => {
+  const terms = query.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w));
+  if (!terms.length) return [];
+  const cutoff = beforeDate ?? new Date().toISOString().slice(0, 10);
+  const scored = questionBank()
+    .filter(q => q.resolutionDate && q.resolutionDate < cutoff && q.question !== query)
+    .map(q => {
+      const qw = new Set(String(q.question).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/));
+      const hits = terms.filter(t => qw.has(t)).length;
+      return { q, hits };
+    })
+    .filter(x => x.hits >= 2)
+    .sort((a, b) => b.hits - a.hits)
+    .slice(0, limit ?? 5);
+  return scored.map(({ q }) => norm({
+    title: `Similar resolved: ${q.question}`.slice(0, 200),
+    url: q.url ?? null,
+    date: q.resolutionDate,
+    text: `RESOLVED ${q.resolvedTo === 1 || q.resolvedTo === 'yes' ? 'YES' : 'NO'} on ${q.resolutionDate} — ${q.question}${q.background ? ' | ' + String(q.background).slice(0, 200) : ''}`,
+  }, 'similar_questions'));
+};
+
+export const TOOLS: Record<string, Tool> = { news, web, scholar, data, markets, read, similar_questions };

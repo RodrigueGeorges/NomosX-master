@@ -1,6 +1,1 @@
-{
-  "a": 1.1744,
-  "b": -0.4323,
-  "fittedOn": "eval/backtest/runs/v2-30-v4.json",
-  "n": 30
-}
+{"a":1,"b":0,"note":"identity for v8 measurement — refit after run"}
