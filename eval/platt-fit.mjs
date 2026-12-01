@@ -13,9 +13,14 @@ const run = JSON.parse(readFileSync(file, 'utf8'));
 const bank = JSON.parse(readFileSync('eval/backtest/questions.json', 'utf8'));
 const domainOf = Object.fromEntries(bank.questions.map(q => [q.id, q.domain ?? 'other']));
 
-const pts = run.results.filter(r => r.p !== null).map(r => ({
-  x: Math.log(r.p / (1 - r.p)), y: r.y, f: domainOf[r.id] ?? 'other',
-}));
+const pts = run.results.filter(r => r.p !== null).map(r => {
+  let p = r.p;
+  try {
+    const j = JSON.parse(r.reasoning ?? 'null');
+    if (Number.isFinite(j?.rawMean)) p = Math.min(0.99, Math.max(0.01, j.rawMean));
+  } catch { /* older runs only have the final probability */ }
+  return { x: Math.log(p / (1 - p)), y: r.y, f: domainOf[r.id] ?? 'other' };
+});
 if (pts.length < 15) { console.error(`need ≥15 points, have ${pts.length}`); process.exit(1); }
 const sig = z => 1 / (1 + Math.exp(-z));
 const brierOf = fn => pts.reduce((s, p) => s + (fn(p) - p.y) ** 2, 0) / pts.length;

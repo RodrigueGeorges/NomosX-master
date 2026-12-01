@@ -18,12 +18,15 @@ for (const x of r.results.filter(q => q.p !== null && q.reasoning)) {
     if (typeof p === 'number') (members[m] = members[m] ?? []).push({ p, y: x.y });
   }
 }
-// Base members (deepseek-2/glm-2 are repeat draws — fold into the base name).
-const brierOf = {};
+// Base members (deepseek-2/glm-2 are repeat draws — fold both draws into the base name).
+const folded = {};
 for (const [m, arr] of Object.entries(members)) {
   const base = m.replace(/-2$/, '');
-  const b = arr.reduce((s, x) => s + (x.p - x.y) ** 2, 0) / arr.length;
-  if (!(base in brierOf) || b < brierOf[base]) brierOf[base] = b;
+  (folded[base] = folded[base] ?? []).push(...arr);
+}
+const brierOf = {};
+for (const [m, arr] of Object.entries(folded)) {
+  brierOf[m] = arr.reduce((s, x) => s + (x.p - x.y) ** 2, 0) / arr.length;
 }
 // Inverse-brier weights, normalized, shrunk 50% toward uniform.
 const inv = Object.fromEntries(Object.entries(brierOf).map(([m, b]) => [m, 1 / Math.max(0.05, b)]));
