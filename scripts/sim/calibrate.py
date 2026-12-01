@@ -15,6 +15,9 @@ BUDGET = re.compile(r"\[SCOUT/(\w+)\].*request budget exhausted", re.I)
 GAPFILL = re.compile(r"\[GAP-FILL\].*\+(\d+) new sources")
 CRITIC = re.compile(r"\[Critic\] Verdict: (\w+) \(score=(\d+)")
 READER = re.compile(r"Complete: (\d+) full-text, (\d+) abstract")
+ZERO_VEC = re.compile(r"returning zero vector")
+SEARX_DEAD = re.compile(r"searxng: call deadline|searxng tripped")
+DOCLING_FAIL = re.compile(r"DOCLING unavailable or failed")
 ANALYST = re.compile(r"\[Analyst V3\] Complete in (\d+)ms")
 
 
@@ -22,6 +25,7 @@ def parse_log(path):
     txt = open(path, encoding="utf-8", errors="ignore").read().splitlines()
     dead, flaky, starved = {}, {}, {}
     gap, critic, ft, ab, analyst_ms = [], [], 0, 0, []
+    zero_vec = searx_dead = docling_fail = 0
     for line in txt:
         if m := AUTH_QUOTA.search(line): dead[m[1]] = dead.get(m[1], 0) + 1
         elif m := BUDGET.search(line): starved[m[1]] = starved.get(m[1], 0) + 1
@@ -30,13 +34,34 @@ def parse_log(path):
         if m := CRITIC.search(line): critic.append((m[1], int(m[2])))
         if m := READER.search(line): ft += int(m[1]); ab += int(m[2])
         if m := ANALYST.search(line): analyst_ms.append(int(m[1]))
+        zero_vec += bool(ZERO_VEC.search(line)); searx_dead += bool(SEARX_DEAD.search(line)); docling_fail += bool(DOCLING_FAIL.search(line))
     return dict(dead=dead, flaky=flaky, starved=starved, gapfill=gap, critic=critic,
                 fulltext_rate=ft / max(ft + ab, 1), analyst_runs=len(analyst_ms),
-                analyst_min=sum(analyst_ms) / 60000)
+                analyst_min=sum(analyst_ms) / 60000, zero_vectors=zero_vec, searxng_dead=searx_dead,
+                docling_failures=docling_fail)
 
 
 def parse_stats(path):
-    s = json.load(open(path))
+    raw = json.load(open(path))
+    if isinstance(raw, dict) and isinstance(raw.get("runs"), list):
+        # multi-run export (run11+): one entry per pipeline run
+        return [dict(_parse_one(_obj(r.get("stats"))), question=r.get("question"), run_status=r.get("status"),
+                     trust=r.get("trustScore"), quality=r.get("qualityScore"),
+                     minutes=(r.get("durationMs") or 0) / 60000) for r in raw["runs"]]
+    return [_parse_one(raw)]
+
+
+def _obj(x):
+    """run12+ exports store stats as a JSON string"""
+    if isinstance(x, str):
+        try:
+            return json.loads(x)
+        except ValueError:
+            return {}
+    return x or {}
+
+
+def _parse_one(s):
     out = {"cost": s.get("costUsd"), "minutes": (s.get("durationMs") or 0) / 60000,
            "status": s.get("status")}
     sf = s.get("swarmForecasts") or {}
@@ -68,6 +93,32 @@ def parse_stats(path):
     out["gate_reasons"] = gate.get("reasons", [])
     tb = s.get("thesisBinding") or {}
     out["thesis_origin"] = tb.get("origin")
+    out["cost"] = s.get("totalCostUsd", s.get("costUsd"))
+    crit = s.get("critic") or {}
+    out["critic_score"] = crit.get("overallScore")
+    da = s.get("devilsAdvocate") or {}
+    out["da_publishability"] = da.get("publishabilityScore")
+    qf = s.get("questionForecast") or {}
+    out["question_iqr"] = qf.get("iqr")
+    qs = s.get("questionSpec") or {}
+    out["question_spec"] = bool(qs)
+    out["question_substituted"] = any("question_substituted" in r for r in gate.get("reasons", []))
+    out["fact_integrity"] = fc.get("integrityScore")
+    # run12+: barrier audit, DA verdict/strength, thesis form, quant floor
+    ba = s.get("barrierAudit") or {}
+    out["failed_checks"] = ba.get("failedChecks", [])
+    out["da_verdict"] = ba.get("devilsAdvocateVerdict") or da.get("verdict")
+    out["da_fatal"] = ba.get("devilsAdvocateFatal")
+    out["forecast_question"] = s.get("forecastQuestion")
+    hz = str((qs or {}).get("horizon", ""))
+    yrs = [int(y) for y in re.findall(r"\b(20\d\d)\b", hz)]
+    out["horizon_past"] = bool(yrs) and max(yrs) < TODAY.year
+    out["thesis_is_forecast"] = tb.get("origin") == "forecast"
+    out["quant_series"] = (s.get("quant") or {}).get("series")
+    sub = s.get("questionSubstitution")
+    out["substitution_checked"] = sub is not None
+    out["binary_judge_passed"] = sum(c.get("passed", False) for c in (s.get("binaryCriteriaJudge") or {}).get("criteria", []))
+    out["swarm_healthy"] = (s.get("swarmHealth") or {}).get("healthy")
     return out
 
 
@@ -75,11 +126,15 @@ def main():
     runs = []
     for log in sorted(glob.glob(os.path.join(SCRIPTS, "_validate-run*.key.log"))):
         tag = re.search(r"run(\d+)", log)[1]
-        r = {"run": tag, **parse_log(log)}
+        raw_log = log.replace(".key.log", ".log")
+        r = {"run": tag, **parse_log(raw_log if os.path.exists(raw_log) else log)}
         st = os.path.join(SCRIPTS, f"_run{tag}-stats.json")
-        if os.path.exists(st):
-            r.update(parse_stats(st))
-        runs.append(r)
+        subs = parse_stats(st) if os.path.exists(st) else [{}]
+        for i, sub in enumerate(subs):
+            rr = dict(r) if i == 0 else {"run": f"{tag}.{i}", "dead": {}, "flaky": {}, "starved": {}, "gapfill": [], "critic": [],
+                                           "fulltext_rate": r["fulltext_rate"], "analyst_runs": 0, "analyst_min": 0}
+            rr.update(sub)
+            runs.append(rr)
     if not runs:
         sys.exit("no run traces found")
 
@@ -103,6 +158,14 @@ def main():
         "analyst_runs": mean("analyst_runs", 2),
         "minutes": mean("minutes", 70), "cost": mean("cost", 1.4),
         "critic_scores": crit,
+        "zero_vectors": sum(r.get("zero_vectors", 0) for r in runs),
+        "searxng_dead": sum(r.get("searxng_dead", 0) for r in runs),
+        "docling_failures": sum(r.get("docling_failures", 0) for r in runs),
+        "quality_scores": [r.get("quality") for r in runs if r.get("quality") is not None],
+        "da_publishability": [r.get("da_publishability") for r in runs if r.get("da_publishability") is not None],
+        "critic_overall": [r.get("critic_score") for r in runs if r.get("critic_score") is not None],
+        "question_iqr": [r.get("question_iqr") for r in runs if r.get("question_iqr") is not None],
+        "fact_integrity": [r.get("fact_integrity") for r in runs if r.get("fact_integrity") is not None],
         # literature prior: single LLM-judge pass ~45% within-judge variance (Coin Flip Judge, 2026)
         "critic_within_noise_share": 0.45,
         "runs": runs,
