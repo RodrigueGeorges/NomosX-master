@@ -198,7 +198,7 @@ const PROVIDER_DEFAULT_TIMEOUT_MS: Record<LLMProvider, number> = {
   openai: 60_000,
   anthropic: 90_000,
   kimi: 300_000,
-  google: 60_000,
+  google: 120_000,
   // Freepool tries several free-tier endpoints inside one call — reasoning
   // models on OpenRouter routinely need >90s, so the cascade window has to
   // outlast a slow endpoint instead of aborting it at the boundary.

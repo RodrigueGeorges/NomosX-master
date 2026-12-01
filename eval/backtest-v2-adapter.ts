@@ -34,10 +34,13 @@ export async function forecast(q: BankQuestion) {
     // Per-member probabilities ride in reasoning — enables member-level
     // Brier analysis to pick the real 5th member (spec §3.1).
     reasoning: JSON.stringify({
-      spread: +agg.spread.toFixed(3), gaps: dossier.gaps, sup: agg.supervisorUsed,
+      spread: +agg.spread.toFixed(3), rawMean: +agg.rawMean.toFixed(4), gaps: dossier.gaps, sup: agg.supervisorUsed,
       belief: dossier.belief ? +dossier.belief.probability.toFixed(3) : null,
       members: Object.fromEntries(agg.members.map(m => [m.member, m.probability])),
+      baseRates: Object.fromEntries(agg.members.map(m => [m.member, m.baseRate])),
       served: Object.fromEntries(agg.members.map(m => [m.member, `${m.servedProvider ?? m.provider}/${m.servedModel ?? 'failed'}`])),
+      toolCounts: dossier.toolCounts,
+      sourceMix: dossier.sources.reduce((acc, s) => { acc[s.source] = (acc[s.source] ?? 0) + 1; return acc; }, {} as Record<string, number>),
     }),
   };
 }

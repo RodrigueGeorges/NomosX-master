@@ -27,6 +27,7 @@ export interface Dossier {
   sources: Evidence[];
   gaps: string[];
   costUsd: number;
+  toolCounts: Record<string, number>;
   belief?: BeliefState;
 }
 
@@ -103,9 +104,10 @@ function parseCmds(content: string): any[] {
 }
 
 /** One sub-agent: bounded tool loop (JSON commands), then a synthesis. */
-async function subAgent(sq: SubQ, beforeDate?: string, maxCalls = SUBAGENT_CALLS): Promise<{ synthesis: string; sources: Evidence[]; costUsd: number }> {
+async function subAgent(sq: SubQ, beforeDate?: string, maxCalls = SUBAGENT_CALLS): Promise<{ synthesis: string; sources: Evidence[]; costUsd: number; toolCounts: Record<string, number> }> {
   const sources: Evidence[] = [];
   const emptyCalls: string[] = [];
+  const toolCounts: Record<string, number> = {};
   let costUsd = 0;
   let synthesis = '';
   let parseFails = 0;
@@ -154,6 +156,7 @@ async function subAgent(sq: SubQ, beforeDate?: string, maxCalls = SUBAGENT_CALLS
     await Promise.all(acts.map(async cmd => {
       const toolName = String(cmd.tool);
       const tool = enabledToolMap[toolName];
+      toolCounts[toolName] = (toolCounts[toolName] ?? 0) + 1;
       try {
         // Hard per-call deadline — a slow provider wave must not stall the
         // loop into the per-question timeout. p.catch swallows late
@@ -169,7 +172,7 @@ async function subAgent(sq: SubQ, beforeDate?: string, maxCalls = SUBAGENT_CALLS
       } catch { emptyCalls.push(`${toolName}(error)`); }
     }));
   }
-  return { synthesis, sources: sources.slice(0, 25), costUsd };
+  return { synthesis, sources: sources.slice(0, 25), costUsd, toolCounts };
 }
 
 function coverage(d: Dossier): string[] {
@@ -189,14 +192,15 @@ function coverage(d: Dossier): string[] {
 }
 
 export async function research(question: string, opts: { beforeDate?: string; runId?: string; seriesKey?: string } = {}): Promise<Dossier> {
-  const dossier: Dossier = { outsideView: '', insideView: '', sources: [], gaps: [], costUsd: 0 };
+  const dossier: Dossier = { outsideView: '', insideView: '', sources: [], gaps: [], costUsd: 0, toolCounts: {} };
   const subs = await plan(question, opts.beforeDate);
   // allSettled — one dying sub-agent must not take the others down.
   const settled = await Promise.allSettled(subs.map(sq => subAgent(sq, opts.beforeDate)));
-  const results = settled.map((s, i) => s.status === 'fulfilled' ? s.value : { synthesis: '', sources: [], costUsd: 0 });
+  const results = settled.map((s, i) => s.status === 'fulfilled' ? s.value : { synthesis: '', sources: [], costUsd: 0, toolCounts: {} });
   for (const r of results) {
     dossier.costUsd += r.costUsd;
     dossier.sources.push(...r.sources);
+    for (const [tool, n] of Object.entries(r.toolCounts)) dossier.toolCounts[tool] = (dossier.toolCounts[tool] ?? 0) + n;
   }
   dossier.outsideView = subs.map((s, i) => s.view === 'outside' ? results[i].synthesis : '').filter(Boolean).join('\n\n');
   dossier.insideView = subs.map((s, i) => s.view === 'inside' ? results[i].synthesis : '').filter(Boolean).join('\n\n');
@@ -218,6 +222,7 @@ export async function research(question: string, opts: { beforeDate?: string; ru
     const r = await subAgent({ view: gap === 'base_rate' ? 'outside' : 'inside', question: `Find ${gap.replace(/_/g, ' ')} evidence for: ${question}` }, opts.beforeDate, 4);
     dossier.costUsd += r.costUsd;
     dossier.sources.push(...r.sources);
+    for (const [tool, n] of Object.entries(r.toolCounts)) dossier.toolCounts[tool] = (dossier.toolCounts[tool] ?? 0) + n;
     if (gap === 'base_rate') dossier.outsideView += '\n\n' + r.synthesis;
     else dossier.insideView += '\n\n' + r.synthesis;
     dossier.gaps = coverage(dossier);
