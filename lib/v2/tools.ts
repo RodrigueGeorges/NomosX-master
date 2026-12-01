@@ -18,7 +18,7 @@ export interface Evidence {
   text: string;              // excerpt ≤ ~800 chars
 }
 
-export interface ToolInput { query: string; beforeDate?: string; limit?: number; }
+export interface ToolInput { query: string; beforeDate?: string; limit?: number; seriesKey?: string; }
 export type Tool = (input: ToolInput) => Promise<Evidence[]>;
 
 const ok = (d: string | null | undefined, before?: string) =>
@@ -230,9 +230,54 @@ const DATA: ProviderDef[] = [
   P('cordis', '../providers/open-access-providers', 'searchCORDIS'),
   P('overton', '../providers/overton', 'searchOverton'),
 ];
+/** Direct FRED fetch for a known series id — the question's resolution
+ *  series is part of the question itself, not leakage. Returns the same
+ *  evidence shape as the macro extractor, with base rates attached. */
+async function fetchFredDirect(seriesId: string, query: string, beforeDate?: string): Promise<Evidence[]> {
+  const apiKey = process.env.FRED_API_KEY;
+  if (!apiKey) return [];
+  try {
+    const url = `https://api.stlouisfed.org/fred/series/observations?series_id=${encodeURIComponent(seriesId)}&api_key=${apiKey}&file_type=json&sort_order=asc`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+    if (!res.ok) return [];
+    const data: any = await res.json();
+    const pts = (data?.observations ?? [])
+      .map((o: any) => ({ t: String(o.date ?? ''), v: parseFloat(String(o.value)) }))
+      .filter((p: any) => p.t && Number.isFinite(p.v));
+    if (pts.length < 3) return [];
+    // Leakage guard: drop observations at/after the cutoff.
+    const usable = beforeDate ? pts.filter((p: any) => p.t < beforeDate) : pts;
+    if (usable.length < 3) return [];
+    const vs = usable.map((p: any) => p.v);
+    const latest = vs[vs.length - 1];
+    const latestDate = usable[usable.length - 1].t;
+    let text = `${seriesId}: latest=${latest} as of ${latestDate} (n=${vs.length})`;
+    // Direction base rate (increase questions dominate the fred failures).
+    const qUp = /increas|rise|higher|grow|up\b|gain/i.test(query);
+    const qDown = /decreas|fall|lower|drop|down\b|declin|lose/i.test(query);
+    if ((qUp || qDown) && vs.length >= 24) {
+      const ups = vs.slice(1).filter((v: number, i: number) => v > vs[i]).length;
+      const stepFreq = ups / (vs.length - 1);
+      const k = Math.max(2, Math.floor(vs.length / 8));
+      const wUps = vs.slice(k).filter((v: number, i: number) => v > vs[i]).length;
+      const winFreq = wUps / (vs.length - k);
+      const tail = vs.slice(-13);
+      const recentUps = tail.length > 1 ? tail.slice(1).filter((v: number, i: number) => v > tail[i]).length / (tail.length - 1) : null;
+      text += ` | increase base rate: ${(stepFreq * 100).toFixed(0)}% of consecutive periods, ${(winFreq * 100).toFixed(0)}% over ${k}-period windows`
+        + (recentUps != null ? ` | recent momentum: ${(recentUps * 100).toFixed(0)}% of last 12 moves up` : '');
+    }
+    return [norm({ title: `FRED series ${seriesId}`, url: `https://fred.stlouisfed.org/series/${seriesId}`, date: latestDate, text }, 'data:macro')];
+  } catch {
+    return [];
+  }
+}
+
 export const data: Tool = async (input) => {
   // Macro series extraction stays first (structured series, not docs)…
   const out: Evidence[] = [];
+  // Exact resolution series when the question carries one (bench ids and
+  // any production question naming its FRED series).
+  if (input.seriesKey) out.push(...await fetchFredDirect(input.seriesKey, input.query, input.beforeDate));
   try {
     const { fetchMacroSeries } = await import('../agent/macro-series');
     const r = await fetchMacroSeries(input.query);

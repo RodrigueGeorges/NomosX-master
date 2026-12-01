@@ -157,7 +157,7 @@ function coverage(d: Dossier): string[] {
   return gaps;
 }
 
-export async function research(question: string, opts: { beforeDate?: string; runId?: string } = {}): Promise<Dossier> {
+export async function research(question: string, opts: { beforeDate?: string; runId?: string; seriesKey?: string } = {}): Promise<Dossier> {
   const dossier: Dossier = { outsideView: '', insideView: '', sources: [], gaps: [], costUsd: 0 };
   const subs = await plan(question, opts.beforeDate);
   // allSettled — one dying sub-agent must not take the others down.
@@ -169,6 +169,16 @@ export async function research(question: string, opts: { beforeDate?: string; ru
   }
   dossier.outsideView = subs.map((s, i) => s.view === 'outside' ? results[i].synthesis : '').filter(Boolean).join('\n\n');
   dossier.insideView = subs.map((s, i) => s.view === 'inside' ? results[i].synthesis : '').filter(Boolean).join('\n\n');
+
+  // Central data pass on the ORIGINAL question — sub-agents write their
+  // own queries which miss the macro-series regexes entirely (v6 log:
+  // FRED queried for "banking laws", "EBAY stock price"). The series
+  // extractor needs the real question phrasing to fire; its evidence
+  // (current value, increase/threshold base rates) leads the dossier.
+  try {
+    const central = await TOOLS.data({ query: question, beforeDate: opts.beforeDate, limit: 10, seriesKey: opts.seriesKey });
+    for (const e of central) dossier.sources.push(e);
+  } catch { /* data wave optional */ }
 
   dossier.gaps = coverage(dossier);
   const budget = Number(process.env.NOMOSX_V2_RESEARCH_BUDGET_USD ?? 0.5);

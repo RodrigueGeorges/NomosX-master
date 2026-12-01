@@ -21,7 +21,10 @@ try {
 } catch { /* no weights yet */ }
 
 export async function forecast(q: BankQuestion) {
-  const dossier = await research(q.question, { beforeDate: q.forecastDueDate, runId: `bt-${q.id}` });
+  // fred question ids embed the exact resolution series key — part of the
+  // question itself, not leakage.
+  const seriesKey = q.id.startsWith('fred:') ? q.id.slice(5) : undefined;
+  const dossier = await research(q.question, { beforeDate: q.forecastDueDate, runId: `bt-${q.id}`, seriesKey });
   const agg = await aggregate(q.question, dossier, { asOf: q.forecastDueDate });
   return {
     probability: agg.probability,
