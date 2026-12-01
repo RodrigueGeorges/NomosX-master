@@ -43,7 +43,7 @@ export function providerReplacement(envName: string, fallbackSpec: string): { pr
 }
 
 export function kimiReplacement(): { provider: LLMProvider; model: string } {
-  return providerReplacement('NOMOSX_V2_KIMI_SUBSTITUTE', 'google/gemini-3-flash-preview');
+  return providerReplacement('NOMOSX_V2_KIMI_SUBSTITUTE', 'google/gemini-3.5-flash-lite');
 }
 
 export function researchLeadReplacement(): { provider: LLMProvider; model: string } {

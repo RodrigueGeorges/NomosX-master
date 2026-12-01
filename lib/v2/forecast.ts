@@ -4,7 +4,7 @@
  * Platt calibration fitted on the backtest, clamps 2–98%.
  *
  * Members on 4 distinct families when funded (errors partially cancel):
- * anthropic/sonnet, kimi substitute (default gemini-3-flash-preview while
+ * anthropic/sonnet, kimi substitute (default gemini-3.5-flash-lite while
  * Moonshot credit is exhausted), deepseek-pro, glm substitute (default
  * freepool while z.ai credit is exhausted), + one repeat of the backtest-best
  * available member (default deepseek).
