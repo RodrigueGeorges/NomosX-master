@@ -405,6 +405,8 @@ const MODEL_CONFIG: Record<string, Record<string, {
   },
   google: {
     "gemini-3.8-flash": { contextWindow: 1000000, costPer1kInput: 0.00075, costPer1kOutput: 0.00375 },
+    "gemini-3-flash-preview": { contextWindow: 1000000, costPer1kInput: 0.0005, costPer1kOutput: 0.003, costPer1kCachedInput: 0.00005 },
+    "gemini-3.1-flash-lite": { contextWindow: 1000000, costPer1kInput: 0.00025, costPer1kOutput: 0.0015, costPer1kCachedInput: 0.000025 },
     "gemini-3.5-flash-lite": { contextWindow: 1000000, costPer1kInput: 0.0003, costPer1kOutput: 0.0025 },
   },
   anthropic: {

@@ -37,6 +37,7 @@ export async function forecast(q: BankQuestion) {
       spread: +agg.spread.toFixed(3), gaps: dossier.gaps, sup: agg.supervisorUsed,
       belief: dossier.belief ? +dossier.belief.probability.toFixed(3) : null,
       members: Object.fromEntries(agg.members.map(m => [m.member, m.probability])),
+      served: Object.fromEntries(agg.members.map(m => [m.member, `${m.servedProvider ?? m.provider}/${m.servedModel ?? 'failed'}`])),
     }),
   };
 }

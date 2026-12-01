@@ -7,7 +7,7 @@
 
 import { callLLM } from '../llm/unified-llm';
 import { factChecker } from '../agent/fact-checker';
-import type { Dossier } from './research';
+import { kimiReplacement, type Dossier } from './research';
 import type { AggregateResult } from './forecast';
 import type { V2Note } from './write';
 
@@ -46,7 +46,7 @@ export async function verifyNote(question: string, note: V2Note, dossier: Dossie
   let repaired = false;
   if (objection.severity === 'major' && objection.fixable) {
     const fix = await callLLM({
-      provider: 'kimi', model: 'kimi-k3.1-pro',
+      ...kimiReplacement(),
       maxTokens: 6000, temperature: 0.3,
       messages: [
         { role: 'system', content: `Apply the counter-analyst's objection to the note. Minimal edit. Never change the probability ${Math.round(agg.probability * 100)}%.` },

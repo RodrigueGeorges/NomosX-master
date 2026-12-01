@@ -9,7 +9,7 @@
  */
 
 import { callLLM } from '../llm/unified-llm';
-import type { Dossier } from './research';
+import { kimiReplacement, type Dossier } from './research';
 import type { AggregateResult } from './forecast';
 
 export interface V2Note {
@@ -35,7 +35,7 @@ export async function writeNote(question: string, dossier: Dossier, agg: Aggrega
     .map(m => `- ${m.member}: ${Math.round((m.probability as number) * 100)}%`).join('\n');
 
   const r = await callLLM({
-    provider: 'kimi', model: 'kimi-k3.1-pro',
+    ...kimiReplacement(),
     maxTokens: 8000, temperature: 0.4,
     messages: [
       { role: 'system', content: `You write a NomosX forecast note. STRICT template, target ${TARGET_WORDS} words, hard cap ${CAP_WORDS}:
@@ -58,7 +58,7 @@ Rules: the probability ${pct}% appears verbatim in Position and nowhere else cla
     try {
       const expand = wc < FLOOR_WORDS;
       const fix = await callLLM({
-        provider: 'kimi', model: 'kimi-k3.1-pro',
+        ...kimiReplacement(),
         maxTokens: 8000, temperature: 0.3,
         messages: [
           { role: 'system', content: expand

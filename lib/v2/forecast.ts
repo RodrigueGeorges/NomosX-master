@@ -3,18 +3,21 @@
  * aggregation, supervisor adjudication when spread > 20 points, hierarchical
  * Platt calibration fitted on the backtest, clamps 2–98%.
  *
- * Members on 4 distinct families (errors partially cancel):
- * anthropic/sonnet, kimi, deepseek-pro (gemini-3.8-flash preferred by the validation
- * but no API credits — restore when GOOGLE_API_KEY is funded), glm(no-thinking), + one repeat of the
- * backtest-best member (default glm).
+ * Members on 4 distinct families when funded (errors partially cancel):
+ * anthropic/sonnet, kimi substitute (default gemini-3-flash-preview while
+ * Moonshot credit is exhausted), deepseek-pro, glm substitute (default
+ * freepool while z.ai credit is exhausted), + one repeat of the backtest-best
+ * available member (default deepseek).
  */
 
 import { callLLM } from '../llm/unified-llm';
-import type { Dossier } from './research';
+import { glmReplacement, kimiReplacement, type Dossier } from './research';
 
 export interface MemberForecast {
   member: string;
   provider: string;
+  servedProvider?: string;
+  servedModel?: string;
   probability: number | null;
   baseRate: number | null;
   reasoning: string;
@@ -32,18 +35,23 @@ export interface AggregateResult {
 }
 
 // Spec §3.1: the 5th member is a second draw of the backtest-best member.
-// NOMOSX_V2_FIFTH_MEMBER="provider/model" overrides; default glm — best member at the 30q backtest (brier 0.176 vs deepseek 0.188).
+// NOMOSX_V2_FIFTH_MEMBER="provider/model" overrides; deepseek is the default
+// while glm credit is exhausted.
 const fifth = (() => {
-  const spec = process.env.NOMOSX_V2_FIFTH_MEMBER ?? 'glm/glm-5.2';
+  const spec = process.env.NOMOSX_V2_FIFTH_MEMBER ?? 'deepseek/deepseek-v4-pro';
   const [provider, model] = spec.split('/');
   return { name: `${provider}-2`, provider, model };
 })();
 
+const kimiSlot = kimiReplacement();
+const kimiSlotName = kimiSlot.provider === 'kimi' ? 'kimi' : kimiSlot.provider;
+const glmSlot = glmReplacement();
+const glmSlotName = glmSlot.provider === 'glm' ? 'glm' : glmSlot.provider;
 const MEMBERS: Array<{ name: string; provider: string; model?: string }> = [
   { name: 'sonnet', provider: 'anthropic', model: 'claude-sonnet-5-5' },
-  { name: 'kimi', provider: 'kimi', model: 'kimi-k3.1-pro' },
+  { name: kimiSlotName, provider: kimiSlot.provider, model: kimiSlot.model },
   { name: 'deepseek', provider: 'deepseek', model: 'deepseek-v4-pro' },
-  { name: 'glm', provider: 'glm', model: 'glm-5.2' },
+  { name: glmSlotName, provider: glmSlot.provider, model: glmSlot.model },
   fifth,
 ];
 
@@ -57,11 +65,13 @@ async function memberForecast(m: typeof MEMBERS[number], q: string, d: Dossier, 
     const r = await callLLM({
       provider: m.provider as any, model: m.model,
       jsonMode: true, maxTokens: 1200, temperature: 0.5,
+      enableCache: !m.name.endsWith('-2'),
       messages: PROMPT(q, d, asOf),
     });
     const j = JSON.parse(r.content);
     return {
       member: m.name, provider: m.provider,
+      servedProvider: r.provider, servedModel: r.model,
       probability: clamp01(Number(j.probability)),
       baseRate: clamp01(Number(j.baseRate)),
       reasoning: String(j.reasoning ?? '').slice(0, 1200),
@@ -91,7 +101,12 @@ export function setPlattParams(a: number, b: number, families?: Record<string, n
  * eval/member-fit.mjs; absent file = uniform. Keyed by base member name. */
 export let memberWeights: Record<string, number> = {};
 export function setMemberWeights(w: Record<string, number>) { memberWeights = w; }
-const weightOf = (name: string) => memberWeights[name.replace(/-2$/, '')] ?? 1;
+const weightOf = (name: string) => {
+  const base = name.replace(/-2$/, '');
+  if (memberWeights[base] !== undefined) return memberWeights[base];
+  const fitted = Object.values(memberWeights);
+  return fitted.length ? fitted.reduce((s, w) => s + w, 0) / fitted.length : 1;
+};
 
 export async function forecast(question: string, dossier: Dossier, opts: { asOf?: string; family?: string } = {}): Promise<AggregateResult> {
   const members = await Promise.all(MEMBERS.map(m => memberForecast(m, question, dossier, opts.asOf)));

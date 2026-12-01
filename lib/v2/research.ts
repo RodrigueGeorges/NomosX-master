@@ -1,6 +1,6 @@
 /**
- * v2 §2 — agentic research. A lead agent (Kimi) decomposes the verified
- * forecast question into outside-view (base rates, analogues, similar
+ * v2 §2 — agentic research. A lead agent (Kimi, or the configured substitute)
+ * decomposes the verified forecast question into outside-view (base rates, analogues, similar
  * resolved questions) and inside-view (news, decisions, data, markets)
  * sub-questions; sub-agents (DeepSeek Flash) run a bounded tool loop and
  * return ≤600-word syntheses with cited sources.
@@ -11,7 +11,7 @@
  * the subject.
  */
 
-import { callLLM } from '../llm/unified-llm';
+import { callLLM, type LLMProvider } from '../llm/unified-llm';
 import { TOOLS, type Evidence } from './tools';
 
 export interface BeliefState {
@@ -35,11 +35,29 @@ const REFILL_MAX = 2;
 const BELIEF_ENABLED = process.env.NOMOSX_V2_BELIEF !== '0';
 const SIMILAR_QUESTIONS_ENABLED = process.env.NOMOSX_V2_SIMILAR_QUESTIONS !== '0';
 
+export function providerReplacement(envName: string, fallbackSpec: string): { provider: LLMProvider; model: string } {
+  const spec = process.env[envName] ?? fallbackSpec;
+  const [provider, model] = spec.split('/');
+  return { provider: provider as LLMProvider, model: model || 'auto' };
+}
+
+export function kimiReplacement(): { provider: LLMProvider; model: string } {
+  return providerReplacement('NOMOSX_V2_KIMI_SUBSTITUTE', 'google/gemini-3-flash-preview');
+}
+
+export function researchLeadReplacement(): { provider: LLMProvider; model: string } {
+  return providerReplacement('NOMOSX_V2_RESEARCH_LEAD', 'google/gemini-3.1-flash-lite');
+}
+
+export function glmReplacement(): { provider: LLMProvider; model: string } {
+  return providerReplacement('NOMOSX_V2_GLM_SUBSTITUTE', 'freepool/auto');
+}
+
 interface SubQ { view: 'outside' | 'inside'; question: string; }
 
 async function plan(question: string, beforeDate?: string): Promise<SubQ[]> {
   const r = await callLLM({
-    provider: 'kimi',
+    ...researchLeadReplacement(),
     jsonMode: true,
     maxTokens: 900,
     temperature: 0.3,
@@ -210,7 +228,7 @@ export async function research(question: string, opts: { beforeDate?: string; ru
   if (BELIEF_ENABLED && dossier.costUsd < budget && (dossier.outsideView || dossier.insideView)) {
     try {
       const br = await callLLM({
-        provider: 'kimi',
+        ...researchLeadReplacement(),
         jsonMode: true, maxTokens: 700, temperature: 0.3,
         messages: [
           { role: 'system', content: `You are the lead research agent maintaining a belief state. Given the evidence dossier, output your current posterior. Reply ONLY JSON {"probability":0-1,"evidenceFor":"≤120 words","evidenceAgainst":"≤120 words","openQuestions":"≤60 words"}.${opts.beforeDate ? ` Today is ${opts.beforeDate} — ignore anything after.` : ''}` },
