@@ -84,7 +84,9 @@ async function subAgent(sq: SubQ, beforeDate?: string, maxCalls = SUBAGENT_CALLS
   for (let i = 0; i < maxCalls; i++) {
     const r = await callLLM({
       provider: 'deepseek', model: process.env.DEEPSEEK_MODEL_FAST || 'deepseek-flash',
-      jsonMode: true, maxTokens: 700, temperature: 0.4,
+      // 1200 tokens — 700 truncated multi-action replies at finish=length,
+      // losing the turn entirely.
+      jsonMode: true, maxTokens: 1200, temperature: 0.4,
       messages: [
         { role: 'system', content: `You are a research sub-agent. Available tools: ${toolList}. Reply ONLY JSON: {"action":"tool","tool":"<name>","query":"<query>"} or a JSON ARRAY of up to 3 tool actions to run in parallel, or {"action":"done","synthesis":"<≤600 words, cite sources by index>"}. Only material published before ${beforeDate ?? 'today'} counts. Prefer "data" for statistics/series, "markets" for market-implied odds, "news"+"web" for current events, "scholar" for mechanisms and base rates. A tool that returned nothing must not be called again with the same query — pivot to another tool or rephrase.` },
         { role: 'user', content: `Sub-question (${sq.view} view): ${sq.question}\n\nEvidence so far:\n${sources.map((s, i) => `[${i}] (${s.date ?? 'n.d.'}) ${s.title} — ${s.text.slice(0, 200)}`).join('\n') || '(none)'}${emptyCalls.length ? `\n\nEMPTY/FAILED CALLS (do not repeat): ${emptyCalls.join(' | ')}` : ''}` },
