@@ -1,0 +1,15 @@
+{
+  "weights": {
+    "sonnet": 0.2409,
+    "kimi": 0.2556,
+    "deepseek": 0.2473,
+    "glm": 0.2562
+  },
+  "brier": {
+    "sonnet": 0.19851749999999996,
+    "kimi": 0.17630416666666668,
+    "deepseek": 0.18817000000000003,
+    "glm": 0.17546551724137932
+  },
+  "fittedOn": "eval/backtest/runs/v2-30-v4.json"
+}

@@ -83,6 +83,12 @@ export function calibrate(p: number, params = plattParams): number {
 export let plattParams = { a: 1, b: 0 };
 export function setPlattParams(a: number, b: number) { plattParams = { a, b }; }
 
+/** Member weights (inverse-Brier, shrunk toward uniform) — fitted by
+ * eval/member-fit.mjs; absent file = uniform. Keyed by base member name. */
+export let memberWeights: Record<string, number> = {};
+export function setMemberWeights(w: Record<string, number>) { memberWeights = w; }
+const weightOf = (name: string) => memberWeights[name.replace(/-2$/, '')] ?? 1;
+
 export async function forecast(question: string, dossier: Dossier, opts: { asOf?: string } = {}): Promise<AggregateResult> {
   const members = await Promise.all(MEMBERS.map(m => memberForecast(m, question, dossier, opts.asOf)));
   const valid = members.filter(m => m.probability !== null && Number.isFinite(m.probability)) as Array<MemberForecast & { probability: number }>;
@@ -91,7 +97,14 @@ export async function forecast(question: string, dossier: Dossier, opts: { asOf?
 
   const ps = valid.map(m => m.probability);
   const spread = Math.max(...ps) - Math.min(...ps);
-  let rawMean = invLogit(ps.reduce((s, p) => s + logit(Math.min(0.99, Math.max(0.01, p))), 0) / ps.length);
+  // Weighted logit-mean — inverse-Brier weights when fitted, else uniform.
+  let wSum = 0, acc = 0;
+  for (const m of valid) {
+    const w = weightOf(m.member);
+    acc += w * logit(Math.min(0.99, Math.max(0.01, m.probability)));
+    wSum += w;
+  }
+  let rawMean = invLogit(acc / wSum);
   let supervisorUsed = false;
 
   if (spread > 0.20) {
