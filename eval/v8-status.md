@@ -3,6 +3,10 @@
 ## Completed measurement
 `eval/backtest/runs/v2-30-v8.json` is complete: **brier 0.1957**, scored 30/30,
 cost $1.746, 2432s. This is worse than **v5=0.1874** and v1=0.1926.
+Calibration caveat: v5 ran with the v4 Platt fit (`a=1.1744,b=-0.4323`),
+while v8 intentionally ran with identity Platt. Re-fitting v8 in-sample gives
+`a=0.7743,b=-0.3251` and brier **0.1890** — still slightly worse than v5's
+reported 0.1874, but the raw 0.1957 gap overstates the regression.
 
 Important correction found while bisecting: the belief state was computed in
 `research()` but was never injected into the forecaster prompt. The completed
@@ -45,8 +49,8 @@ fallback-contaminated v8 cells:
 
 | role | v9 default |
 |---|---|
-| research planner + belief compressor | `google/gemini-3.1-flash-lite` |
-| former Kimi ensemble slot | `google/gemini-3-flash-preview` |
+| research planner + belief compressor | `google/gemini-3.1-flash-lite` default; bisection pins `deepseek/deepseek-flash` to halve Google rate pressure |
+| former Kimi ensemble slot | `google/gemini-3.5-flash-lite` |
 | former GLM ensemble slot | `freepool/auto` (currently groq/openai/gpt-oss-120b) |
 | fifth member | `deepseek-2` (`deepseek-v4-pro`, jsonMode serves flash) |
 | fixed members | sonnet + deepseek |
@@ -54,11 +58,37 @@ fallback-contaminated v8 cells:
 The substitution is configurable with `NOMOSX_V2_RESEARCH_LEAD`,
 `NOMOSX_V2_KIMI_SUBSTITUTE`, `NOMOSX_V2_GLM_SUBSTITUTE` and
 `NOMOSX_V2_FIFTH_MEMBER` (`provider/model`). Benchmark commands must set
-`LLM_PRE_SUSPENDED=openai` — the env file pre-suspends google, while OpenAI
-remains correctly suspended. Gemini pricing entries were added for accurate
-run cost. Repeat members now disable cache/coalescing, so `-2` is a real
-independent draw. Unknown members receive the mean fitted weight instead of
-a 4× overweight.
+`LLM_PRE_SUSPENDED=openai,kimi,glm` explicitly — the env file pre-suspends
+google, while OpenAI/Kimi/GLM are the confirmed dead-credit providers. Gemini
+pricing entries were added for accurate run cost. Repeat members now disable
+cache/coalescing, so `-2` is a real independent draw. Unknown members receive
+the mean fitted weight instead of a 4× overweight.
+
+Gemini reliability fix after the first aborted v9 control: Gemini 3 thinking
+is enabled by default and `max_tokens` covers hidden thinking plus the visible
+answer, so a 1200-token JSON forecast could return ~30 visible tokens of
+truncated/invalid JSON or time out. `callOpenAICompatible` now sends
+`reasoning_effort:'low'` for non-reasoning/JSON Google calls (and floors the
+cap at 1200), while true reasoning tasks use high effort with a 4000 floor.
+Direct long-prompt probes then returned complete valid JSON; `tsc --noEmit`
+passes. The pre-fix partial control is not a valid measurement artifact.
+Google's provider timeout is now 120s because real forecast calls take 23-34s
+before retries; 60s was converting slow-but-valid Gemini calls into duplicate
+freepool fallback members. The bisection also pins
+`NOMOSX_V2_RESEARCH_LEAD=deepseek/deepseek-flash`: using Gemini for both the
+planner and the ensemble slot doubled pressure on the same rate-limited key,
+and the first instrumented control still fell back to freepool in the Google
+member slot. A direct probe then showed `gemini-3-flash-preview` itself is
+quota-exhausted (`429 exceeded your current quota` even for a tiny call), while
+`gemini-3.5-flash-lite` returns complete valid JSON in ~1s on the long
+forecast-prompt probe; the Kimi-substitute default is therefore
+`google/gemini-3.5-flash-lite`.
+
+The adapter now records `rawMean`, member `baseRates`, `toolCounts` and
+`sourceMix` in each result's reasoning JSON. `toolCounts.similar_questions`
+is the exposure check for the similar-questions lever — without it a null
+b0s0/b0s1 difference would be uninterpretable — and `served` remains the
+fallback-contamination check for each member.
 
 Because the ensemble changed, the old v8 file is no longer a valid control.
 The v9 bisection uses three fresh cells:
@@ -68,6 +98,10 @@ The v9 bisection uses three fresh cells:
 | v9 control | off | on | `v2-30-v9-b0s1.json` | `v2-v9-b0s1.log` |
 | v9 no-similar | off | off | `v2-30-v9-b0s0.json` | `v2-v9-b0s0.log` |
 | v9 belief-on | on | on | `v2-30-v9-b1s1.json` | `v2-v9-b1s1.log` |
+
+All three cells pin `NOMOSX_V2_RESEARCH_LEAD=deepseek/deepseek-flash` and
+`LLM_PRE_SUSPENDED=openai,kimi,glm`; the Kimi substitute is the committed
+`google/gemini-3.5-flash-lite` default.
 
 Interpretation: compare `b0s0` vs `b0s1` for the marginal effect of
 similar_questions; compare `b1s1` vs `b0s1` for the marginal effect of an
