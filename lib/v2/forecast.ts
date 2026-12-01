@@ -4,9 +4,8 @@
  * Platt calibration fitted on the backtest, clamps 2–98%.
  *
  * Members on 4 distinct families (errors partially cancel):
- * anthropic/sonnet, kimi, gemini-flash (web-search capable — replaces
- * deepseek-v4-pro, worst forecaster on the ForecastBench leaderboard per the
- * validation on resolved data), glm(no-thinking), + one repeat of the
+ * anthropic/sonnet, kimi, deepseek-pro (gemini-3.8-flash preferred by the validation
+ * but no API credits — restore when GOOGLE_API_KEY is funded), glm(no-thinking), + one repeat of the
  * backtest-best member (default glm).
  */
 
@@ -43,7 +42,7 @@ const fifth = (() => {
 const MEMBERS: Array<{ name: string; provider: string; model?: string }> = [
   { name: 'sonnet', provider: 'anthropic', model: 'claude-sonnet-5-5' },
   { name: 'kimi', provider: 'kimi', model: 'kimi-k3.1-pro' },
-  { name: 'gemini', provider: 'gemini', model: 'gemini-3.8-flash' },
+  { name: 'deepseek', provider: 'deepseek', model: 'deepseek-v4-pro' },
   { name: 'glm', provider: 'glm', model: 'glm-5.2' },
   fifth,
 ];
