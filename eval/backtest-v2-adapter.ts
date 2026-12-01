@@ -35,6 +35,7 @@ export async function forecast(q: BankQuestion) {
     // Brier analysis to pick the real 5th member (spec §3.1).
     reasoning: JSON.stringify({
       spread: +agg.spread.toFixed(3), gaps: dossier.gaps, sup: agg.supervisorUsed,
+      belief: dossier.belief ? +dossier.belief.probability.toFixed(3) : null,
       members: Object.fromEntries(agg.members.map(m => [m.member, m.probability])),
     }),
   };

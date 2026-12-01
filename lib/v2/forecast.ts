@@ -49,7 +49,7 @@ const MEMBERS: Array<{ name: string; provider: string; model?: string }> = [
 
 const PROMPT = (q: string, d: Dossier, asOf?: string) => [
   { role: 'system' as const, content: `You are a calibrated forecaster.${asOf ? ` Today is ${asOf} — you must ignore any knowledge of events after that date.` : ''} Steps: (1) state the base rate for this question class, (2) list adjustments from the dossier evidence, (3) give a probability. Reply ONLY JSON {"baseRate":0-1,"adjustments":"...","probability":0-1,"reasoning":"≤200 words"}.` },
-  { role: 'user' as const, content: `QUESTION: ${q}\n\nOUTSIDE VIEW:\n${d.outsideView.slice(0, 4000)}\n\nINSIDE VIEW:\n${d.insideView.slice(0, 4000)}\n\nKEY SOURCES:\n${d.sources.slice(0, 20).map((s, i) => `[${i}] (${s.date ?? 'n.d.'}) ${s.title} — ${s.text.slice(0, 150)}`).join('\n')}` },
+  { role: 'user' as const, content: `QUESTION: ${q}\n\n${d.belief ? `LEAD BELIEF STATE (research prior — evaluate it, do not copy it):\nposterior=${d.belief.probability.toFixed(2)}\nevidenceFor: ${d.belief.evidenceFor}\nevidenceAgainst: ${d.belief.evidenceAgainst}\nopenQuestions: ${d.belief.openQuestions}\n\n` : ''}OUTSIDE VIEW:\n${d.outsideView.slice(0, 4000)}\n\nINSIDE VIEW:\n${d.insideView.slice(0, 4000)}\n\nKEY SOURCES:\n${d.sources.slice(0, 20).map((s, i) => `[${i}] (${s.date ?? 'n.d.'}) ${s.title} — ${s.text.slice(0, 150)}`).join('\n')}` },
 ];
 
 async function memberForecast(m: typeof MEMBERS[number], q: string, d: Dossier, asOf?: string): Promise<MemberForecast> {

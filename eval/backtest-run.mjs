@@ -14,7 +14,7 @@
  *
  * Usage:
  *   node eval/backtest-run.mjs --engine coin [--bank eval/backtest/questions-30.json]
- *     [--limit 30] [--out eval/backtest/runs/run-<ts>.json]
+ *     [--limit 30] [--out eval/backtest/runs/run-<ts>.json] [--resume]
  */
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -54,7 +54,20 @@ console.log(`[backtest] engine=${ENGINE} n=${questions.length} bank=${BANK}`);
 
 const CONCURRENCY = Math.max(1, Number(arg('concurrency', 1)));
 const QUESTION_TIMEOUT_MS = Number(arg('question-timeout-ms', 15 * 60 * 1000));
+const RESUME = process.argv.includes('--resume');
 const results = [];
+let costUsd = 0;
+if (RESUME && OUT) {
+  try {
+    const prior = JSON.parse(readFileSync(OUT, 'utf8'));
+    for (const r of prior.results ?? []) {
+      if (!r?.id || results.some(x => x.id === r.id)) continue;
+      results.push(r);
+      costUsd += r.costUsd ?? 0;
+    }
+    if (results.length) console.log(`[backtest] resume: ${results.length} prior results loaded from ${OUT}`);
+  } catch { /* no usable checkpoint — start fresh */ }
+}
 function checkpoint() {
   if (!OUT) return;
   try {
@@ -64,9 +77,9 @@ function checkpoint() {
     writeFileSync(OUT, JSON.stringify({ engine: ENGINE, bank: BANK, n: questions.length, scored: scored.length, partial: true, brier: +brier.toFixed(4), results }, null, 2));
   } catch { /* checkpoint best-effort */ }
 }
-let costUsd = 0;
 const t0 = Date.now();
-const queue = [...questions];
+const doneIds = new Set(results.map(r => r.id));
+const queue = questions.filter(q => !doneIds.has(q.id));
 await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
   for (let q; (q = queue.shift());) {
     try {
@@ -122,3 +135,4 @@ if (OUT) {
   writeFileSync(OUT, JSON.stringify(report, null, 2));
   console.log(`[backtest] wrote ${OUT}`);
 }
+process.exit(0);

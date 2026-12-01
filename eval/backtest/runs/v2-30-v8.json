@@ -1,0 +1,302 @@
+{
+  "engine": "v2",
+  "bank": "eval/backtest/questions-30.json",
+  "n": 30,
+  "scored": 30,
+  "failed": 0,
+  "brier": 0.1957,
+  "costUsd": 1.746,
+  "durationMs": 2432485,
+  "calibration": [
+    {
+      "lo": 0,
+      "n": 7,
+      "meanP": 0.044,
+      "freqY": 0
+    },
+    {
+      "lo": 0.1,
+      "n": 2,
+      "meanP": 0.104,
+      "freqY": 0.5
+    },
+    {
+      "lo": 0.3,
+      "n": 1,
+      "meanP": 0.382,
+      "freqY": 0
+    },
+    {
+      "lo": 0.4,
+      "n": 8,
+      "meanP": 0.463,
+      "freqY": 0.375
+    },
+    {
+      "lo": 0.5,
+      "n": 9,
+      "meanP": 0.526,
+      "freqY": 0.444
+    },
+    {
+      "lo": 0.6,
+      "n": 1,
+      "meanP": 0.65,
+      "freqY": 1
+    },
+    {
+      "lo": 0.7,
+      "n": 1,
+      "meanP": 0.732,
+      "freqY": 0
+    },
+    {
+      "lo": 0.8,
+      "n": 1,
+      "meanP": 0.871,
+      "freqY": 1
+    }
+  ],
+  "results": [
+    {
+      "id": "yfinance:EBAY",
+      "p": 0.5159518388785127,
+      "y": 1,
+      "costUsd": 0.03567588,
+      "searches": 26,
+      "reasoning": "{\"spread\":0.03,\"gaps\":[],\"sup\":false,\"members\":{\"sonnet\":0.53,\"kimi\":0.51,\"deepseek\":0.5,\"glm\":0.52,\"glm-2\":0.52}}"
+    },
+    {
+      "id": "metaculus:37137",
+      "p": 0.033812165738187495,
+      "y": 0,
+      "costUsd": 0.042344999999999994,
+      "searches": 65,
+      "reasoning": "{\"spread\":0.04,\"gaps\":[],\"sup\":false,\"members\":{\"sonnet\":0.02,\"kimi\":0.04,\"deepseek\":0.06,\"glm\":0.03,\"glm-2\":0.03}}"
+    },
+    {
+      "id": "acled:717189ea4297d2bd8c71130f9f4df7f17e710022e01f1af1d6ab7ed0a1af3905",
+      "p": 0.40526178439952915,
+      "y": 0,
+      "costUsd": 0.060640480000000004,
+      "searches": 77,
+      "reasoning": "{\"spread\":0.07,\"gaps\":[],\"sup\":false,\"members\":{\"sonnet\":0.42,\"kimi\":0.4,\"deepseek\":0.45,\"glm\":0.38,\"glm-2\":0.38}}"
+    },
+    {
+      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.07110.D",
+      "p": 0.512035617199005,
+      "y": 1,
+      "costUsd": 0.049239279999999996,
+      "searches": 51,
+      "reasoning": "{\"spread\":0.01,\"gaps\":[],\"sup\":false,\"members\":{\"sonnet\":0.51,\"kimi\":0.52,\"deepseek\":0.51,\"glm\":0.51,\"glm-2\":0.51}}"
+    },
+    {
+      "id": "yfinance:FCX",
+      "p": 0.5260500336667773,
+      "y": 0,
+      "costUsd": 0.08652404000000001,
+      "searches": 122,
+      "reasoning": "{\"spread\":0.01,\"gaps\":[],\"sup\":false,\"members\":{\"sonnet\":0.52,\"kimi\":0.52,\"deepseek\":0.53,\"glm\":0.53,\"glm-2\":0.53}}"
+    },
+    {
+      "id": "wikipedia:525f772e4241cb45932d075914c04d30d8f96888991e72c70aa6ddb2553a6e15",
+      "p": 0.5678238601356079,
+      "y": 0,
+      "costUsd": 0.05363980000000001,
+      "searches": 61,
+      "reasoning": "{\"spread\":0.05,\"gaps\":[],\"sup\":false,\"members\":{\"sonnet\":0.6,\"kimi\":0.57,\"deepseek\":0.55,\"glm\":0.56,\"glm-2\":0.56}}"
+    },
+    {
+      "id": "fred:MORTGAGE15US",
+      "p": 0.4457364472301063,
+      "y": 1,
+      "costUsd": 0.10989228000000001,
+      "searches": 147,
+      "reasoning": "{\"spread\":0.12,\"gaps\":[],\"sup\":false,\"members\":{\"sonnet\":0.45,\"kimi\":0.38,\"deepseek\":0.4,\"glm\":0.5,\"glm-2\":0.5}}"
+    },
+    {
+      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.07747.D",
+      "p": 0.5,
+      "y": 0,
+      "costUsd": 0.045757240000000005,
+      "searches": 67,
+      "reasoning": "{\"spread\":0,\"gaps\":[\"base_rate\"],\"sup\":false,\"members\":{\"sonnet\":0.5,\"kimi\":0.5,\"deepseek\":0.5,\"glm\":0.5,\"glm-2\":0.5}}"
+    },
+    {
+      "id": "fred:DBAA",
+      "p": 0.45763678599390417,
+      "y": 0,
+      "costUsd": 0.07150764000000001,
+      "searches": 70,
+      "reasoning": "{\"spread\":0.04,\"gaps\":[\"corroboration\"],\"sup\":false,\"members\":{\"sonnet\":0.49,\"kimi\":0.45,\"deepseek\":0.45,\"glm\":0.45,\"glm-2\":0.45}}"
+    },
+    {
+      "id": "dbnomics:ECB_EXR_D.E02.FIM.NN00.A",
+      "p": 0.3815522616625587,
+      "y": 0,
+      "costUsd": 0.05479816,
+      "searches": 64,
+      "reasoning": "{\"spread\":0.18,\"gaps\":[],\"sup\":false,\"members\":{\"sonnet\":0.48,\"kimi\":0.4,\"deepseek\":0.45,\"glm\":0.3,\"glm-2\":0.3}}"
+    },
+    {
+      "id": "yfinance:SWKS",
+      "p": 0.5140310101828601,
+      "y": 0,
+      "costUsd": 0.03561856,
+      "searches": 40,
+      "reasoning": "{\"spread\":0.02,\"gaps\":[],\"sup\":false,\"members\":{\"sonnet\":0.52,\"kimi\":0.51,\"deepseek\":0.5,\"glm\":0.52,\"glm-2\":0.52}}"
+    },
+    {
+      "id": "fred:BAMLC0A4CBBB",
+      "p": 0.4400414876119134,
+      "y": 1,
+      "costUsd": 0.08622496,
+      "searches": 123,
+      "reasoning": "{\"spread\":0.02,\"gaps\":[],\"sup\":false,\"members\":{\"sonnet\":0.43,\"kimi\":0.44,\"deepseek\":0.45,\"glm\":0.44,\"glm-2\":0.44}}"
+    },
+    {
+      "id": "dbnomics:ECB_FM_D.U2.EUR.4F.KR.MRR_RT.LEV",
+      "p": 0.07068743495538748,
+      "y": 0,
+      "costUsd": 0.08838948000000002,
+      "searches": 110,
+      "reasoning": "{\"spread\":0.07,\"gaps\":[],\"sup\":false,\"members\":{\"sonnet\":0.05,\"kimi\":0.08,\"deepseek\":0.12,\"glm\":0.06,\"glm-2\":0.06}}"
+    },
+    {
+      "id": "yfinance:APA",
+      "p": 0.5140803892323099,
+      "y": 0,
+      "costUsd": 0.05940268,
+      "searches": 81,
+      "reasoning": "{\"spread\":0.01,\"gaps\":[\"corroboration\"],\"sup\":false,\"members\":{\"sonnet\":0.51,\"kimi\":0.51,\"deepseek\":0.51,\"glm\":0.52,\"glm-2\":0.52}}"
+    },
+    {
+      "id": "dbnomics:ECB_YC_B.U2.EUR.4F.G_N_A.SV_C_YM.PY_16Y11M",
+      "p": 0.48369775114927466,
+      "y": 0,
+      "costUsd": 0.08058668,
+      "searches": 75,
+      "reasoning": "{\"spread\":0.04,\"gaps\":[\"corroboration\"],\"sup\":false,\"members\":{\"sonnet\":0.51,\"kimi\":0.49,\"deepseek\":0.48,\"glm\":0.47,\"glm-2\":0.47}}"
+    },
+    {
+      "id": "acled:83df1cdcf4de44a5db87a93f685229ca6a0aa0d5432db04ec977900ea7d0ff79",
+      "p": 0.03,
+      "y": 0,
+      "costUsd": 0.03561556,
+      "searches": 40,
+      "reasoning": "{\"spread\":0.012,\"gaps\":[],\"sup\":false,\"members\":{\"sonnet\":0.02,\"kimi\":0.008,\"deepseek\":0.02,\"glm\":0.02,\"glm-2\":0.02}}"
+    },
+    {
+      "id": "metaculus:41804",
+      "p": 0.05226082452500526,
+      "y": 0,
+      "costUsd": 0.06822952,
+      "searches": 114,
+      "reasoning": "{\"spread\":0.07,\"gaps\":[],\"sup\":false,\"members\":{\"sonnet\":0.02,\"kimi\":0.09,\"deepseek\":0.04,\"glm\":0.07,\"glm-2\":0.07}}"
+    },
+    {
+      "id": "metaculus:39128",
+      "p": 0.65,
+      "y": 1,
+      "costUsd": 0.08582112,
+      "searches": 130,
+      "reasoning": "{\"spread\":0.25,\"gaps\":[],\"sup\":true,\"members\":{\"sonnet\":0.8,\"kimi\":0.62,\"deepseek\":0.55,\"glm\":0.56,\"glm-2\":0.56}}"
+    },
+    {
+      "id": "wikipedia:29c188aea14fb8a9bc4846f9a8f28fc46dd6010917d4a34aed7dd6e1baba8fdf",
+      "p": 0.03,
+      "y": 0,
+      "costUsd": 0.06080188,
+      "searches": 110,
+      "reasoning": "{\"spread\":0.028,\"gaps\":[],\"sup\":false,\"members\":{\"sonnet\":0.03,\"kimi\":0.002,\"deepseek\":0.02,\"glm\":0.02,\"glm-2\":0.02}}"
+    },
+    {
+      "id": "fred:CARACBW027SBOG",
+      "p": 0.7322416502507298,
+      "y": 0,
+      "costUsd": 0.10207928,
+      "searches": 77,
+      "reasoning": "{\"spread\":0.06,\"gaps\":[\"corroboration\"],\"sup\":false,\"members\":{\"sonnet\":0.76,\"kimi\":0.7,\"deepseek\":0.72,\"glm\":0.74,\"glm-2\":0.74}}"
+    },
+    {
+      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.07027.D",
+      "p": 0.5442682858971923,
+      "y": 1,
+      "costUsd": 0.0601984,
+      "searches": 63,
+      "reasoning": "{\"spread\":0.03,\"gaps\":[\"corroboration\"],\"sup\":false,\"members\":{\"sonnet\":0.52,\"kimi\":0.55,\"deepseek\":0.55,\"glm\":0.55,\"glm-2\":0.55}}"
+    },
+    {
+      "id": "kalshi:KXMIDTERMMOV-MI04D-P4",
+      "p": 0.06166087819621922,
+      "y": 0,
+      "costUsd": 0.07268556,
+      "searches": 82,
+      "reasoning": "{\"spread\":0.05,\"gaps\":[\"corroboration\"],\"sup\":false,\"members\":{\"sonnet\":0.1,\"kimi\":0.05,\"deepseek\":0.05,\"glm\":0.06,\"glm-2\":0.06}}"
+    },
+    {
+      "id": "fred:EFFR",
+      "p": 0.10768315159903034,
+      "y": 1,
+      "costUsd": 0.07100332000000001,
+      "searches": 125,
+      "reasoning": "{\"spread\":0.11,\"gaps\":[\"base_rate\"],\"sup\":false,\"members\":{\"sonnet\":0.04,\"kimi\":0.12,\"deepseek\":0.12,\"glm\":0.15,\"glm-2\":0.15}}"
+    },
+    {
+      "id": "fred:T5YIE",
+      "p": 0.48201390074609024,
+      "y": 0,
+      "costUsd": 0.03510532,
+      "searches": 111,
+      "reasoning": "{\"spread\":0.03,\"gaps\":[],\"sup\":false,\"members\":{\"sonnet\":0.47,\"kimi\":0.48,\"deepseek\":0.5,\"glm\":0.48,\"glm-2\":0.48}}"
+    },
+    {
+      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.61976.D",
+      "p": 0.4940107543203622,
+      "y": 1,
+      "costUsd": 0.03303183999999999,
+      "searches": 103,
+      "reasoning": "{\"spread\":0.02,\"gaps\":[],\"sup\":false,\"members\":{\"sonnet\":0.49,\"kimi\":0.48,\"deepseek\":0.5,\"glm\":0.5,\"glm-2\":0.5}}"
+    },
+    {
+      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.78897.D",
+      "p": 0.492034319576291,
+      "y": 0,
+      "costUsd": 0.02430372,
+      "searches": 55,
+      "reasoning": "{\"spread\":0.01,\"gaps\":[],\"sup\":false,\"members\":{\"sonnet\":0.49,\"kimi\":0.5,\"deepseek\":0.49,\"glm\":0.49,\"glm-2\":0.49}}"
+    },
+    {
+      "id": "acled:5e0f48ed23e8b207af7d5c36ad278e1cf9e302a5dbbc8fb1d1f9b2ad166f1954",
+      "p": 0.03,
+      "y": 0,
+      "costUsd": 0.03154972,
+      "searches": 76,
+      "reasoning": "{\"spread\":0.02,\"gaps\":[],\"sup\":false,\"members\":{\"sonnet\":0.04,\"kimi\":0.03,\"deepseek\":0.02,\"glm\":0.03,\"glm-2\":0.03}}"
+    },
+    {
+      "id": "yfinance:DIS",
+      "p": 0.53993738436006,
+      "y": 1,
+      "costUsd": 0.02814568,
+      "searches": 33,
+      "reasoning": "{\"spread\":0.02,\"gaps\":[\"corroboration\"],\"sup\":false,\"members\":{\"sonnet\":0.54,\"kimi\":0.55,\"deepseek\":0.55,\"glm\":0.53,\"glm-2\":0.53}}"
+    },
+    {
+      "id": "polymarket:0x35fc6fb38021d969a3e0987a7eb51517acfc3b1a3faf3ebfd31afc3874a876d7",
+      "p": 0.8708361874082684,
+      "y": 1,
+      "costUsd": 0.026465879999999997,
+      "searches": 24,
+      "reasoning": "{\"spread\":0.1,\"gaps\":[\"corroboration\"],\"sup\":false,\"members\":{\"sonnet\":0.9,\"kimi\":0.8,\"deepseek\":0.88,\"glm\":0.88,\"glm-2\":0.88}}"
+    },
+    {
+      "id": "manifold:5CU68Sc52N",
+      "p": 0.10000000000000002,
+      "y": 0,
+      "costUsd": 0.050663759999999995,
+      "searches": 85,
+      "reasoning": "{\"spread\":0.21,\"gaps\":[],\"sup\":true,\"members\":{\"sonnet\":0.09,\"kimi\":0.3,\"deepseek\":0.3,\"glm\":0.3,\"glm-2\":0.3}}"
+    }
+  ]
+}

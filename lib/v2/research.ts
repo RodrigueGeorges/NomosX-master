@@ -32,6 +32,8 @@ export interface Dossier {
 
 const SUBAGENT_CALLS = 8;
 const REFILL_MAX = 2;
+const BELIEF_ENABLED = process.env.NOMOSX_V2_BELIEF !== '0';
+const SIMILAR_QUESTIONS_ENABLED = process.env.NOMOSX_V2_SIMILAR_QUESTIONS !== '0';
 
 interface SubQ { view: 'outside' | 'inside'; question: string; }
 
@@ -89,7 +91,10 @@ async function subAgent(sq: SubQ, beforeDate?: string, maxCalls = SUBAGENT_CALLS
   let costUsd = 0;
   let synthesis = '';
   let parseFails = 0;
-  const toolList = Object.keys(TOOLS).join(', ');
+  const enabledTools = Object.entries(TOOLS).filter(([name]) => name !== 'similar_questions' || SIMILAR_QUESTIONS_ENABLED);
+  const enabledToolMap = Object.fromEntries(enabledTools) as Record<string, (typeof TOOLS)[keyof typeof TOOLS]>;
+  const toolList = enabledTools.map(([name]) => name).join(', ');
+  const similarHint = SIMILAR_QUESTIONS_ENABLED ? ', "similar_questions" for resolved analogues and base-rate frequencies' : '';
   for (let i = 0; i < maxCalls; i++) {
     // jsonMode OFF — unified-llm hard-rejects unparseable JSON in jsonMode,
     // but multi-action replies are concatenated objects (valid input for
@@ -101,7 +106,7 @@ async function subAgent(sq: SubQ, beforeDate?: string, maxCalls = SUBAGENT_CALLS
         provider: 'deepseek', model: process.env.DEEPSEEK_MODEL_FAST || 'deepseek-flash',
         maxTokens: 1200, temperature: 0.4,
         messages: [
-          { role: 'system', content: `You are a research sub-agent. Available tools: ${toolList}. Reply ONLY JSON: {"action":"tool","tool":"<name>","query":"<query>"} or a JSON ARRAY of up to 3 tool actions to run in parallel, or {"action":"done","synthesis":"<≤600 words, cite sources by index>"}. Only material published before ${beforeDate ?? 'today'} counts. Prefer "data" for statistics/series, "markets" for market-implied odds, "news"+"web" for current events, "scholar" for mechanisms, "similar_questions" for resolved analogues and base-rate frequencies. A tool that returned nothing must not be called again with the same query — pivot to another tool or rephrase.` },
+          { role: 'system', content: `You are a research sub-agent. Available tools: ${toolList}. Reply ONLY JSON: {"action":"tool","tool":"<name>","query":"<query>"} or a JSON ARRAY of up to 3 tool actions to run in parallel, or {"action":"done","synthesis":"<≤600 words, cite sources by index>"}. Only material published before ${beforeDate ?? 'today'} counts. Prefer "data" for statistics/series, "markets" for market-implied odds, "news"+"web" for current events, "scholar" for mechanisms${similarHint}. A tool that returned nothing must not be called again with the same query — pivot to another tool or rephrase.` },
           { role: 'user', content: `Sub-question (${sq.view} view): ${sq.question}\n\nEvidence so far:\n${sources.map((s, i) => `[${i}] (${s.date ?? 'n.d.'}) ${s.title} — ${s.text.slice(0, 200)}`).join('\n') || '(none)'}${emptyCalls.length ? `\n\nEMPTY/FAILED CALLS (do not repeat): ${emptyCalls.join(' | ')}` : ''}` },
         ],
       });
@@ -127,10 +132,10 @@ async function subAgent(sq: SubQ, beforeDate?: string, maxCalls = SUBAGENT_CALLS
     }
     // Models naturally emit several lookups per turn — run up to 3 in
     // parallel instead of burning one loop iteration per tool.
-    const acts = cmds.filter(c => c?.action === 'tool' && TOOLS[String(c.tool)]).slice(0, 3);
+    const acts = cmds.filter(c => c?.action === 'tool' && enabledToolMap[String(c.tool)]).slice(0, 3);
     await Promise.all(acts.map(async cmd => {
       const toolName = String(cmd.tool);
-      const tool = TOOLS[toolName];
+      const tool = enabledToolMap[toolName];
       try {
         // Hard per-call deadline — a slow provider wave must not stall the
         // loop into the per-question timeout. p.catch swallows late
@@ -202,7 +207,7 @@ export async function research(question: string, opts: { beforeDate?: string; ru
   // Belief state (Bayesian Linguistic Forecaster brick) — the lead agent
   // compresses the dossier into a posterior + evidence for/against. This
   // state, not raw pages, is what the forecasters receive as a prior.
-  if (dossier.costUsd < budget && (dossier.outsideView || dossier.insideView)) {
+  if (BELIEF_ENABLED && dossier.costUsd < budget && (dossier.outsideView || dossier.insideView)) {
     try {
       const br = await callLLM({
         provider: 'kimi',
