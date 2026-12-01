@@ -1458,6 +1458,9 @@ async function callOpenAICompatible(
     // Only reserve extra budget for reasoning_content when thinking is actually on.
     effectiveMaxTokens = thinkingEnabled ? Math.max(effectiveMaxTokens * 2, 2000) : Math.max(effectiveMaxTokens, 2000);
   }
+  if (provider === "google") {
+    effectiveMaxTokens = Math.max(effectiveMaxTokens, thinkingEnabled ? 4000 : 1200);
+  }
 
   // Kimi K3: always thinks, reasoning_effort controls depth (low/high/max).
   // Use "low" for fast/JSON tasks to minimize token waste, "high" for reasoning.
@@ -1505,6 +1508,11 @@ async function callOpenAICompatible(
     deepseekExtraBody.thinking = { type: thinkingEnabled ? "enabled" : "disabled" };
   }
 
+  const googleExtraBody: Record<string, unknown> = {};
+  if (provider === "google") {
+    googleExtraBody.reasoning_effort = thinkingEnabled ? "high" : "low";
+  }
+
   // Tool calling support (ReAct pattern) — OpenAI-compatible API format.
   // DeepSeek, GLM, Kimi all support the OpenAI tool calling format.
   const toolsParam = request.tools?.length
@@ -1541,6 +1549,7 @@ async function callOpenAICompatible(
       ...(provider === "glm" ? glmExtraBody : {}),
       ...(provider === "kimi" ? kimiExtraBody : {}),
       ...(provider === "deepseek" ? deepseekExtraBody : {}),
+      ...(provider === "google" ? googleExtraBody : {}),
       ...(toolsParam ? { tools: toolsParam } : {}),
       ...(toolChoiceParam ? { tool_choice: toolChoiceParam } : {}),
     } as any, signal ? { signal } : undefined),
