@@ -1,0 +1,160 @@
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"4397ac1b-38e7-452b-91f1-320ade7df9c0","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"29c82aba-05d0-4d74-9cc5-07cead38e646","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"50e86420-a4e8-47c3-ab4c-8220d10a0217","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"3e532b57-8958-4e97-92be-194f388113b8","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"182347e7-23d2-4ee6-bed9-fa4ed39b8e31","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"244af980-6e3f-4099-a8c4-2425fbe8457f","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"cce54320-eeb5-458e-8ed1-35c67430595c","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"42f28080-911b-428e-9429-5a1e089575eb","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"f8b5354c-2e5f-4959-bac3-4aaaf60df93d","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"5cd8b76b-3884-4b92-ad50-39d5bca78adc","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"936949a8-5b73-432e-b386-4580d74dfc4e","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"e8a20ba2-0c01-4dbd-a833-949c4543e526","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"5399d891-5129-4140-87fc-7e96af21d391","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"efe1c505-efdd-4a8e-81bf-f455adbe222e","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"e35567e7-3d3d-458a-9991-608452f54b00","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"4699ad64-9482-432b-9e68-d5693cdedb27","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"79df1685-bf46-4853-9e70-6e9ae36b1961","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"8c877c53-8966-490b-837d-b3916456fa6d","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"39fc8f8a-a26d-418c-b859-98815839aa1d","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"c26fd3b8-2c3b-4b9c-b3c5-979879bcdf14","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"9f25d0bf-389f-423b-9ccd-e8af1a7b865b","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"ffb7cef1-b5d7-4f3d-9622-9e32ca19294d","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"74c297f7-1785-446b-92e1-86847476a5e8","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"717c1ba4-ffc0-49cd-a697-84974e9eef12","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"0eee9f78-6f82-4ebb-9fbc-548f7080d63a","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"ae6b2e65-1dfc-48d9-ad3d-c7c792230425","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"82c8baf4-6172-4a8f-a702-da37aced87b5","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"aa112d8d-7f18-4f00-ba7d-6083623728d1","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+[SemanticEngine] Cohere embed fallback failed: Cohere embed HTTP 402: {"id":"e4d1dc08-a4d7-46cc-ba0d-6868c5ee2632","message":"Please add or update your payment method at https://dashboard.co
+[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.
+✅ deepseek/deepseek-flash [auto_revision] | 30993ms | 20506+7060 tok (8576 cache-hit) | $0.0183
+[DEVIL'S ADVOCATE] Challenging analysis on: "When international organizations withdraw from implementing state deportation ex..."
+✅ deepseek/deepseek-flash [elenchus] | 11309ms | 10146+1458 tok (128 cache-hit) | $0.0064
+✅ deepseek/deepseek-flash [elenchus] | 12022ms | 7750+1532 tok (128 cache-hit) | $0.0054
+✅ deepseek/deepseek-flash [elenchus] | 16834ms | 11292+2631 tok (768 cache-hit) | $0.0084
+✅ deepseek/deepseek-flash [fact_check] | 1305ms | 2751+178 tok | $0.0014
+[DEVIL'S ADVOCATE] Objection verification: 5/5 ruled, 2 downgraded ({"stands":3,"not_found":2})
+[DEVIL'S ADVOCATE] Verdict: PUBLISH | Strength: 66/100 | Fatal: 0 | Major: 3
+[InquiryOrchestrator] DA re-certified after substance repair: publish/66
+[InquiryOrchestrator] REVISION: central-scenario block re-asserted after edits
+[InquiryOrchestrator] REVISION: 2 action(s), $0.0028 — gate hold → hold | substance_weak: resolved — 5 revision edit(s) applied (0 rejected) | length_excess: failed — lost 154 numeric claims: 600, 700, 400, 000000, 111111
+✅ anthropic/claude-sonnet-5-5 [fact_check] | 2617ms | 1243+149 tok | $0.0040
+[InquiryOrchestrator] REGEN adopted (independent judge: B supplies a deeper structural analysis (IOM's host-state-bound constitution, MOU/treaty architecture displacing VCLT de): attempt 205 → 214 (gate hold → hold)
+[InquiryOrchestrator] FORM GRID (shadow): 8/8 criteria — score 100
+[LLM] fact_check: producer family excluded from judge chain → anthropic > freepool
+❌ anthropic failed for task "fact_check": 400 {"type":"error","error":{"type":"invalid_request_error","message":"\"thinking.type.between_tools\" is not supported for this model."},"request_id":"req_011ChcCaS2Y7G47PrCkpaRXy"}
+   ↳ freepool via cerebras/gpt-oss-120b
+✅ freepool/cerebras/gpt-oss-120b [fact_check] | 1083ms | 3348+1085 tok | $0.0000
+[InquiryOrchestrator] BINARY JUDGE (freepool/freepool vs producer deepseek): 6/8 — failed: required_elements, decision_ready
+[InquiryOrchestrator] Gate: decision=hold | Readiness: ok=true | trust=86 quality=63 coverage=89%
+[InquiryOrchestrator] Persisting publication: status=held trust=86 quality=63 dbStatus=HELD
+[InquiryOrchestrator] HELD pub=cmx5kr61o032qllwaqzarmtqh brief=cmx5kpfa902zmllwazfruegkf trust=86
+[InquiryOrchestrator] EXPERIENCE BANK: post-gate extraction queued (held)
+[QualityCheck] Persisted 5 quality checks for publication cmx5kr61o032qllwaqzarmtqh
+[PhD Council] Topic complexity: 2.30/5.0 | Selected 4 experts
+[PhD Council] Final selection: law, finance, social-sciences, humanities
+✅ deepseek/deepseek-flash [query_enhancement] | 1171ms | 441+88 tok | $0.0003
+[PLAYBOOK] council:law — +2 bullet(s), 0 upvote(s)
+✅ deepseek/deepseek-flash [query_enhancement] | 1788ms | 557+130 tok | $0.0004
+[PLAYBOOK] council:finance — +3 bullet(s), 0 upvote(s)
+✅ deepseek/deepseek-flash [query_enhancement] | 2146ms | 237+111 tok | $0.0003
+[PLAYBOOK] council:social-sciences — +3 bullet(s), 0 upvote(s)
+✅ deepseek/deepseek-flash [query_enhancement] | 2039ms | 299+82 tok (128 cache-hit) | $0.0002
+[PLAYBOOK] council:humanities — +2 bullet(s), 0 upvote(s)
+✅ deepseek/deepseek-flash [reader_v3] | 9479ms | 814+1547 tok | $0.0024
+[ExperienceBank] Recorded 3 DA objection(s) for future P2 stress tests
+[ExperienceBank] Extracted 6 experiences, 7 guidelines
+[GLOBAL-THINKTANKS] Searching 75 think tank feeds for: "How do 'buffer zone' and 'safety perimeter' laws reframe the..."
+[GLOBAL-THINKTANKS] Searching 75 think tank feeds for: "Will the anti-protest 'buffer zone' bill be enacted into law..."
+[Crossref] Search failed: Circuit breaker tripped for crossref — skipping queued call
+[Crossref] Search failed: Circuit breaker tripped for crossref — skipping queued call
+[GLOBAL-THINKTANKS] Feed reliefweb failed: terminated
+[GLOBAL-THINKTANKS] Feed reliefweb failed: HTTP 406 
+[GLOBAL-THINKTANKS] Got 15 matching items from 75 feeds
+[OpenAlex] Found 0 works for "How do 'buffer zone' and 'safety perimeter' laws r"
+[OpenAlex] Found 8 works for "Will the anti-protest 'buffer zone' bill be enacte"
+[GLOBAL-THINKTANKS] Got 15 matching items from 75 feeds
+[ThinkTank] VIABILITY "How do 'buffer zone' and 'safety perimeter' laws reframe the": relevant=3 (raw oa=8 cr=0 tt=23 terms=buffer,zone,safety,perimeter,laws,reframe,right,assembly,anti,protest,bill,enacted) 2367ms
+[ThinkTank] SKIPPED low-surface topic (3 relevant hits < 4): "How do 'buffer zone' and 'safety perimeter' laws reframe the right to assembly a"
+[ThinkTank] Done mode=breaking published=0 held=1 skipped=1 failed=0 $0.7185 5203818ms
+
+  ── DISPATCHER RESULT ──
+  Success: true
+  Duration: 5203.8s
+  Collected: 2 topics
+  Published: 0
+  Held: 1
+  Skipped: 1
+  Failed: 0
+  Total cost: $0.7185
+  Topics: When international organizations withdraw from implementing state deportation externalization programs, what does this reveal about the legal and ethical boundaries of 'humanitarian' subcontracting in migration control, and how do third-country deportee arrangements redistribute risk onto the most vulnerable states?
+  Phases: {
+  "detect": {
+    "durationMs": 34847,
+    "topicsFound": 40,
+    "stats": {
+      "gdeltFetched": 0,
+      "rssFetched": 69,
+      "academicFetched": 18,
+      "policyFetched": 0,
+      "institutionalFetched": 0,
+      "dbSignals": 0,
+      "totalRaw": 132,
+      "afterDedup": 123,
+      "crossChannelCollisions": 0,
+      "durationMs": 34846,
+      "breakingFetched": 0,
+      "volumeSpikes": 0,
+      "newsWiresFetched": 39,
+      "socialFetched": 6,
+      "apitubeFetched": 0,
+      "eventSour
+
+  ── OUTCOME: "When international organizations withdraw from implementing ..." ──
+  Status: held
+  Trust: 86
+  Quality: 63
+  Words: 7339
+  Cost: $0.7067
+  Duration: 5101.4s
+  Publication ID: cmx5kr61o032qllwaqzarmtqh
+  Gate decision: hold
+  Gate metrics: {"sourceCount":37,"trustScore":86,"qualityScore":63,"citationCoverage":0.8888888888888888,"citationCount":106,"uniqueCitationCount":21,"claimCount":54,"citedClaimCount":48,"uncitedClaimRatio":0.1111111111111111,"novlangueCount":0,"novlangueDensity":0}
+  Readiness OK: true
+
+  Total funnel duration: 87.1 min
+  Finished: 2026-12-02T03:37:13.396Z
+
+  ⚠️  Funnel ran but nothing published (held/failed)
+
+  HTML saved to: scripts/output-funnel.html (125770 chars)

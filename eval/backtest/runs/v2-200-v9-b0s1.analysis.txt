@@ -1,0 +1,36 @@
+run=eval/backtest/runs/v2-200-v9-b0s1.json rows=189 failed=0
+all: n=189 calibrated=0.1989 raw=0.1998 const1/3=0.2275 meanP=0.298 yesRate=0.349 cost=$6.28
+fit30: n=30 calibrated=0.1864 raw=0.1923 const1/3=0.2222 meanP=0.317 yesRate=0.333 cost=$1.11
+holdout: n=159 calibrated=0.2012 raw=0.2012 const1/3=0.2285 meanP=0.295 yesRate=0.352 cost=$5.18
+holdout calibration effect cal-raw: mean=0.0000 boot95=[-0.0114,0.0114] (negative = calibration helps)
+
+cohorts (holdout, calibrated/raw):
+yfinance/other: n=31 cal=0.264 raw=0.258 yes=0.52 meanP=0.43
+acled/conflict: n=29 cal=0.069 raw=0.064 yes=0.14 meanP=0.15
+fred/macro: n=28 cal=0.257 raw=0.240 yes=0.54 meanP=0.39
+wikipedia/macro: n=20 cal=0.060 raw=0.040 yes=0.20 meanP=0.14
+dbnomics/macro: n=19 cal=0.210 raw=0.257 yes=0.21 meanP=0.41
+polymarket/market: n=10 cal=0.401 raw=0.402 yes=0.60 meanP=0.28
+metaculus/market: n=7 cal=0.232 raw=0.236 yes=0.29 meanP=0.13
+serpapi/other: n=7 cal=0.274 raw=0.306 yes=0.29 meanP=0.31
+kalshi/market: n=5 cal=0.178 raw=0.177 yes=0.40 meanP=0.32
+manifold/market: n=3 cal=0.330 raw=0.347 yes=0.33 meanP=0.10
+
+calibration bins (holdout):
+[0.0,0.1): n=42 meanP=0.05 freqY=0.10
+[0.1,0.2): n=10 meanP=0.14 freqY=0.30
+[0.2,0.3): n=9 meanP=0.23 freqY=0.44
+[0.3,0.4): n=32 meanP=0.37 freqY=0.41
+[0.4,0.5): n=60 meanP=0.43 freqY=0.47
+[0.5,0.6): n=1 meanP=0.51 freqY=0.00
+[0.6,0.7): n=3 meanP=0.65 freqY=0.67
+[0.7,0.8): n=2 meanP=0.78 freqY=1.00
+
+member diagnostics (holdout):
+sonnet: n=159 brier=0.2029 meanP=0.354
+google: n=159 brier=0.2030 meanP=0.356
+deepseek: n=159 brier=0.1951 meanP=0.365
+freepool: n=158 brier=0.2111 meanP=0.352
+deepseek-2: n=159 brier=0.1990 meanP=0.362
+similar_questions: mean=2.7 zero=19/159
+done
