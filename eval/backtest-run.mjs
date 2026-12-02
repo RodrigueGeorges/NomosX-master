@@ -49,7 +49,14 @@ const engine = ENGINES[ENGINE];
 if (!engine) { console.error(`unknown engine "${ENGINE}" — have: ${Object.keys(ENGINES).join(', ')}`); process.exit(2); }
 
 const bank = JSON.parse(readFileSync(BANK, 'utf8'));
-const questions = LIMIT > 0 ? bank.questions.slice(0, LIMIT) : bank.questions;
+const instantiate = (q, text) => String(text ?? '').replaceAll('{resolution_date}', q.resolutionDate).replaceAll('{forecast_due_date}', q.forecastDueDate);
+const bankQuestions = bank.questions.map(q => ({
+  ...q,
+  question: instantiate(q, q.question),
+  background: instantiate(q, q.background),
+  resolutionCriteria: instantiate(q, q.resolutionCriteria),
+}));
+const questions = LIMIT > 0 ? bankQuestions.slice(0, LIMIT) : bankQuestions;
 console.log(`[backtest] engine=${ENGINE} n=${questions.length} bank=${BANK}`);
 
 const CONCURRENCY = Math.max(1, Number(arg('concurrency', 1)));
