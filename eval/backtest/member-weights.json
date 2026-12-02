@@ -1,15 +1,1 @@
-{
-  "weights": {
-    "sonnet": 0.2466,
-    "google": 0.2504,
-    "deepseek": 0.246,
-    "freepool": 0.257
-  },
-  "brier": {
-    "sonnet": 0.20630999999999994,
-    "google": 0.2000566666666667,
-    "deepseek": 0.20717375000000002,
-    "freepool": 0.1899121333333334
-  },
-  "fittedOn": "eval/backtest/runs/v2-30-v9-b0s1.json"
-}
+{"weights":{"sonnet":0.25,"google":0.25,"deepseek":0.25,"freepool":0.25},"note":"uniform — prior fit invalidated by uninstantiated benchmark dates"}

@@ -160,7 +160,7 @@
       "resolvedTo": 0
     },
     {
-      "id": "yfinance:SWKS",
+      "id": "yfinance:SWKS@2026-07-21",
       "source": "yfinance",
       "domain": "other",
       "question": "Will SWKS's market close price on {resolution_date} be higher than its market close price on {forecast_due_date}?\n\nStock splits and reverse splits will be accounted for in resolving this question. Forecasts on questions about companies that have been delisted (through mergers or bankruptcy) will resolve to their final close price.",
@@ -485,7 +485,7 @@
       "resolvedTo": 0
     },
     {
-      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.07168.D",
+      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.07168.D@2026-09-06",
       "source": "dbnomics",
       "domain": "macro",
       "question": "What is the probability that the daily average temperature at the French weather station at Troyes-Barberey Airport will be higher on {resolution_date} than on {forecast_due_date}?",
@@ -563,7 +563,7 @@
       "resolvedTo": 0
     },
     {
-      "id": "acled:302f5a7ad96aa085c62d96b08a83516eb1b42507279677bd73b5c25d56553901",
+      "id": "acled:302f5a7ad96aa085c62d96b08a83516eb1b42507279677bd73b5c25d56553901@2026-10-31",
       "source": "acled",
       "domain": "conflict",
       "question": "Will there be more than ten times as many fatalities in Uzbekistan for the 30 days before {resolution_date} compared to one plus the 30-day average of fatalities over the 360 days preceding {forecast_due_date}?\n\ne.g. If the forecast due date is 2024-01-01 and we have the following data:\nDate,fatalities\n2023-11-11,1\n2023-10-10,2\nto calculate one plus the 30-day average of fatalities over the preceding 360 days, we’d have: 1+(1+2)/12=1.25.\n\nIn this example, for the question to resolve positively, 13 (10 x 1.25) or more fatalities would need to occur in the 30 days leading up to the resolution.",
@@ -680,7 +680,7 @@
       "resolvedTo": 0
     },
     {
-      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.07168.D",
+      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.07168.D@2026-07-07",
       "source": "dbnomics",
       "domain": "macro",
       "question": "What is the probability that the daily average temperature at the French weather station at Troyes-Barberey Airport will be higher on {resolution_date} than on {forecast_due_date}?",
@@ -823,7 +823,7 @@
       "resolvedTo": 0
     },
     {
-      "id": "wikipedia:63d85393d0ecb6f7c121039246e9ab76878565399969c1474632cb539403a9e4",
+      "id": "wikipedia:63d85393d0ecb6f7c121039246e9ab76878565399969c1474632cb539403a9e4@2026-09-20",
       "source": "wikipedia",
       "domain": "macro",
       "question": "According to Wikipedia, will Tan Zhongyi have a FIDE ranking on {resolution_date} as high or higher than their ranking on {forecast_due_date}?",
@@ -1005,7 +1005,7 @@
       "resolvedTo": 0
     },
     {
-      "id": "yfinance:COF",
+      "id": "yfinance:COF@2026-07-07",
       "source": "yfinance",
       "domain": "other",
       "question": "Will COF's market close price on {resolution_date} be higher than its market close price on {forecast_due_date}?\n\nStock splits and reverse splits will be accounted for in resolving this question. Forecasts on questions about companies that have been delisted (through mergers or bankruptcy) will resolve to their final close price.",
@@ -1044,7 +1044,7 @@
       "resolvedTo": 0
     },
     {
-      "id": "yfinance:MLM",
+      "id": "yfinance:MLM@2026-08-04",
       "source": "yfinance",
       "domain": "other",
       "question": "Will MLM's market close price on {resolution_date} be higher than its market close price on {forecast_due_date}?\n\nStock splits and reverse splits will be accounted for in resolving this question. Forecasts on questions about companies that have been delisted (through mergers or bankruptcy) will resolve to their final close price.",
@@ -1161,7 +1161,7 @@
       "resolvedTo": 1
     },
     {
-      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.07299.D",
+      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.07299.D@2026-10-31",
       "source": "dbnomics",
       "domain": "macro",
       "question": "What is the probability that the daily average temperature at the French weather station at EuroAirport Basel Mulhouse Freiburg will be higher on {resolution_date} than on {forecast_due_date}?",
@@ -1304,7 +1304,7 @@
       "resolvedTo": 0
     },
     {
-      "id": "yfinance:COF",
+      "id": "yfinance:COF@2026-08-18",
       "source": "yfinance",
       "domain": "other",
       "question": "Will COF's market close price on {resolution_date} be higher than its market close price on {forecast_due_date}?\n\nStock splits and reverse splits will be accounted for in resolving this question. Forecasts on questions about companies that have been delisted (through mergers or bankruptcy) will resolve to their final close price.",
@@ -1382,7 +1382,7 @@
       "resolvedTo": 0
     },
     {
-      "id": "fred:WGS10YR",
+      "id": "fred:WGS10YR@2026-11-01",
       "source": "fred",
       "domain": "macro",
       "question": "Will the market yield on US treasury securities at 10-year constant maturity, quoted on an investment basis, have increased by {resolution_date} as compared to its value on {forecast_due_date}?",
@@ -1499,7 +1499,7 @@
       "resolvedTo": 0
     },
     {
-      "id": "wikipedia:63d85393d0ecb6f7c121039246e9ab76878565399969c1474632cb539403a9e4",
+      "id": "wikipedia:63d85393d0ecb6f7c121039246e9ab76878565399969c1474632cb539403a9e4@2026-10-13",
       "source": "wikipedia",
       "domain": "macro",
       "question": "According to Wikipedia, will Tan Zhongyi have a FIDE ranking on {resolution_date} as high or higher than their ranking on {forecast_due_date}?",
@@ -1707,7 +1707,7 @@
       "resolvedTo": 0
     },
     {
-      "id": "fred:WGS10YR",
+      "id": "fred:WGS10YR@2026-09-01",
       "source": "fred",
       "domain": "macro",
       "question": "Will the market yield on US treasury securities at 10-year constant maturity, quoted on an investment basis, have increased by {resolution_date} as compared to its value on {forecast_due_date}?",
@@ -1915,7 +1915,7 @@
       "resolvedTo": 1
     },
     {
-      "id": "yfinance:TROW",
+      "id": "yfinance:TROW@2026-09-19",
       "source": "yfinance",
       "domain": "other",
       "question": "Will TROW's market close price on {resolution_date} be higher than its market close price on {forecast_due_date}?\n\nStock splits and reverse splits will be accounted for in resolving this question. Forecasts on questions about companies that have been delisted (through mergers or bankruptcy) will resolve to their final close price.",
@@ -2019,7 +2019,7 @@
       "resolvedTo": 1
     },
     {
-      "id": "yfinance:SWKS",
+      "id": "yfinance:SWKS@2026-06-28",
       "source": "yfinance",
       "domain": "other",
       "question": "Will SWKS's market close price on {resolution_date} be higher than its market close price on {forecast_due_date}?\n\nStock splits and reverse splits will be accounted for in resolving this question. Forecasts on questions about companies that have been delisted (through mergers or bankruptcy) will resolve to their final close price.",
@@ -2032,7 +2032,7 @@
       "resolvedTo": 0
     },
     {
-      "id": "yfinance:TROW",
+      "id": "yfinance:TROW@2026-07-21",
       "source": "yfinance",
       "domain": "other",
       "question": "Will TROW's market close price on {resolution_date} be higher than its market close price on {forecast_due_date}?\n\nStock splits and reverse splits will be accounted for in resolving this question. Forecasts on questions about companies that have been delisted (through mergers or bankruptcy) will resolve to their final close price.",
@@ -2071,7 +2071,7 @@
       "resolvedTo": 0
     },
     {
-      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.07591.D",
+      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.07591.D@2026-10-17",
       "source": "dbnomics",
       "domain": "macro",
       "question": "What is the probability that the daily average temperature at the French weather station at Embrun will be higher on {resolution_date} than on {forecast_due_date}?",
@@ -2201,7 +2201,7 @@
       "resolvedTo": 0
     },
     {
-      "id": "acled:302f5a7ad96aa085c62d96b08a83516eb1b42507279677bd73b5c25d56553901",
+      "id": "acled:302f5a7ad96aa085c62d96b08a83516eb1b42507279677bd73b5c25d56553901@2026-08-09",
       "source": "acled",
       "domain": "conflict",
       "question": "Will there be more than ten times as many fatalities in Uzbekistan for the 30 days before {resolution_date} compared to one plus the 30-day average of fatalities over the 360 days preceding {forecast_due_date}?\n\ne.g. If the forecast due date is 2024-01-01 and we have the following data:\nDate,fatalities\n2023-11-11,1\n2023-10-10,2\nto calculate one plus the 30-day average of fatalities over the preceding 360 days, we’d have: 1+(1+2)/12=1.25.\n\nIn this example, for the question to resolve positively, 13 (10 x 1.25) or more fatalities would need to occur in the 30 days leading up to the resolution.",
@@ -2266,7 +2266,7 @@
       "resolvedTo": 0
     },
     {
-      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.07299.D",
+      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.07299.D@2026-07-26",
       "source": "dbnomics",
       "domain": "macro",
       "question": "What is the probability that the daily average temperature at the French weather station at EuroAirport Basel Mulhouse Freiburg will be higher on {resolution_date} than on {forecast_due_date}?",
@@ -2279,7 +2279,7 @@
       "resolvedTo": 1
     },
     {
-      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.07591.D",
+      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.07591.D@2026-10-31",
       "source": "dbnomics",
       "domain": "macro",
       "question": "What is the probability that the daily average temperature at the French weather station at Embrun will be higher on {resolution_date} than on {forecast_due_date}?",
@@ -2370,7 +2370,7 @@
       "resolvedTo": 0
     },
     {
-      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.07299.D",
+      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.07299.D@2026-10-13",
       "source": "dbnomics",
       "domain": "macro",
       "question": "What is the probability that the daily average temperature at the French weather station at EuroAirport Basel Mulhouse Freiburg will be higher on {resolution_date} than on {forecast_due_date}?",
@@ -2591,7 +2591,7 @@
       "resolvedTo": 1
     },
     {
-      "id": "yfinance:MLM",
+      "id": "yfinance:MLM@2026-07-12",
       "source": "yfinance",
       "domain": "other",
       "question": "Will MLM's market close price on {resolution_date} be higher than its market close price on {forecast_due_date}?\n\nStock splits and reverse splits will be accounted for in resolving this question. Forecasts on questions about companies that have been delisted (through mergers or bankruptcy) will resolve to their final close price.",
