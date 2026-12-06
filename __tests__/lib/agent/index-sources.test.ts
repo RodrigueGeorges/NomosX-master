@@ -1,9 +1,23 @@
 import { mapThesesFr, mapOpenAireProject, parseReDIF, redifToDoc, archiveUrl, dirListing, parseTsv, parlamintSpeeches } from '@/lib/index/sources';
-import { thesesQuery } from '../../../scripts/index/ingest-theses-fr';
+import { thesesPolicy, thesesQuery } from '../../../scripts/index/ingest-theses-fr';
+import realThesesPage from '../../fixtures/index/theses-fr-search.json';
 import { keepProject } from '../../../scripts/index/ingest-openaire-projects';
 import { CATALOGUE, OAI_ENDPOINTS } from '@/lib/index/catalogue';
 
 describe('theses.fr', () => {
+  it('preserves the DOI and French defence date from an actual ABES search response', () => {
+    expect(mapThesesFr(realThesesPage.theses[0])).toMatchObject({
+      id: 'theses-fr:2026UPASF064', publishedDate: '2026-11-27',
+      doi: '10.70675/4f67bfb4z08f0z48cdzb3feza193b806066e', abstract: null,
+    });
+  });
+  it('honours ABES exclusions and delays for pages and record URLs', () => {
+    const p = thesesPolicy('User-agent: *\nCrawl-delay: 7\nDisallow:/2025INAL0013\nDisallow: /api/private*');
+    expect(p.delay).toBe(7000);
+    expect(p.allows('/2025INAL0013')).toBe(false);
+    expect(p.allows('/api/private?q=x')).toBe(false);
+    expect(p.allows('/api/v1/theses/recherche/')).toBe(true);
+  });
   it('maps a hit with FR abstract, authors, establishment, discipline', () => {
     const d = mapThesesFr({ id: '2021PA01E012', titrePrincipal: "La dette souveraine", resumes: { fr: 'Nous étudions la dette.', en: 'We study debt.' }, dateSoutenance: '2021-06-30', auteurs: [{ nom: 'Martin', prenom: 'Léa' }], etabSoutenanceN: 'Université Paris 1', discipline: 'Sciences économiques', status: 'soutenue' })!;
     expect(d).toMatchObject({ id: 'theses-fr:2021PA01E012', type: 'thesis', abstract: 'Nous étudions la dette.', year: 2021, authors: ['Léa Martin'], issuer: 'Université Paris 1', url: 'https://theses.fr/2021PA01E012' });

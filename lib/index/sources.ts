@@ -22,6 +22,8 @@ export function mapThesesFr(t: any): HarvestedDoc | null {
   const resumes = first(t, 'resumes') ?? {};
   const abstract = clean(first(t, 'resume', 'resumes.fr', 'resumes.en') ?? (typeof resumes === 'object' ? Object.values(resumes)[0] : ''));
   const date = clean(first(t, 'dateSoutenance', 'datePremiereInscriptionDoctorat', 'date'));
+  const isoDate = date.replace(/^(\d{2})\/(\d{2})\/(\d{4})$/, '$3-$2-$1');
+  const doi = clean(t?.doi).replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '').toLowerCase();
   const authors = asArray(first(t, 'auteurs', 'auteur')).map((a: any) => clean(typeof a === 'string' ? a : `${a?.prenom ?? ''} ${a?.nom ?? ''}`)).filter(Boolean);
   const etab = first(t, 'etabSoutenanceN', 'etabSoutenance.nom', 'etablissementSoutenance.nom');
   const discipline = clean(first(t, 'discipline'));
@@ -33,11 +35,11 @@ export function mapThesesFr(t: any): HarvestedDoc | null {
     title: title.slice(0, 1000),
     abstract: abstract ? abstract.slice(0, 8000) : null,
     year: yearOf(date),
-    doi: null,
+    doi: /^10\.\d{4,9}\/\S+$/.test(doi) ? doi : null,
     url: `https://theses.fr/${id}`,
     pdfUrl: null,
     authors,
-    publishedDate: /^\d{4}-\d{2}-\d{2}/.test(date) ? date.slice(0, 10) : null,
+    publishedDate: /^\d{4}-\d{2}-\d{2}/.test(isoDate) ? isoDate.slice(0, 10) : null,
     language: clean(first(t, 'langues.0', 'langue')) || 'fr',
     issuer: etab ? clean(etab) : null,
     topics: [discipline, ...asArray(first(t, 'sujetsRameau', 'sujets', 'motsCles')).map((s: any) => clean(typeof s === 'string' ? s : s?.libelle))]

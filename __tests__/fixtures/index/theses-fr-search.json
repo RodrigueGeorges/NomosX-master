@@ -1,0 +1,144 @@
+{
+  "totalHits": 196287,
+  "took": 19,
+  "theses": [
+    {
+      "id": "2026UPASF064",
+      "titrePrincipal": "Synthèse totale de la piperhancine B, de l'isofutoquinol A et étude de la synthèse totale d'autres néolignanes polycycliques",
+      "titreEN": "Total synthesis of piperhancin B, isofutoquinol A and studies towards the total synthesis of other polycyclic neolignans",
+      "etabSoutenanceN": "université Paris-Saclay",
+      "etabSoutenancePpn": "241345251",
+      "dateSoutenance": "27/11/2026",
+      "datePremiereInscriptionDoctorat": null,
+      "auteurs": [
+        {
+          "ppn": "301799377",
+          "nom": "Benbouziyane",
+          "prenom": "Camil"
+        }
+      ],
+      "directeurs": [
+        {
+          "ppn": "081180934",
+          "nom": "Kouklovsky",
+          "prenom": "Cyrille"
+        },
+        {
+          "ppn": "183139216",
+          "nom": "Torre",
+          "prenom": "Aurélien de la"
+        }
+      ],
+      "rapporteurs": [
+        {
+          "ppn": "149112033",
+          "nom": "Oger",
+          "prenom": "Camille"
+        },
+        {
+          "ppn": "069560595",
+          "nom": "Quideau",
+          "prenom": "Stéphane"
+        }
+      ],
+      "examinateurs": [
+        {
+          "ppn": "149112033",
+          "nom": "Oger",
+          "prenom": "Camille"
+        },
+        {
+          "ppn": "069560595",
+          "nom": "Quideau",
+          "prenom": "Stéphane"
+        },
+        {
+          "ppn": "075156539",
+          "nom": "Perez-Luna",
+          "prenom": "Alejandro"
+        }
+      ],
+      "president": {
+        "ppn": "151797277",
+        "nom": "Roussi",
+        "prenom": "Fanny"
+      },
+      "nnt": "2026UPASF064",
+      "doi": "10.70675/4f67bfb4z08f0z48cdzb3feza193b806066e",
+      "discipline": "Chimie",
+      "status": "soutenue",
+      "ecolesDoctorale": [
+        {
+          "ppn": "188164650",
+          "nom": "École doctorale Sciences chimiques : molécules, matériaux, instrumentation et biosystèmes",
+          "type": null
+        }
+      ],
+      "partenairesDeRecherche": [
+        {
+          "ppn": "152766278",
+          "nom": "Institut de chimie moléculaire et des matériaux d’Orsay (Orsay, Essonne ; 2006-....)",
+          "type": "Laboratoire"
+        },
+        {
+          "ppn": "242178332",
+          "nom": "Faculté des sciences d'Orsay",
+          "type": "référent"
+        },
+        {
+          "ppn": "244924023",
+          "nom": "Université Paris-Saclay. Graduate School Chimie (2020-....)",
+          "type": "graduate school"
+        }
+      ],
+      "sujets": [
+        {
+          "langue": "fr",
+          "libelle": "Synthèse totale"
+        },
+        {
+          "langue": "fr",
+          "libelle": "Néolignanes"
+        },
+        {
+          "langue": "fr",
+          "libelle": "Photocycloaddition [2+2]"
+        },
+        {
+          "langue": "fr",
+          "libelle": "Housane"
+        },
+        {
+          "langue": "en",
+          "libelle": "Total synthesis"
+        },
+        {
+          "langue": "en",
+          "libelle": "Neolignans"
+        },
+        {
+          "langue": "en",
+          "libelle": "[2+2] photocycloaddition"
+        },
+        {
+          "langue": "en",
+          "libelle": "Housane"
+        }
+      ],
+      "sujetsRameau": [
+        {
+          "ppn": "146989538",
+          "libelle": "Synthèse totale"
+        },
+        {
+          "ppn": "032305095",
+          "libelle": "Lignanes"
+        },
+        {
+          "ppn": "031359345",
+          "libelle": "Photochimie organique"
+        }
+      ]
+    }
+  ]
+}
