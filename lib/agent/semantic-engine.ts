@@ -733,7 +733,9 @@ export async function sparseSearch(
   if (process.env.ENABLE_PG_FTS === '1') {
     const terms = query.match(/[\p{L}\p{N}]{3,}/gu)?.slice(0, 10);
     if (!terms?.length) return [];
-    const vector = `to_tsvector('english', coalesce(s.title,'') || ' ' || coalesce(s.abstract,''))`;
+    const cached = process.env.NOMOSX_FTS_CACHE === '1';
+    const vector = cached ? 'c.lex' : `to_tsvector('english', coalesce(s.title,'') || ' ' || coalesce(s.abstract,''))`;
+    const cacheJoin = cached ? 'JOIN public.source_lexical_cache c ON c.id=s.id' : '';
     const params: unknown[] = [terms.join(' | '), limit];
     const filters = [`${vector} @@ q`, `s."deletedAt" IS NULL`];
     if (sourceIds?.length) filters.push(`s.id = ANY($${params.push(sourceIds)}::text[])`);
@@ -741,7 +743,7 @@ export async function sparseSearch(
     if (minQuality !== undefined) filters.push(`s."qualityScore" >= $${params.push(minQuality)}`);
     const rows = await prisma.$queryRawUnsafe<{ id: string; title: string; score: number }[]>(`
       SELECT s.id, s.title, ts_rank_cd(${vector}, q) AS score
-      FROM "Source" s CROSS JOIN to_tsquery('english', $1) AS q
+      FROM "Source" s ${cacheJoin} CROSS JOIN to_tsquery('english', $1) AS q
       WHERE ${filters.join(' AND ')}
       ORDER BY score DESC, s.id LIMIT $2`, ...params);
     return rows.map(r => ({ sourceId: r.id, title: r.title, sparseScore: Number(r.score) }));
