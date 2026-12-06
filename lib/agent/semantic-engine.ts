@@ -104,6 +104,7 @@ export function getEmbeddingHealth() {
 export function resetEmbeddingHealth(): void {
   embeddingHealth.zeroVectors = 0; embeddingHealth.calls = 0; embeddingHealth.lastError = '';
   cohereEmbeddingDead = false;
+  googleEmbeddingDead = false;
 }
 
 function noteZeroVectors(n: number, reason: string): void {
@@ -148,6 +149,57 @@ async function cohereEmbed(texts: string[], inputType: "search_document" | "sear
     const j = await res.json();
     const vecs = j?.embeddings?.float;
     if (!Array.isArray(vecs) || vecs.length !== chunk.length) return null;
+    out.push(...vecs);
+  }
+  return out;
+}
+
+// ── Google Gemini embedding backend ────────────────────────────────────────
+// gemini-embedding-001: #1 on MTEB multilingual at release — important for
+// the French/EU corpus — and natively emits up to 3072 dims with a
+// configurable output dimensionality, so we request EMBEDDING_DIMS directly:
+// no zero-padding hack, vectors are true 1536-dim. batchEmbedContents accepts
+// up to 100 texts per HTTP request. Free tier exists on most API keys; quota
+// exhaustion (429) is retried with backoff by the caller loop, while auth
+// failures (401/403) disable the backend for the process lifetime.
+export const GOOGLE_EMBED_MODEL = process.env.GOOGLE_EMBED_MODEL_NAME || 'gemini-embedding-001';
+const GOOGLE_BATCH_MAX = 100;
+let googleEmbeddingDead = false;
+
+async function googleEmbed(texts: string[], inputType: "search_document" | "search_query"): Promise<number[][] | null> {
+  const key = process.env.GOOGLE_API_KEY;
+  if (!key || key.length < 10 || googleEmbeddingDead) return null;
+  assertExecutionActive();
+  const parent = getExecutionSignal();
+  const taskType = inputType === 'search_query' ? 'RETRIEVAL_QUERY' : 'RETRIEVAL_DOCUMENT';
+  const out: number[][] = [];
+  for (let i = 0; i < texts.length; i += GOOGLE_BATCH_MAX) {
+    const chunk = texts.slice(i, i + GOOGLE_BATCH_MAX);
+    const timeout = AbortSignal.timeout(60000);
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GOOGLE_EMBED_MODEL}:batchEmbedContents?key=${key}`, {
+      method: 'POST',
+      signal: parent ? AbortSignal.any([parent, timeout]) : timeout,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        requests: chunk.map(t => ({
+          model: `models/${GOOGLE_EMBED_MODEL}`,
+          content: { parts: [{ text: t.slice(0, 8000) }] },
+          taskType,
+          outputDimensionality: EMBEDDING_DIMS,
+        })),
+      }),
+    });
+    if (!res.ok) {
+      const body = (await res.text()).slice(0, 200);
+      if ([401, 403].includes(res.status)) {
+        if (!googleEmbeddingDead) console.warn(`[SemanticEngine] Google embeddings disabled for this process (HTTP ${res.status} — auth error).`);
+        googleEmbeddingDead = true;
+      }
+      throw new Error(`Google embed HTTP ${res.status}: ${body}`);
+    }
+    const j = await res.json();
+    const vecs: number[][] = (j?.embeddings ?? []).map((e: any) => e?.values);
+    if (!Array.isArray(vecs) || vecs.length !== chunk.length || vecs.some(v => !Array.isArray(v))) return null;
     out.push(...vecs);
   }
   return out;
@@ -214,27 +266,30 @@ async function localEmbed(texts: string[], inputType: "search_document" | "searc
   return out;
 }
 
-type EmbedBackend = 'openai' | 'cohere' | 'local';
+type EmbedBackend = 'openai' | 'google' | 'cohere' | 'local';
 
-/** EMBEDDING_BACKEND=local|openai|cohere|auto (default auto: OpenAI → Cohere
- *  → local). "local" pins EmbeddingGemma as the single backend — the
- *  recommended setting when no paid embedding account is funded: one model
- *  for the whole store, no mixed spaces. */
+/** EMBEDDING_BACKEND=local|openai|google|cohere|auto (default auto: OpenAI →
+ *  Google → Cohere → local). "local" pins EmbeddingGemma as the single
+ *  backend; "google" pins gemini-embedding-001 — the recommended setting
+ *  when no paid embedding account is funded but a Google key exists: one
+ *  model for the whole store, native 1536 dims, no mixed spaces. */
 export function embeddingBackendOrder(): EmbedBackend[] {
   switch ((process.env.EMBEDDING_BACKEND || 'auto').toLowerCase()) {
     case 'local': return ['local'];
-    case 'cohere': return ['cohere', 'local'];
-    case 'openai': return ['openai', 'cohere', 'local'];
-    default: return ['openai', 'cohere', 'local'];
+    case 'google': return ['google', 'local'];
+    case 'cohere': return ['cohere', 'google', 'local'];
+    case 'openai': return ['openai', 'google', 'cohere', 'local'];
+    default: return ['openai', 'google', 'cohere', 'local'];
   }
 }
 
-const MODEL_OF: Record<EmbedBackend, string> = { openai: EMBEDDING_MODEL, cohere: COHERE_EMBED_MODEL, local: LOCAL_EMBED_MODEL };
+const MODEL_OF: Record<EmbedBackend, string> = { openai: EMBEDDING_MODEL, google: GOOGLE_EMBED_MODEL, cohere: COHERE_EMBED_MODEL, local: LOCAL_EMBED_MODEL };
 
 /** The model new vectors would be produced with right now. */
 export function activeEmbeddingModel(): string {
   for (const b of embeddingBackendOrder()) {
     if (b === 'openai' && getClient()) return MODEL_OF.openai;
+    if (b === 'google' && (process.env.GOOGLE_API_KEY ?? '').length >= 10 && !googleEmbeddingDead) return MODEL_OF.google;
     if (b === 'cohere' && (process.env.COHERE_API_KEY ?? '').length >= 10 && !cohereEmbeddingDead) return MODEL_OF.cohere;
     if (b === 'local' && !localEmbeddingDead) return MODEL_OF.local;
   }
@@ -262,6 +317,15 @@ async function embedWith(backend: EmbedBackend, texts: string[], inputType: "sea
   if (backend === 'cohere') {
     try {
       const v = await cohereEmbed(texts, inputType);
+      return v && v.length === texts.length ? v : null;
+    } catch (err) {
+      embeddingHealth.lastError = String(err instanceof Error ? err.message : err).slice(0, 160);
+      return null;
+    }
+  }
+  if (backend === 'google') {
+    try {
+      const v = await googleEmbed(texts, inputType);
       return v && v.length === texts.length ? v : null;
     } catch (err) {
       embeddingHealth.lastError = String(err instanceof Error ? err.message : err).slice(0, 160);
