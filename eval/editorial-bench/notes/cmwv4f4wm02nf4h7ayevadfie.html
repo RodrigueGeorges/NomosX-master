@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>EU Carbon Border Adjustment Mechanism: Policy Diffusion Without Verified Emissions Reduction by 2030</title>
+ 
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --nx-bg: #000000;
+    --nx-bg-elevated: #0a0a0a;
+    --nx-bg-panel: #111111;
+    --nx-text-hero: #f0f0fa;
+    --nx-text-primary: #f0f0fa;
+    --nx-text-secondary: rgba(240, 240, 250, 0.62);
+    --nx-text-tertiary: rgba(240, 240, 250, 0.35);
+    --nx-text-quaternary: rgba(240, 240, 250, 0.25);
+    --nx-border-subtle: rgba(240, 240, 250, 0.08);
+    --nx-border-medium: rgba(240, 240, 250, 0.14);
+    --nx-border-cta: rgba(240, 240, 250, 0.35);
+    --nx-read-color: rgba(240, 240, 250, 0.78);
+    --nx-radius: 4px;
+    --font-sans: 'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-display: 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--nx-bg);
+    color: var(--nx-text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  article.nomosx-brief {
+    max-width: 42rem;
+    margin: 0 auto;
+    padding: 3rem 2rem 5rem;
+    font-family: var(--font-sans);
+    color: var(--nx-read-color);
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    background: var(--nx-bg);
+    position: relative;
+  }
+
+  /* NomosX grid background */
+  article.nomosx-brief::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(240, 240, 250, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(240, 240, 250, 0.025) 1px, transparent 1px);
+    background-size: 72px 72px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, black 0%, transparent 70%);
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, black 0%, transparent 70%);
+    z-index: 0;
+  }
+
+  article.nomosx-brief > * { position: relative; z-index: 1; }
+
+ /* Brand header */
+ .nx-brand-header {
+ display: flex;
+ align-items: center;
+ gap: 0.5rem 0.75rem;
+ margin-bottom: 3rem;
+ padding-bottom: 2rem;
+ border-bottom: 1px solid var(--nx-border-subtle);
+ }
+ .nx-brand-mark {
+ font-family: var(--font-display);
+ font-size: 1.25rem;
+ font-weight: 700;
+ color: var(--nx-text-hero);
+ letter-spacing: -0.01em;
+ text-transform: uppercase;
+ }
+ .nx-brand-mark .x-glyph { color: var(--nx-text-hero); }
+ .nx-brand-tag {
+ font-family: var(--font-mono);
+ font-size: 0.5625rem;
+ text-transform: uppercase;
+ letter-spacing: 0.18em;
+ color: var(--nx-text-tertiary);
+ }
+
+ h1 {
+ font-family: var(--font-display);
+ font-size: clamp(1.75rem, 4vw, 2.5rem);
+ font-weight: 700;
+ line-height: 0.92;
+ letter-spacing: -0.01em;
+ text-transform: uppercase;
+ color: var(--nx-text-hero);
+ margin-bottom: 1rem;
+ }
+
+ .brief-meta {
+ font-family: var(--font-mono);
+ font-size: 0.6875rem;
+ color: var(--nx-text-tertiary);
+ margin-bottom: 3rem;
+ padding-bottom: 1.5rem;
+ border-bottom: 1px solid var(--nx-border-subtle);
+ letter-spacing: 0.04em;
+ }
+
+ .format-badge {
+ display: inline-block;
+ font-family: var(--font-mono);
+ font-size: 0.625rem;
+ font-weight: 500;
+ letter-spacing: 0.08em;
+ text-transform: uppercase;
+ color: var(--nx-text-primary);
+ background: rgba(240, 240, 250, 0.08);
+ border: 1px solid rgba(240, 240, 250, 0.18);
+ padding: 0.15rem 0.5rem;
+ border-radius: 2px;
+ margin-right: 0.5rem;
+ vertical-align: middle;
+ }
+
+ .brief-section {
+ margin: 2.5rem 0;
+ }
+
+ .brief-section h2 {
+ font-family: var(--font-sans);
+ font-size: 1.125rem;
+ font-weight: 600;
+ color: var(--nx-text-primary);
+ margin-bottom: 1rem;
+ padding-bottom: 0.5rem;
+ border-bottom: 1px solid var(--nx-border-subtle);
+ text-transform: uppercase;
+ letter-spacing: 0.04em;
+ }
+
+ .brief-section h3 {
+ font-family: var(--font-sans);
+ font-size: 1rem;
+ font-weight: 600;
+ color: var(--nx-text-secondary);
+ margin: 1.5rem 0 0.75rem;
+ text-transform: uppercase;
+ letter-spacing: 0.06em;
+ }
+
+ .brief-section p {
+ margin-bottom: 1.25rem;
+ color: var(--nx-read-color);
+ }
+
+ .brief-section strong {
+ color: var(--nx-text-primary);
+ font-weight: 600;
+ }
+
+ .brief-section a {
+ color: var(--nx-text-primary);
+ text-decoration: none;
+ border-bottom: 1px solid var(--nx-border-medium);
+ }
+
+ .prose-block { margin: 1.5rem 0; }
+ .prose-block p { margin-bottom: 1.25rem; }
+
+ .through-line {
+ font-size: 1.1em;
+ font-weight: 500;
+ color: var(--nx-text-secondary);
+ margin: 1.5em 0;
+ padding-left: 1rem;
+ border-left: 2px solid var(--nx-border-medium);
+ }
+
+ .debate-grid {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 1.25rem;
+ margin: 1.5rem 0;
+ }
+
+ .debate-pro, .debate-con {
+ background: rgba(240, 240, 250, 0.02);
+ border: 1px solid var(--nx-border-subtle);
+ border-radius: var(--nx-radius);
+ padding: 1.25rem;
+ }
+
+ .debate-pro { border-top: 2px solid var(--nx-text-secondary); }
+ .debate-con { border-top: 2px solid var(--nx-text-quaternary); }
+
+ .debate-pro h3, .debate-con h3 {
+ font-family: var(--font-mono);
+ font-size: 0.625rem;
+ text-transform: uppercase;
+ letter-spacing: 0.14em;
+ color: var(--nx-text-tertiary);
+ margin-bottom: 0.75rem;
+ }
+
+ .debate-synthesis {
+ background: rgba(240, 240, 250, 0.02);
+ border: 1px solid var(--nx-border-subtle);
+ border-top: 2px solid var(--nx-text-primary);
+ border-radius: var(--nx-radius);
+ padding: 1.25rem;
+ margin-top: 1rem;
+ }
+
+ .debate-synthesis h3 {
+ font-family: var(--font-mono);
+ font-size: 0.625rem;
+ text-transform: uppercase;
+ letter-spacing: 0.14em;
+ color: var(--nx-text-secondary);
+ margin-bottom: 0.75rem;
+ }
+
+ .key-findings-card {
+ background: rgba(240, 240, 250, 0.015);
+ border: 1px solid var(--nx-border-subtle);
+ border-left: 2px solid var(--nx-text-primary);
+ border-radius: var(--nx-radius);
+ padding: 1.25rem 1.5rem;
+ margin: 1.75rem 0;
+ }
+ .key-findings-card h3 {
+ font-family: var(--font-mono);
+ font-size: 0.625rem;
+ text-transform: uppercase;
+ letter-spacing: 0.14em;
+ color: var(--nx-text-tertiary);
+ margin-bottom: 0.75rem;
+ }
+ .key-findings-card ul { padding-left: 1.25rem; }
+ .key-findings-card li { margin-bottom: 0.5rem; color: var(--nx-read-color); }
+
+ sup.cite a, sup.citation {
+ color: var(--nx-text-secondary);
+ text-decoration: none;
+ font-size: 0.75em;
+ font-weight: 600;
+ font-family: var(--font-mono);
+ padding: 0 1px;
+ vertical-align: super;
+ }
+
+ sup.cite a:hover { color: var(--nx-text-primary); }
+
+ .references-section {
+ margin-top: 4rem;
+ padding-top: 2rem;
+ border-top: 1px solid var(--nx-border-subtle);
+ }
+
+ .references-section h2 {
+ font-family: var(--font-mono);
+ font-size: 0.625rem;
+ text-transform: uppercase;
+ letter-spacing: 0.14em;
+ color: var(--nx-text-tertiary);
+ margin-bottom: 1.25rem;
+ padding-bottom: 0.75rem;
+ border-bottom: 1px solid var(--nx-border-subtle);
+ }
+
+ .apa-ref {
+ display: block;
+ padding: 0.5rem 0 0.5rem 2rem;
+ text-indent: -2rem;
+ font-size: 0.8125rem;
+ line-height: 1.6;
+ color: var(--nx-text-secondary);
+ border-bottom: 1px solid var(--nx-border-subtle);
+ }
+
+ .apa-ref:last-child { border-bottom: none; }
+
+ .ref-num {
+ font-family: var(--font-mono);
+ font-weight: 500;
+ color: var(--nx-text-tertiary);
+ min-width: 1.75rem;
+ display: inline-block;
+ }
+
+ .apa-ref em { color: var(--nx-text-primary); }
+
+ /* Hero image */
+ .hero-image {
+ margin: 0 0 2rem 0;
+ width: 100%;
+ overflow: hidden;
+ border: 1px solid var(--nx-border-subtle);
+ border-radius: var(--nx-radius);
+ }
+ .hero-image img {
+ width: 100%;
+ height: auto;
+ display: block;
+ object-fit: cover;
+ }
+
+ @media print {
+ article.nomosx-brief { padding: 1.5rem; max-width: 100%; }
+ .debate-grid { grid-template-columns: 1fr; }
+ article.nomosx-brief::before { display: none; }
+ }
+
+ @media (max-width: 640px) {
+ article.nomosx-brief { padding: 1.5rem 1rem; }
+ h1 { font-size: 1.5rem; }
+ .debate-grid { grid-template-columns: 1fr; }
+ }
+</style>
+</head>
+<body>
+ <article class="nomosx-brief">
+ <div class="nx-brand-header">
+ <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 32 32" fill="none" aria-label="NomosX" role="img" style="flex-shrink:0;">
+ <line x1="7" y1="7" x2="25" y2="25" stroke="#f0f0fa" stroke-width="2.6" stroke-linecap="round"/>
+ <line x1="25" y1="7" x2="7" y2="25" stroke="#f0f0fa" stroke-width="2.6" stroke-linecap="round"/>
+ <circle cx="16" cy="16" r="2.6" fill="#f0f0fa" stroke="none"/>
+ </svg>
+ <span class="nx-brand-mark">NOMOS<span class="x-glyph">X</span></span>
+ <span class="nx-brand-tag">From Chaos to Nomos</span>
+</div>
+ <h1>EU Carbon Border Adjustment Mechanism: Policy Diffusion Without Verified Emissions Reduction by 2030</h1>
+ <div class="brief-meta"><span class="format-badge" title="Structured decision brief for policy makers and executives — context, key evidence, options, recommendation, risks. 1,200-2,500 words.">Decision Memo</span> November 24, 2026 · 50 sources</div>
+
+ <div class="prose-block"><p>Our position: the EU Carbon Border Adjustment Mechanism will NOT measurably reduce verified embedded emissions in covered imports by 2030 — at most, it will produce a measurable decline in *declared* intensity that cannot be attributed to real decarbonization. The strongest observable effect of CBAM to date is not emissions abatement but policy diffusion: political responses across 32 countries shifted from opposition toward cooperation and policy adoption from 2021 onwards <sup class="cite"><a href="#ref-26" data-evidence="E26">26</a></sup>; Vietnam introduced emissions monitoring, a pilot ETS, and clean energy investment partly in response to CBAM <sup class="cite"><a href="#ref-10" data-evidence="E10">10</a></sup>; China is overhauling carbon accounting because its exporters cannot currently meet CBAM-style data and quality-assurance requirements <sup class="cite"><a href="#ref-8" data-evidence="E8">8</a></sup>; and Russia&#039;s ferrous metallurgy sector is developing BAT-based carbon-intensity regulation explicitly to mitigate CBAM&#039;s financial burden <sup class="cite"><a href="#ref-13" data-evidence="E13">13</a></sup>. Yet no source in this evidence base contains any empirical measurement of reduced embedded emissions in covered imports — the leading CBAM assessment concedes it provides no empirical data on actual implementation impact <sup class="cite"><a href="#ref-2" data-evidence="E2">2</a></sup>, and the most advanced modeling notes that ground truth is unobservable for a policy that has not fully happened yet <sup class="cite"><a href="#ref-3" data-evidence="E3">3</a></sup>. Financial obligations begin only in 2026 and free EU allowances phase out gradually between 2026 and 2035 <sup class="cite"><a href="#ref-2" data-evidence="E2">2</a></sup>, so the price signal during most of the observation window is shallow. Multi-model evidence (EMF 29) finds border carbon adjustment reduces leakage but with only modest global efficiency gains and substantial cost-shifting onto non-OECD countries <sup class="cite"><a href="#ref-20" data-evidence="E20">20</a></sup> — CBAM is designed as a domestic-protection instrument, not a foreign-abatement one. Meanwhile, the success metric itself is endogenous: exporters can route low-carbon output to the EU and high-carbon output elsewhere <sup class="cite"><a href="#ref-25" data-evidence="E25">25</a></sup>, and accounting upgrades change reported intensity before they change production <sup class="cite"><a href="#ref-8" data-evidence="E8">8</a></sup>. Confidence: tempered (70%). The evidence cannot yet decide the emissions question; what it establishes is that any 2030 &#039;reduction&#039; will be measurement-contaminated. Falsifier: if EU CBAM registry data from 2027 onward show covered-import intensity falling materially faster than third-country sectoral trends and faster than the same exporters&#039; flows to non-EU destinations, our unidentified-decline thesis fails.</p></div>
+<p class="through-line" style="font-size:1.1em;font-weight:500;opacity:0.8;margin:1.5em 0">CBAM is already reshaping foreign climate policy, but by 2030 it will deliver a measurable decline only in declared import intensity — unidentified between real abatement, resource-shuffling, and better paperwork.</p>
+<div class="prose-block"><p>Three clusters of present facts anchor this analysis. the instrument&#039;s design and timeline: CBAM initially covers electricity, fertilizer, cement, aluminium, iron and steel; free ETS allowances phase out 2026–2035; the EU carbon price approaches €80 per tonne <sup class="cite"><a href="#ref-2" data-evidence="E2">2</a></sup>. the diffusion record: a systematic 32-country mapping documents responses shifting from opposition to cooperation and policy adoption from 2021 <sup class="cite"><a href="#ref-26" data-evidence="E26">26</a></sup>; Vietnam&#039;s proactive emissions monitoring and pilot ETS contrast with Indonesia&#039;s fragmented, fossil-constrained response <sup class="cite"><a href="#ref-10" data-evidence="E10">10</a></sup>; China&#039;s carbon market aligns methodologically with international mechanisms but lags in carbon footprint data and quality assurance <sup class="cite"><a href="#ref-8" data-evidence="E8">8</a></sup>. the theoretical bounds: EMF 29&#039;s multi-model comparison finds border carbon adjustment reduces leakage with modest global efficiency gains and substantial burden-shifting <sup class="cite"><a href="#ref-20" data-evidence="E20">20</a></sup>; calibrated trade models find a plain CBAM only levels the domestic playing field and may produce autarky equilibria, while a CBAM with export rebates — absent from the EU design — would improve welfare at any carbon price <sup class="cite"><a href="#ref-25" data-evidence="E25">25</a></sup>; and the carbon leakage rate acts as a sufficient statistic determining whether sectors prefer CBAM or free allocation <sup class="cite"><a href="#ref-21" data-evidence="E21">21</a></sup>. Structural context: over 5.3 Gt of CO2 was embodied in international trade in 2001 with Annex B countries net importers <sup class="cite"><a href="#ref-16" data-evidence="E16">16</a></sup>, and traded carbon grew from 12.3 GtCO2 (55% of global emissions) in 1997 to 17.6 GtCO2 (60%) in 2007 <sup class="cite"><a href="#ref-18" data-evidence="E18">18</a></sup>.</p></div>
+<div class="prose-block"><p>CBAM is a border price pegged to the EU ETS, initially covering electricity, fertilizer, cement, aluminium, iron and steel, with financial obligations beginning in 2026 and free allowances phasing out to 2035. The initial CBAM target industries are electricity, fertilizer, cement, aluminium and iron and steel; free ETS allowances for EU producers will be phased out between 2026 and 2035; the EU carbon price is approaching €80 per tonne of CO2 <sup class="cite"><a href="#ref-2" data-evidence="E2">2</a></sup>. The mechanism: Pigouvian externality pricing: certificate costs internalize the EU carbon price into import costs, creating an abatement incentive only where foreign abatement cost falls below the certificate cost — an incentive whose strength scales with the phase-in slope. CBAM&#039;s clearest effect to date is regulatory diffusion: trading partners adopt carbon pricing, monitoring, and accounting reforms to retain revenue and market access rather than pay the EU. Political responses across 32 countries shifted from opposition toward cooperation and policy adoption from 2021 onwards <sup class="cite"><a href="#ref-26" data-evidence="E26">26</a></sup>. Vietnam has implemented emissions monitoring, a pilot ETS, and clean energy investments in response to EU CBAM <sup class="cite"><a href="#ref-10" data-evidence="E10">10</a></sup>. China&#039;s carbon market aligns with international mechanisms in accounting methodologies but lags in carbon footprint data and quality assurance <sup class="cite"><a href="#ref-8" data-evidence="E8">8</a></sup>. Russia&#039;s ferrous metallurgy sector is developing BAT-based indicative carbon-intensity parameters to mitigate CBAM financial burdens <sup class="cite"><a href="#ref-13" data-evidence="E13">13</a></sup>. The mechanism: The Brussels Effect operating in climate policy: access to the EU market is conditioned on carbon transparency, so exporters&#039; governments domestically legislate MRV and pricing infrastructure — the policy transmits law before it transmits abatement. The success metric is endogenous to the policy: exporters can shuffle low-carbon output toward the EU and improve declarations without reducing production emissions, so measured import intensity can fall while global emissions do not. Chinese exporters currently cannot meet CBAM-style accounting requirements due to data and quality-assurance gaps, and proposed reforms target emission-factor platforms and reporting capability <sup class="cite"><a href="#ref-8" data-evidence="E8">8</a></sup>. Modeling shows CBAM may lead to autarky equilibria and only levels the playing field domestically, with no guarantee of foreign abatement <sup class="cite"><a href="#ref-25" data-evidence="E25">25</a></sup>. The mechanism: Resource-shuffling plus measurement upgrading: because embedded emissions are declared rather than metered at the border, investment in accounting infrastructure and destination-segmented sales produce a fall in reported EU-bound intensity that is observationally equivalent to real abatement. Part of the carbon price signal is absorbed by exporters through margin compression rather than converted into abatement, and relocation of energy-intensive production is driven substantially by renewable-cost geography, confounding attribution. GTAP-E simulation shows carbon tariffs suppress international demand, raise world prices, and induce China to cut FOB prices to preserve competitiveness, decreasing the effectiveness of emission reduction <sup class="cite"><a href="#ref-11" data-evidence="E11">11</a></sup>. Future costs of climate-neutral products such as DRI and ammonia vary considerably between regions with different resources, and many factors beyond renewable costs drive location decisions <sup class="cite"><a href="#ref-6" data-evidence="E6">6</a></sup>. European states can reduce territorial emissions while externalizing methane emissions to supplier states such as Azerbaijan <sup class="cite"><a href="#ref-4" data-evidence="E4">4</a></sup>. The mechanism: Incidence absorption and the renewables-pull confounder: general-equilibrium price adjustment lets exporters bear part of the tariff in margins, while energy-cost differentials relocate production for reasons orthogonal to carbon pricing — together making any observed 2030 shift in production or intensity unattributable to CBAM without a counterfactual. Structural demand dynamics work against absolute reductions: base materials production causes nearly one-quarter of global GHG emissions with demand projected to double by mid-century, and even ambitious net-zero strategies leave imported materials footprints nearly unchanged. Base materials production is responsible for nearly one-quarter of global GHG emissions and global demand is projected to double by mid-century <sup class="cite"><a href="#ref-12" data-evidence="E12">12</a></sup>. France&#039;s carbon footprint falls by only half by 2050 under its net-zero strategy, with 60% of remaining emissions corresponding to an unchanged materials footprint; in 2015 almost 90% of France&#039;s 3 tCO2eq per capita materials footprint was embodied in imports <sup class="cite"><a href="#ref-12" data-evidence="E12">12</a></sup>. The mechanism: Volume-growth counterweight: for CBAM-covered import emissions to fall in absolute terms by 2030, intensity gains must outrun demand growth in exactly the material categories where footprints have proven most persistent. We project, as our central scenario, that by 2030 declared embedded emissions intensity of CBAM-covered EU imports will measurably decline — but the decline will be substantially unidentified, reflecting policy-diffusion reforms, resource-shuffling, and improved declarations more than verified production decarbonization. Derived from links 1–6: the phase-in only begins 2026 <sup class="cite"><a href="#ref-2" data-evidence="E2">2</a></sup>, modeled global efficiency gains are modest <sup class="cite"><a href="#ref-20" data-evidence="E20">20</a></sup>, shuffling and accounting channels are active <sup class="cite"><a href="#ref-8" data-evidence="E8">8</a></sup><sup class="cite"><a href="#ref-25" data-evidence="E25">25</a></sup>, and margin absorption blunts pass-through <sup class="cite"><a href="#ref-11" data-evidence="E11">11</a></sup>. The mechanism: Because the price signal is shallow during 2026–2030 while the declaration and diffusion channels are already active, the components of measured intensity that respond fastest (reporting, flow routing, partner pricing) dominate the component that responds slowest (capital stock turnover in steel, cement, aluminium). We further project that by 2030 at least three major trading partners will operate domestic carbon pricing or equivalent MRV regimes in CBAM-covered sectors — a policy-diffusion success that will be credited as emissions impact without evidence of physical abatement. Derived from link 3: responses shifted toward cooperation and policy adoption from 2021 across 32 countries <sup class="cite"><a href="#ref-26" data-evidence="E26">26</a></sup>; Vietnam&#039;s pilot ETS <sup class="cite"><a href="#ref-10" data-evidence="E10">10</a></sup>; China&#039;s accounting alignment <sup class="cite"><a href="#ref-8" data-evidence="E8">8</a></sup>; a single-source report that China, India and the US set a US$35/tonne carbon price floor in response to CBAM <sup class="cite"><a href="#ref-2" data-evidence="E2">2</a></sup>. The mechanism: Because diffusion responds to market-access incentives on diplomatic timescales (2–5 years) while industrial decarbonization responds on capital-cycle timescales (10–30 years), the observable 2030 outcome of CBAM is legislation, not tons of CO2.</p></div>
+<div class="prose-block"><p>In our central scenario for 2030: CBAM is fully operational in its definitive regime, with certificate obligations phased in across electricity, cement, fertilizer, aluminium, iron and steel and free EU allowances partway through their 2026–2035 phase-out <sup class="cite"><a href="#ref-2" data-evidence="E2">2</a></sup>. The EU CBAM registry shows a measurable decline in declared embedded emissions intensity of covered imports relative to transitional-period baselines — driven by three forces in declining order of environmental integrity: genuine but modest abatement in exposed sectors where abatement cost undercuts certificate cost; destination-shuffling of low-carbon batches toward the EU <sup class="cite"><a href="#ref-25" data-evidence="E25">25</a></sup>; and improved third-country carbon accounting as China&#039;s emission-factor platforms and quality-assurance systems mature <sup class="cite"><a href="#ref-8" data-evidence="E8">8</a></sup> and Russian metallurgy adopts BAT-based intensity parameters <sup class="cite"><a href="#ref-13" data-evidence="E13">13</a></sup>. Policy diffusion consolidates: Vietnam&#039;s pilot ETS moves toward binding coverage <sup class="cite"><a href="#ref-10" data-evidence="E10">10</a></sup>, China&#039;s national carbon market deepens methodological alignment with international mechanisms <sup class="cite"><a href="#ref-8" data-evidence="E8">8</a></sup>, and the coalition of CBAM-accommodating partners identified by support-index analysis grows <sup class="cite"><a href="#ref-7" data-evidence="E7">7</a></sup>. Incidence friction persists: high-carbon EU grids face a double cost burden relative to low-carbon France and Switzerland <sup class="cite"><a href="#ref-3" data-evidence="E3">3</a></sup>; neighboring economies — Western Balkans, Turkey, Eastern Partnership, Southern Neighbourhood — absorb trade and welfare costs <sup class="cite"><a href="#ref-22" data-evidence="E22">22</a></sup>; and exporters continue to absorb part of the signal in margins <sup class="cite"><a href="#ref-11" data-evidence="E11">11</a></sup>. Genuine global emissions impact remains modest, bounded by the EMF 29 finding that border adjustment&#039;s efficiency gains are modest and its burden-shifting substantial <sup class="cite"><a href="#ref-20" data-evidence="E20">20</a></sup>. This trajectory assumes: (1) CBAM survives implementation without major dilution, despite asymmetric intra-EU incidence <sup class="cite"><a href="#ref-3" data-evidence="E3">3</a></sup> and rigid, uncoordinated EU diplomacy <sup class="cite"><a href="#ref-23" data-evidence="E23">23</a></sup>; (2) the EU ETS price remains sufficiently high to make certificates bite — the price approaching €80/tonne is the load-bearing level <sup class="cite"><a href="#ref-2" data-evidence="E2">2</a></sup>; (3) no export-rebate redesign, which modeling suggests would improve welfare but is politically absent <sup class="cite"><a href="#ref-25" data-evidence="E25">25</a></sup>; (4) third-country reforms continue on their observed 2021–2025 trajectory without reversal <sup class="cite"><a href="#ref-26" data-evidence="E26">26</a></sup>; (5) renewables-pull relocation continues independently, preserving the attribution confound <sup class="cite"><a href="#ref-6" data-evidence="E6">6</a></sup>; and (6) no major WTO ruling or retaliatory trade measure disrupts the mechanism — a risk given the Green Deal&#039;s documented &#039;protectionism in disguise&#039; critique <sup class="cite"><a href="#ref-45" title="Source 45">45</a></sup>.</p></div>
+<div class="prose-block"><p>CBAM drives measurable, verified decarbonization of covered imports by 2030 — the optimistic diffusion-decarbonization reading. — No source provides post-implementation emissions data; the leading policy assessment concedes it has no empirical impact data <sup class="cite"><a href="#ref-2" data-evidence="E2">2</a></sup>, and modeling work acknowledges ground truth is unobservable for a policy that has not fully happened <sup class="cite"><a href="#ref-3" data-evidence="E3">3</a></sup>. Multi-model evidence bounds BCA&#039;s global efficiency gains as modest <sup class="cite"><a href="#ref-20" data-evidence="E20">20</a></sup>, and the phase-in calendar leaves only four years of shallow financial exposure before 2030 <sup class="cite"><a href="#ref-2" data-evidence="E2">2</a></sup>. — If the $35/tonne price-floor report <sup class="cite"><a href="#ref-2" data-evidence="E2">2</a></sup> is accurate and binding, partner-country carbon pricing could deliver real abatement faster than capital-cycle logic suggests — though attribution to CBAM would remain contested since reforms have independent drivers <sup class="cite"><a href="#ref-10" data-evidence="E10">10</a></sup>. CBAM collapses or is diluted into irrelevance before 2030 under trade-partner retaliation and intra-EU distributional conflict. — The political record runs the other way: responses across 32 countries shifted from opposition toward cooperation and policy adoption from 2021 <sup class="cite"><a href="#ref-26" data-evidence="E26">26</a></sup>, and the EU&#039;s reactive diplomacy paradoxically gave opposition less of a target <sup class="cite"><a href="#ref-23" data-evidence="E23">23</a></sup>. Support-index analysis identifies a variety of likely allies <sup class="cite"><a href="#ref-7" data-evidence="E7">7</a></sup>. — Incidence asymmetry — Poland-type double burdens <sup class="cite"><a href="#ref-3" data-evidence="E3">3</a></sup> and neighborhood welfare losses <sup class="cite"><a href="#ref-22" data-evidence="E22">22</a></sup> — is the documented slippage channel; a 2027–2028 review under energy-price stress could still narrow sectoral scope. CBAM triggers large-scale carbon leakage relocation — covered industries fleeing to low-regulation jurisdictions by 2030. — The mechanism&#039;s purpose is precisely to block this, and modeling indicates a plain CBAM levels the domestic playing field, with autarky equilibria a risk but not leakage acceleration <sup class="cite"><a href="#ref-25" data-evidence="E25">25</a></sup>. Relocation drivers are dominated by renewable-cost geography and many non-carbon factors <sup class="cite"><a href="#ref-6" data-evidence="E6">6</a></sup>, not CBAM alone. — If ETS prices spike while partner pricing stalls (Indonesia&#039;s delayed carbon tax is the template <sup class="cite"><a href="#ref-10" data-evidence="E10">10</a></sup>), marginal trade-exposed segments could still relocate — the effect would be small against the structural traded-carbon baseline <sup class="cite"><a href="#ref-18" data-evidence="E18">18</a></sup>.</p></div>
+<div class="prose-block"><p>EU CBAM registry data on declared embedded emissions per product category, from the first definitive-period declarations (2027 onward) — the decisive dataset <sup class="cite"><a href="#ref-2" data-evidence="E2">2</a></sup> Whether exporters&#039; flows to non-EU destinations show rising intensity relative to EU-bound flows — the shuffling signature <sup class="cite"><a href="#ref-25" data-evidence="E25">25</a></sup> Operationalization of China&#039;s emission-factor data platform and product-level carbon accounting <sup class="cite"><a href="#ref-8" data-evidence="E8">8</a></sup> Conversion of Vietnam&#039;s pilot ETS into binding sectoral coverage, and Indonesian carbon-tax implementation <sup class="cite"><a href="#ref-10" data-evidence="E10">10</a></sup> Number of major trading partners with operational carbon pricing in CBAM-covered sectors — the diffusion scoreboard <sup class="cite"><a href="#ref-26" data-evidence="E26">26</a></sup> EU ETS price level and the pace of the 2026–2035 free-allocation phase-out Political slippage indicators: Polish and neighborhood compensation demands <sup class="cite"><a href="#ref-3" data-evidence="E3">3</a></sup><sup class="cite"><a href="#ref-22" data-evidence="E22">22</a></sup> Our thesis fails if, by end-2028, CBAM registry data show covered-import intensity falling materially faster than both (a) third-country sectoral intensity trends in the same industries absent carbon pricing and (b) the same exporters&#039; intensity in flows to non-EU destinations. That pattern would identify real abatement rather than shuffling or reporting artifacts. Conversely, the thesis strengthens if declared intensity falls while exporter countries&#039; aggregate sectoral emissions do not, or if Chinese accounting upgrades <sup class="cite"><a href="#ref-8" data-evidence="E8">8</a></sup> coincide with flat physical intensity in steel and cement. A verified $35/tonne binding price floor across China, India and the US <sup class="cite"><a href="#ref-2" data-evidence="E2">2</a></sup> with documented sectoral coverage would force an upgrade of the diffusion-to-abatement conversion rate. Revisit in Q1 2027, when the first definitive-period CBAM declarations exist; full reassessment by end-2028 against the falsifier above.</p></div>
+<div class="prose-block"><p>Link 3 (policy diffusion): the best-corroborated mechanism — a systematic 32-country mapping <sup class="cite"><a href="#ref-26" data-evidence="E26">26</a></sup> converges with country case studies from different source types: Vietnam/Indonesia comparison <sup class="cite"><a href="#ref-10" data-evidence="E10">10</a></sup>, Chinese accounting analysis <sup class="cite"><a href="#ref-8" data-evidence="E8">8</a></sup>, and Russian metallurgy regulation <sup class="cite"><a href="#ref-13" data-evidence="E13">13</a></sup>. Cross-source-type agreement is genuine. Link 2 (leakage-protection bounding): rests on EMF 29, a multi-model comparison — the strongest methodological class in the corpus — reinforced by independent calibrated trade modeling <sup class="cite"><a href="#ref-25" data-evidence="E25">25</a></sup>. Link 7&#039;s quantitative content: the projection that declared intensity &#039;will measurably decline&#039; rests on the direction of active mechanisms, not on any observed magnitude — the corpus contains zero post-implementation intensity data, and the $35/tonne price-floor claim is a single uncorroborated source <sup class="cite"><a href="#ref-2" data-evidence="E2">2</a></sup>. The scale anchors <sup class="cite"><a href="#ref-16" data-evidence="E16">16</a></sup><sup class="cite"><a href="#ref-18" data-evidence="E18">18</a></sup> rest on 1997–2007 trade-carbon data and cannot be extrapolated to 2030. No transitional-period (2023–2025) CBAM registry data — the single most decision-relevant missing evidence No sectoral embedded-emissions intensity baselines for covered imports by product category No counterfactual design isolating CBAM&#039;s causal share in partner-country reforms from concurrent drivers (EVFTA in Vietnam&#039;s case <sup class="cite"><a href="#ref-10" data-evidence="E10">10</a></sup>) No verification-fraud or third-country MRV reliability assessment No evidence on measurement methodology variance across covered product categories — a research plan branch the corpus cannot answer Interaction with US climate-trade policy (IRA) absent from the corpus The corpus spans preprint servers (arXiv <sup class="cite"><a href="#ref-1" data-evidence="E1">1</a></sup><sup class="cite"><a href="#ref-2" data-evidence="E2">2</a></sup><sup class="cite"><a href="#ref-3" data-evidence="E3">3</a></sup>), peer-reviewed and repository academic work (HAL <sup class="cite"><a href="#ref-12" data-evidence="E12">12</a></sup><sup class="cite"><a href="#ref-13" data-evidence="E13">13</a></sup>, Springer <sup class="cite"><a href="#ref-26" data-evidence="E26">26</a></sup>, DOAJ journals <sup class="cite"><a href="#ref-8" data-evidence="E8">8</a></sup><sup class="cite"><a href="#ref-9" data-evidence="E9">9</a></sup><sup class="cite"><a href="#ref-11" data-evidence="E11">11</a></sup>, OpenAlex <sup class="cite"><a href="#ref-14" data-evidence="E14">14</a></sup>–<sup class="cite"><a href="#ref-19" data-evidence="E19">19</a></sup>, Crossref <sup class="cite"><a href="#ref-40" title="Source 40">40</a></sup>–<sup class="cite"><a href="#ref-43" title="Source 43">43</a></sup>), institutional sources (World Bank <sup class="cite"><a href="#ref-27" data-evidence="E27">27</a></sup>, OECD , NBER <sup class="cite"><a href="#ref-44" title="Source 44">44</a></sup>), and policy institutes (OSF/Ariadne <sup class="cite"><a href="#ref-20" data-evidence="E20">20</a></sup>–<sup class="cite"><a href="#ref-25" data-evidence="E25">25</a></sup>). Cross-type corroboration is strongest on diffusion: the Springer 32-country mapping <sup class="cite"><a href="#ref-26" data-evidence="E26">26</a></sup> is confirmed by DOAJ country studies <sup class="cite"><a href="#ref-10" data-evidence="E10">10</a></sup><sup class="cite"><a href="#ref-8" data-evidence="E8">8</a></sup> and a HAL sectoral study <sup class="cite"><a href="#ref-13" data-evidence="E13">13</a></sup>. Cross-type tension exists on instrument potency: modeling sources (EMF 29 <sup class="cite"><a href="#ref-20" data-evidence="E20">20</a></sup>, <sup class="cite"><a href="#ref-25" data-evidence="E25">25</a></sup>) bound CBAM&#039;s global effect as modest, while policy-oriented sources (<sup class="cite"><a href="#ref-2" data-evidence="E2">2</a></sup><sup class="cite"><a href="#ref-7" data-evidence="E7">7</a></sup>) describe CBAM as a potential global milestone — we adjudicate in favor of the modeling evidence on methodology and preregistered design. Institutional bias note: EU-adjacent policy institutes may overstate CBAM&#039;s leverage (&#039;green leverage&#039; framing <sup class="cite"><a href="#ref-5" data-evidence="E5">5</a></sup>); exporter-country studies may overstate burden (<sup class="cite"><a href="#ref-11" data-evidence="E11">11</a></sup><sup class="cite"><a href="#ref-22" data-evidence="E22">22</a></sup>); foundational economic models <sup class="cite"><a href="#ref-29" title="Source 29">29</a></sup> carry IAM assumption sensitivity. Geographically, EU and Asian cases dominate; African and Latin American exporter responses are absent — a blind spot for the diffusion claim.</p></div>
+<div class="prose-block"><p>CBAM&#039;s observable effect to date is foreign legislation, not foreign emissions reductions: responses across 32 countries shifted from opposition toward cooperation and policy adoption from 2021 onwards <sup class="cite"><a href="#ref-26" data-evidence="E26">26</a></sup>, with Vietnam&#039;s emissions monitoring and pilot ETS <sup class="cite"><a href="#ref-10" data-evidence="E10">10</a></sup>, China&#039;s accounting reforms <sup class="cite"><a href="#ref-8" data-evidence="E8">8</a></sup>, and Russia&#039;s BAT-based intensity regulation <sup class="cite"><a href="#ref-13" data-evidence="E13">13</a></sup> as corroborating cases. No source in the evidence base contains any empirical measurement of CBAM-induced embedded-emissions reductions — the question of a 2030 reduction effect cannot be affirmed or denied from current data <sup class="cite"><a href="#ref-2" data-evidence="E2">2</a></sup><sup class="cite"><a href="#ref-3" data-evidence="E3">3</a></sup>. Multi-model evidence bounds the instrument&#039;s global environmental ambition: border carbon adjustment reduces leakage with modest global efficiency gains and substantial cost-shifting onto non-OECD countries <sup class="cite"><a href="#ref-20" data-evidence="E20">20</a></sup>; a plain CBAM without export rebates only levels the domestic playing field <sup class="cite"><a href="#ref-25" data-evidence="E25">25</a></sup>. The success metric is endogenous to the policy: resource-shuffling and improved third-country carbon accounting can lower declared EU-bound import intensity without reducing production emissions <sup class="cite"><a href="#ref-25" data-evidence="E25">25</a></sup><sup class="cite"><a href="#ref-8" data-evidence="E8">8</a></sup>. Alternative levers outperform tariffs in exporter economies: panel evidence from 93 Belt and Road countries (2000–2018) shows climate aid — particularly mitigation aid — significantly reduces carbon emissions intensity <sup class="cite"><a href="#ref-41" title="Source 41">41</a></sup>, while pricing alone is insufficient for early deployment of steep-learning-curve technologies <sup class="cite"><a href="#ref-15" data-evidence="E15">15</a></sup>. Structural demand growth is the counterweight: base materials production causes nearly one-quarter of global GHG emissions with demand projected to double by mid-century, and France&#039;s net-zero strategy leaves its import-embodied materials footprint nearly unchanged through 2050 <sup class="cite"><a href="#ref-12" data-evidence="E12">12</a></sup>.</p></div>
+
+ <section class="references-section">
+ <h2>Sources</h2>
+ <span class="apa-ref" id="ref-1"><span class="ref-num">[1]</span> Crépey, S., Drapeau, S., &amp; Tadese, M. (2025). <em>Comparison of Tax and Cap-and-Trade Carbon Pricing Schemes</em>. arXiv. <a href="https://arxiv.org/abs/2510.15941v1" target="_blank" rel="noopener" style="color:#ffffff;">https://arxiv.org/abs/2510.15941v1</a> <span class="ref-depth" title="Read in full text by the research pipeline" style="font-size:0.75em;color:#9ca3af;">· full text</span></span>
+<span class="apa-ref" id="ref-2"><span class="ref-num">[2]</span> Nyangon, J. &amp; Seifi, B. (2026). <em>How Carbon Border Adjustment Mechanism is Energizing the EU Carbon Market and Industrial Transformation</em>. arXiv. <a href="https://arxiv.org/abs/2601.05490v1" target="_blank" rel="noopener" style="color:#ffffff;">https://arxiv.org/abs/2601.05490v1</a> <span class="ref-depth" title="Read in full text by the research pipeline" style="font-size:0.75em;color:#9ca3af;">· full text</span></span>
+<span class="apa-ref" id="ref-3"><span class="ref-num">[3]</span> Shen, J., Shi, J., Wang, D., &amp; Zhu, H. (2026). <em>Will the Carbon Border Adjustment Mechanism Impact European Electricity Prices? A GNN-Based Network Analysis</em>. arXiv. <a href="https://arxiv.org/abs/2605.03304v1" target="_blank" rel="noopener" style="color:#ffffff;">https://arxiv.org/abs/2605.03304v1</a> <span class="ref-depth" title="Read in full text by the research pipeline" style="font-size:0.75em;color:#9ca3af;">· full text</span></span>
+<span class="apa-ref" id="ref-4"><span class="ref-num">[4]</span> Ibadoghlu, G. (2026). <em>Exporting Gas, Exporting Emissions: The Externalization of Climate Costs through the Southern Gas Corridor</em>. Crossref. <a href="https://doi.org/10.2139/ssrn.7149160" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.2139/ssrn.7149160</a> <span class="ref-depth" title="Read from abstract only" style="font-size:0.75em;color:#9ca3af;">· abstract</span></span>
+<span class="apa-ref" id="ref-5"><span class="ref-num">[5]</span> Yanchi, L. (2026). <em>Green leverage or green illusion? The European Union’s quest for strategic autonomy through the green transition in a fragmented world.</em>. datacite. <a href="https://doi.org/10.26021/16116" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.26021/16116</a> <span class="ref-depth" title="Read from abstract only" style="font-size:0.75em;color:#9ca3af;">· abstract</span></span>
+<span class="apa-ref" id="ref-6"><span class="ref-num">[6]</span> Samadi, S., Fischer, A. M., &amp; Lechtenböhmer, S. (2023). <em>The renewables pull effect: How regional differences in renewable energy costs could influence where industrial production is located in the future</em>. Energy Research &amp; Social Science. <a href="https://doi.org/10.1016/j.erss.2023.103257" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.1016/j.erss.2023.103257</a> <span class="ref-depth" title="Read from abstract only" style="font-size:0.75em;color:#9ca3af;">· abstract</span></span>
+<span class="apa-ref" id="ref-7"><span class="ref-num">[7]</span> Sabyrbekov, R. &amp; Øverland, I. (2024). <em>Small and large friends of the EU&#039;s carbon border adjustment mechanism: Which non-EU countries are likely to support it?</em>. Energy Strategy Reviews. <a href="https://doi.org/10.1016/j.esr.2024.101303" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.1016/j.esr.2024.101303</a> <span class="ref-depth" title="Read from abstract only" style="font-size:0.75em;color:#9ca3af;">· abstract</span></span>
+<span class="apa-ref" id="ref-8"><span class="ref-num">[8]</span> Shaoqing, B., Shanshan, Y., Xiu, Y., Xi, L., Yu, W., Jian, Z., Huiyong, Z., Xiaoting, C., &amp; Kebin, H. (2024). <em>Strategies to Improve China’s Carbon Accounting System under International Green Trade Barriers</em>. doaj. <a href="https://doi.org/10.15302/J-SSCAE-2024.04.010" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.15302/J-SSCAE-2024.04.010</a> <span class="ref-depth" title="Read from abstract only" style="font-size:0.75em;color:#9ca3af;">· abstract</span></span>
+<span class="apa-ref" id="ref-9"><span class="ref-num">[9]</span> Reimer, E. &amp; Večeř, M. (2025). <em>Reforming the EU’s Own Resources and Climate Tax: A Path to Fiscal Stability and Enviromental Responsibility</em>. doaj. <a href="https://doi.org/10.14712/23366478.2025.676" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.14712/23366478.2025.676</a> <span class="ref-depth" title="Read from abstract only" style="font-size:0.75em;color:#9ca3af;">· abstract</span></span>
+<span class="apa-ref" id="ref-10"><span class="ref-num">[10]</span> Zainur, R. &amp; Kusuma, P. A. (2025). <em>The ASEAN’s Green Trade Policy in Response to EU CBAM: A Comparative Study of Indonesia and Vietnam</em>. doaj. <a href="https://doi.org/10.1051/bioconf/202519902006" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.1051/bioconf/202519902006</a> <span class="ref-depth" title="Read from abstract only" style="font-size:0.75em;color:#9ca3af;">· abstract</span></span>
+<span class="apa-ref" id="ref-11"><span class="ref-num">[11]</span> Yang, F., Zou, C., &amp; Li, C. (2023). <em>The Impact of Carbon Tariffs on China’s Agricultural Trade</em>. doaj. <a href="https://doi.org/10.3390/agriculture13051013" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.3390/agriculture13051013</a> <span class="ref-depth" title="Read from abstract only" style="font-size:0.75em;color:#9ca3af;">· abstract</span></span>
+<span class="apa-ref" id="ref-12"><span class="ref-num">[12]</span> Teixeira, A. &amp; Lefèvre, J. (2025). <em>Global supply chains and domestic climate policy Addressing the substantial material-related carbon footprint of final consumption in France</em>. HAL Archives. <a href="https://doi.org/10.1111/jiec.70001" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.1111/jiec.70001</a> <span class="ref-depth" title="Read in full text by the research pipeline" style="font-size:0.75em;color:#9ca3af;">· full text</span></span>
+<span class="apa-ref" id="ref-13"><span class="ref-num">[13]</span> Dobrokhotova, M., Skobelev, D., &amp; Stepanova, M. (2024). <em>REGULATING CARBON INTENSITY IN FERROUS METALLURGY: NEW APPROACHES BASED ON THE PRINCIPLES OF BEST AVAILABLE TECHNIQUES</em>. HAL Archives. <a href="https://doi.org/10.5593/sgem2024/5.1/s20.29" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.5593/sgem2024/5.1/s20.29</a> <span class="ref-depth" title="Read from abstract only" style="font-size:0.75em;color:#9ca3af;">· abstract</span></span>
+<span class="apa-ref" id="ref-14"><span class="ref-num">[14]</span> Pezzey, J. C. &amp; Jotzo, F. (2010). <em>Tax-Versus-Trading and Free Emission Shares as Issues for Climate Policy Design</em>. RePEc: Research Papers in Economics. <a href="https://doi.org/10.22004/ag.econ.95049" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.22004/ag.econ.95049</a> <span class="ref-depth" title="Read in full text by the research pipeline" style="font-size:0.75em;color:#9ca3af;">· full text</span></span>
+<span class="apa-ref" id="ref-15"><span class="ref-num">[15]</span> Philibert, C. (2011). <em>Interactions of Policies for Renewable Energy and Climate</em>. IEA energy papers. <a href="https://doi.org/10.1787/5kggc12rmkzq-en" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.1787/5kggc12rmkzq-en</a> <span class="ref-depth" title="Read from abstract only" style="font-size:0.75em;color:#9ca3af;">· abstract</span></span>
+<span class="apa-ref" id="ref-16"><span class="ref-num">[16]</span> Peters, G. P. &amp; Hertwich, E. G. (2008). <em>CO 2 Embodied in International Trade with Implications for Global Climate Policy</em>. Environmental Science &amp; Technology. <a href="https://doi.org/10.1021/es072023k" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.1021/es072023k</a> <span class="ref-depth" title="Read from abstract only" style="font-size:0.75em;color:#9ca3af;">· abstract</span></span>
+<span class="apa-ref" id="ref-17"><span class="ref-num">[17]</span> Grubb, M. J. &amp; Neuhoff, K. (2006). <em>Allocation and competitiveness in the EU emissions trading scheme: policy overview</em>. Climate Policy. <a href="https://doi.org/10.1080/14693062.2006.9685586" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.1080/14693062.2006.9685586</a> <span class="ref-depth" title="Read in full text by the research pipeline" style="font-size:0.75em;color:#9ca3af;">· full text</span></span>
+<span class="apa-ref" id="ref-18"><span class="ref-num">[18]</span> Andrew, R. M., Davis, S. J., &amp; Peters, G. P. (2013). <em>Climate policy and dependence on traded carbon</em>. Environmental Research Letters. <a href="https://doi.org/10.1088/1748-9326/8/3/034011" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.1088/1748-9326/8/3/034011</a> <span class="ref-depth" title="Read in full text by the research pipeline" style="font-size:0.75em;color:#9ca3af;">· full text</span></span>
+<span class="apa-ref" id="ref-19"><span class="ref-num">[19]</span> Baron, R., Buchner, B., &amp; Ellis, J. (2009). <em>Sectoral Approaches and the Carbon Market</em>. OECD/IEA climate change expert group papers. <a href="https://doi.org/10.1787/5k4559g5snzq-en" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.1787/5k4559g5snzq-en</a> <span class="ref-depth" title="Read from abstract only" style="font-size:0.75em;color:#9ca3af;">· abstract</span></span>
+<span class="apa-ref" id="ref-20"><span class="ref-num">[20]</span> (2021). <em>The role of border carbon adjustment in unilateral climate policy: Overview of an Energy Modeling Forum study (EMF 29)</em>. osf. <a href="http://www.sciencedirect.com/science/article/pii/S0140988312002460" target="_blank" rel="noopener" style="color:#ffffff;">http://www.sciencedirect.com/science/article/pii/S0140988312002460</a> <span class="ref-depth" title="Read in full text by the research pipeline" style="font-size:0.75em;color:#9ca3af;">· full text</span></span>
+<span class="apa-ref" id="ref-21"><span class="ref-num">[21]</span> (2022). <em>Carbon pricing and industrial competitiveness: Border adjustment or free allocation?</em>. osf. <a href="https://doi.org/http://dx.doi.org/10.17863/CAM.86219" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/http://dx.doi.org/10.17863/CAM.86219</a> <span class="ref-depth" title="Read in full text by the research pipeline" style="font-size:0.75em;color:#9ca3af;">· full text</span></span>
+<span class="apa-ref" id="ref-22"><span class="ref-num">[22]</span> (2023). <em>The Carbon Border Adjustment Mechanism (CBAM) and Its Border Effects: How Can Europe Become a Better Neighbour?</em>. osf. <a href="https://doi.org/http://dx.doi.org/10.11586/2023058" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/http://dx.doi.org/10.11586/2023058</a> <span class="ref-depth" title="Read from abstract only" style="font-size:0.75em;color:#9ca3af;">· abstract</span></span>
+<span class="apa-ref" id="ref-23"><span class="ref-num">[23]</span> (2024). <em>Selling CBAM - Diplomacy for the European Union’s Carbon Border Adjustment Mechanism</em>. osf. <a href="https://doi.org/http://dx.doi.org/10.48485/PIK.2024.010" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/http://dx.doi.org/10.48485/PIK.2024.010</a> <span class="ref-depth" title="Read in full text by the research pipeline" style="font-size:0.75em;color:#9ca3af;">· full text</span></span>
+<span class="apa-ref" id="ref-24"><span class="ref-num">[24]</span> (2021). <em>Strategic Trade Policy with Border Carbon Adjustments</em>. osf. <a href="https://doi.org/http://dx.doi.org/10.2139/SSRN.2319779" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/http://dx.doi.org/10.2139/SSRN.2319779</a> <span class="ref-depth" title="Read from abstract only" style="font-size:0.75em;color:#9ca3af;">· abstract</span></span>
+<span class="apa-ref" id="ref-25"><span class="ref-num">[25]</span> (2024). <em>The economics of carbon leakage mitigation policies</em>. osf. <a href="https://doi.org/http://dx.doi.org/10.1016/J.JEEM.2024.102973" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/http://dx.doi.org/10.1016/J.JEEM.2024.102973</a> <span class="ref-depth" title="Read from abstract only" style="font-size:0.75em;color:#9ca3af;">· abstract</span></span>
+<span class="apa-ref" id="ref-26"><span class="ref-num">[26]</span> Otto, S. (2025). <em>The external impact of EU climate policy: political responses to the EU’s carbon border adjustment mechanism</em>. springer. <a href="https://doi.org/10.1007/s10784-025-09667-z" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.1007/s10784-025-09667-z</a> <span class="ref-depth" title="Read from abstract only" style="font-size:0.75em;color:#9ca3af;">· abstract</span></span>
+<span class="apa-ref" id="ref-27"><span class="ref-num">[27]</span> Agnolucci, P., Fischer, C., Heine, D., Leon, M. M. d. O., Pryor, J., Patroni, K., &amp; Hallegatte, S. (2023). <em>Measuring Total Carbon Pricing</em>. The World Bank Research Observer. <a href="https://doi.org/10.1093/wbro/lkad009" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.1093/wbro/lkad009</a> <span class="ref-depth" title="Read from abstract only" style="font-size:0.75em;color:#9ca3af;">· abstract</span></span>
+<span class="apa-ref" id="ref-28"><span class="ref-num">[28]</span> Stern, N. (2006). <em>Stern Review on the Economics of Climate Change</em>. foundational. <span class="ref-depth" title="Metadata only — no readable text extracted" style="font-size:0.75em;color:#9ca3af;">· metadata only</span></span>
+<span class="apa-ref" id="ref-29"><span class="ref-num">[29]</span> Nordhaus, W. (2013). <em>The Climate Casino / DICE</em>. foundational. <span class="ref-depth" title="Read from abstract only" style="font-size:0.75em;color:#9ca3af;">· abstract</span></span>
+<span class="apa-ref" id="ref-30"><span class="ref-num">[30]</span> Pigou, A. (1920). <em>The Economics of Welfare (externalities)</em>. foundational. <span class="ref-depth" title="Metadata only — no readable text extracted" style="font-size:0.75em;color:#9ca3af;">· metadata only</span></span>
+<span class="apa-ref" id="ref-31"><span class="ref-num">[31]</span> Hu, M. (2022). <em>Embodied Carbon Emissions of the Residential Building Stock in the United States and the Effectiveness of Mitigation Strategies</em>. Crossref. <a href="https://doi.org/10.3390/cli10100135" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.3390/cli10100135</a></span>
+<span class="apa-ref" id="ref-32"><span class="ref-num">[32]</span> G, M., C, G., A, V., K, J., A, S., P, J., &amp; JX, J. (2025). <em>State-led climate action can cut emissions at near-federal costs but favors different technologies.</em>. europepmc. <a href="https://doi.org/10.1038/s41467-025-59696-0" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.1038/s41467-025-59696-0</a></span>
+<span class="apa-ref" id="ref-33"><span class="ref-num">[33]</span> F, H., C, S., &amp; A, A. (2025). <em>Life Cycle Assessment of Lithium-Ion Battery Recycling: Evaluating the Impact of Recycling Methods and Location.</em>. europepmc. <a href="https://doi.org/10.1021/acs.est.4c13838" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.1021/acs.est.4c13838</a></span>
+<span class="apa-ref" id="ref-34"><span class="ref-num">[34]</span> P, Z., Y, L., C, Z., T, K., Z, H., G, H., S, Z., X, Z., Y, X., &amp; W, K. (2025). <em>Arctic Sea Route access reshapes global shipping carbon emissions.</em>. europepmc. <a href="https://doi.org/10.1038/s41467-025-64437-4" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.1038/s41467-025-64437-4</a></span>
+<span class="apa-ref" id="ref-35"><span class="ref-num">[35]</span> Shin, K., Kim, J., Hwang, Y. W., Kim, B. C., &amp; Kim, D. H. (2024). <em>LCA-based environmental benefit allocation between steel and cement industries in steel byproduct recycling</em>. HAL Archives. <a href="https://doi.org/10.4491/eer.2024.032" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.4491/eer.2024.032</a></span>
+<span class="apa-ref" id="ref-36"><span class="ref-num">[36]</span> Brown, M. A., Southworth, F., &amp; Sarzynski, A. (2009). <em>The geography of metropolitan carbon footprints</em>. Policy and Society. <a href="https://doi.org/10.1016/j.polsoc.2009.01.001" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.1016/j.polsoc.2009.01.001</a></span>
+<span class="apa-ref" id="ref-37"><span class="ref-num">[37]</span> Pearse, R. &amp; Böhm, S. (2014). <em>Ten reasons why carbon markets will not bring about radical emissions reduction</em>. Carbon Management. <a href="https://doi.org/10.1080/17583004.2014.990679" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.1080/17583004.2014.990679</a></span>
+<span class="apa-ref" id="ref-38"><span class="ref-num">[38]</span> Ignacio, P. D., Wolfgang, B., &amp; Karin, H. (2009). <em>Trading schemes for greenhouse gas emissions from European agriculture : A comparative analysis based on different implementation options</em>. isidore. <a href="https://www.persee.fr/doc/reae_1966-9607_2009_num_90_3_1973" target="_blank" rel="noopener" style="color:#ffffff;">https://www.persee.fr/doc/reae_1966-9607_2009_num_90_3_1973</a></span>
+<span class="apa-ref" id="ref-39"><span class="ref-num">[39]</span> (2021). <em>Impact of the carbon price on Australia’s electricity demand, supply and emissions</em>. osf. <a href="http://purl.umn.edu/249493" target="_blank" rel="noopener" style="color:#ffffff;">http://purl.umn.edu/249493</a></span>
+<span class="apa-ref" id="ref-40"><span class="ref-num">[40]</span> Muchemi, J., Gupta, J., McCall, M., &amp; Pfeffer, K. (2023). <em>Nationally determined contributions-enhanced climate mitigation actions and safeguards (ECMAS) indicator framework for helping countries design sustainable and inclusive net-zero emissions reduction outcomes</em>. Crossref. <a href="https://doi.org/10.20517/cf.2023.30" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.20517/cf.2023.30</a></span>
+<span class="apa-ref" id="ref-41"><span class="ref-num">[41]</span> Zeng, A., Sheng, Y., Gu, B., Wang, Z., &amp; Wang, M. (2022). <em>Does Climate Aid Truly Work for Carbon Emissions Reduction? Evidence from the Belt and Road Countries</em>. Crossref. <a href="https://doi.org/10.21203/rs.3.rs-1419811/v1" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.21203/rs.3.rs-1419811/v1</a></span>
+<span class="apa-ref" id="ref-42"><span class="ref-num">[42]</span> Wheeler, D. &amp; Hammer, D. (2011). <em>The Economics of Population Policy for Carbon Emissions Reduction in Developing Countries</em>. Crossref. <a href="https://doi.org/10.2139/ssrn.1824442" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.2139/ssrn.1824442</a></span>
+<span class="apa-ref" id="ref-43"><span class="ref-num">[43]</span> Singh, D., Naeem, M., Daga, S., &amp; Ahmed, U. (2025). <em>Economic policy uncertainty and the climate challenge: Moderating effects on the innovation–emissions nexus in G20 nations</em>. Crossref. <a href="https://doi.org/10.21511/ee.16(3).2025.02" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.21511/ee.16(3).2025.02</a></span>
+<span class="apa-ref" id="ref-44"><span class="ref-num">[44]</span> Clerides, S. K., Lach, S., &amp; Tybout, J. R. (1996). <em>Is &quot;Learning-by-Exporting&quot; Important? Micro-Dynamic Evidence from Colombia, Mexico and Morocco</em>. National Bureau of Economic Research. <a href="https://doi.org/10.3386/w5715" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.3386/w5715</a></span>
+<span class="apa-ref" id="ref-45"><span class="ref-num">[45]</span> (2022). <em>Pre-Analysis Plan: Attitudes towards supranational climate policies - (Addition to original: Hungary )</em>. osf. <a href="https://doi.org/https://doi.org/10.17605/OSF.IO/2P6UM" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/https://doi.org/10.17605/OSF.IO/2P6UM</a></span>
+<span class="apa-ref" id="ref-46"><span class="ref-num">[46]</span> (2013). <em>Proceedings of the International
+ Workshop on Best Practice of Climate Change Action Plan of
+ C40 Cities in East Asia</em>. worldbank. <a href="http://documents.worldbank.org/curated/en/921471468247821146/Proceedings-of-the-International-Workshop-on-Best-Practice-of-Climate-Change-Action-Plan-of-C40-Cities-in-East-Asia" target="_blank" rel="noopener" style="color:#ffffff;">http://documents.worldbank.org/curated/en/921471468247821146/Proceedings-of-the-International-Workshop-on-Best-Practice-of-Climate-Change-Action-Plan-of-C40-Cities-in-East-Asia</a></span>
+<span class="apa-ref" id="ref-47"><span class="ref-num">[47]</span> (1990). <em>Exporting to industrial countries
+ : prospects for businesses in developing countries</em>. worldbank. <a href="http://documents.worldbank.org/curated/en/490651468767072177/Exporting-to-industrial-countries-prospects-for-businesses-in-developing-countries" target="_blank" rel="noopener" style="color:#ffffff;">http://documents.worldbank.org/curated/en/490651468767072177/Exporting-to-industrial-countries-prospects-for-businesses-in-developing-countries</a></span>
+<span class="apa-ref" id="ref-48"><span class="ref-num">[48]</span> (1999). <em>Regional and international trade
+ policy - lessons for the EU accession in the rural sector</em>. worldbank. <a href="http://documents.worldbank.org/curated/en/546251468758947760/Regional-and-international-trade-policy-lessons-for-the-EU-accession-in-the-rural-sector" target="_blank" rel="noopener" style="color:#ffffff;">http://documents.worldbank.org/curated/en/546251468758947760/Regional-and-international-trade-policy-lessons-for-the-EU-accession-in-the-rural-sector</a></span>
+<span class="apa-ref" id="ref-49"><span class="ref-num">[49]</span> (2007). <em>Market structure and market access</em>. worldbank. <a href="http://documents.worldbank.org/curated/en/226731468314044303/Market-structure-and-market-access" target="_blank" rel="noopener" style="color:#ffffff;">http://documents.worldbank.org/curated/en/226731468314044303/Market-structure-and-market-access</a></span>
+<span class="apa-ref" id="ref-50"><span class="ref-num">[50]</span> Jannat, A., Ishikawa-Ishiwata, Y., &amp; Furuya, J. (2022). <em>Does Climate Change Affect Rapeseed Production in Exporting and Importing Countries? Evidence from Market Dynamics Syntheses</em>. Crossref. <a href="https://doi.org/10.3390/su14106051" target="_blank" rel="noopener" style="color:#ffffff;">https://doi.org/10.3390/su14106051</a></span>
+ </section>
+ </article>
+</body>
+</html>

@@ -1,0 +1,367 @@
+{
+  "mode": "contract",
+  "notes": 20,
+  "costUsd": 0,
+  "agreement": [],
+  "results": [
+    {
+      "id": "cmwgyjv2i02133dsa6imcdzql",
+      "contract": {
+        "present": [
+          "bottom_line",
+          "base_rate",
+          "quantitative_core",
+          "tipping_points",
+          "watch_indicators",
+          "decision_consequences"
+        ],
+        "missing": [
+          "actor_map"
+        ],
+        "total": 7
+      },
+      "judge": null
+    },
+    {
+      "id": "cmwhsz5gl03odsa2k9l2jwa0r",
+      "contract": {
+        "present": [
+          "tipping_points"
+        ],
+        "missing": [
+          "bottom_line",
+          "base_rate",
+          "quantitative_core",
+          "actor_map",
+          "watch_indicators",
+          "decision_consequences"
+        ],
+        "total": 7
+      },
+      "judge": null
+    },
+    {
+      "id": "cmwiy611w02qvtjgnkkk46rc7",
+      "contract": {
+        "present": [
+          "bottom_line",
+          "base_rate",
+          "quantitative_core",
+          "tipping_points",
+          "watch_indicators",
+          "decision_consequences"
+        ],
+        "missing": [
+          "actor_map"
+        ],
+        "total": 7
+      },
+      "judge": null
+    },
+    {
+      "id": "cmwqipfae02f6bztyk0dmtg6g",
+      "contract": {
+        "present": [
+          "bottom_line",
+          "base_rate",
+          "quantitative_core",
+          "tipping_points",
+          "watch_indicators",
+          "decision_consequences"
+        ],
+        "missing": [
+          "actor_map"
+        ],
+        "total": 7
+      },
+      "judge": null
+    },
+    {
+      "id": "cmwqnpwyj02vy3qg9jc1haltg",
+      "contract": {
+        "present": [
+          "bottom_line",
+          "base_rate",
+          "quantitative_core",
+          "tipping_points",
+          "decision_consequences"
+        ],
+        "missing": [
+          "actor_map",
+          "watch_indicators"
+        ],
+        "total": 7
+      },
+      "judge": null
+    },
+    {
+      "id": "cmwqwnc1402il8lbhld09cwt7",
+      "contract": {
+        "present": [
+          "bottom_line",
+          "quantitative_core",
+          "tipping_points",
+          "watch_indicators",
+          "decision_consequences"
+        ],
+        "missing": [
+          "base_rate",
+          "actor_map"
+        ],
+        "total": 7
+      },
+      "judge": null
+    },
+    {
+      "id": "cmwre620309ywbww4o5c5huxn",
+      "contract": {
+        "present": [
+          "bottom_line",
+          "quantitative_core",
+          "tipping_points",
+          "decision_consequences"
+        ],
+        "missing": [
+          "base_rate",
+          "actor_map",
+          "watch_indicators"
+        ],
+        "total": 7
+      },
+      "judge": null
+    },
+    {
+      "id": "cmws1xw7k02fql8u22znywjgh",
+      "contract": {
+        "present": [
+          "bottom_line",
+          "base_rate",
+          "quantitative_core",
+          "tipping_points",
+          "watch_indicators",
+          "decision_consequences"
+        ],
+        "missing": [
+          "actor_map"
+        ],
+        "total": 7
+      },
+      "judge": null
+    },
+    {
+      "id": "cmws4esad04jal8u2xtjamg4i",
+      "contract": {
+        "present": [
+          "bottom_line",
+          "base_rate",
+          "quantitative_core",
+          "tipping_points",
+          "decision_consequences"
+        ],
+        "missing": [
+          "actor_map",
+          "watch_indicators"
+        ],
+        "total": 7
+      },
+      "judge": null
+    },
+    {
+      "id": "cmwsejw6301d710a48w3jfx7d",
+      "contract": {
+        "present": [
+          "bottom_line",
+          "base_rate",
+          "quantitative_core",
+          "tipping_points",
+          "watch_indicators",
+          "decision_consequences"
+        ],
+        "missing": [
+          "actor_map"
+        ],
+        "total": 7
+      },
+      "judge": null
+    },
+    {
+      "id": "cmwsgpt0f01ec36e9qcfi3zdv",
+      "contract": {
+        "present": [
+          "bottom_line",
+          "base_rate",
+          "quantitative_core",
+          "tipping_points",
+          "watch_indicators",
+          "decision_consequences"
+        ],
+        "missing": [
+          "actor_map"
+        ],
+        "total": 7
+      },
+      "judge": null
+    },
+    {
+      "id": "cmwsjfb3n01w8317rcdgtmb78",
+      "contract": {
+        "present": [
+          "bottom_line",
+          "base_rate",
+          "quantitative_core",
+          "tipping_points",
+          "watch_indicators",
+          "decision_consequences"
+        ],
+        "missing": [
+          "actor_map"
+        ],
+        "total": 7
+      },
+      "judge": null
+    },
+    {
+      "id": "cmwsmfoi102nbc96rsivrgdk6",
+      "contract": {
+        "present": [
+          "bottom_line",
+          "base_rate",
+          "quantitative_core",
+          "tipping_points",
+          "watch_indicators",
+          "decision_consequences"
+        ],
+        "missing": [
+          "actor_map"
+        ],
+        "total": 7
+      },
+      "judge": null
+    },
+    {
+      "id": "cmwt0f2g602c8s4d4lhz4c5le",
+      "contract": {
+        "present": [
+          "bottom_line",
+          "base_rate",
+          "quantitative_core",
+          "tipping_points",
+          "watch_indicators",
+          "decision_consequences"
+        ],
+        "missing": [
+          "actor_map"
+        ],
+        "total": 7
+      },
+      "judge": null
+    },
+    {
+      "id": "cmwv4f4wm02nf4h7ayevadfie",
+      "contract": {
+        "present": [],
+        "missing": [
+          "bottom_line",
+          "base_rate",
+          "quantitative_core",
+          "actor_map",
+          "tipping_points",
+          "watch_indicators",
+          "decision_consequences"
+        ],
+        "total": 7
+      },
+      "judge": null
+    },
+    {
+      "id": "cmwv8mnww02lil0i8b1c9a3em",
+      "contract": {
+        "present": [
+          "bottom_line",
+          "quantitative_core",
+          "tipping_points",
+          "watch_indicators"
+        ],
+        "missing": [
+          "base_rate",
+          "actor_map",
+          "decision_consequences"
+        ],
+        "total": 7
+      },
+      "judge": null
+    },
+    {
+      "id": "cmwx0l4cv08lgusl7hhte66e2",
+      "contract": {
+        "present": [
+          "bottom_line",
+          "base_rate",
+          "quantitative_core",
+          "tipping_points",
+          "watch_indicators",
+          "decision_consequences"
+        ],
+        "missing": [
+          "actor_map"
+        ],
+        "total": 7
+      },
+      "judge": null
+    },
+    {
+      "id": "cmwy1etah02ndr2pt8bj3gk8f",
+      "contract": {
+        "present": [
+          "bottom_line",
+          "base_rate",
+          "quantitative_core",
+          "tipping_points",
+          "decision_consequences"
+        ],
+        "missing": [
+          "actor_map",
+          "watch_indicators"
+        ],
+        "total": 7
+      },
+      "judge": null
+    },
+    {
+      "id": "cmwy3vl3m04y1r2ptx2m4l8nl",
+      "contract": {
+        "present": [
+          "bottom_line",
+          "base_rate",
+          "quantitative_core",
+          "tipping_points",
+          "watch_indicators",
+          "decision_consequences"
+        ],
+        "missing": [
+          "actor_map"
+        ],
+        "total": 7
+      },
+      "judge": null
+    },
+    {
+      "id": "cmx5kr61o032qllwaqzarmtqh",
+      "contract": {
+        "present": [
+          "bottom_line",
+          "base_rate",
+          "quantitative_core",
+          "tipping_points",
+          "watch_indicators",
+          "decision_consequences"
+        ],
+        "missing": [
+          "actor_map"
+        ],
+        "total": 7
+      },
+      "judge": null
+    }
+  ]
+}
