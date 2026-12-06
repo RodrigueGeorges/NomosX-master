@@ -1,4 +1,12 @@
 import nextJest from 'next/jest.js'
+import path from 'node:path'
+
+// The deployment copy is itself named `.deploy-main`. Ignoring that segment
+// unconditionally makes Jest ignore the project root when tests run inside the
+// copy; it is only needed when the copy is nested below a normal checkout.
+const rootIsDeployCopy = path.basename(process.cwd()) === '.deploy-main'
+const deployCopyIgnorePatterns = rootIsDeployCopy ? [] : ['/.deploy-main/']
+const deployCopyModuleIgnorePatterns = rootIsDeployCopy ? [] : ['<rootDir>/.deploy-main/']
 
 const createJestConfig = nextJest({
   dir: './',
@@ -46,8 +54,8 @@ const config = {
   // .deploy-main/ (and any nested worktree) is a full repo copy: without this,
   // jest runs its tests twice and reports duplicate manual mocks (audit
   // 2026-12-01, P0-4).
-  testPathIgnorePatterns: ['/node_modules/', '/.next/', '/.deploy-main/', '/.claude/worktrees/', ...integrationTestPatterns],
-  modulePathIgnorePatterns: ['<rootDir>/.deploy-main/', '<rootDir>/.claude/worktrees/'],
+  testPathIgnorePatterns: ['/node_modules/', '/.next/', ...deployCopyIgnorePatterns, '/.claude/worktrees/', ...integrationTestPatterns],
+  modulePathIgnorePatterns: [...deployCopyModuleIgnorePatterns, '<rootDir>/.claude/worktrees/'],
   // next-intl ships ESM-only .js entrypoints — transform them so middleware
   // tests can import the middleware chain.
   transformIgnorePatterns: ['node_modules[\\\\/](?!(?:next-intl|p-limit|yocto-queue)[\\\\/])'],
