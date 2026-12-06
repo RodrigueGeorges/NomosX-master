@@ -56,6 +56,35 @@ fixture `openalex-W373774357.json` was captured from the public manifest's
 | ECB speeches | `scripts/index/ingest-ecb-speeches.ts --since <last run>` |
 | Parliamentary debates (ParlaMint, CC BY) | download from CLARIN.SI, extract → `scripts/index/ingest-parlamint.ts --dir … --countries FR,DE,GB,ES,IT,PL --since 2020-01-01` |
 
+## 2b. Weekly freshness (automatic)
+
+`POST /api/cron/index-refresh` (CRON_SECRET) enqueues one durable `index_refresh`
+Job per ISO week. The worker runs `lib/index/refresh.ts`: OAI → RePEc →
+sitemaps → ECB speeches → reembed (new rows only, `--max 2000`). Each source
+is failure-isolated; per-source last-success timestamps live in AgentAuditLog
+(`agent=index_refresh`, `action=SOURCE_OK`) and become the next `--from`/`--since`.
+
+Manual quarterly (not in the weekly tick):
+
+```bash
+# OpenAlex snapshot — newest-first, insert-only, resumable via --skip-parts N
+node --import tsx scripts/index/ingest-openalex-snapshot.ts --since 2010-01-01   --min-year 2010 --max-works 1000000 --insert-only --newest-first [--skip-parts N]
+# ParlaMint — download CLARIN.SI first, then:
+node --import tsx scripts/index/ingest-parlamint.ts --dir <extracted> --countries FR,DE,GB,ES,IT,PL --since 2020-01-01
+```
+
+Probe results 2026-12-06: SSOAR OAI times out (documented endpoint correct,
+service unresponsive — retry before dropping); Persée OAI in maintenance
+(503, all agents); RePEc all.repec.org unreachable from both local and worker
+networks; ifri.org refuses robots.txt (403 — domain not crawled, per policy);
+iea.org absent from the feed registry.
+
+Licence note: OpenAlex `primary_location.license` is the full-text licence at
+the publisher landing page, NOT the licence of the CC0 snapshot metadata we
+store (title/abstract/topics). Full text is never ingested. Filtering rows on
+it would cut the backbone yield to ~0.2% for no legal benefit — the licence
+is still recorded in `raw` for audit.
+
 ## 3. Measure
 
 `scripts/index/provider-value.ts --days 90` — which providers feed published
