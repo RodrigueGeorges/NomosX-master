@@ -138,3 +138,38 @@ Next step when the index passes ~5M rows: `halfvec` (−50 %) and a dedicated
 
 Never ingested: S2ORC full text (CC BY-NC), recent CORE dumps (paid), BIS
 speeches (non-commercial), Overton (subscription). PMC: commercial subset only.
+
+---
+
+## Reprise autonome et déploiement — état au 2026-12-06 soir
+
+### Ce qui tourne sans intervention (tant que la machine locale reste allumée)
+
+`scripts/index/finish-production.ts` (pid persistant, logs dans `logs/finish-production.log`) enchaîne :
+1. attente de validation HNSW (`indisvalid=true`) — construction lancée sur Neon ;
+2. relance immédiate des 3 shards d'embedding backbone (`EMBEDDING_BACKEND=nvidia`) — le backbone (~1M lignes restantes) est le goulot le plus long ;
+3. installation du GIN multilingue + index partiel de sélection (`install-production-indexes.ts`) ;
+4. bench final dense/sparse/hybride (`bench-retrieval-final.ts`, résultats dans `logs/bench-final.log`) — cible p95 < 500ms ;
+5. relance des ingesteurs OAI (`harvest-oai.ts --from 2025-09-01`) et ECB (`ingest-ecb-speeches.ts`).
+
+Chaque phase est idempotente (état dans `logs/finish-production-state.json`) — relancer le script reprend où c'était.
+
+### Si la machine redémarre avant la fin
+
+1. Vérifier si la construction HNSW a survécu : `SELECT indisvalid FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid WHERE c.relname='source_embedding_hnsw_idx'`. Un `CREATE INDEX CONCURRENTLY` tué laisse un index INVALIDE — le DROPper puis relancer `scripts/index/source-indexes.sql` (HNSW seul).
+2. Relancer : `node --env-file=../.env.local --import tsx scripts/index/finish-production.ts` depuis `.deploy-main` (détaché). Tout le reste est repris automatiquement.
+
+### Déploiement worker Railway — étapes manuelles restantes (bloquantes)
+
+1. **Le `RAILWAY_TOKEN` de `.env.local` est expiré** (vérifié : `railway list` → Unauthorized) — le régénérer sur railway.app.
+2. Fusionner `v2/0-bench` dans `main` : fast-forward exact (82 commits d'avance, 0 divergence au 2026-12-06) — `git push origin v2/0-bench:main`. Contient toute la ligne v2, pas seulement l'index : à décider en connaissance de cause.
+3. Variables d'environnement worker à définir : `EMBEDDING_BACKEND=nvidia`, `ENABLE_PG_FTS=1` ; `NOMOSX_FTS_CACHE=1` seulement après installation+backfill du cache lexical (`install-lexical-cache.sql` multilingue + `backfill-lexical-cache.cjs`) et vérification de couverture.
+4. Redéployer le service worker.
+
+### Décisions architecturales prises (ne pas revenir dessus sans mesure)
+
+- **nemotron-3.5-embed-1b est le backend canonique** (gratuit, cross-lingue validé, 1536 dims par troncature lossless). OpenAI rechargé = fallback documenté (~$6 suffiraient pour tout réencoder).
+- **pgvector-only writes** : pas de double écriture Float[]+vector (~18 GB économisés à 2M lignes).
+- **FTS multilingue** : stemming par langue de ligne (fr/es/pt/de/it/ru/tr) — l'expression CASE du cache lexical, de la requête et de l'index doivent rester strictement identiques.
+- **PMC full-text bulk : rejeté pour l'instant** — OpenAlex couvre déjà les métadonnées PubMed, et 2,5M textes intégraux (~37GB + 12-20M chunks à encoder) dépassent la capacité Neon/embedding. La voie correcte est le **chunking paresseux** (chunks stockés à la demande pour les documents réellement exploités par le pipeline).
+- **`halfvec` migration** à préparer avant saturation : projection ~18-20 GB à couverture complète.
