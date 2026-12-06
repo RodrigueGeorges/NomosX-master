@@ -203,6 +203,7 @@ export async function runArbiterForesight(deps: ArbiterForesightDeps): Promise<A
               horizon: swarmHorizon || undefined,
               marketContext,
               runId: pipelineRunId,
+              domain: detectedDomain,
             });
             addCost(agenticResult.costUsd, 'AGENTIC_FORECAST');
             if (agenticResult.forecasts.length > 0 || agenticResult.questionForecast) {
