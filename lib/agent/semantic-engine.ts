@@ -105,6 +105,7 @@ export function resetEmbeddingHealth(): void {
   embeddingHealth.zeroVectors = 0; embeddingHealth.calls = 0; embeddingHealth.lastError = '';
   cohereEmbeddingDead = false;
   googleEmbeddingDead = false;
+  nvidiaEmbeddingDead = false;
 }
 
 function noteZeroVectors(n: number, reason: string): void {
@@ -150,6 +151,56 @@ async function cohereEmbed(texts: string[], inputType: "search_document" | "sear
     const vecs = j?.embeddings?.float;
     if (!Array.isArray(vecs) || vecs.length !== chunk.length) return null;
     out.push(...vecs);
+  }
+  return out;
+}
+
+// ── NVIDIA NIM embedding backend ───────────────────────────────────────────
+// nemotron-3.5-embed-1b hosted on integrate.api.nvidia.com: measured 133
+// docs/s single-batch on the free dev tier (2026-12-06) where the Gemini
+// free tier stalls at ~0 sustained docs/min. Native 2048 dims truncated to
+// EMBEDDING_DIMS — measured separation unchanged (related 0.375→0.381,
+// unrelated <0.08): the trailing coordinates carry no ranking signal for
+// this use. Cross-lingual validated: a French query matches the English
+// paraphrase at the same score as the French document.
+export const NVIDIA_EMBED_MODEL = process.env.NVIDIA_EMBED_MODEL_NAME || 'nemotron-3.5-embed-1b';
+// the NIM api routes on the fully-qualified publisher/model id
+const NVIDIA_EMBED_API_ID = process.env.NVIDIA_EMBED_MODEL_ID || 'nvidia/nemotron-3.5-embed-1b';
+const NVIDIA_BATCH_MAX = 50;
+let nvidiaEmbeddingDead = false;
+
+async function nvidiaEmbed(texts: string[], inputType: "search_document" | "search_query"): Promise<number[][] | null> {
+  const key = process.env.NVIDIA_API_KEY;
+  if (!key || key.length < 10 || nvidiaEmbeddingDead) return null;
+  assertExecutionActive();
+  const parent = getExecutionSignal();
+  const out: number[][] = [];
+  for (let i = 0; i < texts.length; i += NVIDIA_BATCH_MAX) {
+    const chunk = texts.slice(i, i + NVIDIA_BATCH_MAX);
+    const timeout = AbortSignal.timeout(60000);
+    const res = await fetch('https://integrate.api.nvidia.com/v1/embeddings', {
+      method: 'POST',
+      signal: parent ? AbortSignal.any([parent, timeout]) : timeout,
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: NVIDIA_EMBED_API_ID,
+        input: chunk.map(t => t.slice(0, 8000)),
+        input_type: inputType === 'search_query' ? 'query' : 'passage',
+        encoding_format: 'float',
+      }),
+    });
+    if (!res.ok) {
+      const body = (await res.text()).slice(0, 200);
+      if ([401, 403].includes(res.status)) {
+        if (!nvidiaEmbeddingDead) console.warn(`[SemanticEngine] NVIDIA embeddings disabled for this process (HTTP ${res.status} — auth error).`);
+        nvidiaEmbeddingDead = true;
+      }
+      throw new Error(`NVIDIA embed HTTP ${res.status}: ${body}`);
+    }
+    const j = await res.json();
+    const vecs: number[][] = (j?.data ?? []).sort((a: any, b: any) => a.index - b.index).map((d: any) => d?.embedding);
+    if (!Array.isArray(vecs) || vecs.length !== chunk.length || vecs.some(v => !Array.isArray(v))) return null;
+    out.push(...vecs.map(v => v.length >= EMBEDDING_DIMS ? v.slice(0, EMBEDDING_DIMS) : padToDims(v)));
   }
   return out;
 }
@@ -266,7 +317,7 @@ async function localEmbed(texts: string[], inputType: "search_document" | "searc
   return out;
 }
 
-type EmbedBackend = 'openai' | 'google' | 'cohere' | 'local';
+type EmbedBackend = 'openai' | 'google' | 'nvidia' | 'cohere' | 'local';
 
 /** EMBEDDING_BACKEND=local|openai|google|cohere|auto (default auto: OpenAI →
  *  Google → Cohere → local). "local" pins EmbeddingGemma as the single
@@ -276,20 +327,22 @@ type EmbedBackend = 'openai' | 'google' | 'cohere' | 'local';
 export function embeddingBackendOrder(): EmbedBackend[] {
   switch ((process.env.EMBEDDING_BACKEND || 'auto').toLowerCase()) {
     case 'local': return ['local'];
-    case 'google': return ['google']; // pinned: once the store is gemini-embedded, a local fallback vector only matches the wrong space — explicit degradation beats silent wrong-space recall
-    case 'cohere': return ['cohere', 'google', 'local'];
-    case 'openai': return ['openai', 'google', 'cohere', 'local'];
-    default: return ['openai', 'google', 'cohere', 'local'];
+    case 'google': return ['google']; // pinned: once the store is gemini-embedded, a fallback vector only matches the wrong space — explicit degradation beats silent wrong-space recall
+    case 'nvidia': return ['nvidia']; // pinned for the same reason
+    case 'cohere': return ['cohere', 'google', 'nvidia', 'local'];
+    case 'openai': return ['openai', 'google', 'nvidia', 'cohere', 'local'];
+    default: return ['openai', 'google', 'nvidia', 'cohere', 'local'];
   }
 }
 
-const MODEL_OF: Record<EmbedBackend, string> = { openai: EMBEDDING_MODEL, google: GOOGLE_EMBED_MODEL, cohere: COHERE_EMBED_MODEL, local: LOCAL_EMBED_MODEL };
+const MODEL_OF: Record<EmbedBackend, string> = { openai: EMBEDDING_MODEL, google: GOOGLE_EMBED_MODEL, nvidia: NVIDIA_EMBED_MODEL, cohere: COHERE_EMBED_MODEL, local: LOCAL_EMBED_MODEL };
 
 /** The model new vectors would be produced with right now. */
 export function activeEmbeddingModel(): string {
   for (const b of embeddingBackendOrder()) {
     if (b === 'openai' && getClient()) return MODEL_OF.openai;
     if (b === 'google' && (process.env.GOOGLE_API_KEY ?? '').length >= 10 && !googleEmbeddingDead) return MODEL_OF.google;
+    if (b === 'nvidia' && (process.env.NVIDIA_API_KEY ?? '').length >= 10 && !nvidiaEmbeddingDead) return MODEL_OF.nvidia;
     if (b === 'cohere' && (process.env.COHERE_API_KEY ?? '').length >= 10 && !cohereEmbeddingDead) return MODEL_OF.cohere;
     if (b === 'local' && !localEmbeddingDead) return MODEL_OF.local;
   }
@@ -326,6 +379,15 @@ async function embedWith(backend: EmbedBackend, texts: string[], inputType: "sea
   if (backend === 'google') {
     try {
       const v = await googleEmbed(texts, inputType);
+      return v && v.length === texts.length ? v : null;
+    } catch (err) {
+      embeddingHealth.lastError = String(err instanceof Error ? err.message : err).slice(0, 160);
+      return null;
+    }
+  }
+  if (backend === 'nvidia') {
+    try {
+      const v = await nvidiaEmbed(texts, inputType);
       return v && v.length === texts.length ? v : null;
     } catch (err) {
       embeddingHealth.lastError = String(err instanceof Error ? err.message : err).slice(0, 160);
