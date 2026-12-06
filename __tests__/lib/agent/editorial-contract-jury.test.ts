@@ -1,7 +1,7 @@
 jest.mock('@/lib/llm/unified-llm', () => ({ callLLM: jest.fn() }));
 import { callLLM } from '@/lib/llm/unified-llm';
 import { checkRenderedContract } from '@/lib/agent/editorial-contract';
-import { aggregateJury, juryProviders, judgeBinaryCriteriaJury, CRITERIA_LABELS, CRITERIA_GUIDANCE, type BinaryJudgeResult } from '@/lib/agent/binary-criteria-judge';
+import { aggregateJury, dedupeJurors, juryProviders, judgeBinaryCriteriaJury, CRITERIA_LABELS, CRITERIA_GUIDANCE, type BinaryJudgeResult } from '@/lib/agent/binary-criteria-judge';
 import { renderActorMap } from '@/lib/agent/position-first-renderer';
 
 const ACTORS = [
@@ -63,6 +63,21 @@ describe('binary judge expert guidance and jury', () => {
     const degraded = aggregateJury([vote({}), vote({}, { error: 'timeout', criteria: [] })]);
     expect(degraded.allPassed).toBe(false);
     expect(degraded.error).toMatch(/jury degraded/);
+  });
+
+  it('drops a second vote from the same effective family (failover collision)', () => {
+    const a = vote({}, { judgeFamily: 'deepseek' });
+    const b = vote({}, { judgeFamily: 'deepseek' });
+    const c = vote({}, { judgeFamily: 'google' });
+    const d = dedupeJurors([a, b, c]);
+    expect(d[1].error).toMatch(/duplicate juror family/);
+    expect(aggregateJury(d).judgeProvider).toBe('jury(2/3)');
+  });
+
+  it('reads the jury pool from NOMOSX_JUDGE_POOL', () => {
+    process.env.NOMOSX_JUDGE_POOL = 'deepseek,google,glm';
+    expect(juryProviders('kimi')).toEqual(['deepseek', 'google', 'glm']);
+    delete process.env.NOMOSX_JUDGE_POOL;
   });
 
   it('runs one call per juror with a forced provider and the guidance in the prompt', async () => {

@@ -195,8 +195,31 @@ export async function judgeBinaryCriteria(input: {
 
 export const DEFAULT_JURY: LLMProvider[] = ['deepseek', 'google', 'anthropic', 'glm', 'kimi', 'freepool'];
 
-export function juryProviders(producerFamily: LLMFamily | undefined, size = 3, pool: LLMProvider[] = DEFAULT_JURY): LLMProvider[] {
+/** NOMOSX_JUDGE_POOL=deepseek,google,glm overrides the pool — e.g. to drop
+ *  anthropic while calibrating against Claude-made reference labels. */
+export function juryPool(): LLMProvider[] {
+  const raw = process.env.NOMOSX_JUDGE_POOL;
+  if (!raw) return DEFAULT_JURY;
+  const pool = raw.split(',').map(x => x.trim()).filter(Boolean) as LLMProvider[];
+  return pool.length > 0 ? pool : DEFAULT_JURY;
+}
+
+export function juryProviders(producerFamily: LLMFamily | undefined, size = 3, pool: LLMProvider[] = juryPool()): LLMProvider[] {
   return pool.filter(p => p !== (producerFamily as string)).slice(0, size);
+}
+
+/** A juror whose provider is down fails over along the cross-family chain
+ *  and can land on another juror's family: two votes from one model are not
+ *  independent. Keep the first valid vote per effective family. */
+export function dedupeJurors(results: BinaryJudgeResult[]): BinaryJudgeResult[] {
+  const seen = new Set<string>();
+  return results.map(r => {
+    if (r.error || r.criteria.length === 0) return r;
+    const fam = r.judgeFamily ?? r.judgeProvider ?? '';
+    if (fam && seen.has(fam)) return { ...r, criteria: [], error: `duplicate juror family ${fam}` };
+    if (fam) seen.add(fam);
+    return r;
+  });
 }
 
 export function aggregateJury(results: BinaryJudgeResult[]): BinaryJudgeResult {
@@ -236,5 +259,6 @@ export async function judgeBinaryCriteriaJury(
       criteria: [], passedCount: 0, total: 8, allPassed: false, costUsd: 0, error: 'no result',
     } as BinaryJudgeResult),
   ));
-  return { ...aggregateJury(settled), members: settled };
+  const members = dedupeJurors(settled);
+  return { ...aggregateJury(members), members };
 }
