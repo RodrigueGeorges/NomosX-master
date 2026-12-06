@@ -1272,8 +1272,11 @@ function resolveModelForTask(provider: LLMProvider, task: LLMTask): string {
  * PROVIDER_DEFAULT_TIMEOUT_MS / TASK_ASSIGNMENT, never below PROVIDER_MIN_TIMEOUT_MS
  * (GLM's floor is 120s to accommodate 30-90s first-token latency on large contexts).
  */
-function getCallTimeout(provider: LLMProvider, task: LLMTask): number {
+function getCallTimeout(provider: LLMProvider, task: LLMTask, overrideMs?: number): number {
   const assignment = TASK_ASSIGNMENT[task];
+  if (typeof overrideMs === 'number' && Number.isFinite(overrideMs) && overrideMs > 0) {
+    return Math.max(overrideMs, PROVIDER_MIN_TIMEOUT_MS[provider]);
+  }
   // On fallback providers, keep the task's assigned timeout as a floor:
   // a heavy task (300s on Kimi) must NOT drop to the provider default (60s)
   // when failing over — that guarantees a second timeout.
@@ -1311,6 +1314,8 @@ export interface LLMRequest {
   producerFamily?: LLMFamily;
   /** F-B12: Per-call cost cap in USD. If the response exceeds this, throw to trigger failover. */
   maxCostUsd?: number;
+  /** Optional per-call wall-clock bound in milliseconds. Provider minimums still apply. */
+  timeoutMs?: number;
   /** Trace/run ID for observability (Langfuse, durable execution, etc.) */
   runId?: string;
   /** Trace name for observability. Default: the task name. */
@@ -1706,7 +1711,7 @@ async function callAnthropic(request: LLMRequest, model: string, signal?: AbortS
           model,
           max_tokens: effectiveMaxTokens,
           ...(isNewClaude ? {} : { temperature: request.temperature ?? 0.2 }),
-          ...(isNewClaude && !shouldThink ? { thinking: { type: "between_tools" as const } } : {}),
+          ...(isNewClaude && !shouldThink ? { thinking: { type: "disabled" as const } } : {}),
           system: systemMessage,
           messages: userMessages.map((m) => ({
             role: m.role as "user" | "assistant",
@@ -1737,7 +1742,7 @@ async function callAnthropic(request: LLMRequest, model: string, signal?: AbortS
         model,
         max_tokens: effectiveMaxTokens,
         ...(isNewClaude ? {} : { temperature: request.temperature ?? 0.2 }),
-        ...(isNewClaude && !shouldThink ? { thinking: { type: "between_tools" as const } } : {}),
+        ...(isNewClaude && !shouldThink ? { thinking: { type: "disabled" as const } } : {}),
         system: systemMessage,
         messages: userMessages.map((m) => ({
           role: m.role as "user" | "assistant",
@@ -2165,7 +2170,7 @@ async function callLLMProvider(request: LLMRequest): Promise<LLMResponse> {
     const fallbackModel = (provider === primaryProvider && request.provider && request.model)
       ? request.model
       : resolveModelForTask(provider, task);
-    const timeoutMs = getCallTimeout(provider, task);
+    const timeoutMs = getCallTimeout(provider, task, request.timeoutMs);
 
     try {
       let response: LLMResponse;
@@ -2556,7 +2561,7 @@ export async function streamLLM(
     // abort wiring — a hung provider blocked forever, unkillable by the
     // execution scope, and burned wall-clock past the run deadline.
     const signal = getExecutionSignal();
-    const timeoutMs = getCallTimeout(provider, task);
+    const timeoutMs = getCallTimeout(provider, task, request.timeoutMs);
     const fullContent = await withTimeout(
       async (deadlineSignal) => {
         const effectiveSignal = signal

@@ -6,6 +6,7 @@ import { parseEditorialInquiry } from '@/lib/brand/inquiry-html-parse';
 import { isPositionFirstBrief } from './brief-html-extract';
 import { diagnoseGateResult, type GateDiagnosis } from './gate-diagnosis';
 import { extractHorizonDate } from './question-verifiers';
+import { countEditorialWordsHtml } from './inquiry-funnel-utils';
 
 export type PublicationGateDecision = "publish" | "revise" | "hold";
 
@@ -573,6 +574,5 @@ export function evaluatePublicationGate(input: PublicationGateInput): Publicatio
 }
 
 function countWords(html: string): number {
-  const text = html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-  return text ? text.split(" ").filter(Boolean).length : 0;
+  return countEditorialWordsHtml(html);
 }

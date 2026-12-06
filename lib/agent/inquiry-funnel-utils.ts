@@ -16,6 +16,27 @@ export function countWordsHtml(html: string): number {
   return text ? text.split(" ").filter(Boolean).length : 0;
 }
 
+/**
+ * Editorial-prose word count used by the publication length cap.
+ *
+ * The analyst contract budgets ~3000 words of *analysis prose*. References,
+ * evidence appendices, computed exhibits and machine provenance blocks are
+ * part of the evidence apparatus, not prose a reader consumes linearly. If
+ * they are counted against the cap, even an exactly-on-budget analysis is a
+ * guaranteed forecast_contract failure once the renderer appends the source
+ * list. These blocks are leaf sections in the position-first renderer.
+ */
+export function stripEditorialApparatus(html: string): string {
+  return html.replace(
+    /<section\b[^>]*class=(["'])[^"']*(?:references-section|nx-computed-exhibit|nx-quant-section|nx-adversarial-review|colophon)[^"']*\1[^>]*>[\s\S]*?<\/section\s*>/gi,
+    " ",
+  );
+}
+
+export function countEditorialWordsHtml(html: string): number {
+  return countWordsHtml(stripEditorialApparatus(html));
+}
+
 export function getPipelineCostUsd(stats: Record<string, unknown>): number {
   const cost = stats.totalCostUsd;
   return typeof cost === "number" && Number.isFinite(cost) ? cost : 0;

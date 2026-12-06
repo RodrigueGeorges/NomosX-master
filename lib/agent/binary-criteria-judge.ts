@@ -53,15 +53,47 @@ Rules:
 - For each criterion output {"id": "<criterion_id>", "pass": true|false, "reason": "<one sentence>"}.
 - Output ONLY valid JSON: {"criteria": [...8 objects in the given order...], "overall_note": "<one sentence>"}`;
 
-/** Strip HTML to judgeable prose, bounded to keep the call cheap. */
-function htmlToProse(html: string, maxChars = 14000): string {
-  const prose = html
-    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')
+/**
+ * Strip HTML to judgeable prose without losing the decision layer.
+ *
+ * The first implementation cut at 14k characters. Position-first briefs put
+ * watch indicators, objections and recommendations near the END of a 40k+
+ * character document, so the hostile judge correctly failed required_elements
+ * and decision_ready on content it had never been shown. The judge does not
+ * need the full bibliography inline — keep a compact excerpt for source
+ * authority — but it must see the complete editorial arc. When an artifact is
+ * still too large, preserve the beginning and the end rather than only the
+ * head.
+ */
+export function htmlToProse(html: string, maxChars = 50000): string {
+  const references = html.match(/<section\b[^>]*class=(["'])[^"']*references-section[^"']*\1[^>]*>[\s\S]*?<\/section\s*>/i)?.[0] ?? '';
+  const withoutApparatus = html.replace(
+    /<section\b[^>]*class=(["'])[^"']*(?:references-section|nx-adversarial-review|colophon)[^"']*\1[^>]*>[\s\S]*?<\/section\s*>/gi,
+    ' ',
+  );
+  const clean = (input: string) => input
+    .replace(/<(script|style|head)\b[^>]*>[\s\S]*?(?:<\/\1>|$)/gi, ' ')
     .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)))
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ')
     .trim();
-  return prose.length > maxChars ? `${prose.slice(0, maxChars)}…[truncated]` : prose;
+
+  const body = clean(withoutApparatus);
+  const bibliography = clean(references).slice(0, 2500);
+  const prose = bibliography
+    ? `${body}\n\nBIBLIOGRAPHY EXCERPT (source authority only): ${bibliography}`
+    : body;
+  if (prose.length <= maxChars) return prose;
+  const headChars = Math.floor(maxChars * 0.65);
+  const tailChars = maxChars - headChars - 24;
+  return `${prose.slice(0, headChars)}\n…[middle elided]…\n${prose.slice(-tailChars)}`;
 }
 
 export async function judgeBinaryCriteria(input: {

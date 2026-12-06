@@ -375,7 +375,7 @@ export function renderPositionFirstBriefHTML(input: PositionFirstBriefInput): st
     .map(
       (s) => {
         const signalsHtml = s.signals && s.signals.length > 0
-          ? `<div class="scenario-signals"><span class="signal-label">Signals to watch:</span> ${s.signals.map(sig => `<span class="signal-tag">${esc(sig)}</span>`).join('')}</div>`
+          ? `<div class="scenario-signals"><span class="signal-label">Signals to watch:</span> ${s.signals.slice(0, 2).map(sig => `<span class="signal-tag">${esc(sig)}</span>`).join('')}</div>`
           : '';
 
         // Delphi foresight metrics (sidebar/footer, not mid-text)
@@ -399,11 +399,12 @@ export function renderPositionFirstBriefHTML(input: PositionFirstBriefInput): st
           ? `<div class="scenario-meta">${metaParts.join('')}</div>`
           : '';
 
+        // Alternative scenario cards are comparison exhibits, not miniature
+        // essays: keep the discriminating drivers/tipping point/signals and
+        // omit blocker/uncertainty/cross-impact repetitions already carried
+        // by the framework and rejected-alternatives analysis.
         const driversHtml = s.keyDrivers && s.keyDrivers.length > 0
-          ? `<div class="scenario-drivers"><span class="signal-label">Key drivers:</span> ${s.keyDrivers.map(d => `<span class="driver-tag">${esc(d)}</span>`).join('')}</div>`
-          : '';
-        const blockersHtml = s.blockers && s.blockers.length > 0
-          ? `<div class="scenario-drivers"><span class="signal-label">Blockers:</span> ${s.blockers.map(b => `<span class="blocker-tag">${esc(b)}</span>`).join('')}</div>`
+          ? `<div class="scenario-drivers"><span class="signal-label">Key drivers:</span> ${s.keyDrivers.slice(0, 2).map(d => `<span class="driver-tag">${esc(d)}</span>`).join('')}</div>`
           : '';
 
         // PhD-level: narrative set in future tense (preferred over description)
@@ -416,16 +417,9 @@ export function renderPositionFirstBriefHTML(input: PositionFirstBriefInput): st
           ? `<p class="scenario-tipping"><span class="chain-label">Tipping point:</span> ${renderParagraphs(s.tippingPoint, sources.length)}</p>`
           : '';
 
-        // PhD-level: uncertainty drivers
-        const uncertaintyHtml = s.uncertaintyDrivers && s.uncertaintyDrivers.length > 0
-          ? `<div class="scenario-uncertainty"><span class="signal-label">What makes this uncertain:</span> ${s.uncertaintyDrivers.map(u => `<span class="uncertainty-tag">${esc(u)}</span>`).join('')}</div>`
-          : '';
-
-        // PhD-level: cross-impact
-        const crossImpactHtml = s.crossImpact
-          ? `<p class="scenario-cross-impact"><span class="chain-label">Cross-impact:</span> ${renderParagraphs(s.crossImpact, sources.length)}</p>`
-          : '';
-
+        // PhD-level: uncertainty drivers and cross-impact are intentionally
+        // not repeated inside every alternative card; the framework carries
+        // the uncertainty architecture once.
         return `
     <div class="scenario-row${s.isWildcard ? ' scenario-wildcard' : ''}">
       <div class="scenario-head">
@@ -436,10 +430,7 @@ export function renderPositionFirstBriefHTML(input: PositionFirstBriefInput): st
       ${narrativeHtml || `<div class="scenario-desc">${replaceCitations(esc(s.description), sources.length)}</div>`}
       ${metaHtml}
       ${driversHtml}
-      ${blockersHtml}
-      ${uncertaintyHtml}
       ${tippingHtml}
-      ${crossImpactHtml}
       ${signalsHtml}
     </div>`;
       }
@@ -480,8 +471,17 @@ export function renderPositionFirstBriefHTML(input: PositionFirstBriefInput): st
       if (x && y) quadrants[`${x}${y}`].push(s.name);
       else unplaced.push(s.name);
     }
+    // Cell labels repeat the axes four times; use the concise pole names
+    // (text before the colon, or a short prefix) while the axis definitions
+    // above carry the full formulation exactly once.
+    const shortPole = (pole: string): string => {
+      const beforeColon = pole.split(':')[0]?.trim() ?? '';
+      const base = beforeColon.length >= 4 ? beforeColon : pole.trim();
+      const words = base.split(/\s+/).filter(Boolean);
+      return words.length > 8 ? `${words.slice(0, 8).join(' ')}…` : base;
+    };
     const cell = (key: string, xPole: string, yPole: string) =>
-      `<div class="pf-matrix-cell"><span class="pf-matrix-cell-label">${esc(xPole)} × ${esc(yPole)}</span>${quadrants[key].map(n => `<span class="pf-matrix-scenario">${esc(n)}</span>`).join('')}</div>`;
+      `<div class="pf-matrix-cell"><span class="pf-matrix-cell-label">${esc(shortPole(xPole))} × ${esc(shortPole(yPole))}</span>${quadrants[key].map(n => `<span class="pf-matrix-scenario">${esc(n)}</span>`).join('')}</div>`;
     matrixHtml = `<div class="pf-matrix" data-no-cite>
   <div class="pf-matrix-y-label">${esc(uy.name)}: <span>${esc(uy.poleA)}</span> ↑ / <span>${esc(uy.poleB)}</span> ↓</div>
   <div class="pf-matrix-grid">

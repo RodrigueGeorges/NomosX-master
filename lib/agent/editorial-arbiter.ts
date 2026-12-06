@@ -340,6 +340,13 @@ ${sourceList}
 
 NOTE: do NOT return a "verdict" field — the published verdict is fixed upstream (the adherence-certified analysis verdict). Your job is scenarios, probabilities, objections and recommendations only.
 
+EDITORIAL LENGTH BUDGET (hard — the publication gate caps the rendered note at 3500 words and the analysis prose already consumes part of that budget):
+- inBrief: 3-5 bullets, ≤180 words TOTAL.
+- prospectiveFramework: ≤220 words across all prose fields; keep uncertainty names and methodology terse.
+- Prefer 3 scenarios, never more than 4 unless a fixed swarm set requires otherwise; each narrative 60-90 words, not 150.
+- centralScenarioRationale ≤120 words; objections ≤140 words total; recommendations ≤180 words total.
+- Your total prose budget across these fields is ≤1200 words. Depth comes from causal precision and evidence selection, not volume. Do not duplicate the analysis verdict or restate the same scenario in multiple fields.
+
 Return JSON:
 {
   "headline": "Short collision headline (A × B style)",
@@ -375,7 +382,7 @@ Return JSON:
       "axisPosition": "Position on the uncertainty matrix, e.g. 'Axis1-poleA × Axis2-poleB' — required if an architecture was provided",
       "signatureMoment": "One vivid concrete scene from INSIDE this future — a headline, a meeting room, a number on a screen. Max 2 sentences. This is what makes the scenario memorable.",
       "isWildcard": false,
-      "narrative": "80-150 word NARRATIVE paragraph imagining this future. Write in FUTURE TENSE, as if observing that world from inside it. 'By 2030, the alliance has settled into...' NOT 'This scenario involves...'",
+      "narrative": "60-90 word NARRATIVE paragraph imagining this future. Write in FUTURE TENSE, as if observing that world from inside it. 'By 2030, the alliance has settled into...' NOT 'This scenario involves...'",
       "description": "Short factual description of the scenario (used if narrative is not available)",
       "keyDrivers": ["what moves probability UP by 10+pp", "second driver"],
       "blockers": ["what moves probability DOWN by 10+pp", "second blocker"],

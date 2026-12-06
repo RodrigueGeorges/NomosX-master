@@ -1087,7 +1087,7 @@ Return JSON:
 }
 
 LANGUAGE: Write in ${lang}.
-TOTAL LENGTH: target ~3000 words across all prose fields (throughLine, verdict, anchoringBasis, causalChain claim/evidence/warrant text, trajectory, rejectedAlternatives, whatToWatch, evidenceAssessment, keyFindings). HARD CEILING: 3500 words — the publication gate refuses longer notes and repair budget is scarce. Depth is mandatory WITHIN that budget: every sentence must carry a claim, a mechanism, or a cited fact — never volume for its own sake. If the draft would exceed the ceiling, shorten the causalChain and secondary prose, never the citations.
+TOTAL LENGTH: target ~2200 words across all prose fields (throughLine, verdict, anchoringBasis, causalChain claim/evidence/warrant text, trajectory, rejectedAlternatives, whatToWatch, evidenceAssessment, keyFindings). HARD CEILING: 2500 words — the downstream scenario/decision layer adds roughly 1000-1200 words and the publication gate caps the rendered note at 3500. Depth is mandatory WITHIN that budget: every sentence must carry a claim, a mechanism, or a cited fact — never volume for its own sake. If the draft would exceed the ceiling, shorten the causalChain and secondary prose, never the citations.
 Output ONLY the JSON object — no markdown, no prose before or after.
 
 CITATION RULES (NON-NEGOTIABLE):

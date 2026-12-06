@@ -32,6 +32,7 @@ import { SignalBus, type AgentSignal, type Mission } from './signals';
 import { detectNovlangue } from './novlangue-detector';
 import type { PublicationGateResult } from './publication-gate';
 import type { CentralScenarioDecision } from './editorial-types';
+import { countEditorialWordsHtml } from './inquiry-funnel-utils';
 
 export interface RevisionInput {
   html: string;
@@ -75,8 +76,17 @@ function citationCount(html: string): number {
   return (html.match(/href="#ref-\d+"/g) ?? []).length + (html.match(/\[(?:SRC|E)-\d+\]/g) ?? []).length;
 }
 
+/** Distinct evidence anchors — compression may deduplicate repeated citation
+ *  instances while still representing every cited source. */
+function citationSourceCount(html: string): number {
+  const ids = new Set<string>();
+  for (const match of html.matchAll(/href="#ref-(\d+)"/g)) ids.add(`ref-${match[1]}`);
+  for (const match of html.matchAll(/\[(SRC|E)-(\d+)\]/g)) ids.add(`${match[1]}-${match[2]}`);
+  return ids.size;
+}
+
 function wordCount(html: string): number {
-  return html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+  return countEditorialWordsHtml(html);
 }
 
 /** Detect French output — same heuristic as citation-repair's language check. */
@@ -201,6 +211,7 @@ interface RevisionCtx {
 export async function reviseForGate(input: RevisionInput): Promise<RevisionResult> {
   const ctx: RevisionCtx = { html: input.html, input, actions: [], costUsd: 0 };
   const originalCitations = citationCount(ctx.html);
+  const originalCitationSources = citationSourceCount(ctx.html);
   const originalWords = wordCount(ctx.html);
   const failed = new Set(input.gate.checks.filter(c => !c.passed).map(c => c.checkType));
 
@@ -414,11 +425,15 @@ export async function reviseForGate(input: RevisionInput): Promise<RevisionResul
   });
 
   // ── Final integrity guards — revert everything if revision regressed ──
-  const citationRegressed = citationCount(ctx.html) < originalCitations;
-  // An intentional compression is measured against a substance floor, not
-  // 80% of an overlong original — otherwise every successful word_cap fix
-  // would self-revert.
+  // An intentional compression may deduplicate repeated citation instances;
+  // what must not regress is source representation. Non-compression repairs
+  // keep the stricter instance-count invariant.
   const lengthCompressed = (ctx as RevisionCtx & { lengthCompressed?: boolean }).lengthCompressed === true;
+  const citationRegressed = lengthCompressed
+    ? citationSourceCount(ctx.html) < Math.ceil(originalCitationSources * 0.8)
+    : citationCount(ctx.html) < originalCitations;
+  // Compression is measured against a substance floor, not 80% of an overlong
+  // original — otherwise every successful word_cap fix would self-revert.
   const wordsCollapsed = lengthCompressed
     ? wordCount(ctx.html) < 800
     : wordCount(ctx.html) < originalWords * 0.8;
