@@ -126,3 +126,9 @@ scripts/hero-preview-*.webp
 # Review bundles / archives (never commit)
 nomosx-*.zip
 scripts/claude-review-bundle.diff
+
+# editorial bench: frozen notes and replay outputs stay local; labels.csv is versioned
+eval/editorial-bench/notes/
+eval/editorial-bench/results-*.json
+
+.deploy-main/

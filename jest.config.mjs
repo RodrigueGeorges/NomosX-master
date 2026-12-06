@@ -43,7 +43,11 @@ const config = {
     '**/__tests__/**/*.(test|spec).[jt]s?(x)',
     '**/?(*.)+(test|spec).[jt]s?(x)',
   ],
-  testPathIgnorePatterns: ['/node_modules/', '/.next/', ...integrationTestPatterns],
+  // .deploy-main/ (and any nested worktree) is a full repo copy: without this,
+  // jest runs its tests twice and reports duplicate manual mocks (audit
+  // 2026-12-01, P0-4).
+  testPathIgnorePatterns: ['/node_modules/', '/.next/', '/.deploy-main/', '/.claude/worktrees/', ...integrationTestPatterns],
+  modulePathIgnorePatterns: ['<rootDir>/.deploy-main/', '<rootDir>/.claude/worktrees/'],
   // next-intl ships ESM-only .js entrypoints — transform them so middleware
   // tests can import the middleware chain.
   transformIgnorePatterns: ['node_modules[\\\\/](?!(?:next-intl|p-limit|yocto-queue)[\\\\/])'],

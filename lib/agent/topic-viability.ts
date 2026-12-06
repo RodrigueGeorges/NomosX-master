@@ -31,6 +31,9 @@
 export interface ViabilityProbe {
   viable: boolean;
   relevant: number;
+  /** Relevant hits per surface, each counted against its OWN vocabulary
+   *  (index 0 = subject question, 1 = forecast question when present). */
+  relevantBySurface?: number[];
   raw: { openAlex: number; crossref: number; thinkTanks: number };
   terms: string[];
   threshold: number;
@@ -125,10 +128,25 @@ export async function probeTopicViability(question: string, altQuestion?: string
     crossref: cr.items.length,
     thinkTanks: tt.items.length,
   };
-  const relevant =
-    relevantHits(oa.items, terms) +
-    relevantHits(cr.items, terms) +
-    relevantHits(tt.items, terms);
+  // Per-surface measurement (audit 2026-12-01, P1-2): the header contract is
+  // "skip only when BOTH surfaces are near-zero". Pooling both queries'
+  // documents and vocabularies let two weak, inconclusive surfaces add up
+  // past the threshold. Each surface is now scored on its own documents
+  // against its own terms, deduplicated across providers, and the topic
+  // passes when ANY surface clears the threshold.
+  const relevantBySurface = queries.map((q, qi) => {
+    const seen = new Set<string>();
+    const items = perQuery[qi]
+      .flatMap(r => (r.status === 'fulfilled' ? r.value : []))
+      .filter(item => {
+        const k = itemKey(item);
+        if (k && seen.has(k)) return false;
+        if (k) seen.add(k);
+        return true;
+      });
+    return relevantHits(items, queryTerms(q));
+  });
+  const relevant = relevantBySurface.length ? Math.max(...relevantBySurface) : 0;
 
   const downCount = [oa, cr, tt].filter(c => c.down).length;
   const errors = perQuery
@@ -147,7 +165,7 @@ export async function probeTopicViability(question: string, altQuestion?: string
 
   return {
     viable,
-    relevant, raw, terms, threshold,
+    relevant, relevantBySurface, raw, terms, threshold,
     durationMs: Date.now() - t0,
     error: errors || undefined,
   };
