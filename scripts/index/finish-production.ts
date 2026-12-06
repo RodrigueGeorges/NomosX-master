@@ -85,6 +85,22 @@ async function main() {
     }
   } else log('phase1: already done, skipping');
 
+  // ---- phase 1.5: relaunch embedding shards as soon as the HNSW build is
+  // done — the remaining backbone (~1M rows, ~20h) is the longest pole and
+  // its small UPDATE writes tolerate the later GIN build far better than the
+  // HNSW graph insertion tolerated them. ----
+  if (!state.embedRelaunched) {
+    const shards: number[] = [];
+    for (let shard = 0; shard < 3; shard++) {
+      const pid = spawnDetached('scripts/index/embed-backbone.ts',
+        ['--rpm', '100', '--batch', '50', '--shard', `${shard}/3`],
+        { EMBEDDING_BACKEND: 'nvidia' }, `embed-shard${shard}`);
+      shards.push(pid ?? -1);
+    }
+    state.embedRelaunched = true; saveState(state);
+    log(`phase1.5: embedding shards relaunched pids=${shards.join(',')}`);
+  } else log('phase1.5: already done, skipping');
+
   // ---- phase 2: install GIN multilingual + partial selection index ----
   if (!state.ginInstalled) {
     log('phase2: installing multilingual GIN + partial index (this takes hours on 1.4M rows)');
@@ -102,19 +118,12 @@ async function main() {
     log(`phase3: bench exited ${code} — results in logs/bench-final.log`);
   } else log('phase3: already done, skipping');
 
-  // ---- phase 4: relaunch writers ----
+  // ---- phase 4: relaunch ingest writers (after all index builds) ----
   if (!state.writersRelaunched) {
-    const shards: number[] = [];
-    for (let shard = 0; shard < 3; shard++) {
-      const pid = spawnDetached('scripts/index/embed-backbone.ts',
-        ['--rpm', '100', '--batch', '50', '--shard', `${shard}/3`],
-        { EMBEDDING_BACKEND: 'nvidia' }, `embed-shard${shard}`);
-      shards.push(pid ?? -1);
-    }
     const oai = spawnDetached('scripts/index/harvest-oai.ts', ['--from', '2025-09-01'], {}, 'harvest-oai');
     const ecb = spawnDetached('scripts/index/ingest-ecb-speeches.ts', [], {}, 'ingest-ecb');
     state.writersRelaunched = true; saveState(state);
-    log(`phase4: relaunched embedding shards pids=${shards.join(',')}, oai=${oai}, ecb=${ecb}`);
+    log(`phase4: relaunched ingest writers oai=${oai}, ecb=${ecb}`);
   } else log('phase4: already done, skipping');
 
   log('orchestrator complete — production chain finished');
