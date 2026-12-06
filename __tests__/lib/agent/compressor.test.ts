@@ -47,6 +47,8 @@ describe('compressForLength', () => {
       expect(prompt).not.toContain('what-to-watch');
       expect(prompt).toContain('SECTION');
       expect(prompt).toContain('nx-block evidence-assessment');
+      expect(prompt).toContain('≤ 2800 words');
+      expect(prompt).toContain('word_budget=');
       const id = prompt.match(/SECTION (s\d+) class="nx-block evidence-assessment"/)?.[1];
       return { content: JSON.stringify({ sections: { [id!]: evidenceSection(650) } }), costUsd: 0.01 };
     });

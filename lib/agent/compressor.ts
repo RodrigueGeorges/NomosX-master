@@ -30,9 +30,11 @@ export interface CompressionResult {
 // Target below the hard cap but above the fixed decision-layer floor. The
 // immutable central scenario + verdict + watch/recommendations shell already
 // consumes well over half of a 2600-word target, so asking for 2600 made the
-// live compressor either ignore the budget or delete decision content. 3200
-// leaves real room for evidence while preserving a 300-word safety margin.
-const TARGET_WORDS = 3200;
+// live compressor either ignore the budget or delete decision content. The
+// section-wise rewrite still overshoots its allocated budget by ~40% on
+// DeepSeek Flash (live: 1600 allocated → 2268 returned), so 2800 is the
+// request that lands under the 3500 hard cap without flattening the note.
+const TARGET_WORDS = 2800;
 const HARD_CAP = 3500;
 const APPARATUS_CLASS_PATTERN = 'references-section|nx-computed-exhibit|nx-quant-section|nx-adversarial-review|colophon';
 const CRITICAL_CITATION_CLASS_PATTERN = 'central-scenario|nx-block verdict|nx-block anchoring|what-to-watch|nx-block recommendations';
