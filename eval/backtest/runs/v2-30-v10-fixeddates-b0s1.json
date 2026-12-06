@@ -1,0 +1,308 @@
+{
+  "engine": "v2",
+  "bank": "eval/backtest/questions-30.json",
+  "n": 30,
+  "scored": 30,
+  "failed": 0,
+  "brier": 0.1891,
+  "costUsd": 1.186,
+  "durationMs": 1669579,
+  "calibration": [
+    {
+      "lo": 0,
+      "n": 7,
+      "meanP": 0.051,
+      "freqY": 0
+    },
+    {
+      "lo": 0.1,
+      "n": 2,
+      "meanP": 0.166,
+      "freqY": 0.5
+    },
+    {
+      "lo": 0.2,
+      "n": 1,
+      "meanP": 0.22,
+      "freqY": 0
+    },
+    {
+      "lo": 0.4,
+      "n": 8,
+      "meanP": 0.468,
+      "freqY": 0.375
+    },
+    {
+      "lo": 0.5,
+      "n": 7,
+      "meanP": 0.528,
+      "freqY": 0.429
+    },
+    {
+      "lo": 0.6,
+      "n": 2,
+      "meanP": 0.645,
+      "freqY": 0
+    },
+    {
+      "lo": 0.7,
+      "n": 1,
+      "meanP": 0.726,
+      "freqY": 1
+    },
+    {
+      "lo": 0.8,
+      "n": 1,
+      "meanP": 0.8,
+      "freqY": 1
+    },
+    {
+      "lo": 0.9,
+      "n": 1,
+      "meanP": 0.908,
+      "freqY": 1
+    }
+  ],
+  "results": [
+    {
+      "id": "metaculus:37137",
+      "p": 0.03443323143990705,
+      "y": 0,
+      "costUsd": 0.03487154,
+      "searches": 101,
+      "reasoning": "{\"spread\":0.03,\"rawMean\":0.0344,\"gaps\":[],\"sup\":false,\"belief\":null,\"members\":{\"sonnet\":0.02,\"google\":0.05,\"deepseek\":0.04,\"freepool\":0.03,\"deepseek-2\":0.04},\"baseRates\":{\"sonnet\":0.03,\"google\":0.05,\"deepseek\":0.03,\"freepool\":0.05,\"deepseek-2\":0.05},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/groq/openai/gpt-oss-120b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"similar_questions\":3,\"news\":11,\"web\":4,\"scholar\":2,\"data\":1,\"markets\":1},\"sourceMix\":{\"data:macro\":1,\"data:comtrade\":2,\"data:unhcr\":1,\"data:fts\":1,\"data:eia\":5,\"data:ons\":10,\"data:ibge\":10,\"data:vdem\":1,\"web:exa\":5,\"web:searxng\":15,\"news:bing\":14,\"news:independent\":11,\"scholar:crossref\":8,\"scholar:arxiv\":8,\"scholar:osti\":5,\"scholar:openreview\":4}}"
+    },
+    {
+      "id": "yfinance:FCX",
+      "p": 0.5180283846734686,
+      "y": 0,
+      "costUsd": 0.022948220000000002,
+      "searches": 38,
+      "reasoning": "{\"spread\":0.05,\"rawMean\":0.518,\"gaps\":[\"corroboration\"],\"sup\":false,\"belief\":null,\"members\":{\"sonnet\":0.52,\"google\":0.5,\"deepseek\":0.51,\"freepool\":0.55,\"deepseek-2\":0.51},\"baseRates\":{\"sonnet\":0.52,\"google\":0.5,\"deepseek\":0.51,\"freepool\":0.5,\"deepseek-2\":0.52},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/cerebras/gpt-oss-120b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"similar_questions\":1,\"markets\":1,\"news\":1,\"data\":4},\"sourceMix\":{\"data:macro\":1,\"data:worldbank-data\":3,\"data:comtrade\":4,\"data:census\":1,\"data:unhcr\":1,\"data:fts\":1,\"data:estatjp\":16,\"data:eia\":5,\"data:ons\":3,\"data:vdem\":1,\"similar_questions\":2}}"
+    },
+    {
+      "id": "acled:717189ea4297d2bd8c71130f9f4df7f17e710022e01f1af1d6ab7ed0a1af3905",
+      "p": 0.46993570643427734,
+      "y": 0,
+      "costUsd": 0.04543931999999999,
+      "searches": 72,
+      "reasoning": "{\"spread\":0.05,\"rawMean\":0.4699,\"gaps\":[\"corroboration\"],\"sup\":false,\"belief\":null,\"members\":{\"sonnet\":0.45,\"google\":0.45,\"deepseek\":0.45,\"freepool\":0.5,\"deepseek-2\":0.5},\"baseRates\":{\"sonnet\":0.45,\"google\":0.5,\"deepseek\":0.45,\"freepool\":0.5,\"deepseek-2\":0.5},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/nvidia/nvidia/nemotron-3-ultra-550b-a55b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"scholar\":1,\"data\":14,\"web\":6,\"similar_questions\":3,\"news\":4},\"sourceMix\":{\"data:macro\":1,\"data:unhcr\":1,\"data:hdx\":8,\"data:ons\":8,\"data:ibge\":7,\"data:worldbank-data\":3,\"data:comtrade\":4,\"data:fts\":1,\"data:eia\":5,\"data:vdem\":1,\"web:searxng\":16,\"scholar:crossref\":7,\"scholar:arxiv\":8,\"scholar:repec\":2}}"
+    },
+    {
+      "id": "yfinance:EBAY",
+      "p": 0.568054599578528,
+      "y": 1,
+      "costUsd": 0.04984136,
+      "searches": 51,
+      "reasoning": "{\"spread\":0.04,\"rawMean\":0.5681,\"gaps\":[],\"sup\":false,\"belief\":null,\"members\":{\"sonnet\":0.57,\"google\":0.58,\"deepseek\":0.57,\"freepool\":0.54,\"deepseek-2\":0.58},\"baseRates\":{\"sonnet\":0.56,\"google\":0.55,\"deepseek\":0.56,\"freepool\":0.56,\"deepseek-2\":0.56},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/openrouter/nvidia/nemotron-3.5-lightning:free\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"data\":11,\"similar_questions\":10,\"scholar\":1,\"markets\":2,\"news\":5,\"web\":1},\"sourceMix\":{\"data:macro\":4,\"data:owid\":1,\"data:unhcr\":1,\"data:fts\":1,\"data:ons\":8,\"data:vdem\":1,\"web:exa\":7,\"news:independent\":3,\"similar_questions\":7,\"scholar:crossref\":8,\"scholar:arxiv\":8,\"scholar:repec\":2}}"
+    },
+    {
+      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.07110.D",
+      "p": 0.7259918712688082,
+      "y": 1,
+      "costUsd": 0.02811964,
+      "searches": 58,
+      "reasoning": "{\"spread\":0.11,\"rawMean\":0.726,\"gaps\":[],\"sup\":false,\"belief\":null,\"members\":{\"sonnet\":0.79,\"google\":0.75,\"deepseek\":0.7,\"freepool\":0.68,\"deepseek-2\":0.7},\"baseRates\":{\"sonnet\":0.8,\"google\":0.7,\"deepseek\":0.68,\"freepool\":0.65,\"deepseek-2\":0.68},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/groq/openai/gpt-oss-120b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"data\":4,\"news\":2,\"web\":3,\"scholar\":1},\"sourceMix\":{\"data:macro\":2,\"data:owid\":2,\"data:unhcr\":1,\"data:fts\":1,\"data:openmeteo\":1,\"data:ons\":8,\"data:openfda\":1,\"data:vdem\":1,\"web:exa\":6,\"web:searxng\":20,\"news:independent\":10,\"scholar:crossref\":5}}"
+    },
+    {
+      "id": "fred:DBAA",
+      "p": 0.4619655310598916,
+      "y": 0,
+      "costUsd": 0.03626834000000001,
+      "searches": 60,
+      "reasoning": "{\"spread\":0.04,\"rawMean\":0.462,\"gaps\":[],\"sup\":false,\"belief\":null,\"members\":{\"sonnet\":0.49,\"google\":0.45,\"deepseek\":0.45,\"freepool\":0.45,\"deepseek-2\":0.47},\"baseRates\":{\"sonnet\":0.5,\"google\":0.43,\"deepseek\":0.43,\"freepool\":0.5,\"deepseek-2\":0.5},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/groq/openai/gpt-oss-120b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"data\":13,\"similar_questions\":2,\"scholar\":1,\"web\":3,\"news\":2,\"markets\":3},\"sourceMix\":{\"data:macro\":2,\"data:worldbank-data\":3,\"data:comtrade\":4,\"data:unhcr\":1,\"data:fts\":1,\"data:estatjp\":10,\"data:eia\":5,\"data:ons\":10,\"data:who-gho\":1,\"data:ibge\":7,\"web:searxng\":8,\"news:independent\":8}}"
+    },
+    {
+      "id": "wikipedia:525f772e4241cb45932d075914c04d30d8f96888991e72c70aa6ddb2553a6e15",
+      "p": 0.5301944421590487,
+      "y": 0,
+      "costUsd": 0.025469560000000002,
+      "searches": 64,
+      "reasoning": "{\"spread\":0.08,\"rawMean\":0.5302,\"gaps\":[],\"sup\":false,\"belief\":null,\"members\":{\"sonnet\":0.57,\"google\":0.5,\"deepseek\":0.5,\"freepool\":0.58,\"deepseek-2\":0.5},\"baseRates\":{\"sonnet\":0.5,\"google\":0.5,\"deepseek\":0.5,\"freepool\":0.55,\"deepseek-2\":0.5},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/groq/openai/gpt-oss-120b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"data\":2,\"similar_questions\":2,\"web\":2,\"news\":1},\"sourceMix\":{\"data:macro\":1,\"data:worldbank-data\":3,\"data:comtrade\":4,\"data:unhcr\":1,\"data:fts\":1,\"data:eia\":5,\"data:vdem\":1,\"data:unodc\":5,\"data:openfda\":1,\"data:wikipedia\":2,\"data:federal-register\":1,\"data:estatjp\":10,\"data:ons\":10,\"data:ibge\":6,\"web:exa\":5,\"web:searxng\":7,\"similar_questions\":1}}"
+    },
+    {
+      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.07747.D",
+      "p": 0.22000000000000003,
+      "y": 0,
+      "costUsd": 0.037149579999999995,
+      "searches": 86,
+      "reasoning": "{\"spread\":0.24,\"rawMean\":0.22,\"gaps\":[],\"sup\":true,\"belief\":null,\"members\":{\"sonnet\":0.14,\"google\":0.38,\"deepseek\":0.24,\"freepool\":0.22,\"deepseek-2\":0.27},\"baseRates\":{\"sonnet\":0.25,\"google\":0.25,\"deepseek\":0.25,\"freepool\":0.25,\"deepseek-2\":0.25},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/cerebras/gpt-oss-120b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"data\":4,\"web\":2,\"similar_questions\":1,\"news\":3},\"sourceMix\":{\"data:macro\":2,\"data:worldbank-data\":3,\"data:comtrade\":6,\"data:unhcr\":1,\"data:fts\":1,\"data:estatjp\":19,\"data:openmeteo\":1,\"data:hdx\":7,\"data:eia\":5,\"data:fao\":1,\"data:ons\":10,\"data:vdem\":1,\"news:bing\":5,\"news:independent\":14,\"web:exa\":2,\"similar_questions\":8}}"
+    },
+    {
+      "id": "fred:MORTGAGE15US",
+      "p": 0.44594107230197716,
+      "y": 1,
+      "costUsd": 0.06213476,
+      "searches": 94,
+      "reasoning": "{\"spread\":0.05,\"rawMean\":0.4459,\"gaps\":[\"corroboration\"],\"sup\":false,\"belief\":null,\"members\":{\"sonnet\":0.45,\"google\":0.45,\"deepseek\":0.42,\"freepool\":0.44,\"deepseek-2\":0.47},\"baseRates\":{\"sonnet\":0.45,\"google\":0.43,\"deepseek\":0.43,\"freepool\":0.5,\"deepseek-2\":0.43},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/groq/openai/gpt-oss-120b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"data\":22,\"scholar\":7,\"similar_questions\":1,\"news\":1},\"sourceMix\":{\"data:macro\":2,\"data:unhcr\":1,\"data:fts\":1,\"data:ons\":8,\"data:federal-register\":6,\"data:worldbank-data\":3,\"data:comtrade\":4,\"data:hdx\":13,\"data:oecd\":3,\"data:fao\":8,\"data:census\":1,\"data:estatjp\":10,\"data:eia\":1,\"news:independent\":8,\"scholar:crossref\":8,\"scholar:arxiv\":6,\"scholar:isidore\":1,\"scholar:osti\":8,\"scholar:openreview\":2}}"
+    },
+    {
+      "id": "dbnomics:ECB_FM_D.U2.EUR.4F.KR.MRR_RT.LEV",
+      "p": 0.07750012721899853,
+      "y": 0,
+      "costUsd": 0.043440599999999996,
+      "searches": 98,
+      "reasoning": "{\"spread\":0.11,\"rawMean\":0.0775,\"gaps\":[],\"sup\":false,\"belief\":null,\"members\":{\"sonnet\":0.04,\"google\":0.15,\"deepseek\":0.08,\"freepool\":0.07,\"deepseek-2\":0.08},\"baseRates\":{\"sonnet\":0.14,\"google\":0.14,\"deepseek\":0.14,\"freepool\":0.14,\"deepseek-2\":0.14},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/openrouter/nvidia/nemotron-3.5-lightning:free\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"data\":4,\"similar_questions\":3,\"scholar\":1,\"web\":4,\"news\":6,\"markets\":3},\"sourceMix\":{\"data:macro\":2,\"data:worldbank-data\":3,\"data:owid\":1,\"data:comtrade\":4,\"data:unhcr\":1,\"data:hdx\":17,\"data:fts\":1,\"data:estatjp\":10,\"data:eia\":5,\"data:ons\":7,\"news:bing\":3,\"news:independent\":18,\"web:exa\":2,\"web:searxng\":16,\"similar_questions\":8}}"
+    },
+    {
+      "id": "dbnomics:ECB_EXR_D.E02.FIM.NN00.A",
+      "p": 0.48799269130492734,
+      "y": 0,
+      "costUsd": 0.036835080000000006,
+      "searches": 106,
+      "reasoning": "{\"spread\":0.03,\"rawMean\":0.488,\"gaps\":[],\"sup\":false,\"belief\":null,\"members\":{\"sonnet\":0.49,\"google\":0.5,\"deepseek\":0.47,\"freepool\":0.48,\"deepseek-2\":0.5},\"baseRates\":{\"sonnet\":0.5,\"google\":0.5,\"deepseek\":0.5,\"freepool\":0.5,\"deepseek-2\":0.5},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/nvidia/nvidia/nemotron-3-ultra-550b-a55b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"data\":8,\"similar_questions\":7,\"web\":3,\"markets\":2,\"news\":3},\"sourceMix\":{\"data:macro\":2,\"data:worldbank-data\":4,\"data:comtrade\":4,\"data:unhcr\":1,\"data:fts\":1,\"data:estatjp\":21,\"data:eia\":5,\"data:ons\":8,\"data:hdx\":18,\"news:bing\":2,\"news:independent\":16,\"web:exa\":1,\"web:searxng\":15,\"similar_questions\":8}}"
+    },
+    {
+      "id": "yfinance:SWKS",
+      "p": 0.5300161005613754,
+      "y": 0,
+      "costUsd": 0.030293300000000002,
+      "searches": 87,
+      "reasoning": "{\"spread\":0.03,\"rawMean\":0.53,\"gaps\":[],\"sup\":false,\"belief\":null,\"members\":{\"sonnet\":0.53,\"google\":0.52,\"deepseek\":0.53,\"freepool\":0.55,\"deepseek-2\":0.52},\"baseRates\":{\"sonnet\":0.55,\"google\":0.55,\"deepseek\":0.55,\"freepool\":0.57,\"deepseek-2\":0.55},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/groq/openai/gpt-oss-120b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"data\":4,\"similar_questions\":2,\"markets\":6,\"web\":1,\"news\":4},\"sourceMix\":{\"data:macro\":1,\"data:worldbank-data\":3,\"data:comtrade\":4,\"data:unhcr\":1,\"data:hdx\":12,\"data:fts\":1,\"data:estatjp\":19,\"data:eia\":5,\"data:ons\":10,\"data:openfda\":1,\"data:ibge\":6,\"web:searxng\":1,\"news:bing\":3,\"news:independent\":17,\"similar_questions\":3}}"
+    },
+    {
+      "id": "dbnomics:ECB_YC_B.U2.EUR.4F.G_N_A.SV_C_YM.PY_16Y11M",
+      "p": 0.4899967974373345,
+      "y": 0,
+      "costUsd": 0.03141884,
+      "searches": 87,
+      "reasoning": "{\"spread\":0.02,\"rawMean\":0.49,\"gaps\":[],\"sup\":false,\"belief\":null,\"members\":{\"sonnet\":0.5,\"google\":0.5,\"deepseek\":0.48,\"freepool\":0.48,\"deepseek-2\":0.49},\"baseRates\":{\"sonnet\":0.5,\"google\":0.5,\"deepseek\":0.48,\"freepool\":0.48,\"deepseek-2\":0.48},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/groq/openai/gpt-oss-120b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"data\":4,\"similar_questions\":1,\"news\":1,\"web\":3},\"sourceMix\":{\"data:macro\":2,\"data:worldbank-data\":3,\"data:comtrade\":4,\"data:unhcr\":1,\"data:hdx\":26,\"data:fts\":1,\"data:estatjp\":18,\"data:eia\":5,\"data:ons\":8,\"data:ibge\":1,\"data:vdem\":1,\"news:independent\":8,\"web:exa\":1,\"similar_questions\":8}}"
+    },
+    {
+      "id": "fred:CARACBW027SBOG",
+      "p": 0.6894823287877413,
+      "y": 0,
+      "costUsd": 0.02283308,
+      "searches": 72,
+      "reasoning": "{\"spread\":0.2,\"rawMean\":0.6895,\"gaps\":[],\"sup\":false,\"belief\":null,\"members\":{\"sonnet\":0.7,\"google\":0.73,\"deepseek\":0.75,\"freepool\":0.55,\"deepseek-2\":0.7},\"baseRates\":{\"sonnet\":0.7,\"google\":0.73,\"deepseek\":0.73,\"freepool\":0.45,\"deepseek-2\":0.73},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/cerebras/gpt-oss-120b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"data\":1,\"similar_questions\":7,\"web\":1},\"sourceMix\":{\"data:macro\":2,\"data:worldbank-data\":3,\"data:comtrade\":4,\"data:unhcr\":1,\"data:fts\":1,\"data:estatjp\":18,\"data:eia\":5,\"data:ons\":7,\"data:census\":1,\"data:hdx\":10,\"news:bing\":6,\"news:independent\":8,\"similar_questions\":6}}"
+    },
+    {
+      "id": "yfinance:APA",
+      "p": 0.5420238275518489,
+      "y": 0,
+      "costUsd": 0.028975999999999995,
+      "searches": 75,
+      "reasoning": "{\"spread\":0.03,\"rawMean\":0.542,\"gaps\":[],\"sup\":false,\"belief\":null,\"members\":{\"sonnet\":0.53,\"google\":0.53,\"deepseek\":0.55,\"freepool\":0.56,\"deepseek-2\":0.54},\"baseRates\":{\"sonnet\":0.53,\"google\":0.53,\"deepseek\":0.54,\"freepool\":0.54,\"deepseek-2\":0.54},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/groq/openai/gpt-oss-120b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"data\":2,\"similar_questions\":1,\"news\":3,\"markets\":2,\"web\":1},\"sourceMix\":{\"data:macro\":4,\"data:worldbank-data\":3,\"data:comtrade\":4,\"data:bls\":1,\"data:unhcr\":1,\"data:fts\":1,\"data:estatjp\":18,\"data:eia\":5,\"data:ons\":10,\"data:hdx\":1,\"data:ibge\":6,\"news:independent\":12,\"news:bing\":2,\"similar_questions\":7}}"
+    },
+    {
+      "id": "acled:83df1cdcf4de44a5db87a93f685229ca6a0aa0d5432db04ec977900ea7d0ff79",
+      "p": 0.05090607125306725,
+      "y": 0,
+      "costUsd": 0.04177132,
+      "searches": 101,
+      "reasoning": "{\"spread\":0.05,\"rawMean\":0.0509,\"gaps\":[],\"sup\":false,\"belief\":null,\"members\":{\"sonnet\":0.03,\"google\":0.08,\"deepseek\":0.05,\"freepool\":0.07,\"deepseek-2\":0.04},\"baseRates\":{\"sonnet\":0.04,\"google\":0.05,\"deepseek\":0.05,\"freepool\":0.05,\"deepseek-2\":0.05},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/nvidia/nvidia/nemotron-3-ultra-550b-a55b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"data\":5,\"web\":7,\"similar_questions\":6,\"news\":5,\"markets\":1},\"sourceMix\":{\"data:macro\":1,\"data:worldbank-data\":3,\"data:owid\":1,\"data:comtrade\":4,\"data:unhcr\":1,\"data:hdx\":18,\"data:fts\":1,\"data:estatjp\":7,\"data:census\":1,\"data:eia\":5,\"data:ons\":10,\"data:ibge\":4,\"news:independent\":22,\"web:exa\":11,\"news:bing\":7,\"similar_questions\":5}}"
+    },
+    {
+      "id": "fred:BAMLC0A4CBBB",
+      "p": 0.43,
+      "y": 1,
+      "costUsd": 0.08352702000000001,
+      "searches": 105,
+      "reasoning": "{\"spread\":0.27,\"rawMean\":0.43,\"gaps\":[],\"sup\":true,\"belief\":null,\"members\":{\"sonnet\":0.5,\"google\":0.32,\"deepseek\":0.33,\"freepool\":0.23,\"deepseek-2\":0.36},\"baseRates\":{\"sonnet\":0.42,\"google\":0.29,\"deepseek\":0.45,\"freepool\":0.35,\"deepseek-2\":0.38},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/groq/openai/gpt-oss-120b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"data\":20,\"similar_questions\":4,\"scholar\":6,\"web\":5,\"news\":10,\"markets\":4},\"sourceMix\":{\"data:macro\":2,\"data:worldbank-data\":5,\"data:comtrade\":2,\"data:census\":1,\"data:unhcr\":1,\"data:fts\":1,\"data:estatjp\":18,\"data:eia\":5,\"data:ons\":8,\"data:vdem\":1,\"data:openfda\":1,\"data:hdx\":6,\"data:gleif\":10,\"web:searxng\":8,\"news:bing\":2,\"news:independent\":8,\"similar_questions\":3,\"scholar:crossref\":6,\"scholar:arxiv\":6,\"scholar:repec\":7,\"scholar:philpapers\":4}}"
+    },
+    {
+      "id": "fred:EFFR",
+      "p": 0.15000000000000002,
+      "y": 1,
+      "costUsd": 0.0489848,
+      "searches": 104,
+      "reasoning": "{\"spread\":0.66,\"rawMean\":0.15,\"gaps\":[],\"sup\":true,\"belief\":null,\"members\":{\"sonnet\":0.25,\"google\":0.25,\"deepseek\":0.17,\"freepool\":0.83,\"deepseek-2\":0.18},\"baseRates\":{\"sonnet\":0.22,\"google\":0.23,\"deepseek\":0.23,\"freepool\":0.53,\"deepseek-2\":0.23},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/groq/openai/gpt-oss-120b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"data\":9,\"scholar\":2,\"similar_questions\":2,\"news\":6,\"markets\":3,\"web\":2},\"sourceMix\":{\"data:macro\":6,\"data:worldbank-data\":5,\"data:comtrade\":4,\"data:unhcr\":1,\"data:hdx\":18,\"data:ilostat\":3,\"data:owid\":1,\"data:bls\":2,\"data:fts\":1,\"data:estatjp\":2,\"data:eia\":5,\"data:ons\":10,\"data:ibge\":4,\"news:independent\":18,\"news:bing\":1,\"scholar:europepmc\":2,\"scholar:crossref\":6,\"scholar:arxiv\":7,\"scholar:plos\":1,\"scholar:osti\":7}}"
+    },
+    {
+      "id": "metaculus:41804",
+      "p": 0.04323136623618844,
+      "y": 0,
+      "costUsd": 0.0286588,
+      "searches": 101,
+      "reasoning": "{\"spread\":0.078,\"rawMean\":0.0432,\"gaps\":[],\"sup\":false,\"belief\":null,\"members\":{\"sonnet\":0.06,\"google\":0.08,\"deepseek\":0.05,\"freepool\":0.002,\"deepseek-2\":0.06},\"baseRates\":{\"sonnet\":0.01,\"google\":0.05,\"deepseek\":0.02,\"freepool\":0.005,\"deepseek-2\":0.02},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/groq/openai/gpt-oss-120b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"similar_questions\":1,\"scholar\":1,\"markets\":1,\"news\":3,\"web\":2},\"sourceMix\":{\"data:macro\":1,\"data:worldbank-data\":3,\"data:comtrade\":4,\"data:unhcr\":1,\"data:hdx\":10,\"data:fts\":1,\"data:estatjp\":10,\"data:unsdg\":1,\"data:eia\":5,\"data:ons\":5,\"news:bing\":8,\"news:independent\":13,\"web:exa\":5,\"web:searxng\":9,\"scholar:crossref\":7,\"scholar:arxiv\":8,\"scholar:springer\":8,\"scholar:openreview\":2}}"
+    },
+    {
+      "id": "metaculus:39128",
+      "p": 0.8,
+      "y": 1,
+      "costUsd": 0.06653142000000001,
+      "searches": 101,
+      "reasoning": "{\"spread\":0.42,\"rawMean\":0.8,\"gaps\":[],\"sup\":true,\"belief\":null,\"members\":{\"sonnet\":0.87,\"google\":0.65,\"deepseek\":0.72,\"freepool\":0.45,\"deepseek-2\":0.68},\"baseRates\":{\"sonnet\":0.5,\"google\":0.5,\"deepseek\":0.55,\"freepool\":0.5,\"deepseek-2\":0.55},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/cerebras/gpt-oss-120b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"data\":7,\"similar_questions\":2,\"web\":15,\"news\":5,\"scholar\":1},\"sourceMix\":{\"data:macro\":1,\"data:worldbank-data\":3,\"data:comtrade\":4,\"data:census\":1,\"data:unhcr\":1,\"data:fts\":1,\"data:estatjp\":18,\"data:eia\":5,\"data:ons\":7,\"data:hdx\":11,\"web:exa\":3,\"web:searxng\":16,\"news:bing\":5,\"news:independent\":25}}"
+    },
+    {
+      "id": "wikipedia:29c188aea14fb8a9bc4846f9a8f28fc46dd6010917d4a34aed7dd6e1baba8fdf",
+      "p": 0.03,
+      "y": 0,
+      "costUsd": 0.04491366000000001,
+      "searches": 131,
+      "reasoning": "{\"spread\":0.039,\"rawMean\":0.0165,\"gaps\":[],\"sup\":false,\"belief\":null,\"members\":{\"sonnet\":0.03,\"google\":0.001,\"deepseek\":0.01,\"freepool\":0.04,\"deepseek-2\":0.01},\"baseRates\":{\"sonnet\":0.03,\"google\":0.01,\"deepseek\":0.01,\"freepool\":0.03,\"deepseek-2\":0.01},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/cerebras/gpt-oss-120b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"scholar\":7,\"web\":6,\"read\":6,\"news\":11,\"markets\":1},\"sourceMix\":{\"data:macro\":1,\"data:worldbank-data\":3,\"data:owid\":1,\"data:comtrade\":4,\"data:unhcr\":1,\"data:fts\":1,\"data:estatjp\":10,\"data:eia\":5,\"data:ons\":10,\"data:ibge\":5,\"web:exa\":13,\"web:searxng\":14,\"news:bing\":10,\"news:independent\":10,\"scholar:arxiv\":16,\"scholar:plos\":7,\"scholar:openreview\":8,\"scholar:osf\":6,\"scholar:hf-papers\":1,\"scholar:crossref\":4,\"scholar:europepmc\":1}}"
+    },
+    {
+      "id": "kalshi:KXMIDTERMMOV-MI04D-P4",
+      "p": 0.18205688379020787,
+      "y": 0,
+      "costUsd": 0.03904428,
+      "searches": 67,
+      "reasoning": "{\"spread\":0.19,\"rawMean\":0.1821,\"gaps\":[],\"sup\":false,\"belief\":null,\"members\":{\"sonnet\":0.11,\"google\":0.3,\"deepseek\":0.3,\"freepool\":0.12,\"deepseek-2\":0.15},\"baseRates\":{\"sonnet\":0.08,\"google\":0.35,\"deepseek\":0.35,\"freepool\":0.3,\"deepseek-2\":0.15},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/cerebras/gpt-oss-120b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"data\":2,\"web\":11,\"similar_questions\":3,\"news\":11,\"markets\":2},\"sourceMix\":{\"data:macro\":1,\"data:worldbank-data\":3,\"data:comtrade\":4,\"data:unhcr\":1,\"data:fts\":1,\"data:estatjp\":8,\"data:eia\":5,\"data:ons\":10,\"data:ibge\":6,\"data:vdem\":1,\"data:openfda\":1,\"data:wikipedia\":3,\"web:exa\":4,\"news:independent\":11,\"similar_questions\":8}}"
+    },
+    {
+      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.07027.D",
+      "p": 0.45997586279129715,
+      "y": 1,
+      "costUsd": 0.027241500000000002,
+      "searches": 62,
+      "reasoning": "{\"spread\":0.03,\"rawMean\":0.46,\"gaps\":[],\"sup\":false,\"belief\":null,\"members\":{\"sonnet\":0.45,\"google\":0.45,\"deepseek\":0.47,\"freepool\":0.48,\"deepseek-2\":0.45},\"baseRates\":{\"sonnet\":0.48,\"google\":0.49,\"deepseek\":0.49,\"freepool\":0.49,\"deepseek-2\":0.49},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/groq/openai/gpt-oss-120b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"similar_questions\":1,\"news\":2,\"web\":1,\"data\":1},\"sourceMix\":{\"data:macro\":2,\"data:worldbank-data\":3,\"data:comtrade\":6,\"data:unhcr\":1,\"data:fts\":1,\"data:estatjp\":10,\"data:eia\":5,\"data:ons\":10,\"data:vdem\":1,\"news:bing\":7,\"news:independent\":8,\"web:exa\":4,\"similar_questions\":4}}"
+    },
+    {
+      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.61976.D",
+      "p": 0.5050004000800208,
+      "y": 1,
+      "costUsd": 0.025789240000000005,
+      "searches": 79,
+      "reasoning": "{\"spread\":0.02,\"rawMean\":0.505,\"gaps\":[],\"sup\":false,\"belief\":null,\"members\":{\"sonnet\":0.49,\"google\":0.51,\"deepseek\":0.51,\"freepool\":0.505,\"deepseek-2\":0.51},\"baseRates\":{\"sonnet\":0.5,\"google\":0.51,\"deepseek\":0.5,\"freepool\":0.51,\"deepseek-2\":0.51},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/nvidia/nvidia/nemotron-3-ultra-550b-a55b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"data\":1,\"similar_questions\":1,\"web\":2,\"scholar\":1},\"sourceMix\":{\"data:macro\":2,\"data:worldbank-data\":1,\"data:comtrade\":6,\"data:unhcr\":1,\"data:hdx\":2,\"data:fts\":1,\"data:estatjp\":18,\"data:openmeteo\":1,\"data:eia\":5,\"data:ons\":10,\"data:vdem\":1,\"news:bing\":7,\"news:independent\":10,\"similar_questions\":6,\"scholar:europepmc\":1,\"scholar:crossref\":7}}"
+    },
+    {
+      "id": "fred:T5YIE",
+      "p": 0.498015879222688,
+      "y": 0,
+      "costUsd": 0.06089870000000001,
+      "searches": 105,
+      "reasoning": "{\"spread\":0.09,\"rawMean\":0.498,\"gaps\":[],\"sup\":false,\"belief\":null,\"members\":{\"sonnet\":0.49,\"google\":0.46,\"deepseek\":0.49,\"freepool\":0.55,\"deepseek-2\":0.5},\"baseRates\":{\"sonnet\":0.49,\"google\":0.45,\"deepseek\":0.5,\"freepool\":0.5,\"deepseek-2\":0.5},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/openrouter/nvidia/nemotron-3.5-lightning:free\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"data\":15,\"web\":6,\"scholar\":1,\"similar_questions\":2,\"markets\":3,\"news\":15},\"sourceMix\":{\"data:macro\":3,\"data:worldbank-data\":1,\"data:comtrade\":4,\"data:bls\":1,\"data:unhcr\":1,\"data:fts\":1,\"data:eia\":5,\"data:ons\":10,\"data:ibge\":8,\"data:census\":1,\"data:hdx\":8,\"data:estatjp\":10,\"web:exa\":5,\"news:bing\":1,\"news:independent\":15,\"scholar:crossref\":8,\"scholar:arxiv\":8,\"scholar:osti\":7,\"similar_questions\":8}}"
+    },
+    {
+      "id": "dbnomics:meteofrance_TEMPERATURE_celsius.78897.D",
+      "p": 0.6007950143676045,
+      "y": 0,
+      "costUsd": 0.026185439999999997,
+      "searches": 82,
+      "reasoning": "{\"spread\":0.13,\"rawMean\":0.6008,\"gaps\":[],\"sup\":false,\"belief\":null,\"members\":{\"sonnet\":0.66,\"google\":0.53,\"deepseek\":0.58,\"freepool\":0.63,\"deepseek-2\":0.6},\"baseRates\":{\"sonnet\":0.6,\"google\":0.51,\"deepseek\":0.6,\"freepool\":0.5,\"deepseek-2\":0.6},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/groq/openai/gpt-oss-120b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"data\":3,\"news\":1,\"web\":2},\"sourceMix\":{\"data:macro\":2,\"data:worldbank-data\":3,\"data:comtrade\":6,\"data:unhcr\":1,\"data:fts\":1,\"data:eia\":5,\"data:ons\":10,\"data:ibge\":2,\"data:estatjp\":26,\"data:openmeteo\":1,\"data:vdem\":1,\"web:searxng\":16,\"news:independent\":8}}"
+    },
+    {
+      "id": "manifold:5CU68Sc52N",
+      "p": 0.09207690769384358,
+      "y": 0,
+      "costUsd": 0.039398960000000004,
+      "searches": 91,
+      "reasoning": "{\"spread\":0.1,\"rawMean\":0.0921,\"gaps\":[],\"sup\":false,\"belief\":null,\"members\":{\"sonnet\":0.08,\"google\":0.05,\"deepseek\":0.15,\"freepool\":0.07,\"deepseek-2\":0.15},\"baseRates\":{\"sonnet\":0.15,\"google\":0.15,\"deepseek\":0.18,\"freepool\":0.15,\"deepseek-2\":0.2},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/groq/openai/gpt-oss-120b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"similar_questions\":7,\"scholar\":2,\"news\":27,\"web\":6,\"data\":5,\"markets\":1},\"sourceMix\":{\"data:macro\":1,\"data:worldbank-data\":3,\"data:comtrade\":4,\"data:unhcr\":1,\"data:hdx\":1,\"data:fts\":1,\"data:estatjp\":16,\"data:eia\":5,\"data:ons\":10,\"data:ibge\":8,\"news:bing\":7,\"news:independent\":21,\"scholar:crossref\":1,\"scholar:arxiv\":5,\"scholar:openreview\":7}}"
+    },
+    {
+      "id": "acled:5e0f48ed23e8b207af7d5c36ad278e1cf9e302a5dbbc8fb1d1f9b2ad166f1954",
+      "p": 0.03,
+      "y": 0,
+      "costUsd": 0.047086420000000004,
+      "searches": 85,
+      "reasoning": "{\"spread\":0.05,\"rawMean\":0.0236,\"gaps\":[],\"sup\":false,\"belief\":null,\"members\":{\"sonnet\":0.06,\"google\":0.02,\"deepseek\":0.02,\"freepool\":0.01,\"deepseek-2\":0.03},\"baseRates\":{\"sonnet\":0.1,\"google\":0.01,\"deepseek\":0.02,\"freepool\":0.02,\"deepseek-2\":0.03},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/groq/openai/gpt-oss-120b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"data\":10,\"web\":4,\"news\":5,\"similar_questions\":1},\"sourceMix\":{\"data:macro\":1,\"data:worldbank-data\":3,\"data:owid\":1,\"data:comtrade\":4,\"data:unhcr\":1,\"data:hdx\":18,\"data:fts\":1,\"data:estatjp\":16,\"data:eia\":5,\"data:ons\":5,\"news:independent\":23,\"news:bing\":7}}"
+    },
+    {
+      "id": "yfinance:DIS",
+      "p": 0.5040020499157962,
+      "y": 1,
+      "costUsd": 0.04313206,
+      "searches": 39,
+      "reasoning": "{\"spread\":0.03,\"rawMean\":0.504,\"gaps\":[\"corroboration\"],\"sup\":false,\"belief\":null,\"members\":{\"sonnet\":0.52,\"google\":0.51,\"deepseek\":0.5,\"freepool\":0.49,\"deepseek-2\":0.5},\"baseRates\":{\"sonnet\":0.52,\"google\":0.5,\"deepseek\":0.5,\"freepool\":0.5,\"deepseek-2\":0.5},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/cerebras/gpt-oss-120b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"data\":9,\"similar_questions\":13,\"markets\":5,\"scholar\":3,\"news\":1},\"sourceMix\":{\"data:macro\":1,\"data:worldbank-data\":3,\"data:comtrade\":4,\"data:unhcr\":1,\"data:hdx\":8,\"data:fts\":1,\"data:eia\":5,\"data:vdem\":1,\"data:estatjp\":7,\"similar_questions\":8}}"
+    },
+    {
+      "id": "polymarket:0x35fc6fb38021d969a3e0987a7eb51517acfc3b1a3faf3ebfd31afc3874a876d7",
+      "p": 0.9077305072725064,
+      "y": 1,
+      "costUsd": 0.02657864,
+      "searches": 83,
+      "reasoning": "{\"spread\":0.11,\"rawMean\":0.9077,\"gaps\":[],\"sup\":false,\"belief\":null,\"members\":{\"sonnet\":0.93,\"google\":0.96,\"deepseek\":0.9,\"freepool\":0.85,\"deepseek-2\":0.85},\"baseRates\":{\"sonnet\":0.9,\"google\":0.95,\"deepseek\":0.95,\"freepool\":0.9,\"deepseek-2\":0.9},\"served\":{\"sonnet\":\"anthropic/claude-sonnet-5-5\",\"google\":\"google/gemini-3.5-flash-lite\",\"deepseek\":\"deepseek/deepseek-flash\",\"freepool\":\"freepool/groq/openai/gpt-oss-120b\",\"deepseek-2\":\"deepseek/deepseek-flash\"},\"toolCounts\":{\"similar_questions\":2,\"scholar\":1,\"news\":10,\"markets\":1,\"web\":1},\"sourceMix\":{\"data:macro\":1,\"data:worldbank-data\":3,\"data:comtrade\":2,\"data:unhcr\":1,\"data:fts\":1,\"data:eia\":5,\"data:ons\":10,\"data:ibge\":10,\"data:wikipedia\":8,\"news:independent\":9,\"news:bing\":5,\"web:exa\":3,\"scholar:arxiv\":7,\"scholar:openreview\":8,\"scholar:biorxiv\":4,\"scholar:osf\":6}}"
+    }
+  ]
+}
