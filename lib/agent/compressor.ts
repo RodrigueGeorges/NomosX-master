@@ -41,6 +41,7 @@ const CRITICAL_CITATION_CLASS_PATTERN = 'central-scenario|nx-block verdict|nx-bl
 // move the central call, the verdict probability/date, or anchoring evidence.
 const CRITICAL_NUMERIC_CLASS_PATTERN = 'central-scenario|nx-block verdict|nx-block anchoring';
 const REQUIRED_SECTION_CLASSES = [
+  'actor-map',
   'verdict',
   'anchoring',
   'causal-chain',
@@ -253,13 +254,26 @@ function extractCitationIds(html: string): Set<string> {
   return citations;
 }
 
+/**
+ * One spelling per figure, so a reformatted number is not read as invented:
+ * "12 %", "12.0%" and "12 per cent" are all "12%"; "1,200" is "1200".
+ */
+export function canonicalNumber(raw: string): string {
+  return raw.trim()
+    .replace(/\s*(?:percent|per cent)$/i, '%')
+    .replace(/\s+%$/, '%')
+    .replace(/(\d),(?=\d{3}\b)/g, '$1')
+    .replace(/\.0+(?=%|\s|$)/, '')
+    .replace(/\s+(million|milliard|billion|millions|tonnes|MW|GW)$/i, ' $1');
+}
+
 /** Numbers are content figures, never citation ordinals, CSS or HTML entities. */
 function loadBearingTokens(html: string): { numbers: Set<string>; citations: Set<string> } {
   const text = visibleTextWithoutCitations(html);
   const numberRe = /\b(?:\d{4}-\d{1,2}-\d{1,2}|\d+(?:,\d{3})*(?:\.\d+)?(?:\s?(?:%|percent|per cent|million|milliard|billion|millions|tonnes|MW|GW|€|\$))?)/gi;
   const numbers = new Set(
     (text.match(numberRe) ?? [])
-      .map(m => m.trim().replace(/\s+(percent|per cent|million|milliard|billion|millions|tonnes|MW|GW)$/i, ' $1'))
+      .map(canonicalNumber)
       // Bare one-digit integers are usually enumeration/table ordinals, not
       // evidentiary quantities; requiring them makes compression fail on row
       // numbering rather than substance. Unit-bearing or multi-digit figures
@@ -282,9 +296,12 @@ Contract (violations are rejected):
 - Compress by synthesis, not copying. If a section mostly duplicates another section, reduce it to its non-duplicative residue instead of restating it.
 - Keep valid HTML structure (<p>, <ul>, <li>, <strong>, <em>, tables where needed) — no markdown, no commentary.`;
 
-export async function compressForLength(html: string, opts?: { targetWords?: number }): Promise<CompressionResult> {
+export async function compressForLength(html: string, opts?: { targetWords?: number; capWords?: number }): Promise<CompressionResult> {
   const beforeWords = countEditorialWordsHtml(html);
-  const target = opts?.targetWords ?? TARGET_WORDS;
+  // The gate's density cap (110 words per cited claim, 3 500-9 000) replaces the
+  // fixed 3 500 cap; the target keeps the same ~9 % safety margin under it.
+  const cap = opts?.capWords ?? HARD_CAP;
+  const target = opts?.targetWords ?? (opts?.capWords ? Math.round(cap * 0.91) : TARGET_WORDS);
   const fail = (reason: string, costUsd = 0): CompressionResult => ({
     html,
     changed: false,
@@ -293,7 +310,7 @@ export async function compressForLength(html: string, opts?: { targetWords?: num
     costUsd,
     reason,
   });
-  if (beforeWords <= HARD_CAP) return fail('under cap — nothing to compress');
+  if (beforeWords <= cap) return fail('under cap — nothing to compress');
 
   const { masked, segments } = maskPreservedSegments(html);
   const before = loadBearingTokens(masked);
@@ -310,6 +327,7 @@ export async function compressForLength(html: string, opts?: { targetWords?: num
     'detected-subject-block',
     'dedicated-team-block',
     'scenario-table-wrap',
+    'actor-map',
     'methodology-note',
     'nx-adversarial-review',
     'colophon',
@@ -397,7 +415,7 @@ export async function compressForLength(html: string, opts?: { targetWords?: num
 
   const afterWords = countEditorialWordsHtml(compressed);
   if (afterWords >= beforeWords) return fail(`no reduction (${beforeWords}→${afterWords})`, costUsd);
-  if (afterWords > HARD_CAP) return fail(`still over cap (${beforeWords}→${afterWords}; cap ${HARD_CAP})`, costUsd);
+  if (afterWords > cap) return fail(`still over cap (${beforeWords}→${afterWords}; cap ${cap})`, costUsd);
   if (afterWords < 600) return fail(`over-compressed (${afterWords} words) — article would lose substance`, costUsd);
 
   // Deterministic contract check on the masked compression (restored appendices

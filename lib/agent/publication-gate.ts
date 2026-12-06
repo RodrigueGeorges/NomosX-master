@@ -518,7 +518,6 @@ export function evaluatePublicationGate(input: PublicationGateInput): Publicatio
       if (horizonMs < nowMs + 30 * 86400000) motifs.push('horizon_not_future');
       else if (horizonMs > nowMs + 5 * 366 * 86400000) motifs.push('horizon_beyond_5y');
     }
-    if (wordCount > 3500) motifs.push(`word_cap_exceeded:${wordCount}`);
     if (typeof fc.recentSourceCount === 'number' && fc.recentSourceCount < 3) {
       motifs.push(`recent_sources_insufficient:${fc.recentSourceCount}`);
     }
@@ -532,10 +531,21 @@ export function evaluatePublicationGate(input: PublicationGateInput): Publicatio
       passed: motifs.length === 0,
       score: motifs.length,
       details: motifs.length === 0
-        ? 'forecast contracts satisfied (origin/probability/horizon/cap/question)'
+        ? 'forecast contracts satisfied (origin/probability/horizon/question)'
         : `forecast contract violations: ${motifs.join(', ')}`,
     });
   }
+  // Length is free but must be earned (2026-12-06): the cap scales with the
+  // substance (cited claims) and a breach is a SOFT check — it routes to the
+  // compressor, never holds a note.
+  const lengthCap = lengthCapFor(evidenceLedger.citedClaimCount);
+  const wordsPerCitedClaim = wordCount / Math.max(1, evidenceLedger.citedClaimCount);
+  checks.push({
+    checkType: "length_density",
+    passed: wordCount <= lengthCap,
+    score: Math.round(wordsPerCitedClaim),
+    details: `${wordCount} words / ${evidenceLedger.citedClaimCount} cited claims = ${Math.round(wordsPerCitedClaim)} words per claim (cap ${lengthCap})`,
+  });
   const failedChecks = checks.filter((check) => !check.passed);
   // quality_score is advisory when trust_score passes AND quality ≥ 40 — don't treat as hard failure
   // But quality < 40 is always a hard failure (prevents publishing garbage with good trust)
@@ -571,6 +581,15 @@ export function evaluatePublicationGate(input: PublicationGateInput): Publicatio
       novlangueDensity: Math.round(novlangue.density * 10) / 10,
     },
   };
+}
+
+/** Words a note may spend per cited claim before it reads as diluted. */
+export const WORDS_PER_CITED_CLAIM = 110;
+export const LENGTH_FLOOR = 3500;
+export const LENGTH_CEILING = 9000;
+
+export function lengthCapFor(citedClaimCount: number): number {
+  return Math.min(LENGTH_CEILING, Math.max(LENGTH_FLOOR, Math.round(WORDS_PER_CITED_CLAIM * Math.max(0, citedClaimCount))));
 }
 
 function countWords(html: string): number {

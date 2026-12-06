@@ -97,3 +97,15 @@ describe('compressForLength', () => {
     expect(res.reason).toMatch(/citation|retention/);
   });
 });
+
+describe('canonicalNumber (reformatting is not invention)', () => {
+  it('maps spelling variants of one figure to one token', () => {
+    const { canonicalNumber } = jest.requireActual('@/lib/agent/compressor') as typeof import('@/lib/agent/compressor');
+    expect(canonicalNumber('12 %')).toBe('12%');
+    expect(canonicalNumber('12.0%')).toBe('12%');
+    expect(canonicalNumber('40 per cent')).toBe('40%');
+    expect(canonicalNumber('1,200')).toBe('1200');
+    expect(canonicalNumber('3.5 million')).toBe('3.5 million');
+    expect(canonicalNumber('2025')).toBe('2025');
+  });
+});

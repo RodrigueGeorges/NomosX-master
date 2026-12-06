@@ -2,9 +2,9 @@
  * forecast_contract gate regressions — Claude §1.6 (run-12): every step
  * contract is a deterministic hard-fail motif. A forecast note must BE the
  * forecast: origin 'forecast' + probability in [0.10, 0.90], a parseable
- * future horizon ≤ 5y, ≤ 3 500 words, and the asked question displayed.
+ * future horizon ≤ 5y, and the asked question displayed (length is the soft length_density check).
  */
-import { evaluatePublicationGate } from '@/lib/agent/publication-gate';
+import { evaluatePublicationGate, lengthCapFor } from '@/lib/agent/publication-gate';
 
 const SOURCE_IDS = Array.from({ length: 20 }, (_, i) => `src-${i + 1}`);
 const FQ = 'Will the ICJ rule on the Kuwait drone strike within 18 months?';
@@ -86,7 +86,23 @@ describe('evaluatePublicationGate — forecast_contract (§1.6)', () => {
     expect(garbage.decision).toBe('hold');
   });
 
-  it('hard-fails above the 3 500-word cap', () => {
+  it('never holds for length: a diluted note fails the soft length_density check only', () => {
+    // 900 sentences, one cited in 45: ~8 000 words for ~20 cited claims.
+    const bigPara = Array.from({ length: 900 }, (_, i) => i % 45 === 0
+      ? `Sentence ${i + 1} reports a documented development <sup class="cite"><a href="#ref-${(i % 20) + 1}">${(i % 20) + 1}</a></sup>.`
+      : `Sentence ${i + 1} restates the general context once more.`
+    ).join(' ');
+    const g = evaluatePublicationGate({
+      ...BASE_INPUT,
+      html: `<article><h1>${FQ}</h1><p>${bigPara}</p></article>`,
+      forecastContract: GOOD_CONTRACT,
+    });
+    expect(contractCheck(g)?.details ?? '').not.toContain('word_cap');
+    expect(g.checks.find(c => c.checkType === 'forecast_contract')?.passed).toBe(true);
+    expect(g.checks.find(c => c.checkType === 'length_density')?.passed).toBe(false);
+  });
+
+  it('lets a dense, long note through: the cap grows with cited claims', () => {
     const bigPara = Array.from({ length: 900 }, (_, i) =>
       `Sentence ${i + 1} reports a documented development <sup class="cite"><a href="#ref-${(i % 20) + 1}">${(i % 20) + 1}</a></sup>.`
     ).join(' ');
@@ -95,8 +111,13 @@ describe('evaluatePublicationGate — forecast_contract (§1.6)', () => {
       html: `<article><h1>${FQ}</h1><p>${bigPara}</p></article>`,
       forecastContract: GOOD_CONTRACT,
     });
-    expect(contractCheck(g)?.details).toContain('word_cap_exceeded');
-    expect(g.decision).toBe('hold');
+    expect(g.checks.find(c => c.checkType === 'length_density')?.passed).toBe(true);
+  });
+
+  it('scales the length cap with cited claims, within floor and ceiling', () => {
+    expect(lengthCapFor(0)).toBe(3500);
+    expect(lengthCapFor(48)).toBe(5280);
+    expect(lengthCapFor(500)).toBe(9000);
   });
 
   it('hard-fails when the question is not displayed in the note', () => {
