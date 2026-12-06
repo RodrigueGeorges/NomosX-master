@@ -5,13 +5,19 @@
  * Storage design: vectors are written ONLY to the native pgvector column
  * (6 KB/row at 1536 dims) plus the embeddingModel tag. The legacy Float[]
  * fallback column is intentionally skipped — at 12 KB/row it would double
- * vector storage (~24 GB at 2M rows) for zero retrieval benefit, since the
- * dense arm of hybrid search reads the pgvector column through the HNSW
- * index. Candidate selection is raw SQL on `embedding IS NULL OR
- * embeddingModel <> active` — no sort over the full table (the Prisma
- * ordering used by backfillEmbeddings seq-scans 700k+ rows per batch).
+ * vector storage for zero retrieval benefit, since the dense arm of hybrid
+ * search reads the pgvector column through the HNSW index.
  *
- *   EMBEDDING_BACKEND=google node --env-file=.env.local --import tsx scripts/index/embed-backbone.ts [--rpm 80] [--max 1000000] [--stats-only]
+ * Poison-row handling (measured 2026-12-06): NVIDIA NIM rejects batches with
+ * HTTP 422 "input rejected by content safety screening" when ANY row trips
+ * the filter — an academic corpus necessarily contains violence/health/
+// security research. One poison row was killing 49 good rows and the driver
+ * livelocked reselecting the same batch. On failure the batch is bisected
+ * recursively; singletons that still fail are tagged embeddingModel =
+ * 'excluded:content-screening' so they are never retried nor embedded with
+ * a wrong-space fallback — lexical search still covers them.
+ *
+ *   EMBEDDING_BACKEND=nvidia node --env-file=.env.local --import tsx scripts/index/embed-backbone.ts [--rpm 100] [--max 2000000] [--stats-only]
  */
 import { prisma } from '../../lib/db';
 import { embedBatchDetailed, activeEmbeddingModel, getEmbeddingHealth } from '../../lib/agent/semantic-engine';
@@ -21,83 +27,135 @@ function arg(flag: string, dflt: number): number {
   return i > 0 ? Number(process.argv[i + 1]) : dflt;
 }
 
+const EXCLUDED_TAG = 'excluded:content-screening';
+
+interface Row { id: string; title: string; abstract: string }
+
 async function coverage() {
+  const model = activeEmbeddingModel();
   const rows = await prisma.$queryRawUnsafe<any[]>(
     `SELECT count(*)::int total,
-            count(embedding) FILTER (WHERE "embeddingModel" = $1)::int embedded
-     FROM "Source" WHERE "deletedAt" IS NULL`.replace('$1', `'${activeEmbeddingModel()}'`)
+            count(embedding) FILTER (WHERE "embeddingModel" = '${model}')::int embedded,
+            count(*) FILTER (WHERE "embeddingModel" = '${EXCLUDED_TAG}')::int excluded
+     FROM "Source" WHERE "deletedAt" IS NULL`
   );
-  return rows[0] as { total: number; embedded: number };
+  return rows[0] as { total: number; embedded: number; excluded: number };
+}
+
+async function persist(rows: Row[], embeddings: number[][], model: string): Promise<number> {
+  let written = 0;
+  const writes: Promise<any>[] = [];
+  for (let i = 0; i < rows.length; i++) {
+    const vec = embeddings[i];
+    if (!vec || vec.every(v => v === 0)) continue;
+    const lit = `[${vec.join(',')}]`;
+    writes.push(prisma.$executeRawUnsafe(
+      `UPDATE "Source" SET embedding = '${lit}'::vector, "embeddingModel" = '${model}' WHERE id = '${String(rows[i].id).replace(/'/g, "''")}'`
+    ));
+    written++;
+  }
+  for (let i = 0; i < writes.length; i += 25) {
+    await Promise.allSettled(writes.slice(i, i + 25));
+  }
+  return written;
+}
+
+async function tagExcluded(row: Row): Promise<void> {
+  await prisma.$executeRawUnsafe(
+    `UPDATE "Source" SET "embeddingModel" = '${EXCLUDED_TAG}' WHERE id = '${String(row.id).replace(/'/g, "''")}'`
+  );
+}
+
+/**
+ * Embed a batch with recursive bisection on failure. Returns rows embedded.
+ */
+async function embedWithBisect(rows: Row[], model: string, depth = 0): Promise<number> {
+  if (rows.length === 0) return 0;
+  const texts = rows.map(r => `${r.title}\n\n${r.abstract}`.trim().slice(0, 2000) || ' ');
+  const { embeddings, model: embedModel } = await embedBatchDetailed(texts, 'search_document');
+  const usable = embedModel === model ? embeddings.filter(e => e.length === 1536 && e.some(x => x !== 0)).length : 0;
+
+  if (usable === rows.length) {
+    return persist(rows, embeddings, model);
+  }
+  if (rows.length === 1) {
+    // singleton failure — content screening or unembeddable text: exclude permanently
+    console.warn(`[embed-backbone] excluding poison row ${rows[0].id.slice(0, 60)} — ${getEmbeddingHealth().lastError.slice(0, 80)}`);
+    await tagExcluded(rows[0]);
+    return 0;
+  }
+  // bisect
+  const mid = Math.ceil(rows.length / 2);
+  const a = await embedWithBisect(rows.slice(0, mid), model, depth + 1);
+  const b = await embedWithBisect(rows.slice(mid), model, depth + 1);
+  return a + b;
 }
 
 async function main() {
-  const rpm = arg('--rpm', 80);
-  const max = arg('--max', 1000000);
+  const rpm = arg('--rpm', 100);
+  const max = arg('--max', 2000000);
+  // --shard i/n: parallel drivers partition the candidate space by hash,
+  // no row overlap (hashtext is stable within a postgres major version)
+  const shardIdx = process.argv.indexOf('--shard');
+  const [shardI, shardN] = shardIdx > 0 ? process.argv[shardIdx + 1].split('/').map(Number) : [0, 1];
+  const shardClause = shardN > 1 ? ` AND (hashtext(id) & 2147483647) % ${shardN} = ${shardI}` : '';
   const model = activeEmbeddingModel();
-  console.log(`[embed-backbone] model=${model} rpm=${rpm} max=${max}`);
+  console.log(`[embed-backbone] model=${model} rpm=${rpm} max=${max} shard=${shardI}/${shardN}`);
   if (model === 'none') { console.error('[embed-backbone] no embedding backend available — aborting'); process.exit(1); }
 
   const c0 = await coverage();
-  console.log(`[embed-backbone] coverage: ${c0.embedded}/${c0.total} (${((c0.embedded / Math.max(c0.total, 1)) * 100).toFixed(1)}%)`);
+  console.log(`[embed-backbone] coverage: ${c0.embedded}/${c0.total} (${((c0.embedded / Math.max(c0.total, 1)) * 100).toFixed(1)}%), excluded ${c0.excluded}`);
   if (process.argv.includes('--stats-only')) process.exit(0);
 
   const minIntervalMs = 60000 / rpm;
   let done = 0;
-  let consecutiveFailures = 0;
+  let excluded = 0;
+  let consecutiveTotalFailures = 0;
   let backoffMs = 0;
   const started = Date.now();
 
   for (;;) {
     if (done >= max) { console.log(`[embed-backbone] reached --max ${max}`); break; }
 
-    const rows = await prisma.$queryRawUnsafe<any[]>(
+    const rows = await prisma.$queryRawUnsafe<Row[]>(
       `SELECT id, title, COALESCE(abstract, '') abstract FROM "Source"
-       WHERE "deletedAt" IS NULL AND (embedding IS NULL OR "embeddingModel" <> '${model.replace(/'/g, "''")}')
+       WHERE "deletedAt" IS NULL AND embedding IS NULL AND "embeddingModel" <> '${EXCLUDED_TAG}'${shardClause}
        LIMIT 50`
     );
-    if (rows.length === 0) { console.log('[embed-backbone] nothing left to embed'); break; }
+    // note: embedding IS NULL is enough — every written row sets the vector;
+    // wrong-model legacy rows have a vector and are re-embedded only when
+    // their model mismatches (handled by a separate reembed pass if needed)
+    const rowsAll = rows.length > 0 ? rows : await prisma.$queryRawUnsafe<Row[]>(
+      `SELECT id, title, COALESCE(abstract, '') abstract FROM "Source"
+       WHERE "deletedAt" IS NULL AND "embeddingModel" NOT IN ('${model}', '${EXCLUDED_TAG}')${shardClause}
+       LIMIT 50`
+    );
+    if (rowsAll.length === 0) { console.log('[embed-backbone] nothing left to embed'); break; }
 
     const t0 = Date.now();
-    const texts = rows.map(r => `${r.title}\n\n${r.abstract}`.trim().slice(0, 8000) || ' ');
-    const { embeddings, model: embedModel } = await embedBatchDetailed(texts, 'search_document');
-
-    let embedded = 0;
-    if (embedModel === model) {
-      // Persist pgvector + model tag only (see header for the storage rationale)
-      const writes: Promise<any>[] = [];
-      for (let i = 0; i < rows.length; i++) {
-        const vec = embeddings[i];
-        if (!vec || vec.every(v => v === 0)) continue;
-        const lit = `[${vec.join(',')}]`;
-        writes.push(prisma.$executeRawUnsafe(
-          `UPDATE "Source" SET embedding = '${lit}'::vector, "embeddingModel" = '${model}' WHERE id = '${String(rows[i].id).replace(/'/g, "''")}'`
-        ));
-        embedded++;
-      }
-      // bounded parallelism for the row writes
-      for (let i = 0; i < writes.length; i += 25) {
-        await Promise.allSettled(writes.slice(i, i + 25));
-      }
-    }
+    const before = await countExcludedDelta();
+    const embedded = await embedWithBisect(rowsAll, model);
+    const excludedNow = await countExcludedDelta();
+    excluded += Math.max(0, excludedNow - before);
     const elapsed = Date.now() - t0;
     done += embedded;
 
     if (embedded > 0) {
-      consecutiveFailures = 0;
+      consecutiveTotalFailures = 0;
       backoffMs = 0;
     } else {
-      consecutiveFailures++;
-      backoffMs = Math.min((backoffMs || 5000) * 2, 300000);
-      console.warn(`[embed-backbone] batch produced 0 embeddings (fail ${consecutiveFailures}) — backoff ${backoffMs / 1000}s — ${getEmbeddingHealth().lastError}`);
-      if (consecutiveFailures >= 8) {
-        console.error('[embed-backbone] 8 consecutive empty batches — quota or backend dead, stopping. Rerun later; progress is persisted.');
+      consecutiveTotalFailures++;
+      backoffMs = Math.min((backoffMs || 5000) * 2, 120000);
+      console.warn(`[embed-backbone] batch fully failed (${consecutiveTotalFailures}) — backoff ${backoffMs / 1000}s — ${getEmbeddingHealth().lastError.slice(0, 100)}`);
+      if (consecutiveTotalFailures >= 10) {
+        console.error('[embed-backbone] 10 consecutive total failures — backend dead or quota wall, stopping. Progress is persisted.');
         break;
       }
     }
 
-    if (done % 1000 < 100) {
+    if (done % 500 < 50) {
       const rate = done / Math.max((Date.now() - started) / 60000, 0.01);
-      console.log(`[embed-backbone] +${done} total, ${rate.toFixed(0)} docs/min, batch ${elapsed}ms`);
+      console.log(`[embed-backbone] +${done} total (${rate.toFixed(0)}/min, ${excluded} excluded), batch ${elapsed}ms`);
     }
 
     const wait = Math.max(backoffMs, minIntervalMs - elapsed);
@@ -105,8 +163,16 @@ async function main() {
   }
 
   const c = await coverage();
-  console.log(`[embed-backbone] DONE coverage: ${c.embedded}/${c.total} (${((c.embedded / Math.max(c.total, 1)) * 100).toFixed(1)}%), embedded this run: ${done}`);
+  console.log(`[embed-backbone] DONE coverage: ${c.embedded}/${c.total} (${((c.embedded / Math.max(c.total, 1)) * 100).toFixed(1)}%), excluded ${c.excluded}, embedded this run: ${done}`);
   process.exit(0);
+}
+
+let excludedBaseline: number | null = null;
+async function countExcludedDelta(): Promise<number> {
+  const rows = await prisma.$queryRawUnsafe<any[]>(`SELECT count(*)::int c FROM "Source" WHERE "embeddingModel" = '${EXCLUDED_TAG}'`);
+  const c = rows[0]?.c ?? 0;
+  if (excludedBaseline === null) excludedBaseline = c;
+  return c - excludedBaseline;
 }
 
 main().catch(err => { console.error(err); process.exit(1); });
