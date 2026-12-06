@@ -5,8 +5,27 @@ hybrid keyword + vector). The ingesters below fill it from open data. The
 atlas of sources, licences and status lives in `lib/index/catalogue.ts`.
 
 Run on the worker (network + disk), never in CI. Every script has `--dry-run`;
-the network-facing ones have `--probe`. After any ingest, embed with the local
-model ($0): `EMBEDDING_BACKEND=local npx tsx scripts/reembed-sources.ts`.
+the network-facing ones have `--probe`.
+
+**Embedding (production lessons 2026-12-06):** do NOT use the CPU-local
+EmbeddingGemma for the backbone — measured 0.5–0.9 docs/s, weeks for 1M rows.
+The canonical model is `nemotron-3.5-embed-1b` via NVIDIA NIM (free dev tier,
+~1000 docs/min sharded, native 2048 truncated to 1536 — separation measured
+unchanged, cross-lingual FR/EN validated). Run three shards:
+
+```bash
+EMBEDDING_BACKEND=nvidia node --env-file=.env.local --import tsx scripts/index/embed-backbone.ts --rpm 100 --batch 50 --shard 0/3   # + 1/3, 2/3
+```
+
+Vectors are written to the pgvector column only (6 KB/row), never duplicated
+into the legacy Float[] column. NIM rejects batches containing a row that
+trips content-safety screening (HTTP 422) — the driver bisects and tags them
+`excluded:content-screening` (~0.3% of an academic corpus; they stay covered
+by lexical search, never wrong-space embedded). Rows tagged `excluded:` must
+be reset (`UPDATE "Source" SET "embeddingModel"='none'`) if the backend
+changes — OpenAI has no such screening. Fallback: `EMBEDDING_BACKEND=openai`
+when the account is funded (~$6 for the full backbone at 2000-char truncation).
+OpenAI and Cohere accounts were both measured dead (429/402) on 2026-12-06.
 
 ## 0. Probe (5 min, no writes)
 
