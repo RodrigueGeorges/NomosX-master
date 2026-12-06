@@ -6,6 +6,7 @@ const nextFlat = Array.isArray(nextConfig) ? nextConfig : nextConfig.default;
 export default [
   {
     ignores: [
+      ".deploy-main/**",
       ".next/**",
       "node_modules/**",
       "out/**",

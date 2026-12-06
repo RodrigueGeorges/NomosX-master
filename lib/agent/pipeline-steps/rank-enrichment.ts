@@ -942,6 +942,19 @@ export async function runRankAndEnrichment(deps: RankEnrichmentDeps): Promise<Ra
     }
   }
 
+  // Same staleness for the recency quota: it was counted before the lane
+  // slotted up to FORECAST_LANE_SLOTS fresh reports at the head, and the
+  // publication gate reads stats.corpusQuotas.recent.count verbatim
+  // (forecast_contract recent_sources_insufficient). Recount on the corpus
+  // the reader receives (audit 2026-12-01, P0-2).
+  if (fqLane) {
+    try {
+      const { isRecentSource } = await import('../corpus-quotas');
+      const r = refreshRecencyQuota(stats, topSources, s => isRecentSource(s as any));
+      if (r && r.count !== r.preLane.count) console.log(`${label} RECENCY QUOTA (final, post-lane): ${r.count}/${r.required} — ${r.met ? 'MET' : 'UNMET'} (pre-lane ${r.preLane.count})`);
+    } catch { /* telemetry refresh — never block */ }
+  }
+
   // The lane runs after the composition contract and adds the reporting the
   // contract counts — re-evaluate so stats describe the corpus the reader
   // actually receives (otherwise newsRecent stays at its pre-lane value).
@@ -969,4 +982,23 @@ export async function runRankAndEnrichment(deps: RankEnrichmentDeps): Promise<Ra
   const evidenceRegistry = createEvidenceRegistry(topSources);
 
   return { refused: false, topSources, allSourceIds, evidenceRegistry, rankOpts };
+}
+
+/**
+ * Recount stats.corpusQuotas.recent on the final corpus. The recency quota is
+ * measured before the forecast evidence lane inserts its reports at the head;
+ * the gate reads the stored count, so it must describe the corpus the reader
+ * receives. No-op when no recency quota was recorded (non-forecast runs).
+ */
+export function refreshRecencyQuota(
+  stats: Record<string, any>,
+  sources: unknown[],
+  isRecent: (s: unknown) => boolean,
+): { count: number; required: number; met: boolean; preLane: { count: number; met: boolean } } | null {
+  const prior = stats?.corpusQuotas?.recent as { count: number; required: number; met: boolean } | undefined;
+  if (!prior || typeof prior.required !== 'number') return null;
+  const count = sources.filter(isRecent).length;
+  const recent = { count, required: prior.required, met: count >= prior.required, preLane: { count: prior.count, met: prior.met } };
+  stats.corpusQuotas = { ...stats.corpusQuotas, recent };
+  return recent;
 }

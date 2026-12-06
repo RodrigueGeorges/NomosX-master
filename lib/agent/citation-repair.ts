@@ -217,6 +217,20 @@ export function sanitizeUnsourcedNumbers(html: string): { html: string; sanitize
     return `\x00SKIP${skipBlocks.length - 1}\x00`;
   });
 
+  // Scenario cards, the scenario table and every data-no-cite element carry
+  // the institute's OWN estimates (probabilities, intervals, base-rate priors),
+  // not source claims. Sanitizing them produced "non établie" probabilities
+  // and degenerate "[9%, 9%]" intervals on the 2026-09-29 brief (editorial
+  // bench pilot). Mask them like the central-scenario block.
+  working = working.replace(/<section\b[^>]*class="[^"]*nx-block (?:scenario-table-wrap|scenarios-block)[^"]*"[^>]*>[\s\S]*?<\/section>/gi, (m) => {
+    skipBlocks.push(m);
+    return `\x00SKIP${skipBlocks.length - 1}\x00`;
+  });
+  working = working.replace(/<(span|p|div|th|td|li)\b[^>]*(?:data-no-cite|class="[^"]*\bscenario-(?:meta|prob)\b)[^>]*>[\s\S]*?<\/\1>/gi, (m) => {
+    skipBlocks.push(m);
+    return `\x00SKIP${skipBlocks.length - 1}\x00`;
+  });
+
   // Step 2: Find all text nodes (content between > and <) and process numbers
   // We use a regex that matches text between tags: >text<
   // The position in `working` gives us the full HTML context for citation checks

@@ -1480,8 +1480,8 @@ async function callOpenAICompatible(
   // GLM-4.5/4.6 thinking control: thinking CAN be disabled — do it for
   // fast/JSON tasks, otherwise the model burns the whole budget on
   // reasoning_content and returns empty content (verified live: a 60-token
-  // classification call timed out at 120s). reasoning_effort is NOT a z.ai
-  // parameter — do not send it.
+  // classification call timed out at 120s). For always-thinking models
+  // (glm-5.3+) depth is controlled by root-level reasoning_effort (below).
   const glmExtraBody: Record<string, unknown> = {};
   if (provider === "glm" && !glmAlwaysThinks) {
     glmExtraBody.thinking = { type: thinkingEnabled ? "enabled" : "disabled" };
@@ -1491,7 +1491,13 @@ async function callOpenAICompatible(
     // whole max_tokens budget on reasoning_content and content returns
     // truncated/empty — the exact failure that killed analyst pass 1
     // (16000/16000 tokens → pass1_zero_mechanisms).
-    glmExtraBody.thinking = { type: "enabled", effort: "low" };
+    // z.ai documents the depth control as a ROOT-level `reasoning_effort`
+    // (GLM-5.2+, active while thinking.type=enabled; glm-5.3 accepts
+    // low/high/max). The previous nested `thinking.effort` returned 200 but
+    // nothing proves it was honoured (audit 2026-12-01, P0-5). Verify live
+    // with usage.completion_tokens_details.reasoning_tokens.
+    glmExtraBody.thinking = { type: "enabled" };
+    glmExtraBody.reasoning_effort = "low";
   }
   // glmAlwaysThinks + thinkingEnabled: send nothing — real reasoning tasks
   // get the model's default effort; an explicit `enabled` without effort

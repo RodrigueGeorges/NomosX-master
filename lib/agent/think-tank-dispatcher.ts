@@ -299,6 +299,25 @@ function breakingDecisionToItem(decision: EditorialDecision): ThinkTankDispatchI
   };
 }
 
+/**
+ * Context handed to the question verifier. The EiC's own `reasoning` is
+ * produced by the model that may have invented the referent, so it cannot
+ * ground it on its own (audit 2026-12-01, P1-3): the radar's observed facts
+ * (title, summary, source, URL, date) come first and are labelled as such.
+ */
+function verifierContext(decision: { reasoning?: string; topic: { title?: string; summary?: string; source?: string; url?: string; publishedAt?: Date | null } }): string {
+  const t = decision.topic;
+  const observed = [
+    t.title && `Radar headline: ${t.title}`,
+    t.summary && `Radar summary: ${String(t.summary).slice(0, 600)}`,
+    t.source && `Source: ${t.source}`,
+    t.url && `URL: ${t.url}`,
+    t.publishedAt instanceof Date && !isNaN(t.publishedAt.getTime()) && `Published: ${t.publishedAt.toISOString().slice(0, 10)}`,
+  ].filter(Boolean).join('\n');
+  const editorial = decision.reasoning ? `Editor-in-chief reasoning (model-generated, not evidence): ${decision.reasoning}` : '';
+  return [observed && `OBSERVED (radar):\n${observed}`, editorial].filter(Boolean).join('\n\n');
+}
+
 // ─── Pre-flight academic source viability check ─────────────────
 //
 // Before committing 35+ minutes of pipeline compute to a topic, verify that
@@ -638,7 +657,7 @@ async function collectBreakingItems(
     let vq = await verifyDispatchQuestion({
       question,
       topicTitle: decision.topic.title,
-      signalContext: decision.reasoning,
+      signalContext: verifierContext(decision),
       // The EiC's own forecastQuestion is evaluated FIRST — it selected
       // this topic partly on that question; generation is the fallback.
       candidateForecastQuestion: (decision as { forecastQuestion?: string }).forecastQuestion,
@@ -699,7 +718,7 @@ async function collectBreakingItems(
       vq = await verifyDispatchQuestion({
         question: finalQuestion,
         topicTitle: decision.topic.title,
-        signalContext: decision.reasoning,
+        signalContext: verifierContext(decision),
       });
       questionGateCostUsd += vq.costUsd ?? 0;
       if (!vq.pass) {

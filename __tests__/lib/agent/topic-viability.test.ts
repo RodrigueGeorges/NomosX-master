@@ -88,3 +88,18 @@ it('skip requires BOTH surfaces near-zero', async () => {
   expect(probe.viable).toBe(false);
   expect(probe.relevant).toBe(0);
 });
+
+it('two weak surfaces do not add up past the threshold (per-surface decision, audit 2026-12-01 P1-2)', async () => {
+  const SUBJECT = 'Lok Sabha seats delimitation reform';
+  const FORECAST = 'Will the Indian Parliament pass the bills before 2027?';
+  // Each query returns 2 items relevant to ITS own vocabulary — below the
+  // threshold of 4 on each surface. The pre-fix union counted 4 and passed.
+  openAlexImpl(async (q: string) => q.startsWith('Lok')
+    ? [hit('Lok Sabha seats delimitation'), hit('Lok Sabha delimitation reform')]
+    : [hit('Indian Parliament bills pass'), hit('Indian Parliament bills debate')]);
+  crossrefImpl(async () => []);
+  thinkTanksImpl(async () => []);
+  const probe = await probeTopicViability(SUBJECT, FORECAST);
+  expect(probe.relevantBySurface).toEqual([2, 2]);
+  expect(probe.viable).toBe(false);
+});

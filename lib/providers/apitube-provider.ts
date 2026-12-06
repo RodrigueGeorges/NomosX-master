@@ -21,7 +21,16 @@ const APITUBE_ENDPOINT = "https://api.apitube.io/v1/news/everything";
 const APITUBE_MAX_CALLS_PER_HOUR = 8;
 const apitubeCallTimestamps: number[] = [];
 
-export async function searchAPITube(query: string, limit = 20): Promise<any[]> {
+export interface APITubeSearchOptions {
+  /** The query is already a hand-built APITube boolean expression
+   *  (OR / quoted phrases): send it verbatim. condenseNewsQuery strips
+   *  operators and quotes, which turns "war OR sanctions OR …" into an
+   *  AND of every term (audit 2026-12-01, P0-1: radar geopolitics
+   *  fallback recalled ~nothing). The entity-set retry is skipped too. */
+  raw?: boolean;
+}
+
+export async function searchAPITube(query: string, limit = 20, opts: APITubeSearchOptions = {}): Promise<any[]> {
   if (!paidScoutAllowed() || !APITUBE_API_KEY) {
     console.log(`[SCOUT] APITube: skipped (${!paidScoutAllowed() ? 'FREE RUN' : 'no APITUBE_API_KEY'})`);
     return [];
@@ -38,7 +47,7 @@ export async function searchAPITube(query: string, limit = 20): Promise<any[]> {
     // NOW-3DAYS was too tight for specific topics (0 arts on live queries)
     // — 30 days still keeps coverage contemporary while recall survives.
     const params = new URLSearchParams({
-      query: condenseNewsQuery(query) || query,
+      query: opts.raw ? query : (condenseNewsQuery(query) || query),
       per_page: String(Math.min(limit, 10)),
       'language.code': 'en',
       'published_at.start': 'NOW-30DAYS',
@@ -58,7 +67,7 @@ export async function searchAPITube(query: string, limit = 20): Promise<any[]> {
     // Empty on the condensed phrasing → ONE entity-set retry ("Spain November
     // 2026" style). A wasted second credit beats a wasted first one — same
     // relaxation ladder as bing-news (canary-10: full formulations starved).
-    if (Array.isArray(articles) && articles.length === 0) {
+    if (!opts.raw && Array.isArray(articles) && articles.length === 0) {
       const entityQ = entityNewsQuery(query);
       if (entityQ.length >= 4 && entityQ !== params.get('query')) {
         while (apitubeCallTimestamps.length && Date.now() - apitubeCallTimestamps[0] > 3_600_000) apitubeCallTimestamps.shift();

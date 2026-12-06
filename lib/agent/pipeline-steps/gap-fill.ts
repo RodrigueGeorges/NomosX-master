@@ -342,7 +342,15 @@ export function checkRequiredElements(analysisObj: Record<string, any>, quantSer
     ...findings,
     ...chain.flatMap((l: any) => [str(l?.claim), str(l?.evidence), str(l?.warrant)]),
   ].join('\n');
-  const hasActorMap = /(incitat|incentive|actor|acteurs?|décideur|decision[- ]?maker|stakeholder|regulator|gouvernement|banque centrale|central bank)/i.test(allText);
+  // Actor map = the structured field the renderer turns into its own section
+  // (≥3 named actors with a stake and a lever). A keyword anywhere in the
+  // prose ("gouvernement") passed this check while the rendered note had no
+  // actor map at all — the judge then failed required_elements.
+  const actorEntries: any[] = Array.isArray(analysisObj?.actorMap) ? analysisObj.actorMap : [];
+  const hasActorMap = actorEntries.filter((a: any) =>
+    typeof a?.actor === 'string' && a.actor.trim().length > 1 &&
+    typeof a?.stake === 'string' && a.stake.trim().length > 3 &&
+    typeof a?.leverage === 'string' && a.leverage.trim().length > 3).length >= 3;
   const hasWatch = watchSignals.length >= 2 && str(watch?.whatWouldChangeMind).trim().length > 10;
 
   // Lot 3: content checks, not keyword presence.

@@ -94,6 +94,38 @@ function replaceCitations(text: string, sourceCount?: number): string {
   });
 }
 
+const ACTOR_POSITION_LABEL: Record<string, [string, string]> = {
+  supports: ['Supports', 'Favorable'],
+  opposes: ['Opposes', 'Opposé'],
+  ambivalent: ['Ambivalent', 'Ambivalent'],
+};
+
+/** Actor map table — rendered only from well-formed entries (≥2 named
+ *  actors with a stake and a lever); anything thinner renders nothing. */
+export function renderActorMap(raw: unknown, sourceCount: number, french = false): string {
+  if (!Array.isArray(raw)) return '';
+  const rows = raw
+    .filter((a): a is Record<string, unknown> => !!a && typeof a === 'object')
+    .map(a => ({
+      actor: String(a.actor ?? '').trim(),
+      stake: String(a.stake ?? '').trim(),
+      leverage: String(a.leverage ?? '').trim(),
+      position: String(a.position ?? '').trim().toLowerCase(),
+      commitment: String(a.commitment ?? '').trim(),
+    }))
+    .filter(a => a.actor.length > 1 && a.stake.length > 3 && a.leverage.length > 3)
+    .slice(0, 6);
+  if (rows.length < 2) return '';
+  const h = french
+    ? ['Acteur', 'Ce qu\'il veut', 'Levier', 'Position', 'Engagement']
+    : ['Actor', 'Stake', 'Lever', 'Stance', 'Commitment'];
+  const body = rows.map(r => {
+    const pos = ACTOR_POSITION_LABEL[r.position]?.[french ? 1 : 0] ?? esc(r.position || '—');
+    return `<tr><td><strong>${esc(r.actor)}</strong></td><td>${replaceCitations(esc(r.stake), sourceCount)}</td><td>${replaceCitations(esc(r.leverage), sourceCount)}</td><td>${pos}</td><td>${replaceCitations(esc(r.commitment || '—'), sourceCount)}</td></tr>`;
+  }).join('');
+  return `<section class="nx-block actor-map"><p class="nx-eyebrow" data-no-cite>${french ? 'Carte des acteurs' : 'Actor map'}</p><table class="actor-map-table"><thead><tr>${h.map(x => `<th data-no-cite>${x}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></section>`;
+}
+
 function renderParagraphs(text: string, sourceCount?: number): string {
   if (!text) return '';
   return String(text)
@@ -308,6 +340,12 @@ export function renderPositionFirstBriefHTML(input: PositionFirstBriefInput): st
   if (kf?.horizon) keyFiguresParts.push(`Horizon ${esc(kf.horizon)}`);
   if (typeof kf?.marketAvgProbability === 'number' && Number.isFinite(kf.marketAvgProbability)) {
     keyFiguresParts.push(`Market odds ${Math.round(kf.marketAvgProbability * 100)}%${kf.marketCount ? ` (${kf.marketCount} market${kf.marketCount > 1 ? 's' : ''})` : ''}`);
+    // The divergence IS the editorial value of a forecast next to a market
+    // (editorial position 2026-12-06): show it, signed, in points.
+    if (typeof kf?.probability === 'number' && Number.isFinite(kf.probability)) {
+      const delta = Math.round((kf.probability - kf.marketAvgProbability) * 100);
+      if (delta !== 0) keyFiguresParts.push(`NomosX vs market ${delta > 0 ? '+' : '−'}${Math.abs(delta)} pts`);
+    }
   }
   const keyFiguresHtml = keyFiguresParts.length > 0
     ? `<p class="key-figures" data-no-cite style="font-size:0.9em;color:var(--muted);margin:0.4em 0 0.8em">${keyFiguresParts.join(' · ')}</p>`
@@ -564,6 +602,17 @@ export function renderPositionFirstBriefHTML(input: PositionFirstBriefInput): st
   const watchChangeMindHtml = revisionTriggers
     ? `<p class="change-mind" style="margin-top:0.75rem"><span class="chain-label">What would change our mind:</span> ${replaceCitations(esc(String(revisionTriggers)), sources.length)}</p>`
     : '';
+  // Conditional signals: "if X is observed, p moves to Y" — the decision-
+  // ready form of a watch list (FRI conditional trees; RAND × Metaculus).
+  const conditional = Array.isArray(whatToWatch?.conditional)
+    ? (whatToWatch.conditional as Array<{ signal?: unknown; pIfObserved?: unknown }>)
+        .map(c => ({ signal: String(c?.signal ?? '').trim(), p: Number(c?.pIfObserved) }))
+        .filter(c => c.signal.length > 8 && Number.isFinite(c.p) && c.p >= 0 && c.p <= 1)
+        .slice(0, 5)
+    : [];
+  const watchConditionalHtml = conditional.length
+    ? `<ul class="conditional-signals">${conditional.map(c => `<li class="conditional-signal">${french ? 'Si' : 'If'} ${replaceCitations(esc(c.signal), sources.length)} → <strong data-no-cite>${Math.round(c.p * 100)}%</strong></li>`).join('')}</ul>`
+    : '';
   const watchHorizonHtml = whatToWatch?.horizonCheck
     ? `<p class="horizon" style="margin-top:0.5rem"><span class="chain-label">Revisit by:</span> ${replaceCitations(esc(String(whatToWatch.horizonCheck)), sources.length)}</p>`
     : '';
@@ -620,6 +669,11 @@ export function renderPositionFirstBriefHTML(input: PositionFirstBriefInput): st
   if (anchoringBasis) {
     actIIParts.push(`<section class="nx-block anchoring"><p class="nx-eyebrow" data-no-cite>${esc(L.whyBelieve)}</p><div class="verdict-block">${renderParagraphs(anchoringBasis, sources.length)}</div></section>`);
   }
+  // Actor map (required element): who can move the outcome, with incentive,
+  // lever, stance on the central scenario and commitment strength. A
+  // compact table — the judge and the reader both look for it by name.
+  const actorMapHtml = renderActorMap(analysis.actorMap, sources.length, french);
+  if (actorMapHtml) actIIParts.push(actorMapHtml);
   if (chainHtml) {
     actIIParts.push(`<section class="nx-block causal-chain"><p class="nx-eyebrow" data-no-cite>${esc(L.howWeGotHere)}</p>${chainHtml}</section>`);
   }
@@ -704,7 +758,7 @@ export function renderPositionFirstBriefHTML(input: PositionFirstBriefInput): st
     ? `<table class="signal-monitor-table"><thead><tr><th data-no-cite>If you observe</th><th data-no-cite>It favors</th></tr></thead><tbody>${signalRows.map(r => `<tr><td>${replaceCitations(esc(r.signal), sources.length)}</td><td data-no-cite class="signal-favors">${esc(r.favors)}</td></tr>`).join('')}</tbody></table>`
     : '';
   if (watchSignalsHtml || watchChangeMindHtml || watchHorizonHtml || signalMonitorHtml) {
-    actIIIParts.push(`<section class="nx-block what-to-watch"><p class="nx-eyebrow" data-no-cite>${esc(L.watchFor)}</p>${signalMonitorHtml}${watchSignalsHtml}${watchChangeMindHtml}${watchHorizonHtml}</section>`);
+    actIIIParts.push(`<section class="nx-block what-to-watch"><p class="nx-eyebrow" data-no-cite>${esc(L.watchFor)}</p>${signalMonitorHtml}${watchSignalsHtml}${watchConditionalHtml}${watchChangeMindHtml}${watchHorizonHtml}</section>`);
   }
   const actIII = `<section class="nx-act" data-act="3" data-prospective="true"><p class="act-method-label" data-no-cite>Quantify</p>${actIIIParts.join('\n')}</section>`;
 
