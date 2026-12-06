@@ -15,6 +15,7 @@ describe('embedding backends (radar run 2026-12-02: Cohere 402, OpenAI dead)', (
 
   it('disables Cohere for the process on HTTP 402 and counts zero vectors when nothing else works', async () => {
     delete process.env.OPENAI_API_KEY;
+    delete process.env.GOOGLE_API_KEY;
     process.env.COHERE_API_KEY = 'test-cohere-key-xxxxxxxx';
     process.env.LOCAL_FAIL = '1';
     const se = load();
@@ -30,6 +31,7 @@ describe('embedding backends (radar run 2026-12-02: Cohere 402, OpenAI dead)', (
   it('falls back to the local open-weights model instead of zero vectors, tagged with its own model name', async () => {
     delete process.env.OPENAI_API_KEY;
     delete process.env.COHERE_API_KEY;
+    delete process.env.GOOGLE_API_KEY;
     const se = load();
     const r = await se.embedTextDetailed('hello world', 'search_query');
     expect(r.model).toBe(se.LOCAL_EMBED_MODEL);
@@ -60,5 +62,61 @@ describe('embedding backends (radar run 2026-12-02: Cohere 402, OpenAI dead)', (
   it('rate-limits Tavily', () => {
     const { getRateLimiter } = require('@/lib/http-client');
     expect(getRateLimiter('tavily')).not.toBeNull();
+  });
+
+  it('google backend: native 1536 dims via batchEmbedContents, tagged gemini-embedding-001', async () => {
+    delete process.env.OPENAI_API_KEY;
+    delete process.env.COHERE_API_KEY;
+    process.env.GOOGLE_API_KEY = 'test-google-key-xxxxxxxx';
+    process.env.EMBEDDING_BACKEND = 'google';
+    const se = load();
+    // direct assignment: jest.spyOn cannot re-attach to globalThis.fetch after restoreAllMocks (lazy Node global)
+    let fetchCalls = 0;
+    (globalThis as any).fetch = async (url: any, init: any) => {
+      fetchCalls++;
+      const body = JSON.parse(init.body);
+      expect(String(url)).toContain('batchEmbedContents');
+      expect(body.requests[0].outputDimensionality).toBe(1536);
+      return new Response(JSON.stringify({
+        embeddings: body.requests.map(() => ({ values: Array.from({ length: 1536 }, (_, i) => i === 0 ? 1 : 0) })),
+      }), { status: 200 }) as any;
+    };
+    const r = await se.embedBatchDetailed(['doc one', 'doc two'], 'search_document');
+    expect(r.model).toBe('gemini-embedding-001');
+    expect(r.embeddings).toHaveLength(2);
+    expect(r.embeddings[0]).toHaveLength(1536);
+    expect(fetchCalls).toBe(1);
+    expect(se.activeEmbeddingModel()).toBe('gemini-embedding-001');
+    expect(se.embeddingBackendOrder()).toEqual(['google', 'local']);
+  });
+
+  it('google backend: query uses RETRIEVAL_QUERY task type, auth 403 disables for the process', async () => {
+    delete process.env.OPENAI_API_KEY;
+    delete process.env.COHERE_API_KEY;
+    process.env.GOOGLE_API_KEY = 'test-google-key-xxxxxxxx';
+    process.env.EMBEDDING_BACKEND = 'google';
+    process.env.LOCAL_FAIL = '1';
+    const se = load();
+    let capturedTask = '';
+    let fetchCalls = 0;
+    (globalThis as any).fetch = async (_url: any, init: any) => {
+      fetchCalls++;
+      capturedTask = JSON.parse(init.body).requests[0].taskType;
+      return new Response('forbidden', { status: 403 }) as any;
+    };
+    await se.embedTextDetailed('a query', 'search_query');
+    expect(capturedTask).toBe('RETRIEVAL_QUERY');
+    // dead after 403: no further google fetch even though local also failed
+    await se.embedTextDetailed('another query', 'search_query');
+    expect(fetchCalls).toBe(1);
+  });
+
+  it('auto order places google before cohere so a dead OpenAI account falls through consistently', async () => {
+    process.env.OPENAI_API_KEY = 'sk-test-xxxxxxxxxxxxxxxxxxxxxxxx';
+    process.env.GOOGLE_API_KEY = 'test-google-key-xxxxxxxx';
+    process.env.COHERE_API_KEY = 'test-cohere-key-xxxxxxxx';
+    delete process.env.EMBEDDING_BACKEND;
+    const se = load();
+    expect(se.embeddingBackendOrder()).toEqual(['openai', 'google', 'cohere', 'local']);
   });
 });
