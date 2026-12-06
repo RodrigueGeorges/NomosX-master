@@ -23,6 +23,13 @@ const REPO = 'forecastingresearch/forecastbench-datasets';
 const RAW = `https://raw.githubusercontent.com/${REPO}/main/datasets`;
 const API = `https://api.github.com/repos/${REPO}/git/trees/main?recursive=1`;
 
+function parseFreeze(v) {
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  if (typeof v !== 'string') return null;
+  const n = Number(v.trim());
+  return v.trim() !== '' && Number.isFinite(n) ? n : null;
+}
+
 function arg(name, dflt) {
   const i = process.argv.indexOf(`--${name}`);
   return i >= 0 ? process.argv[i + 1] : dflt;
@@ -84,7 +91,11 @@ for (const rp of resFiles) {
       url: q.url ?? null,
       forecastDueDate: res.forecast_due_date,   // research must be < this date
       // Crowd/market forecast at freeze time — the real reference bar.
-      freezeValue: typeof q.freeze_datetime_value === 'number' ? q.freeze_datetime_value : null,
+      // ForecastBench ships it as a STRING ("0.18", "336253.0"): the old
+      // typeof-number test nulled it on all 200 questions (2026-12-06), so no
+      // engine ever saw the market price or the series' latest value.
+      freezeValue: parseFreeze(q.freeze_datetime_value),
+      freezeExplanation: (q.freeze_datetime_value_explanation ?? '').slice(0, 400),
       resolutionDate: r.resolution_date,
       resolvedTo: r.resolved_to,                 // 0 or 1
     });
