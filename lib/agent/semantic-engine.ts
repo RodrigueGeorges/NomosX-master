@@ -859,15 +859,29 @@ export async function sparseSearch(
   if (process.env.ENABLE_PG_FTS === '1') {
     const terms = query.match(/[\p{L}\p{N}]{3,}/gu)?.slice(0, 10);
     if (!terms?.length) return [];
-    const vector = `to_tsvector('english', coalesce(s.title,'') || ' ' || coalesce(s.abstract,''))`;
+    // Multilingual FTS (2026-12-06): the corpus is ~20% French plus es/pt/ru/tr.
+    // Stemming must follow each ROW's language — an 'english'-only tsvector
+    // mis-stems French lexemes and loses lexical recall on the corpus that
+    // differentiates NomosX. The CASE expression must match the GIN index
+    // expression exactly or the planner cannot use the index.
+    const cfg = `(CASE lower(coalesce(s.language,'en'))
+      WHEN 'fr' THEN 'french'::regconfig
+      WHEN 'es' THEN 'spanish'::regconfig
+      WHEN 'pt' THEN 'portuguese'::regconfig
+      WHEN 'de' THEN 'german'::regconfig
+      WHEN 'it' THEN 'italian'::regconfig
+      WHEN 'ru' THEN 'russian'::regconfig
+      WHEN 'tr' THEN 'turkish'::regconfig
+      ELSE 'english'::regconfig END)`;
+    const vector = `to_tsvector(${cfg}, coalesce(s.title,'') || ' ' || coalesce(s.abstract,''))`;
     const params: unknown[] = [terms.join(' | '), limit];
-    const filters = [`${vector} @@ q`, `s."deletedAt" IS NULL`];
+    const filters = [`${vector} @@ qq.q`, `s."deletedAt" IS NULL`];
     if (sourceIds?.length) filters.push(`s.id = ANY($${params.push(sourceIds)}::text[])`);
     if (providers?.length) filters.push(`s.provider = ANY($${params.push(providers)}::text[])`);
     if (minQuality !== undefined) filters.push(`s."qualityScore" >= $${params.push(minQuality)}`);
     const rows = await prisma.$queryRawUnsafe<{ id: string; title: string; score: number }[]>(`
-      SELECT s.id, s.title, ts_rank_cd(${vector}, q) AS score
-      FROM "Source" s CROSS JOIN to_tsquery('english', $1) AS q
+      SELECT s.id, s.title, ts_rank_cd(${vector}, qq.q) AS score
+      FROM "Source" s CROSS JOIN LATERAL (SELECT to_tsquery(${cfg}, $1) AS q) qq
       WHERE ${filters.join(' AND ')}
       ORDER BY score DESC, s.id LIMIT $2`, ...params);
     return rows.map(r => ({ sourceId: r.id, title: r.title, sparseScore: Number(r.score) }));
