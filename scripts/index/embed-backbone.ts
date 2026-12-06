@@ -96,6 +96,7 @@ async function main() {
   const max = arg('--max', 2000000);
   // --shard i/n: parallel drivers partition the candidate space by hash,
   // no row overlap (hashtext is stable within a postgres major version)
+  const batchSize = arg('--batch', 50);
   const shardIdx = process.argv.indexOf('--shard');
   const [shardI, shardN] = shardIdx > 0 ? process.argv[shardIdx + 1].split('/').map(Number) : [0, 1];
   const shardClause = shardN > 1 ? ` AND (hashtext(id) & 2147483647) % ${shardN} = ${shardI}` : '';
@@ -117,18 +118,10 @@ async function main() {
   for (;;) {
     if (done >= max) { console.log(`[embed-backbone] reached --max ${max}`); break; }
 
-    const rows = await prisma.$queryRawUnsafe<Row[]>(
+    const rowsAll = await prisma.$queryRawUnsafe<Row[]>(
       `SELECT id, title, COALESCE(abstract, '') abstract FROM "Source"
-       WHERE "deletedAt" IS NULL AND embedding IS NULL AND "embeddingModel" <> '${EXCLUDED_TAG}'${shardClause}
-       LIMIT 50`
-    );
-    // note: embedding IS NULL is enough — every written row sets the vector;
-    // wrong-model legacy rows have a vector and are re-embedded only when
-    // their model mismatches (handled by a separate reembed pass if needed)
-    const rowsAll = rows.length > 0 ? rows : await prisma.$queryRawUnsafe<Row[]>(
-      `SELECT id, title, COALESCE(abstract, '') abstract FROM "Source"
-       WHERE "deletedAt" IS NULL AND "embeddingModel" NOT IN ('${model}', '${EXCLUDED_TAG}')${shardClause}
-       LIMIT 50`
+       WHERE "deletedAt" IS NULL AND (embedding IS NULL OR "embeddingModel" <> '${model}') AND "embeddingModel" <> '${EXCLUDED_TAG}'${shardClause}
+       LIMIT ${batchSize}`
     );
     if (rowsAll.length === 0) { console.log('[embed-backbone] nothing left to embed'); break; }
 
