@@ -7,7 +7,7 @@ export async function upsertHarvested(docs: HarvestedDoc[], ingest: string): Pro
   const { prisma } = await import('../db');
   const dois = docs.map(d => d.doi).filter((d): d is string => !!d);
   const held = dois.length
-    ? new Map((await prisma.source.findMany({ where: { doi: { in: dois } }, select: { id: true, doi: true } })).map(r => [r.doi!, r.id]))
+    ? new Map((await prisma.source.findMany({ where: { doi: { in: dois } }, select: { id: true, doi: true } })).map((r: { id: string; doi: string | null }) => [r.doi!, r.id] as [string, string]))
     : new Map<string, string>();
   const keep = docs.filter(d => !d.doi || !held.has(d.doi) || held.get(d.doi) === d.id);
   await prisma.$transaction(keep.map(d => {
