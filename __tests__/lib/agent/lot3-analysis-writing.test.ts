@@ -17,6 +17,11 @@ function baseAnalysis(overrides: Record<string, any> = {}): Record<string, any> 
       whatWouldChangeMind: 'A suspension clause triggered or free-allocation extension beyond 2030 would reverse the trajectory',
       horizonCheck: 'Revisit by Q3 2027 when first definitive-period data publishes',
     },
+    actorMap: [
+      { actor: 'European Commission', stake: 'Protect ETS integrity', leverage: 'Implementing acts', position: 'supports', commitment: 'binding — Regulation 2023/956' },
+      { actor: 'India', stake: 'Shield steel exports', leverage: 'WTO dispute', position: 'opposes', commitment: 'non-binding' },
+      { actor: 'EU steelmakers', stake: 'Keep free allocation', leverage: 'Council lobbying', position: 'ambivalent', commitment: 'none' },
+    ],
     ...overrides,
   };
 }
@@ -50,6 +55,11 @@ describe('checkRequiredElements — content checks (Lot 3)', () => {
     });
     const r = checkRequiredElements(strong);
     expect(r.missing.some(m => m.includes('quantitative core'))).toBe(false);
+  });
+
+  it('actor_map needs the structured field, not a keyword in the prose (radar run 2026-12-02)', () => {
+    const r = checkRequiredElements(baseAnalysis({ actorMap: undefined, verdict: 'The gouvernement and the central bank should monitor quarterly embedded-emissions reports closely.' }));
+    expect(r.missing.some(m => m.includes('actor map'))).toBe(true);
   });
 
   it('tipping_points rejects boilerplate rejected alternatives', () => {
