@@ -87,7 +87,7 @@ describe('embedding backends (radar run 2026-12-02: Cohere 402, OpenAI dead)', (
     expect(r.embeddings[0]).toHaveLength(1536);
     expect(fetchCalls).toBe(1);
     expect(se.activeEmbeddingModel()).toBe('gemini-embedding-001');
-    expect(se.embeddingBackendOrder()).toEqual(['google', 'local']);
+    expect(se.embeddingBackendOrder()).toEqual(['google']);
   });
 
   it('google backend: query uses RETRIEVAL_QUERY task type, auth 403 disables for the process', async () => {
