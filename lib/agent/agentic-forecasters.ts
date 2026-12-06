@@ -29,11 +29,30 @@ import { applyPlatt, getFamilyPlatt } from './platt-calibration';
 import type { LinkForecast, SwarmSourceCard, UncertainLink } from './swarm-forecaster';
 import type { QuestionSpec } from './question-spec';
 import { QUESTION_LINK_ID } from './question-spec';
+import { forecastSearch, formatSnippets, type ForecastSearchFn } from './forecast-search';
 
 export const AGENTIC_MAX_ITERATIONS = 10;
 /** Early stop: this many consecutive iterations with |Δp| below threshold. */
 const STABLE_ITERS = 2;
 const STABLE_DELTA = 0.02;
+/** Searches a forecaster may run across its loop (one per iteration max). */
+export const MAX_FORECAST_SEARCHES = Number(process.env.NOMOSX_FORECAST_MAX_SEARCHES ?? 3);
+/** Pooled probability bounds. Measured on 573 resolved ForecastBench
+ *  questions: the old 5-95 % clamp + 2-dp rounding cost ~0.001 Brier; 2-98 %
+ *  is the industry default and still keeps a single overconfident member
+ *  from producing a 0/1 forecast. */
+export const POOL_FLOOR = 0.02;
+export const POOL_CEIL = 0.98;
+/** Self-reported confidence weighting (low/med/high → 50/75/95) brought no
+ *  measurable gain (0.1219 vs 0.1217 Brier, equal weights) and lets an
+ *  overconfident model dominate. Equal weights by default;
+ *  NOMOSX_FORECAST_CONF_WEIGHTS=1 restores the old scheme. */
+export function voteWeight(confidence: BeliefState['confidence']): number {
+  if (process.env.NOMOSX_FORECAST_CONF_WEIGHTS === '1') {
+    return confidence === 'high' ? 95 : confidence === 'medium' ? 75 : 50;
+  }
+  return 75;
+}
 
 export interface BeliefState {
   /** P(the operationalized question resolves YES). */
@@ -47,12 +66,18 @@ export interface BeliefState {
   preMortem?: string;
   /** Per-link probabilities for the causal-chain uncertainties. */
   links: Record<number, number>;
+  /** One targeted web query the forecaster wants answered next iteration. */
+  search?: string;
 }
 
 export interface AgenticForecastResult {
   forecasts: LinkForecast[];
-  questionForecast?: { probability: number; iqr: number; validVotes: number; families: number; contested: boolean };
-  forecasters: Array<{ family: string; provider: string; iterations: number; finalP?: number; costUsd: number; error?: string }>;
+  questionForecast?: {
+    probability: number; iqr: number; validVotes: number; families: number; contested: boolean;
+    /** Hierarchical domain calibration applied after pooling (identity until ≥ 30 resolved forecasts). */
+    calibration?: { raw: number; a: number; b: number; n: number; domain?: string };
+  };
+  forecasters: Array<{ family: string; provider: string; iterations: number; finalP?: number; costUsd: number; error?: string; searches?: Array<{ query: string; hits: number }> }>;
   validVotes: number;
   familiesUsed: string[];
   costUsd: number;
@@ -117,6 +142,7 @@ export function parseBelief(content: string): BeliefState | null {
     referenceClass: typeof parsed.referenceClass === 'string' ? parsed.referenceClass.slice(0, 300) : undefined,
     preMortem: typeof parsed.preMortem === 'string' ? parsed.preMortem.slice(0, 300) : undefined,
     links,
+    search: typeof parsed.search === 'string' && parsed.search.trim().length >= 4 ? parsed.search.trim().slice(0, 200) : undefined,
   };
 }
 
@@ -129,9 +155,10 @@ Every iteration MUST engage, in this order:
 3. Evidence FOR and AGAINST from THIS batch — cite card ids.
 4. PRE-MORTEM: assume the resolution fails; what killed it?
 5. Open questions that would most move your estimate.
+6. SEARCH (optional tool): if one open question could be settled by fresh public information (latest data release, official statement, vote count, market move, schedule), put ONE precise web query in "search". Results arrive next iteration as [web-N] snippets. Do not search for background you already know; never repeat a query.
 
 Output ONLY JSON:
-{"p":<0-1 probability the QUESTION resolves YES>,"confidence":"low|medium|high","evidenceFor":["<card-id>: <what it shows>"],"evidenceAgainst":["<card-id>: <what it shows>"],"openQuestions":["<question that would move p>"],"baseRate":"<one line>","referenceClass":"<one line>","preMortem":"<one line>","links":{"<linkId>":<0-1 probability the link claim holds>}}`;
+{"p":<0-1 probability the QUESTION resolves YES>,"confidence":"low|medium|high","evidenceFor":["<card-id or web-N>: <what it shows>"],"evidenceAgainst":["<card-id or web-N>: <what it shows>"],"openQuestions":["<question that would move p>"],"baseRate":"<one line>","referenceClass":"<one line>","preMortem":"<one line>","links":{"<linkId>":<0-1 probability the link claim holds>},"search":"<optional: one targeted web query>"}`;
 
 /**
  * Run the three agentic forecasters. `cards` are the run's evidence deck;
@@ -147,7 +174,13 @@ export async function runAgenticForecasters(input: {
   horizon?: string;
   marketContext?: string;
   runId?: string;
+  /** Search tool for the belief loop (tests inject a stub). Disabled with
+   *  NOMOSX_FORECAST_SEARCH=0. */
+  search?: ForecastSearchFn;
+  /** Research domain — selects the hierarchical calibration curve. */
+  domain?: string;
 }): Promise<AgenticForecastResult> {
+  const searchFn: ForecastSearchFn | null = process.env.NOMOSX_FORECAST_SEARCH === '0' ? null : (input.search ?? forecastSearch);
   const empty: AgenticForecastResult = {
     forecasts: [], validVotes: 0, familiesUsed: [], costUsd: 0, forecasters: [],
   };
@@ -208,7 +241,10 @@ export async function runAgenticForecasters(input: {
     let stable = 0;
     let iterations = 0;
     let lastP = -1;
-    const rec: AgenticForecastResult['forecasters'][number] = { family, provider, iterations: 0, costUsd: 0 };
+    const rec: AgenticForecastResult['forecasters'][number] = { family, provider, iterations: 0, costUsd: 0, searches: [] };
+    let searchesLeft = searchFn ? MAX_FORECAST_SEARCHES : 0;
+    let searchBlock = '';
+    const asked = new Set<string>();
 
     for (let it = 0; it < AGENTIC_MAX_ITERATIONS; it++) {
       iterations = it + 1;
@@ -221,7 +257,10 @@ export async function runAgenticForecasters(input: {
         input.marketContext ? `MARKET REFERENCE (crowd price — information, NOT evidence):\n${input.marketContext}` : '',
         `SHARED EVIDENCE:\n${fmt(shared)}`,
         batch.length ? `NEW EVIDENCE BATCH:\n${fmt(batch)}` : '(no new evidence — final consolidation)',
+        searchBlock,
+        searchesLeft > 0 ? `SEARCH BUDGET: ${searchesLeft} query(ies) left.` : 'SEARCH BUDGET: exhausted — do not request a search.',
       ].filter(Boolean).join('\n\n');
+      searchBlock = '';
 
       try {
         const res = await callLLM({
@@ -243,7 +282,20 @@ export async function runAgenticForecasters(input: {
         costUsd += res.costUsd ?? 0;
         const next = parseBelief(res.content);
         if (!next) { rec.error = 'malformed_belief'; break; }
-        if (belief && Math.abs(next.p - belief.p) < STABLE_DELTA && next.openQuestions.length === 0) stable++;
+        // Tool call: run the requested query; its results feed the NEXT
+        // iteration, so a searching forecaster is never counted as stable.
+        let searched = false;
+        const q = next.search?.trim();
+        if (searchFn && q && searchesLeft > 0 && !asked.has(q.toLowerCase())) {
+          asked.add(q.toLowerCase());
+          searchesLeft--;
+          searched = true;
+          let hits: Awaited<ReturnType<ForecastSearchFn>> = [];
+          try { hits = await searchFn(q); } catch { hits = []; }
+          rec.searches!.push({ query: q, hits: hits.length });
+          searchBlock = formatSnippets(q, hits);
+        }
+        if (!searched && belief && Math.abs(next.p - belief.p) < STABLE_DELTA && next.openQuestions.length === 0) stable++;
         else stable = 0;
         belief = next;
         lastP = next.p;
@@ -261,7 +313,7 @@ export async function runAgenticForecasters(input: {
     if (!belief) return;
 
     // Question vote (confidence maps low/med/high → 50/75/95 pool scale).
-    const conf = belief.confidence === 'high' ? 95 : belief.confidence === 'medium' ? 75 : 50;
+    const conf = voteWeight(belief.confidence);
     fvotes[fi].q = { claim: 'question', probability: belief.p, confidence: conf, origin: family };
     // Link votes.
     for (const u of input.uncertainties) {
@@ -304,7 +356,7 @@ export async function runAgenticForecasters(input: {
       forecasts.push({
         linkId: u.linkId,
         claim: u.claim,
-        probability: Math.min(0.95, Math.max(0.05, pooled.pooled)),
+        probability: Math.min(POOL_CEIL, Math.max(POOL_FLOOR, pooled.pooled)),
         variance: probs.reduce((a, p) => a + (p - probs.reduce((s, x) => s + x, 0) / probs.length) ** 2, 0) / probs.length,
         iqr: q3 - q1,
         validVotes: votes.length,
@@ -324,7 +376,7 @@ export async function runAgenticForecasters(input: {
         const probs = questionVotes.map(v => v.probability).sort((a, b) => a - b);
         const iqr = (probs[Math.min(probs.length - 1, Math.floor(probs.length * 0.75))] ?? 0.5) - (probs[Math.floor(probs.length * 0.25)] ?? 0.5);
         questionForecast = {
-          probability: Math.min(0.95, Math.max(0.05, pooled.pooled)),
+          probability: Math.min(POOL_CEIL, Math.max(POOL_FLOOR, pooled.pooled)),
           iqr,
           validVotes: questionVotes.length,
           families: new Set(questionVotes.map(v => v.origin)).size,
@@ -458,7 +510,7 @@ export async function runAgenticForecasters(input: {
         if (!next) return;
         finalBeliefs[fi] = next;
         revised++;
-        const conf = next.confidence === 'high' ? 95 : next.confidence === 'medium' ? 75 : 50;
+        const conf = voteWeight(next.confidence);
         fvotes[fi] = { links: [] };
         fvotes[fi].q = { claim: 'question', probability: next.p, confidence: conf, origin: family };
         for (const u of input.uncertainties) {
@@ -479,6 +531,26 @@ export async function runAgenticForecasters(input: {
     } else {
       supervisor = { triggered: true, iqrBefore, revised: 0, iqrAfter: iqrBefore };
     }
+  }
+
+  // Calibration of the published probability on OUR resolved track record
+  // (hierarchical by domain). Identity until enough forecasts resolve —
+  // zero behaviour change before then. NOMOSX_DOMAIN_CALIBRATION=0 disables.
+  if (questionForecast && process.env.NOMOSX_DOMAIN_CALIBRATION !== '0') {
+    try {
+      const { loadDomainCalibration, paramsFor, calibrateProbability } = await import('./domain-calibration');
+      const cal = await loadDomainCalibration();
+      const params = paramsFor(cal, input.domain);
+      if (params.n > 0) {
+        const raw = questionForecast.probability;
+        const calibrated = Math.min(POOL_CEIL, Math.max(POOL_FLOOR, calibrateProbability(raw, cal, input.domain)));
+        questionForecast = {
+          ...questionForecast,
+          probability: Math.round(calibrated * 100) / 100,
+          calibration: { raw, a: params.a, b: params.b, n: params.n, domain: input.domain },
+        };
+      }
+    } catch { /* calibration is best-effort — the pooled forecast stands */ }
   }
 
   const totalVotes = forecasts.reduce((a, f) => a + f.validVotes, 0)

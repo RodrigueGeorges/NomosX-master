@@ -237,6 +237,18 @@ describe('numerical sanitation', () => {
   it('still removes unsourced empirical numbers', () => {
     expect(sanitizeUnsourcedNumbers('<p>Measured growth was 42%.</p>').sanitized).toBe(1);
   });
+
+  it('never rewrites scenario cards, the scenario table or data-no-cite estimates (editorial bench pilot 2026-09-29)', () => {
+    const html = '<section class="nx-block scenarios-block"><div class="scenario-meta"><span>90% CI: [26%, 41%]</span><span>Base rate: 30%</span></div></section>'
+      + '<section class="nx-block scenario-table-wrap"><table><tr><td>32%</td><td>[20%, 45%]</td></tr></table></section>'
+      + '<p class="key-figures" data-no-cite>Probability 62%</p>'
+      + '<p>Measured growth was 42%.</p>';
+    const r = sanitizeUnsourcedNumbers(html);
+    expect(r.html).toContain('90% CI: [26%, 41%]');
+    expect(r.html).toContain('<td>32%</td>');
+    expect(r.html).toContain('Probability 62%');
+    expect(r.sanitized).toBe(1);
+  });
   it('never touches the central-scenario block — verbatim gate fidelity (S38 paid-run regression)', () => {
     const scenario = '<section class="nx-block central-scenario"><div class="central-rationale"><p>That is why our confidence is 68%, not 85%.</p></div></section>';
     const html = `<p>Unrelated claim grew 42% last year.</p>${scenario}`;

@@ -98,6 +98,14 @@ export interface CausalLink {
   passageVerdict?: 'grounded' | 'weak' | 'none';
 }
 
+export interface ActorMapEntry {
+  actor: string;
+  stake: string;
+  leverage: string;
+  position: 'supports' | 'opposes' | 'ambivalent';
+  commitment: string;
+}
+
 export interface ProspectiveNote {
   title: string;
   throughLine: string;
@@ -119,7 +127,14 @@ export interface ProspectiveNote {
     signals: string[];
     whatWouldChangeMind: string;
     horizonCheck: string;
+    /** Conditional signals: the probability of the asked question IF the
+     *  signal is observed — the decision-ready form of a watch list. */
+    conditional?: Array<{ signal: string; pIfObserved: number }>;
   };
+  /** Actor map (required element): who can move the outcome, what they want,
+   *  what lever they hold, where they stand on the central scenario and
+   *  whether their commitment is binding. Rendered as its own section. */
+  actorMap?: ActorMapEntry[];
   evidenceAssessment: {
     strongestLinks: string[];
     weakestLink: string;
@@ -1075,8 +1090,18 @@ Return JSON:
   "whatToWatch": {
     "signals": ["Observable indicators that would confirm or challenge the trajectory"],
     "whatWouldChangeMind": "100-200 words. Specific falsifiable triggers that would reverse the position.",
-    "horizonCheck": "When should this projection be revisited? What date?"
+    "horizonCheck": "When should this projection be revisited? What date?",
+    "conditional": [{"signal": "An observable, dated event (who does what by when)", "pIfObserved": 0.0}]
   },
+  "actorMap": [
+    {
+      "actor": "A named actor who can move the outcome (government, agency, firm, armed group, court, coalition)",
+      "stake": "What this actor wants here — its incentive, in one clause",
+      "leverage": "The concrete lever it holds (veto, budget, force, ruling, market share)",
+      "position": "supports|opposes|ambivalent — toward the central scenario",
+      "commitment": "binding|non-binding|none, with the instrument and [SRC-N] (treaty, law, public pledge, none)"
+    }
+  ],
   "evidenceAssessment": {
     "strongestLinks": ["Which causal chain links are strongest and why"],
     "weakestLink": "The weakest link in the chain and why",
@@ -1087,7 +1112,7 @@ Return JSON:
 }
 
 LANGUAGE: Write in ${lang}.
-TOTAL LENGTH: target ~2200 words across all prose fields (throughLine, verdict, anchoringBasis, causalChain claim/evidence/warrant text, trajectory, rejectedAlternatives, whatToWatch, evidenceAssessment, keyFindings). HARD CEILING: 2500 words — the downstream scenario/decision layer adds roughly 1000-1200 words and the publication gate caps the rendered note at 3500. Depth is mandatory WITHIN that budget: every sentence must carry a claim, a mechanism, or a cited fact — never volume for its own sake. If the draft would exceed the ceiling, shorten the causalChain and secondary prose, never the citations.
+TOTAL LENGTH: target ~2200 words across all prose fields (throughLine, verdict, anchoringBasis, causalChain claim/evidence/warrant text, trajectory, rejectedAlternatives, whatToWatch, evidenceAssessment, keyFindings). HARD CEILING: 2500 words — the downstream scenario/decision layer adds roughly 1000-1200 words, and the publication gate compresses any note above ~110 words per cited claim as diluted. Depth is mandatory WITHIN that budget: every sentence must carry a claim, a mechanism, or a cited fact — never volume for its own sake. If the draft would exceed the ceiling, shorten the causalChain and secondary prose, never the citations.
 Output ONLY the JSON object — no markdown, no prose before or after.
 
 CITATION RULES (NON-NEGOTIABLE):
@@ -1099,6 +1124,8 @@ CITATION RULES (NON-NEGOTIABLE):
 - The "evidence" field of every causalChain link MUST contain at least one [SRC-N] citation to a GROUNDED source.
 - The "verdict" field MUST cite [SRC-N] for every factual anchor.
 - The "keyFindings" array: each finding MUST include [SRC-N].
+- "whatToWatch.conditional": 2-4 signals, each with the probability the question would have IF that signal were observed (pIfObserved, 0-1). At least one must move the probability up and one down. These are the reader's decision triggers.
+- The "actorMap" array: 3-5 actors, ≤150 words in total; every "commitment" naming an instrument MUST cite [SRC-N]. No generic actors ("the international community", "stakeholders").
 - A claim without [SRC-N] is not evidence — it is opinion. The Devil's Advocate will reject uncited claims.
 - future_extrapolation claims cite the present_fact or active_mechanism they derive from, not new sources.
 - CITATION DIVERSITY (HARD REQUIREMENT): ${groundedCount} sources are grounded and citable for facts. You MUST cite at least ${Math.max(3, Math.ceil(groundedCount * 0.5))} different [SRC-N] sources across the analysis. Do not cluster on 3-4 sources — spread citations across the grounded base.

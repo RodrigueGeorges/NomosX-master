@@ -605,6 +605,14 @@ export async function runAndPublishInquiry(
           recentSourceCount: typeof (p.stats.corpusQuotas as { recent?: { count?: number } } | undefined)?.recent?.count === 'number'
             ? (p.stats.corpusQuotas as { recent: { count: number } }).recent.count
             : undefined,
+          // Editorial position (2026-12-06): publish on information value —
+          // the market reference and the impact flag decide whether an
+          // extreme probability is a divergence / tail risk or a restatement.
+          marketProbability: (() => {
+            const m = (p.stats.swarmMarkets as { avgProbability?: number | null } | undefined)?.avgProbability;
+            return typeof m === 'number' && Number.isFinite(m) ? m : null;
+          })(),
+          highImpact: (p.stats.questionSpec as { highImpact?: boolean } | undefined)?.highImpact === true,
         };
       })(),
       failedEvaluations: ['critic', 'criticPanel', 'devilsAdvocate', 'structuralEditor'].filter(key => {
@@ -1196,7 +1204,7 @@ Return JSON: {"publishable": true|false, "reason": "<one sentence>", "fatalIssue
       devilsAdvocateFatal: daNow?.fatalChallenges ?? 0,
       questionSubstituted: (pipeline.stats.questionSubstitution as { substituted?: boolean } | undefined)?.substituted === true,
       // Claude §1.6: forecast-contract motifs (thesis_origin_not_forecast,
-      // probability_out_of_band, horizon_*, word_cap_exceeded,
+      // low_information_value, horizon_*,
       // question_not_displayed) — the calibration label side needs the
       // named defect, not just the check name.
       forecastContract: (() => {
@@ -1358,11 +1366,17 @@ Return JSON: {"publishable": true|false, "reason": "<one sentence>", "fatalIssue
   // Shadow mode: verdicts are persisted for measurement; enforcement is
   // opt-in via NOMOSX_BINARY_JUDGE=enforce after shadow data justifies it.
   try {
-    const { judgeBinaryCriteria } = await import('./binary-criteria-judge');
+    const { judgeBinaryCriteria, judgeBinaryCriteriaJury } = await import('./binary-criteria-judge');
+    const { checkRenderedContract } = await import('./editorial-contract');
+    const renderedContract = checkRenderedContract(html);
+    (pipeline.stats as Record<string, unknown>).renderedContract = renderedContract;
+    // Jury by default (3 families, per-criterion majority); NOMOSX_JUDGE_JURY=off
+    // restores the single judge.
+    const judgeFn = process.env.NOMOSX_JUDGE_JURY === 'off' ? judgeBinaryCriteria : judgeBinaryCriteriaJury;
     const producerFamily =
       ((pipeline.stats.analysis as Record<string, any> | undefined)?._meta?.producerFamily as string | undefined) ??
       ((pipeline.stats.analysis as Record<string, any> | undefined)?._producerFamily as string | undefined);
-    const judgeResult = await judgeBinaryCriteria({
+    const judgeResult = await judgeFn({
       html,
       question,
       producerFamily: producerFamily as any,
@@ -1370,6 +1384,7 @@ Return JSON: {"publishable": true|false, "reason": "<one sentence>", "fatalIssue
       context: {
         trustScore, qualityScore,
         requiredElements: (pipeline.stats as any).requiredElements,
+        renderedContract: { present: renderedContract.present, missing: renderedContract.missing },
         swarmHealth: (pipeline.stats as any).swarmHealth,
         centralScenarioSelectedBy: (pipeline.stats.centralScenario as any)?.selectedBy,
         degradedSteps: Array.isArray((pipeline.stats as any).degradedSteps) ? (pipeline.stats as any).degradedSteps.length : 0,
@@ -1443,7 +1458,7 @@ Return JSON: {"publishable": true|false, "reason": "<one sentence>", "fatalIssue
   // signal (fatal_challenges, devils_advocate, claim_citation_density). The
   // composite trust score must not override an adversarial or evidence-
   // boundary failure: publish only when every failed check is stylistic.
-  const SOFT_REVISE_CHECKS = new Set(['novlangue_density', 'quality_score']);
+  const SOFT_REVISE_CHECKS = new Set(['novlangue_density', 'quality_score', 'length_density']);
   const reviseFailures = (gate.checks ?? []).filter((c) => !c.passed).map((c) => c.checkType);
   const reviseIsStylisticOnly = reviseFailures.length > 0
     && reviseFailures.every((t) => SOFT_REVISE_CHECKS.has(t));

@@ -13,7 +13,7 @@
  */
 
 import { callLLM } from '../llm/unified-llm';
-import type { LLMFamily } from '../llm/unified-llm';
+import type { LLMFamily, LLMProvider } from '../llm/unified-llm';
 import { parseJson } from './json-utils';
 
 export interface CriteriaJudgment {
@@ -43,6 +43,22 @@ export const CRITERIA_LABELS: Record<string, string> = {
   conclusions_bounded: 'Conclusions do not exceed the evidence; projections are labeled',
   decision_ready: 'A decision-maker knows what to do or watch',
   format_style: 'Fixed format and style rules respected',
+};
+
+/**
+ * Expert guidance per criterion (DEER, 2026): telling the judge WHAT counts
+ * and WHERE to look raised judge-human correlation 0.64 → 0.75, while finer
+ * rubrics alone lowered it. Each line names the section the renderer emits.
+ */
+export const CRITERIA_GUIDANCE: Record<string, string> = {
+  falsifiable_thesis: 'Look at the verdict and the in-brief bottom line. PASS if one sentence states a claim with a date or horizon that a future observation could prove wrong. A topic sentence or a hedge with no horizon is a FAIL.',
+  scenario_probability: 'Look at the central-scenario block and the scenario table. PASS if the central scenario shows a probability AND a range or interval. A probability alone is a FAIL.',
+  required_elements: 'Six elements, each findable by its section: base rate (a reference class with a frequency), quantitative core (≥3 figures with units, or a computed exhibit), actor map (a table or list of named actors with what they want and their lever), tipping points (named thresholds or alternative scenarios with what would tip them), watch indicators (≥2 observable signals), decision consequences (recommendations or decision triggers). PASS only if all six are present; name the missing ones in the reason. RENDERED CONTRACT telemetry, when given, is a deterministic scan of these sections — trust its presence verdicts and grade their substance.',
+  ranked_sources: 'PASS if each substantive section (evidence, causal chain, anchoring) cites at least one primary or institutional source (official data, peer-reviewed, international organisation). Sections resting only on news or blogs are a FAIL.',
+  counter_evidence: 'Look at objections, rejected alternatives and evidence assessment. PASS if at least one contrary source or argument is stated AND answered. A citation with no discussion is a FAIL.',
+  conclusions_bounded: 'PASS if projections are labelled as projections ("we project", "our central scenario") and no causal or numerical claim goes beyond what the cited evidence states.',
+  decision_ready: 'Look at the in-brief, the decision act and the watch section. PASS if a decision-maker can name, after reading, at least one action to take or one signal to watch with what it would change. A conditional signal ("If X → 72%") is the strongest form. Generic advice ("monitor developments") is a FAIL.',
+  format_style: 'PASS if the note follows a stable structure (bottom line first, sections in order, sources listed) without marketing tone, filler or repeated paragraphs.',
 };
 
 const JUDGE_SYSTEM = `You are a hostile acquisition editor at a top-tier think tank. You grade a finished research note on EIGHT binary criteria — one verdict each, no partial credit, no averages.
@@ -104,6 +120,8 @@ export async function judgeBinaryCriteria(input: {
   /** Compact run telemetry the judge may use as context (not as proof). */
   context?: Record<string, unknown>;
   runId?: string;
+  /** Force one judge provider (jury members). Omitted → opposite-family routing. */
+  provider?: LLMProvider;
 }): Promise<BinaryJudgeResult | null> {
   const criteriaIds = Object.keys(CRITERIA_LABELS);
   const contextLines = input.context
@@ -117,6 +135,7 @@ export async function judgeBinaryCriteria(input: {
     const res = await callLLM({
       task: 'fact_check', // verification task → opposite-family routing applies
       producerFamily: input.producerFamily,
+      ...(input.provider ? { provider: input.provider } : {}),
       jsonMode: true,
       temperature: 0,
       maxTokens: 1200,
@@ -126,7 +145,7 @@ export async function judgeBinaryCriteria(input: {
         { role: 'system', content: JUDGE_SYSTEM },
         {
           role: 'user',
-          content: `RESEARCH QUESTION: ${input.question}\n\n${contextLines ? `RUN TELEMETRY (context only — verify against the text):\n${contextLines}\n\n` : ''}CRITERIA (grade each, in order):\n${criteriaIds.map((id, i) => `${i + 1}. ${id} — ${CRITERIA_LABELS[id]}`).join('\n')}\n\nNOTE TO GRADE:\n${htmlToProse(input.html)}`,
+          content: `RESEARCH QUESTION: ${input.question}\n\n${contextLines ? `RUN TELEMETRY (context only — verify against the text):\n${contextLines}\n\n` : ''}CRITERIA (grade each, in order — the guidance says what counts and where to look):\n${criteriaIds.map((id, i) => `${i + 1}. ${id} — ${CRITERIA_LABELS[id]}\n   GUIDANCE: ${CRITERIA_GUIDANCE[id]}`).join('\n')}\n\nNOTE TO GRADE:\n${htmlToProse(input.html)}`,
         },
       ],
     });
@@ -163,4 +182,83 @@ export async function judgeBinaryCriteria(input: {
       error: err instanceof Error ? err.message : String(err),
     };
   }
+}
+
+
+// ── Jury ────────────────────────────────────────────────────────────────────
+// One hostile judge grading eight criteria in one call is noisy at the
+// criterion level (reliability is item-specific, not model-level; majority
+// voting across judges helps with diminishing returns — RuVerBench 2026).
+// The jury runs up to three judges from distinct families, never the
+// producer's, and takes a per-criterion majority. A tie or a single valid
+// vote fails closed, like a missing verdict.
+
+export const DEFAULT_JURY: LLMProvider[] = ['deepseek', 'google', 'anthropic', 'glm', 'kimi', 'freepool'];
+
+/** NOMOSX_JUDGE_POOL=deepseek,google,glm overrides the pool — e.g. to drop
+ *  anthropic while calibrating against Claude-made reference labels. */
+export function juryPool(): LLMProvider[] {
+  const raw = process.env.NOMOSX_JUDGE_POOL;
+  if (!raw) return DEFAULT_JURY;
+  const pool = raw.split(',').map(x => x.trim()).filter(Boolean) as LLMProvider[];
+  return pool.length > 0 ? pool : DEFAULT_JURY;
+}
+
+export function juryProviders(producerFamily: LLMFamily | undefined, size = 3, pool: LLMProvider[] = juryPool()): LLMProvider[] {
+  return pool.filter(p => p !== (producerFamily as string)).slice(0, size);
+}
+
+/** A juror whose provider is down fails over along the cross-family chain
+ *  and can land on another juror's family: two votes from one model are not
+ *  independent. Keep the first valid vote per effective family. */
+export function dedupeJurors(results: BinaryJudgeResult[]): BinaryJudgeResult[] {
+  const seen = new Set<string>();
+  return results.map(r => {
+    if (r.error || r.criteria.length === 0) return r;
+    const fam = r.judgeFamily ?? r.judgeProvider ?? '';
+    if (fam && seen.has(fam)) return { ...r, criteria: [], error: `duplicate juror family ${fam}` };
+    if (fam) seen.add(fam);
+    return r;
+  });
+}
+
+export function aggregateJury(results: BinaryJudgeResult[]): BinaryJudgeResult {
+  const valid = results.filter(r => !r.error && r.criteria.length > 0);
+  const ids = Object.keys(CRITERIA_LABELS);
+  const criteria: CriteriaJudgment[] = ids.map(id => {
+    const votes = valid.map(r => r.criteria.find(c => c.id === id)).filter((c): c is CriteriaJudgment => !!c);
+    const yes = votes.filter(v => v.passed).length;
+    const passed = votes.length >= 2 && yes * 2 > votes.length;
+    const dissent = votes.find(v => v.passed !== passed) ?? votes[0];
+    return {
+      id,
+      label: CRITERIA_LABELS[id],
+      passed,
+      reason: `${yes}/${votes.length} judges pass${dissent ? ` — ${dissent.reason}` : ''}`.slice(0, 300),
+    };
+  });
+  const passedCount = criteria.filter(c => c.passed).length;
+  return {
+    criteria,
+    passedCount,
+    total: criteria.length,
+    allPassed: passedCount === criteria.length,
+    costUsd: results.reduce((sum, r) => sum + (r.costUsd ?? 0), 0),
+    judgeFamily: valid.map(r => r.judgeFamily ?? '?').join('+') || undefined,
+    judgeProvider: `jury(${valid.length}/${results.length})`,
+    error: valid.length < 2 ? `jury degraded: ${valid.length} valid vote(s)` : undefined,
+  };
+}
+
+export async function judgeBinaryCriteriaJury(
+  input: Parameters<typeof judgeBinaryCriteria>[0] & { size?: number; pool?: LLMProvider[] },
+): Promise<BinaryJudgeResult & { members: BinaryJudgeResult[] }> {
+  const providers = juryProviders(input.producerFamily, input.size ?? 3, input.pool);
+  const settled = await Promise.all(providers.map(provider =>
+    judgeBinaryCriteria({ ...input, provider }).then(r => r ?? {
+      criteria: [], passedCount: 0, total: 8, allPassed: false, costUsd: 0, error: 'no result',
+    } as BinaryJudgeResult),
+  ));
+  const members = dedupeJurors(settled);
+  return { ...aggregateJury(members), members };
 }

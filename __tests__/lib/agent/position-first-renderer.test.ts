@@ -60,3 +60,23 @@ describe('position-first renderer editorial compression', () => {
     expect(scenariosBlock).not.toContain('s3');
   });
 });
+
+describe('editorial position 2026-12-06 — divergence and conditional signals', () => {
+  it('shows the signed divergence from the market next to the probability', () => {
+    const html = renderPositionFirstBriefHTML({ ...input(), keyFigures: { probability: 0.12, marketAvgProbability: 0.3, marketCount: 2 } } as any);
+    expect(html).toContain('Market odds 30%');
+    expect(html).toContain('NomosX vs market −18 pts');
+  });
+
+  it('renders conditional signals as decision triggers, and drops malformed ones', () => {
+    const base = input();
+    (base.analysis as any).whatToWatch.conditional = [
+      { signal: 'UNHCR board votes to suspend funding by June 2027', pIfObserved: 0.72 },
+      { signal: 'x', pIfObserved: 0.5 },
+      { signal: 'Rwanda budget line renewed for 2027', pIfObserved: 1.7 },
+    ];
+    const html = renderPositionFirstBriefHTML(base as any);
+    expect(html).toContain('If UNHCR board votes to suspend funding by June 2027 → <strong data-no-cite>72%</strong>');
+    expect((html.match(/class="conditional-signal"/g) ?? []).length).toBe(1);
+  });
+});

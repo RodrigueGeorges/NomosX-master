@@ -11,9 +11,10 @@
       "resolutionCriteria": "Resolves to the outcome of the question found at https://www.metaculus.com/questions/37137.",
       "url": "https://www.metaculus.com/questions/37137",
       "forecastDueDate": "2026-09-27",
-      "freezeValue": null,
+      "freezeValue": 0.03,
       "resolutionDate": "2026-11-03",
-      "resolvedTo": 0
+      "resolvedTo": 0,
+      "freezeExplanation": "The community prediction."
     },
     {
       "id": "yfinance:EBAY",
@@ -24,9 +25,10 @@
       "resolutionCriteria": "Resolves to the market close price at https://finance.yahoo.com/quote/EBAY for the resolution date. If the resolution date coincides with a day the market is closed (weekend, holiday, etc.) the previous market close price is used.",
       "url": "https://finance.yahoo.com/quote/EBAY",
       "forecastDueDate": "2026-08-02",
-      "freezeValue": null,
+      "freezeValue": 110.95,
       "resolutionDate": "2026-10-31",
-      "resolvedTo": 1
+      "resolvedTo": 1,
+      "freezeExplanation": "The latest market close price of EBAY."
     },
     {
       "id": "acled:717189ea4297d2bd8c71130f9f4df7f17e710022e01f1af1d6ab7ed0a1af3905",
@@ -37,9 +39,10 @@
       "resolutionCriteria": "Resolves to the value calculated from the ACLED dataset once the data is published.",
       "url": "https://acleddata.com/",
       "forecastDueDate": "2026-07-05",
-      "freezeValue": null,
+      "freezeValue": 22.833333333333332,
       "resolutionDate": "2026-10-03",
-      "resolvedTo": 0
+      "resolvedTo": 0,
+      "freezeExplanation": "The 30-day average of 'Protests' over the past 360 days in Mauritania. This reference value will potentially change as ACLED updates its dataset."
     },
     {
       "id": "yfinance:FCX",
@@ -50,9 +53,10 @@
       "resolutionCriteria": "Resolves to the market close price at https://finance.yahoo.com/quote/FCX for the resolution date. If the resolution date coincides with a day the market is closed (weekend, holiday, etc.) the previous market close price is used.",
       "url": "https://finance.yahoo.com/quote/FCX",
       "forecastDueDate": "2026-06-21",
-      "freezeValue": null,
+      "freezeValue": 62.08,
       "resolutionDate": "2026-06-28",
-      "resolvedTo": 0
+      "resolvedTo": 0,
+      "freezeExplanation": "The latest market close price of FCX."
     },
     {
       "id": "dbnomics:meteofrance_TEMPERATURE_celsius.07110.D",
@@ -63,9 +67,10 @@
       "resolutionCriteria": "Resolves to the value found at https://db.nomics.world/meteofrance/TEMPERATURE/celsius.07110.D once the data is published.",
       "url": "https://db.nomics.world/meteofrance/TEMPERATURE/celsius.07110.D",
       "forecastDueDate": "2026-06-07",
-      "freezeValue": null,
+      "freezeValue": 26.475,
       "resolutionDate": "2026-07-07",
-      "resolvedTo": 1
+      "resolvedTo": 1,
+      "freezeExplanation": "The daily average temperature at the French weather station at Brest Bretagne Airport."
     },
     {
       "id": "fred:MORTGAGE15US",
@@ -76,9 +81,10 @@
       "resolutionCriteria": "Resolves to the value found at https://fred.stlouisfed.org/series/MORTGAGE15US once the data is published.",
       "url": "https://fred.stlouisfed.org/series/MORTGAGE15US",
       "forecastDueDate": "2026-07-19",
-      "freezeValue": null,
+      "freezeValue": 5.79,
       "resolutionDate": "2026-07-26",
-      "resolvedTo": 1
+      "resolvedTo": 1,
+      "freezeExplanation": "The latest value released in 15-Year Fixed Rate Mortgage Average in the United States from the release Primary Mortgage Market Survey."
     },
     {
       "id": "fred:DBAA",
@@ -89,9 +95,10 @@
       "resolutionCriteria": "Resolves to the value found at https://fred.stlouisfed.org/series/DBAA once the data is published.",
       "url": "https://fred.stlouisfed.org/series/DBAA",
       "forecastDueDate": "2026-06-21",
-      "freezeValue": null,
+      "freezeValue": 6.06,
       "resolutionDate": "2026-06-28",
-      "resolvedTo": 0
+      "resolvedTo": 0,
+      "freezeExplanation": "The latest value released in Moody's Seasoned Baa Corporate Bond Yield from the release Moody's Daily Corporate Bond Yield Averages."
     },
     {
       "id": "wikipedia:525f772e4241cb45932d075914c04d30d8f96888991e72c70aa6ddb2553a6e15",
@@ -102,9 +109,10 @@
       "resolutionCriteria": "Resolves to the value calculated from https://en.wikipedia.org/wiki/FIDE_rankings on the resolution date.",
       "url": "https://en.wikipedia.org/wiki/FIDE_rankings",
       "forecastDueDate": "2026-09-27",
-      "freezeValue": null,
+      "freezeValue": 15.0,
       "resolutionDate": "2026-10-27",
-      "resolvedTo": 0
+      "resolvedTo": 0,
+      "freezeExplanation": "Amin Tabatabaei's FIDE ranking."
     },
     {
       "id": "dbnomics:meteofrance_TEMPERATURE_celsius.07747.D",
@@ -115,9 +123,10 @@
       "resolutionCriteria": "Resolves to the value found at https://db.nomics.world/meteofrance/TEMPERATURE/celsius.07747.D once the data is published.",
       "url": "https://db.nomics.world/meteofrance/TEMPERATURE/celsius.07747.D",
       "forecastDueDate": "2026-08-16",
-      "freezeValue": null,
+      "freezeValue": 27.4,
       "resolutionDate": "2026-09-15",
-      "resolvedTo": 0
+      "resolvedTo": 0,
+      "freezeExplanation": "The daily average temperature at the French weather station at Perpignan."
     },
     {
       "id": "fred:BAMLC0A4CBBB",
@@ -128,9 +137,10 @@
       "resolutionCriteria": "Resolves to the value found at https://fred.stlouisfed.org/series/BAMLC0A4CBBB once the data is published.",
       "url": "https://fred.stlouisfed.org/series/BAMLC0A4CBBB",
       "forecastDueDate": "2026-07-19",
-      "freezeValue": null,
+      "freezeValue": 0.9400000000000001,
       "resolutionDate": "2026-10-17",
-      "resolvedTo": 1
+      "resolvedTo": 1,
+      "freezeExplanation": "The latest value released in ICE BofA BBB US Corporate Index Option-Adjusted Spread from the release ICE BofA Indices."
     },
     {
       "id": "dbnomics:ECB_EXR_D.E02.FIM.NN00.A",
@@ -141,9 +151,10 @@
       "resolutionCriteria": "Resolves to the value found at https://db.nomics.world/ECB/EXR/D.E02.FIM.NN00.A once the data is published.",
       "url": "https://db.nomics.world/ECB/EXR/D.E02.FIM.NN00.A",
       "forecastDueDate": "2026-10-11",
-      "freezeValue": null,
+      "freezeValue": 104.5355,
       "resolutionDate": "2026-11-10",
-      "resolvedTo": 0
+      "resolvedTo": 0,
+      "freezeExplanation": "The latest value published as of the question-set freeze date for “Extended EER group of trading partners (fixed composition) – Finnish markka – Nominal harmonised competitiveness indicator” in the European Central Bank’s “Exchange Rates” dataset."
     },
     {
       "id": "dbnomics:ECB_FM_D.U2.EUR.4F.KR.MRR_RT.LEV",
@@ -154,9 +165,10 @@
       "resolutionCriteria": "Resolves to the value found at https://db.nomics.world/ECB/FM/D.U2.EUR.4F.KR.MRR_RT.LEV once the data is published.",
       "url": "https://db.nomics.world/ECB/FM/D.U2.EUR.4F.KR.MRR_RT.LEV",
       "forecastDueDate": "2026-10-11",
-      "freezeValue": null,
+      "freezeValue": 2.65,
       "resolutionDate": "2026-11-10",
-      "resolvedTo": 0
+      "resolvedTo": 0,
+      "freezeExplanation": "The latest value published as of the question-set freeze date for “Main refinancing operations - Minimum bid rate/fixed rate (date of changes) – Level” in the European Central Bank’s “Financial market data” dataset."
     },
     {
       "id": "yfinance:SWKS",
@@ -167,9 +179,10 @@
       "resolutionCriteria": "Resolves to the market close price at https://finance.yahoo.com/quote/SWKS for the resolution date. If the resolution date coincides with a day the market is closed (weekend, holiday, etc.) the previous market close price is used.",
       "url": "https://finance.yahoo.com/quote/SWKS",
       "forecastDueDate": "2026-06-21",
-      "freezeValue": null,
+      "freezeValue": 70.29,
       "resolutionDate": "2026-07-21",
-      "resolvedTo": 0
+      "resolvedTo": 0,
+      "freezeExplanation": "The latest market close price of SWKS."
     },
     {
       "id": "dbnomics:ECB_YC_B.U2.EUR.4F.G_N_A.SV_C_YM.PY_16Y11M",
@@ -180,9 +193,10 @@
       "resolutionCriteria": "Resolves to the value found at https://db.nomics.world/ECB/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.PY_16Y11M once the data is published.",
       "url": "https://db.nomics.world/ECB/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.PY_16Y11M",
       "forecastDueDate": "2026-09-27",
-      "freezeValue": null,
+      "freezeValue": 3.6710669523,
       "resolutionDate": "2026-10-04",
-      "resolvedTo": 0
+      "resolvedTo": 0,
+      "freezeExplanation": "The latest value published as of the question-set freeze date for “Euro-area nominal government bonds – AAA-rated issuers – Par yield curve rate, 16-year 11-month residual maturity” in the European Central Bank’s “Financial market data - yield curve” dataset."
     },
     {
       "id": "yfinance:APA",
@@ -193,9 +207,10 @@
       "resolutionCriteria": "Resolves to the market close price at https://finance.yahoo.com/quote/APA for the resolution date. If the resolution date coincides with a day the market is closed (weekend, holiday, etc.) the previous market close price is used.",
       "url": "https://finance.yahoo.com/quote/APA",
       "forecastDueDate": "2026-08-30",
-      "freezeValue": null,
+      "freezeValue": 41.02,
       "resolutionDate": "2026-09-29",
-      "resolvedTo": 0
+      "resolvedTo": 0,
+      "freezeExplanation": "The latest market close price of APA."
     },
     {
       "id": "fred:CARACBW027SBOG",
@@ -206,9 +221,10 @@
       "resolutionCriteria": "Resolves to the value found at https://fred.stlouisfed.org/series/CARACBW027SBOG once the data is published.",
       "url": "https://fred.stlouisfed.org/series/CARACBW027SBOG",
       "forecastDueDate": "2026-10-25",
-      "freezeValue": null,
+      "freezeValue": 528.0277,
       "resolutionDate": "2026-11-24",
-      "resolvedTo": 0
+      "resolvedTo": 0,
+      "freezeExplanation": "The latest value released in Consumer Loans: Other Consumer Loans: Automobile Loans, All Commercial Banks from the release H.8 Assets and Liabilities of Commercial Banks in the United States."
     },
     {
       "id": "acled:83df1cdcf4de44a5db87a93f685229ca6a0aa0d5432db04ec977900ea7d0ff79",
@@ -219,9 +235,10 @@
       "resolutionCriteria": "Resolves to the value calculated from the ACLED dataset once the data is published.",
       "url": "https://acleddata.com/",
       "forecastDueDate": "2026-06-21",
-      "freezeValue": null,
+      "freezeValue": 1.0,
       "resolutionDate": "2026-06-28",
-      "resolvedTo": 0
+      "resolvedTo": 0,
+      "freezeExplanation": "One plus the 30-day average of 'Explosions/Remote violence' over the past 360 days in China. This reference value will potentially change as ACLED updates its dataset."
     },
     {
       "id": "metaculus:39128",
@@ -232,9 +249,10 @@
       "resolutionCriteria": "Resolves to the outcome of the question found at https://www.metaculus.com/questions/39128.",
       "url": "https://www.metaculus.com/questions/39128",
       "forecastDueDate": "2026-09-13",
-      "freezeValue": null,
+      "freezeValue": 0.667,
       "resolutionDate": "2026-11-01",
-      "resolvedTo": 1
+      "resolvedTo": 1,
+      "freezeExplanation": "The community prediction."
     },
     {
       "id": "metaculus:41804",
@@ -245,9 +263,10 @@
       "resolutionCriteria": "Resolves to the outcome of the question found at https://www.metaculus.com/questions/41804.",
       "url": "https://www.metaculus.com/questions/41804",
       "forecastDueDate": "2026-09-27",
-      "freezeValue": null,
+      "freezeValue": 0.115,
       "resolutionDate": "2026-10-10",
-      "resolvedTo": 0
+      "resolvedTo": 0,
+      "freezeExplanation": "The community prediction."
     },
     {
       "id": "fred:EFFR",
@@ -258,9 +277,10 @@
       "resolutionCriteria": "Resolves to the value found at https://fred.stlouisfed.org/series/EFFR once the data is published.",
       "url": "https://fred.stlouisfed.org/series/EFFR",
       "forecastDueDate": "2026-06-07",
-      "freezeValue": null,
+      "freezeValue": 3.62,
       "resolutionDate": "2026-09-05",
-      "resolvedTo": 1
+      "resolvedTo": 1,
+      "freezeExplanation": "The latest value released in Effective Federal Funds Rate from the release Federal Funds Data."
     },
     {
       "id": "wikipedia:29c188aea14fb8a9bc4846f9a8f28fc46dd6010917d4a34aed7dd6e1baba8fdf",
@@ -273,7 +293,8 @@
       "forecastDueDate": "2026-08-16",
       "freezeValue": null,
       "resolutionDate": "2026-11-14",
-      "resolvedTo": 0
+      "resolvedTo": 0,
+      "freezeExplanation": "Vaccine status for Sepsis. 'No' means that a vaccine has not yet been created. 'Yes' means that it has."
     },
     {
       "id": "dbnomics:meteofrance_TEMPERATURE_celsius.07027.D",
@@ -284,9 +305,10 @@
       "resolutionCriteria": "Resolves to the value found at https://db.nomics.world/meteofrance/TEMPERATURE/celsius.07027.D once the data is published.",
       "url": "https://db.nomics.world/meteofrance/TEMPERATURE/celsius.07027.D",
       "forecastDueDate": "2026-07-19",
-      "freezeValue": null,
+      "freezeValue": 31.7875,
       "resolutionDate": "2026-07-26",
-      "resolvedTo": 1
+      "resolvedTo": 1,
+      "freezeExplanation": "The daily average temperature at the French weather station at Caen – Carpiquet Airport."
     },
     {
       "id": "kalshi:KXMIDTERMMOV-MI04D-P4",
@@ -297,9 +319,10 @@
       "resolutionCriteria": "Resolves to the outcome of the question found at https://kalshi.com/markets/kxmidtermmov/x/kxmidtermmov-mi04d.",
       "url": "https://kalshi.com/markets/kxmidtermmov/x/kxmidtermmov-mi04d",
       "forecastDueDate": "2026-10-11",
-      "freezeValue": null,
+      "freezeValue": 0.2,
       "resolutionDate": "2026-11-03",
-      "resolvedTo": 0
+      "resolvedTo": 0,
+      "freezeExplanation": "The market price."
     },
     {
       "id": "fred:T5YIE",
@@ -310,9 +333,10 @@
       "resolutionCriteria": "Resolves to the value found at https://fred.stlouisfed.org/series/T5YIE once the data is published.",
       "url": "https://fred.stlouisfed.org/series/T5YIE",
       "forecastDueDate": "2026-09-13",
-      "freezeValue": null,
+      "freezeValue": 2.35,
       "resolutionDate": "2026-09-20",
-      "resolvedTo": 0
+      "resolvedTo": 0,
+      "freezeExplanation": "The latest value released in 5-Year Breakeven Inflation Rate from the release Interest Rate Spreads."
     },
     {
       "id": "acled:5e0f48ed23e8b207af7d5c36ad278e1cf9e302a5dbbc8fb1d1f9b2ad166f1954",
@@ -323,9 +347,10 @@
       "resolutionCriteria": "Resolves to the value calculated from the ACLED dataset once the data is published.",
       "url": "https://acleddata.com/",
       "forecastDueDate": "2026-09-13",
-      "freezeValue": null,
+      "freezeValue": 0.0,
       "resolutionDate": "2026-10-13",
-      "resolvedTo": 0
+      "resolvedTo": 0,
+      "freezeExplanation": "The 30-day average of 'Violence against civilians' over the past 360 days in Kiribati. This reference value will potentially change as ACLED updates its dataset."
     },
     {
       "id": "dbnomics:meteofrance_TEMPERATURE_celsius.61976.D",
@@ -336,9 +361,10 @@
       "resolutionCriteria": "Resolves to the value found at https://db.nomics.world/meteofrance/TEMPERATURE/celsius.61976.D once the data is published.",
       "url": "https://db.nomics.world/meteofrance/TEMPERATURE/celsius.61976.D",
       "forecastDueDate": "2026-08-16",
-      "freezeValue": null,
+      "freezeValue": 25.525,
       "resolutionDate": "2026-08-23",
-      "resolvedTo": 1
+      "resolvedTo": 1,
+      "freezeExplanation": "The daily average temperature at the French weather station at Tromelin Island."
     },
     {
       "id": "dbnomics:meteofrance_TEMPERATURE_celsius.78897.D",
@@ -349,9 +375,10 @@
       "resolutionCriteria": "Resolves to the value found at https://db.nomics.world/meteofrance/TEMPERATURE/celsius.78897.D once the data is published.",
       "url": "https://db.nomics.world/meteofrance/TEMPERATURE/celsius.78897.D",
       "forecastDueDate": "2026-06-21",
-      "freezeValue": null,
+      "freezeValue": 27.125,
       "resolutionDate": "2026-07-21",
-      "resolvedTo": 0
+      "resolvedTo": 0,
+      "freezeExplanation": "The daily average temperature at the French weather station at Pointe-à-Pitre International Airport."
     },
     {
       "id": "manifold:5CU68Sc52N",
@@ -362,9 +389,10 @@
       "resolutionCriteria": "Resolves to the outcome of the question found at https://manifold.markets/HillaryClinton/strait-of-hormuz-traffic-returns-to-ShRpNyAIO9.",
       "url": "https://manifold.markets/HillaryClinton/strait-of-hormuz-traffic-returns-to-ShRpNyAIO9",
       "forecastDueDate": "2026-07-19",
-      "freezeValue": null,
+      "freezeValue": 0.1309251869605825,
       "resolutionDate": "2026-08-15",
-      "resolvedTo": 0
+      "resolvedTo": 0,
+      "freezeExplanation": "The market value."
     },
     {
       "id": "yfinance:DIS",
@@ -375,9 +403,10 @@
       "resolutionCriteria": "Resolves to the market close price at https://finance.yahoo.com/quote/DIS for the resolution date. If the resolution date coincides with a day the market is closed (weekend, holiday, etc.) the previous market close price is used.",
       "url": "https://finance.yahoo.com/quote/DIS",
       "forecastDueDate": "2026-07-19",
-      "freezeValue": null,
+      "freezeValue": 96.7,
       "resolutionDate": "2026-08-18",
-      "resolvedTo": 1
+      "resolvedTo": 1,
+      "freezeExplanation": "The latest market close price of DIS."
     },
     {
       "id": "polymarket:0x35fc6fb38021d969a3e0987a7eb51517acfc3b1a3faf3ebfd31afc3874a876d7",
@@ -388,9 +417,10 @@
       "resolutionCriteria": "Resolves to the outcome of the question found at https://polymarket.com/market/will-the-workers-party-nominate-lula-for-president-of-brazil-by-august-15.",
       "url": "https://polymarket.com/market/will-the-workers-party-nominate-lula-for-president-of-brazil-by-august-15",
       "forecastDueDate": "2026-06-07",
-      "freezeValue": null,
+      "freezeValue": 0.81,
       "resolutionDate": "2026-08-15",
-      "resolvedTo": 1
+      "resolvedTo": 1,
+      "freezeExplanation": "The market price."
     }
   ]
 }

@@ -50,10 +50,21 @@ if (!engine) { console.error(`unknown engine "${ENGINE}" — have: ${Object.keys
 
 const bank = JSON.parse(readFileSync(BANK, 'utf8'));
 const instantiate = (q, text) => String(text ?? '').replaceAll('{resolution_date}', q.resolutionDate).replaceAll('{forecast_due_date}', q.forecastDueDate);
+// Reference value at the forecast date (ForecastBench "freeze value"): the
+// market price for market questions, the latest observed value for data
+// series. Leaderboard LLM runs receive it; withholding it measured the
+// engine on a harder task than its references (market Brier 0.40 > coin flip).
+// --no-freeze reproduces the old condition as an ablation.
+const NO_FREEZE = process.argv.includes('--no-freeze');
+const freezeLine = q => {
+  if (NO_FREEZE || typeof q.freezeValue !== 'number') return '';
+  const what = q.freezeExplanation || (q.domain === 'market' ? 'The market price.' : 'The latest observed value.');
+  return `\n\nREFERENCE VALUE AT FORECAST DATE (${q.forecastDueDate}): ${q.freezeValue} — ${what}`;
+};
 const bankQuestions = bank.questions.map(q => ({
   ...q,
   question: instantiate(q, q.question),
-  background: instantiate(q, q.background),
+  background: instantiate(q, q.background) + freezeLine(q),
   resolutionCriteria: instantiate(q, q.resolutionCriteria),
 }));
 const questions = LIMIT > 0 ? bankQuestions.slice(0, LIMIT) : bankQuestions;

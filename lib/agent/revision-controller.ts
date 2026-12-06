@@ -253,12 +253,11 @@ export async function reviseForGate(input: RevisionInput): Promise<RevisionResul
     }
   }
 
-  // length_excess (plan §4.1) — the forecast_contract's word_cap_exceeded
-  // motif routes to the compressor: small model, thesis + numbers +
-  // citations preserved verbatim, only redundancy cut.
-  const forecastContractFailed = input.gate.checks.find(c => c.checkType === 'forecast_contract' && !c.passed);
-  if (forecastContractFailed && /word_cap_exceeded/.test(forecastContractFailed.details)) {
-    bus.post('length_excess', 'Piece exceeds the 3500-word publication cap — compress without touching thesis, numbers or citations', {
+  // length_excess — the soft length_density check (cap scales with cited
+  // claims) routes to the compressor. A failed compression never holds.
+  const lengthFailed = input.gate.checks.find(c => c.checkType === 'length_density' && !c.passed);
+  if (lengthFailed) {
+    bus.post('length_excess', 'Piece is diluted for its evidence (words per cited claim above cap) — compress without touching thesis, numbers or citations', {
       postedBy: 'GATE', intensity: 0.75, ttlMs: 30 * 60 * 1000,
     });
   }
@@ -391,7 +390,8 @@ export async function reviseForGate(input: RevisionInput): Promise<RevisionResul
     if (c.input.budgetConstrained) return { resolved: false, note: 'budget constrained' };
     try {
       const { compressForLength } = await import('./compressor');
-      const r = await compressForLength(c.html);
+      const capMatch = c.input.gate.checks.find(k => k.checkType === 'length_density')?.details.match(/cap (\d+)/);
+      const r = await compressForLength(c.html, capMatch ? { capWords: Number(capMatch[1]) } : undefined);
       c.costUsd += r.costUsd;
       if (r.changed) {
         c.html = r.html;

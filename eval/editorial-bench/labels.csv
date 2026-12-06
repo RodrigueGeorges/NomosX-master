@@ -1,0 +1,2 @@
+id,title,status,trust,annotator,human_publishable,human_falsifiable_thesis,human_scenario_probability,human_required_elements,human_ranked_sources,human_counter_evidence,human_conclusions_bounded,human_decision_ready,human_format_style,notes
+pilot-2026-09-29,Digital Transformation in Financial Services: Institutional Pacing and Connective-Layer Risk,MANUAL,60,claude-expert,0,0,0,0,0,1,1,1,0,"0-3: 1/0/1/1/3/2/3/0; bloquants: probabilités corrompues, sources absentes de la bibliographie, artefacts visibles — voir annotations/pilot-2026-09-29.md"

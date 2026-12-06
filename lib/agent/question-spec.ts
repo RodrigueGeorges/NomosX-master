@@ -32,17 +32,22 @@ export interface QuestionSpec {
    *  (purely normative/definitional). The note may still publish, but no
    *  question probability is claimed. */
   resolvable: boolean;
+  /** YES would be a large-scale event (war between states, mass casualties,
+   *  systemic financial crisis, pandemic, regime change, major disaster).
+   *  A low probability on such a question is still worth publishing. */
+  highImpact?: boolean;
   costUsd?: number;
 }
 
 const SPEC_SYSTEM = `You operationalize research questions for a forecasting desk.
 Given a question, output strict JSON:
-{"resolution":"<one falsifiable statement: what observable outcome would make the answer YES>","metric":"<the quantity measured, or empty>","dataSource":"<the authoritative data source expected to resolve it, or empty>","threshold":"<the numeric/qualitative threshold, or empty>","horizon":"<the date/period the resolution is checked at, or empty>","resolvable":true|false}
+{"resolution":"<one falsifiable statement: what observable outcome would make the answer YES>","metric":"<the quantity measured, or empty>","dataSource":"<the authoritative data source expected to resolve it, or empty>","threshold":"<the numeric/qualitative threshold, or empty>","horizon":"<the date/period the resolution is checked at, or empty>","resolvable":true|false,"highImpact":true|false}
 
 Rules:
 - resolution must be checkable against public data by a third party — never "depends on politics".
 - resolvable=false ONLY when no observable resolution exists (e.g. "what is the meaning of…").
-- Keep the question's own entities, numbers and dates. Do not broaden or narrow the mandate.`;
+- Keep the question's own entities, numbers and dates. Do not broaden or narrow the mandate.
+- highImpact=true ONLY when YES would be a large-scale event: war between states, mass casualties, systemic financial crisis, pandemic, regime change, major disaster. Ordinary policy, market or election outcomes are false.`;
 
 /**
  * One bounded call → operationalized question, or null on any failure.
@@ -81,6 +86,7 @@ export async function extractQuestionSpec(
       threshold: typeof parsed.threshold === 'string' ? parsed.threshold.slice(0, 200) : undefined,
       horizon: typeof parsed.horizon === 'string' ? parsed.horizon.slice(0, 120) : horizonHint || undefined,
       resolvable: parsed.resolvable !== false,
+      highImpact: parsed.highImpact === true,
       costUsd: typeof (raw as { costUsd?: number })?.costUsd === 'number' ? (raw as { costUsd?: number }).costUsd : undefined,
     };
   } catch (err) {
