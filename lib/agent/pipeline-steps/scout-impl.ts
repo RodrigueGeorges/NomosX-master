@@ -572,6 +572,21 @@ export async function scoutImpl(
     if (providerSet.has("who-gho")) allPromises.push(trackProviderCall("who-gho", searchWHOGHO(sq, Math.min(20, perProvider))));
     if (providerSet.has("semantic-scholar-graph")) allPromises.push(trackProviderCall("semantic-scholar-graph", searchSemanticScholarGraph(sq, Math.min(25, perProvider))));
 
+    // OUR OWN POOL — the persisted Source table (every source ever scouted
+    // plus bulk open-data ingests: OpenAlex snapshot, grey literature),
+    // hybrid keyword + vector search. Always on, queried alongside the
+    // external providers; NOMOSX_INDEX=0 disables it.
+    if (process.env.NOMOSX_INDEX !== '0') {
+      const { searchNomosxIndex } = await import("../../providers/nomosx-index");
+      allPromises.push(trackProviderCall("nomosx-index", searchNomosxIndex(sq, Math.min(20, perProvider))));
+    }
+    // Semantic Scholar passage search (free key): returns the matching
+    // sentence + section, not just a record. Gated on the key inside.
+    if (process.env.SEMANTICSCHOLAR_API_KEY && process.env.NOMOSX_S2_SNIPPETS !== '0') {
+      const { searchS2Snippets } = await import("../../providers/s2-passages");
+      allPromises.push(trackProviderCall("s2-snippets", searchS2Snippets(sq, Math.min(10, perProvider))));
+    }
+
     // CONSOLIDATED INSTITUTIONS (V3.1) — single OpenAlex request for all ROR-filtered institutions
     // Replaces 30+ individual OpenAlex calls with 1-2 batched calls
     if (providerSet.has("consolidated-institutions")) {
