@@ -48,8 +48,9 @@ export interface FilterOpts { fields: Set<string>; minYear: number }
 /** Pure filter — the whole scope policy lives here (tested). */
 export function keepWork(w: any, o: FilterOpts): boolean {
   if (!w || w.is_retracted || w.is_paratext) return false;
-  // The snapshot licence is not a licence to redistribute every abstract.
-  if (!['cc0', 'cc-by'].includes(w.primary_location?.license)) return false;
+  // primary_location.license is the FULL-TEXT licence at the landing page,
+  // not the licence of the CC0 snapshot metadata (title/abstract/topics) we
+  // store. Full text is never ingested — the licence is kept in `raw` for audit.
   if (!w.title || !w.abstract_inverted_index) return false; // no abstract → not retrievable, not citable
   if (!KEEP_TYPES.has(w.type)) return false;
   const year = Number(w.publication_year);
@@ -88,14 +89,50 @@ export function workLimit(args: string[]): number {
   return n;
 }
 
+/**
+ * Stream a gzipped JSONL partition over node:https — NOT undici/fetch: a
+ * dropped TLS connection mid-stream crashes undici's internal parser
+ * assertion (Node 26, uncatchable ERR_INVALID_ARG_TYPE) and kills the whole
+ * multi-hour ingest. node:https surfaces it as a normal stream error.
+ */
 async function* streamWorks(url: string): AsyncGenerator<any> {
-  const res = await fetch(url, { headers });
-  if (!res.ok || !res.body) throw new Error(`HTTP ${res.status} on ${url}`);
-  const rl = createInterface({ input: Readable.fromWeb(res.body as any).pipe(createGunzip()), crlfDelay: Infinity });
+  const httpsGet = (await import('node:https')).get;
+  const gunzip = createGunzip();
+  await new Promise<void>((resolve, reject) => {
+    const req = httpsGet(url, { headers }, res => {
+      if (res.statusCode !== 200) { reject(new Error(`HTTP ${res.statusCode} on ${url}`)); res.resume(); return; }
+      res.pipe(gunzip);
+      resolve();
+    });
+    req.setTimeout(120_000, () => req.destroy(new Error('socket timeout')));
+    req.on('error', reject);
+  });
+  // Propagate upstream failures into the line iterator.
+  let streamError: Error | null = null;
+  gunzip.on('error', err => { streamError = err; });
+  const rl = createInterface({ input: gunzip, crlfDelay: Infinity });
   for await (const line of rl) {
+    if (streamError) throw streamError;
     if (!line) continue;
     try { yield JSON.parse(line); } catch { /* skip corrupt line */ }
   }
+  if (streamError) throw streamError;
+}
+
+/** Retry a whole partition — insert-only upserts make re-scanning idempotent. */
+async function scanPartition(url: string, onWork: (w: any) => Promise<void>): Promise<void> {
+  let lastErr: Error | null = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      for await (const w of streamWorks(url)) await onWork(w);
+      return;
+    } catch (err) {
+      lastErr = err as Error;
+      console.warn(`[ingest] partition error (attempt ${attempt + 1}/3): ${lastErr.message} — restarting partition`);
+      await new Promise(r => setTimeout(r, 5000 * (attempt + 1)));
+    }
+  }
+  throw lastErr;
 }
 
 async function main() {
@@ -109,7 +146,10 @@ async function main() {
   const manifestResponse = await fetch(`${BUCKET}/data/jsonl/works/manifest.json`, { headers });
   if (!manifestResponse.ok) throw new Error(`OpenAlex manifest HTTP ${manifestResponse.status}`);
   const manifest = await manifestResponse.json();
-  const parts = partitionsSince(manifest, since).slice(0, maxParts);
+  let parts = partitionsSince(manifest, since);
+  if (process.argv.includes('--newest-first')) parts = parts.reverse();
+  // --skip-parts N resumes after N partitions already processed in the same order.
+  parts = parts.slice(Number(arg('skip-parts') ?? 0)).slice(0, maxParts);
   console.log(`[ingest] ${parts.length} part files since ${since}`);
 
   const { normalizeOpenAlexWork } = await import('../../lib/providers/openalex');
@@ -125,12 +165,12 @@ async function main() {
       const s = normalizeOpenAlexWork(w);
       const data = {
         provider: 'openalex', type: w.type === 'report' ? 'report' : 'paper',
-        title: String(s.title).slice(0, 1000), abstract: s.abstract ? String(s.abstract).slice(0, 8000) : null,
+        title: String(s.title).slice(0, 1000), abstract: s.abstract ? String(s.abstract).slice(0, 4000) : null,
         year: s.year, doi: s.doi, url: s.url, pdfUrl: s.pdfUrl, oaStatus: s.oaStatus,
         topics: s.topics, jelCodes: [], citationCount: s.citationCount,
         documentType: w.type ?? null, publishedDate: w.publication_date ? new Date(w.publication_date) : null,
         language: w.language ?? null,
-        raw: { authors: s.authors.slice(0, 20), institutions: s.institutions.slice(0, 20), license: w.primary_location.license, licenseId: w.primary_location.license_id, ingest: 'openalex-snapshot' } as any,
+        raw: { authors: s.authors.slice(0, 20), institutions: s.institutions.slice(0, 20), license: w.primary_location?.license ?? null, licenseId: w.primary_location?.license_id ?? null, ingest: 'openalex-snapshot' } as any,
         lastSyncedAt: new Date(),
       };
       return { id: s.id, ...data };
@@ -146,14 +186,13 @@ async function main() {
   };
 
   for (const [i, url] of parts.entries()) {
-    for await (const w of streamWorks(url)) {
+    await scanPartition(url, async w => {
       seen++;
-      if (!keepWork(w, { fields, minYear })) continue;
+      if (!keepWork(w, { fields, minYear })) return;
       kept++;
       batch.push(w);
       if (batch.length >= 200) await flush();
-      if (kept >= maxWorks) break;
-    }
+    });
     await flush();
     console.log(`[ingest] part ${i + 1}/${parts.length} — seen ${seen}, kept ${kept} (${((kept / Math.max(seen, 1)) * 100).toFixed(1)}%)`);
     if (kept >= maxWorks) break;

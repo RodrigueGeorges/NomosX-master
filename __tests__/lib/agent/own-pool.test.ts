@@ -11,11 +11,15 @@ const work = (o: any = {}) => ({
 const opts = { fields: DEFAULT_FIELDS, minYear: 2010 };
 
 describe('OpenAlex snapshot scope filter', () => {
-  it('excludes abstracts with absent, unknown or non-commercial primary location rights', () => {
+  it('does not filter on the full-text licence: snapshot metadata is CC0, full text is never stored', () => {
+    // primary_location.license governs the landing-page full text. The ingest
+    // keeps only CC0 snapshot metadata (title/abstract/topics) and records the
+    // licence in `raw` for audit — so the licence value must not affect scope.
     expect(keepWork(ccByWork, opts)).toBe(true);
     for (const license of [undefined, 'other-oa', 'cc-by-nc']) {
-      expect(keepWork(work({ primary_location: { is_oa: true, license } }), opts)).toBe(false);
+      expect(keepWork(work({ primary_location: { is_oa: true, license } }), opts)).toBe(true);
     }
+    expect(keepWork(work({ primary_location: null }), opts)).toBe(true);
   });
   it('rejects malformed write caps instead of silently running an unbounded ingest', () => {
     for (const value of ['', '-1', 'NaN', '1.5', 'Infinity']) {

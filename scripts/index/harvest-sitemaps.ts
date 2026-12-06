@@ -23,6 +23,33 @@ async function text(url: string): Promise<string | null> {
   } catch { return null; }
 }
 
+/**
+ * robots.txt fetch with explicit outcome classification. RFC 9309: a missing
+ * file (404) means no restrictions; a server error or refusal means the
+ * crawler must NOT assume permission. We never treat a network/HTTP failure
+ * as an empty (allow-all) robots file.
+ */
+export type RobotsOutcome =
+  | { kind: 'ok'; text: string }
+  | { kind: 'absent' }       // 404/410 — no restrictions
+  | { kind: 'unavailable'; detail: string }; // 4xx/5xx/timeout/redirect failure — do not crawl
+
+export async function fetchRobots(base: string): Promise<RobotsOutcome> {
+  try {
+    const r = await fetch(`${base}/robots.txt`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30_000), redirect: 'follow' });
+    if (r.status === 404 || r.status === 410) return { kind: 'absent' };
+    if (!r.ok) return { kind: 'unavailable', detail: `HTTP ${r.status}` };
+    const body = await r.text();
+    // A redirected HTML error page is not a robots file.
+    if (!/user-agent|sitemap|disallow|allow/i.test(body.slice(0, 2000)) && /<html/i.test(body.slice(0, 500))) {
+      return { kind: 'unavailable', detail: 'HTML page instead of robots.txt' };
+    }
+    return { kind: 'ok', text: body };
+  } catch (err) {
+    return { kind: 'unavailable', detail: err instanceof Error ? err.message : String(err) };
+  }
+}
+
 async function main() {
   const only = arg('domains')?.split(',');
   const since = arg('since');
@@ -34,7 +61,12 @@ async function main() {
   let grand = 0;
   for (const d of domains) {
     const base = `https://${d.domain}`;
-    const robots = (await text(`${base}/robots.txt`)) ?? '';
+    const robotsOutcome = await fetchRobots(base);
+    if (robotsOutcome.kind === 'unavailable') {
+      console.warn(`[sitemaps] ${d.domain}: robots.txt unavailable (${robotsOutcome.detail}) — domain skipped, not crawled`);
+      continue;
+    }
+    const robots = robotsOutcome.kind === 'ok' ? robotsOutcome.text : '';
     const declared = [...robots.matchAll(/^sitemap:\s*(\S+)/gim)].map(m => m[1]);
     const queue = declared.length ? declared : [`${base}/sitemap.xml`, `${base}/sitemap_index.xml`];
     const seenMaps = new Set<string>(); const pages: string[] = [];

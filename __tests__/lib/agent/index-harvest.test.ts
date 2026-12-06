@@ -37,9 +37,23 @@ describe('sitemaps + pages', () => {
     expect(isPublicationUrl('https://www.bruegel.org/policy-brief/x')).toBe(true);
     expect(isPublicationUrl('https://www.bruegel.org/publications/working-papers/x')).toBe(true);
     expect(isPublicationUrl('https://iea.org/reports/world-energy-outlook-2026')).toBe(true);
+    expect(isPublicationUrl('https://ecfr.eu/article/how-europeans-can-help-syrias-transition/')).toBe(true); // ecfr publishes analysis under /article/
     expect(isPublicationUrl('https://x.org/events/conf')).toBe(false);
     expect(isPublicationUrl('https://x.org/research/tag/china/')).toBe(false);
     expect(isPublicationUrl('https://x.org/files/report.pdf')).toBe(true);
+  });
+  it('does not collapse wildcard patterns into a site-wide block (real bruegel.org robots)', () => {
+    // Regression: stripping at the first `*` turned `/*/media/oembed` into `/`,
+    // which matched every path and made the whole domain unreachable.
+    const fs = require('node:fs');
+    const robots = fs.readFileSync(require('node:path').join(__dirname, '../../fixtures/index/bruegel-robots.txt'), 'utf8');
+    expect(robots).toContain('/*/media/oembed');
+    expect(robotsAllows(robots, '/policy-brief/some-analysis')).toBe(true);
+    expect(robotsAllows(robots, '/working-paper/some-paper')).toBe(true);
+    expect(robotsAllows(robots, '/core/install.php')).toBe(false);
+    expect(robotsAllows(robots, '/search/x')).toBe(false); // Disallow: /search/ is a prefix rule
+    expect(robotsAllows(robots, '/en/media/oembed')).toBe(false); // /*/media/oembed is a glob, not a prefix
+    expect(robotsAllows(robots, '/media/oembed')).toBe(false);
   });
   it('honours robots.txt (longest rule wins)', () => {
     const r = 'User-agent: *\nDisallow: /publications/private\nAllow: /publications/private/ok\n\nUser-agent: badbot\nDisallow: /';

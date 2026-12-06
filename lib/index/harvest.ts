@@ -111,13 +111,28 @@ export function isPublicationUrl(u: string): boolean {
   const p = u.toLowerCase();
   if (/\.(jpg|jpeg|png|gif|svg|mp3|mp4|zip)(\?|$)/.test(p)) return false;
   if (/\/(tag|tags|category|author|people|staff|experts?|events?|jobs|careers|contact|about|page\/\d+)(\/|$)/.test(p)) return false;
-  return /\.pdf(\?|$)/.test(p) || /\/(publications?|research|reports?|papers?|working-papers?|wp|briefs?|policy-briefs?|analysis|analyses|studies|study|commentar(y|ies)|insights?|notes?|documents?|occasional-papers?|discussion-papers?|en\/pub|speeches?)\//.test(p);
+  return /\.pdf(\?|$)/.test(p) || /\/(publications?|research|reports?|papers?|working-papers?|wp|briefs?|policy-briefs?|articles?|analysis|analyses|studies|study|commentar(y|ies)|insights?|notes?|documents?|occasional-papers?|discussion-papers?|en\/pub|speeches?)\//.test(p);
 }
 
-/** robots.txt — minimal, conservative: honour Disallow for `*` and our UA. */
+/**
+ * robots.txt — RFC 9309 matching for `*` and our UA groups. Patterns support
+ * `*` (any sequence) and a trailing `$` (end of path). Longest match wins;
+ * no match means allowed. A pattern is NOT a plain prefix: stripping at the
+ * first wildcard collapsed the bruegel.org `star-slash-star` media rule to `/`,
+ * which matched — and blocked — the whole site (fixture-tested).
+ */
+function robotsPatternToRegex(pattern: string): RegExp {
+  const end = pattern.endsWith('$');
+  const body = end ? pattern.slice(0, -1) : pattern;
+  const specials = new Set(['.', '+', '?', '^', '$', '{', '}', '(', ')', '|', '[', ']', '\\']);
+  const escapePart = (part: string) => [...part].map(c => (specials.has(c) ? '\\' + c : c)).join('');
+  const escaped = body.split('*').map(escapePart).join('[\\s\\S]*');
+  return new RegExp('^' + escaped + (end ? '$' : ''));
+}
+
 export function robotsAllows(robotsTxt: string, path: string, ua = 'nomosx'): boolean {
   let applies = false;
-  const rules: Array<{ allow: boolean; prefix: string }> = [];
+  const rules: Array<{ allow: boolean; pattern: string; regex: RegExp }> = [];
   for (const raw of robotsTxt.split(/\r?\n/)) {
     const line = raw.replace(/#.*/, '').trim();
     const m = /^([a-z-]+)\s*:\s*(.*)$/i.exec(line);
@@ -125,11 +140,12 @@ export function robotsAllows(robotsTxt: string, path: string, ua = 'nomosx'): bo
     const [, k, v] = m;
     const key = k.toLowerCase();
     if (key === 'user-agent') applies = v === '*' || v.toLowerCase().includes(ua);
-    else if (applies && (key === 'disallow' || key === 'allow') && v) rules.push({ allow: key === 'allow', prefix: v });
+    else if (applies && (key === 'disallow' || key === 'allow') && v) {
+      try { rules.push({ allow: key === 'allow', pattern: v, regex: robotsPatternToRegex(v) }); } catch { /* malformed pattern ignored */ }
+    }
   }
-  // Longest matching rule wins (Google semantics); no match → allowed.
-  const hit = rules.filter(r => path.startsWith(r.prefix.replace(/\*.*$/, ''))).sort((a, b) => b.prefix.length - a.prefix.length)[0];
-  return hit ? hit.allow : true;
+  const hits = rules.filter(r => r.regex.test(path)).sort((a, b) => b.pattern.length - a.pattern.length);
+  return hits.length ? hits[0].allow : true;
 }
 
 /** Scholarly/OG meta extraction from a publication landing page. */
