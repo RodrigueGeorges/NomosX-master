@@ -276,7 +276,7 @@ type EmbedBackend = 'openai' | 'google' | 'cohere' | 'local';
 export function embeddingBackendOrder(): EmbedBackend[] {
   switch ((process.env.EMBEDDING_BACKEND || 'auto').toLowerCase()) {
     case 'local': return ['local'];
-    case 'google': return ['google', 'local'];
+    case 'google': return ['google']; // pinned: once the store is gemini-embedded, a local fallback vector only matches the wrong space — explicit degradation beats silent wrong-space recall
     case 'cohere': return ['cohere', 'google', 'local'];
     case 'openai': return ['openai', 'google', 'cohere', 'local'];
     default: return ['openai', 'google', 'cohere', 'local'];
