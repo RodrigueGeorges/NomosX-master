@@ -547,6 +547,15 @@ export async function runPersistenceTail(deps: PersistenceTailDeps): Promise<{ b
     const { mergeInputsIntoStats } = await import('../frozen-inputs');
     mergeInputsIntoStats(stats as any);
   } catch { /* non-blocking */ }
+  // Embedding degradation is a run fact, not a log line: zero vectors mean
+  // dedup, retrieval and grounding similarity ran blind (2026-12-02: Cohere
+  // 402, OpenAI dead). Recorded so audits and the gate diagnostics see it.
+  try {
+    const { getEmbeddingHealth } = await import('../semantic-engine');
+    const health = getEmbeddingHealth();
+    (stats as Record<string, unknown>).embeddingHealth = health;
+    if (health.degraded) recordDegradedStep(stats, 'EMBEDDINGS', new Error(`${health.zeroVectors} zero vector(s): ${health.lastError}`));
+  } catch { /* non-blocking */ }
   // Retry transient failures, but never throw past this point: the brief is
   // already committed — a dropped run-status write must not orphan it.
   // updateMany + status guard: a zombie pipeline that outlived its timeout

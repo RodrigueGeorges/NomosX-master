@@ -340,7 +340,7 @@ ${sourceList}
 
 NOTE: do NOT return a "verdict" field — the published verdict is fixed upstream (the adherence-certified analysis verdict). Your job is scenarios, probabilities, objections and recommendations only.
 
-EDITORIAL LENGTH BUDGET (hard — the publication gate caps the rendered note at 3500 words and the analysis prose already consumes part of that budget):
+EDITORIAL LENGTH BUDGET (hard — the publication gate compresses any note above ~110 words per cited claim as diluted, and the analysis prose already consumes part of that budget):
 - inBrief: 3-5 bullets, ≤180 words TOTAL.
 - prospectiveFramework: ≤220 words across all prose fields; keep uncertainty names and methodology terse.
 - Prefer 3 scenarios, never more than 4 unless a fixed swarm set requires otherwise; each narrative 60-90 words, not 150.

@@ -478,7 +478,12 @@ setRateLimiter("openalex", process.env.OPENALEX_API_KEY
   ? { requestsPerSecond: 10, burstSize: 20 }
   : { requestsPerSecond: 2, burstSize: 3 }); // Polite pool: 2 req/s, small burst
 setRateLimiter("crossref", { requestsPerSecond: 8, burstSize: 8 }); // Crossref polite pool (with mailto): 10 req/s — conservative 8
-setRateLimiter("semanticscholar", { requestsPerSecond: 1, burstSize: 1 }); // Strict 1 req/s — no burst, S2 rate limits are aggressive
+setRateLimiter("semanticscholar", { requestsPerSecond: 1, burstSize: 1 });
+// Tavily had a circuit breaker but no limiter: scout fan-out burst past the
+// plan's per-minute cap, tripped the breaker on 429s and starved later
+// stages (radar run 2026-12-02). ~90 req/min, small burst — under the base
+// plan's 100 RPM. TAVILY_RPS overrides for higher plans.
+setRateLimiter("tavily", { requestsPerSecond: Number(process.env.TAVILY_RPS ?? 1.5), burstSize: 3 }); // Strict 1 req/s — no burst, S2 rate limits are aggressive
 setRateLimiter("unpaywall", { requestsPerSecond: 10, burstSize: 20 });
 setRateLimiter("ror", { requestsPerSecond: 10, burstSize: 20 });
 setRateLimiter("orcid", { requestsPerSecond: 10, burstSize: 20 });

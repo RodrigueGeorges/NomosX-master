@@ -82,9 +82,38 @@ function markOpenAIEmbeddingDead(err: any, succeeded = false): void {
  * Cohere embed-v4.0 fallback (COHERE_API_KEY). Returns 1536-dim vectors.
  * inputType: 'search_document' for stored sources, 'search_query' for queries.
  */
+// Cohere account errors (401/402 payment required/403, quota 429) are not
+// transient: the 2026-12-02 radar run retried a 402-dead Cohere on every
+// call and silently degraded to zero vectors. Dead for the process lifetime.
+let cohereEmbeddingDead = false;
+
+// Embedding health — degradation must be visible in run stats, not only in
+// logs. Read by persistence-tail into stats.embeddingHealth.
+const embeddingHealth = { zeroVectors: 0, calls: 0, lastError: '' as string };
+
+export function getEmbeddingHealth() {
+  return {
+    ...embeddingHealth,
+    openaiDead: openaiEmbeddingDead,
+    cohereDead: cohereEmbeddingDead,
+    degraded: embeddingHealth.zeroVectors > 0,
+  };
+}
+
+/** Test hook. */
+export function resetEmbeddingHealth(): void {
+  embeddingHealth.zeroVectors = 0; embeddingHealth.calls = 0; embeddingHealth.lastError = '';
+  cohereEmbeddingDead = false;
+}
+
+function noteZeroVectors(n: number, reason: string): void {
+  embeddingHealth.zeroVectors += n;
+  if (reason) embeddingHealth.lastError = reason.slice(0, 160);
+}
+
 async function cohereEmbed(texts: string[], inputType: "search_document" | "search_query"): Promise<number[][] | null> {
   const key = process.env.COHERE_API_KEY;
-  if (!key || key.length < 10) return null;
+  if (!key || key.length < 10 || cohereEmbeddingDead) return null;
   assertExecutionActive();
   const parent = getExecutionSignal();
 
@@ -109,7 +138,12 @@ async function cohereEmbed(texts: string[], inputType: "search_document" | "sear
       }),
     });
     if (!res.ok) {
-      throw new Error(`Cohere embed HTTP ${res.status}: ${(await res.text()).slice(0, 120)}`);
+      const body = (await res.text()).slice(0, 120);
+      if ([401, 402, 403].includes(res.status) || (res.status === 429 && /quota|limit|billing|trial/i.test(body))) {
+        if (!cohereEmbeddingDead) console.warn(`[SemanticEngine] Cohere embeddings disabled for this process (HTTP ${res.status} — account error).`);
+        cohereEmbeddingDead = true;
+      }
+      throw new Error(`Cohere embed HTTP ${res.status}: ${body}`);
     }
     const j = await res.json();
     const vecs = j?.embeddings?.float;
@@ -188,7 +222,10 @@ export async function embedTextDetailed(
     console.warn('[SemanticEngine] Cohere embed fallback failed:', err instanceof Error ? err.message : err);
   }
 
-  console.warn('[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded.');
+  if (embeddingHealth.zeroVectors === 0) {
+    console.warn('[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded (counted in stats.embeddingHealth).');
+  }
+  noteZeroVectors(1, `no backend (openaiDead=${openaiEmbeddingDead}, cohereDead=${cohereEmbeddingDead})`);
   return { embedding: zeroVector(), model: "none" };
 }
 
@@ -259,6 +296,7 @@ export async function embedBatchDetailed(
         // Fill failed batch with zero vectors
         const failedBatch = wave[j];
         console.error(`[SemanticEngine] Batch embed failed (batch at offset ${failedBatch.index}): ${result.reason?.message || result.reason}`);
+        noteZeroVectors(failedBatch.texts.length, String(result.reason?.message || result.reason || 'batch failed'));
         allResults.push({
           startIndex: failedBatch.index,
           embeddings: failedBatch.texts.map(() => new Array(EMBEDDING_DIMS).fill(0)),
