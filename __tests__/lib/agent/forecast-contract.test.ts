@@ -4,7 +4,7 @@
  * forecast: origin 'forecast' + probability in [0.10, 0.90], a parseable
  * future horizon ≤ 5y, and the asked question displayed (length is the soft length_density check).
  */
-import { evaluatePublicationGate, lengthCapFor } from '@/lib/agent/publication-gate';
+import { evaluatePublicationGate, lengthCapFor, assessPublicationValue } from '@/lib/agent/publication-gate';
 
 const SOURCE_IDS = Array.from({ length: 20 }, (_, i) => `src-${i + 1}`);
 const FQ = 'Will the ICJ rule on the Kuwait drone strike within 18 months?';
@@ -65,9 +65,26 @@ describe('evaluatePublicationGate — forecast_contract (§1.6)', () => {
         forecastContract: { ...GOOD_CONTRACT, probability },
       });
       expect(contractCheck(g)?.passed).toBe(false);
-      expect(contractCheck(g)?.details).toMatch(/probability/);
+      expect(contractCheck(g)?.details).toMatch(/probability_missing|low_information_value/);
       expect(g.decision).toBe('hold');
     }
+  });
+
+  it('publishes an extreme call when it diverges from the market or is a tail risk (editorial position 2026-12-06)', () => {
+    const diverges = evaluatePublicationGate({ ...BASE_INPUT, forecastContract: { ...GOOD_CONTRACT, probability: 0.06, marketProbability: 0.25 } });
+    expect(contractCheck(diverges)?.passed).toBe(true);
+    const tail = evaluatePublicationGate({ ...BASE_INPUT, forecastContract: { ...GOOD_CONTRACT, probability: 0.04, highImpact: true } });
+    expect(contractCheck(tail)?.passed).toBe(true);
+    const echo = evaluatePublicationGate({ ...BASE_INPUT, forecastContract: { ...GOOD_CONTRACT, probability: 0.95, marketProbability: 0.93 } });
+    expect(contractCheck(echo)?.details).toMatch(/low_information_value:consensus_restatement/);
+  });
+
+  it('assessPublicationValue: contested, divergence, tail risk, restatement', () => {
+    expect(assessPublicationValue({ probability: 0.5 }).reason).toBe('contested');
+    expect(assessPublicationValue({ probability: 0.9, marketProbability: 0.7 }).publish).toBe(true);
+    expect(assessPublicationValue({ probability: 0.92, marketProbability: 0.9 }).publish).toBe(false);
+    expect(assessPublicationValue({ probability: 0.005, highImpact: true }).publish).toBe(false);
+    expect(assessPublicationValue({ probability: 0.03, highImpact: true }).reason).toBe('tail_risk');
   });
 
   it('hard-fails on a past or unparseable horizon', () => {

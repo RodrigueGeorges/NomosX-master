@@ -605,6 +605,14 @@ export async function runAndPublishInquiry(
           recentSourceCount: typeof (p.stats.corpusQuotas as { recent?: { count?: number } } | undefined)?.recent?.count === 'number'
             ? (p.stats.corpusQuotas as { recent: { count: number } }).recent.count
             : undefined,
+          // Editorial position (2026-12-06): publish on information value —
+          // the market reference and the impact flag decide whether an
+          // extreme probability is a divergence / tail risk or a restatement.
+          marketProbability: (() => {
+            const m = (p.stats.swarmMarkets as { avgProbability?: number | null } | undefined)?.avgProbability;
+            return typeof m === 'number' && Number.isFinite(m) ? m : null;
+          })(),
+          highImpact: (p.stats.questionSpec as { highImpact?: boolean } | undefined)?.highImpact === true,
         };
       })(),
       failedEvaluations: ['critic', 'criticPanel', 'devilsAdvocate', 'structuralEditor'].filter(key => {
@@ -1196,7 +1204,7 @@ Return JSON: {"publishable": true|false, "reason": "<one sentence>", "fatalIssue
       devilsAdvocateFatal: daNow?.fatalChallenges ?? 0,
       questionSubstituted: (pipeline.stats.questionSubstitution as { substituted?: boolean } | undefined)?.substituted === true,
       // Claude §1.6: forecast-contract motifs (thesis_origin_not_forecast,
-      // probability_out_of_band, horizon_*, word_cap_exceeded,
+      // low_information_value, horizon_*,
       // question_not_displayed) — the calibration label side needs the
       // named defect, not just the check name.
       forecastContract: (() => {

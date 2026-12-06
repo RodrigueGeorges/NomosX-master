@@ -57,7 +57,7 @@ export const CRITERIA_GUIDANCE: Record<string, string> = {
   ranked_sources: 'PASS if each substantive section (evidence, causal chain, anchoring) cites at least one primary or institutional source (official data, peer-reviewed, international organisation). Sections resting only on news or blogs are a FAIL.',
   counter_evidence: 'Look at objections, rejected alternatives and evidence assessment. PASS if at least one contrary source or argument is stated AND answered. A citation with no discussion is a FAIL.',
   conclusions_bounded: 'PASS if projections are labelled as projections ("we project", "our central scenario") and no causal or numerical claim goes beyond what the cited evidence states.',
-  decision_ready: 'Look at the in-brief, the decision act and the watch section. PASS if a decision-maker can name, after reading, at least one action to take or one signal to watch with what it would change. Generic advice ("monitor developments") is a FAIL.',
+  decision_ready: 'Look at the in-brief, the decision act and the watch section. PASS if a decision-maker can name, after reading, at least one action to take or one signal to watch with what it would change. A conditional signal ("If X → 72%") is the strongest form. Generic advice ("monitor developments") is a FAIL.',
   format_style: 'PASS if the note follows a stable structure (bottom line first, sections in order, sources listed) without marketing tone, filler or repeated paragraphs.',
 };
 

@@ -340,6 +340,12 @@ export function renderPositionFirstBriefHTML(input: PositionFirstBriefInput): st
   if (kf?.horizon) keyFiguresParts.push(`Horizon ${esc(kf.horizon)}`);
   if (typeof kf?.marketAvgProbability === 'number' && Number.isFinite(kf.marketAvgProbability)) {
     keyFiguresParts.push(`Market odds ${Math.round(kf.marketAvgProbability * 100)}%${kf.marketCount ? ` (${kf.marketCount} market${kf.marketCount > 1 ? 's' : ''})` : ''}`);
+    // The divergence IS the editorial value of a forecast next to a market
+    // (editorial position 2026-12-06): show it, signed, in points.
+    if (typeof kf?.probability === 'number' && Number.isFinite(kf.probability)) {
+      const delta = Math.round((kf.probability - kf.marketAvgProbability) * 100);
+      if (delta !== 0) keyFiguresParts.push(`NomosX vs market ${delta > 0 ? '+' : '−'}${Math.abs(delta)} pts`);
+    }
   }
   const keyFiguresHtml = keyFiguresParts.length > 0
     ? `<p class="key-figures" data-no-cite style="font-size:0.9em;color:var(--muted);margin:0.4em 0 0.8em">${keyFiguresParts.join(' · ')}</p>`
@@ -596,6 +602,17 @@ export function renderPositionFirstBriefHTML(input: PositionFirstBriefInput): st
   const watchChangeMindHtml = revisionTriggers
     ? `<p class="change-mind" style="margin-top:0.75rem"><span class="chain-label">What would change our mind:</span> ${replaceCitations(esc(String(revisionTriggers)), sources.length)}</p>`
     : '';
+  // Conditional signals: "if X is observed, p moves to Y" — the decision-
+  // ready form of a watch list (FRI conditional trees; RAND × Metaculus).
+  const conditional = Array.isArray(whatToWatch?.conditional)
+    ? (whatToWatch.conditional as Array<{ signal?: unknown; pIfObserved?: unknown }>)
+        .map(c => ({ signal: String(c?.signal ?? '').trim(), p: Number(c?.pIfObserved) }))
+        .filter(c => c.signal.length > 8 && Number.isFinite(c.p) && c.p >= 0 && c.p <= 1)
+        .slice(0, 5)
+    : [];
+  const watchConditionalHtml = conditional.length
+    ? `<ul class="conditional-signals">${conditional.map(c => `<li class="conditional-signal">${french ? 'Si' : 'If'} ${replaceCitations(esc(c.signal), sources.length)} → <strong data-no-cite>${Math.round(c.p * 100)}%</strong></li>`).join('')}</ul>`
+    : '';
   const watchHorizonHtml = whatToWatch?.horizonCheck
     ? `<p class="horizon" style="margin-top:0.5rem"><span class="chain-label">Revisit by:</span> ${replaceCitations(esc(String(whatToWatch.horizonCheck)), sources.length)}</p>`
     : '';
@@ -741,7 +758,7 @@ export function renderPositionFirstBriefHTML(input: PositionFirstBriefInput): st
     ? `<table class="signal-monitor-table"><thead><tr><th data-no-cite>If you observe</th><th data-no-cite>It favors</th></tr></thead><tbody>${signalRows.map(r => `<tr><td>${replaceCitations(esc(r.signal), sources.length)}</td><td data-no-cite class="signal-favors">${esc(r.favors)}</td></tr>`).join('')}</tbody></table>`
     : '';
   if (watchSignalsHtml || watchChangeMindHtml || watchHorizonHtml || signalMonitorHtml) {
-    actIIIParts.push(`<section class="nx-block what-to-watch"><p class="nx-eyebrow" data-no-cite>${esc(L.watchFor)}</p>${signalMonitorHtml}${watchSignalsHtml}${watchChangeMindHtml}${watchHorizonHtml}</section>`);
+    actIIIParts.push(`<section class="nx-block what-to-watch"><p class="nx-eyebrow" data-no-cite>${esc(L.watchFor)}</p>${signalMonitorHtml}${watchSignalsHtml}${watchConditionalHtml}${watchChangeMindHtml}${watchHorizonHtml}</section>`);
   }
   const actIII = `<section class="nx-act" data-act="3" data-prospective="true"><p class="act-method-label" data-no-cite>Quantify</p>${actIIIParts.join('\n')}</section>`;
 
