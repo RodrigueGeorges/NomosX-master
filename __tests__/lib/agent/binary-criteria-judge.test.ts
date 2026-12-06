@@ -15,7 +15,7 @@ describe('binary criteria judge prose extraction', () => {
 
 describe('editorial word count', () => {
   it('excludes invisible head/style/script and evidence apparatus from the prose cap', () => {
-    const html = `<html><head><style>many hidden css words</style></head><body><p>one two three</p><section class="references-section"><p>ten reference words here</p></section><section class="nx-computed-exhibit"><p>computed appendix words</p></section></body></html>`;
+    const html = `<html><head><style>many hidden css words</style></head><body><p>one two three</p><section class="references-section"><p>ten reference words here</p></section><section class="nx-computed-exhibit"><p>computed appendix words</p></section><section class="nx-block trace"><p>machine trace words</p></section><section class="nx-block methodology-note"><p>methodological appendix words</p></section></body></html>`;
     expect(countWordsHtml(html)).toBeGreaterThan(countEditorialWordsHtml(html));
     expect(countEditorialWordsHtml(html)).toBe(3);
   });

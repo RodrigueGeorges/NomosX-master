@@ -28,7 +28,7 @@ export function countWordsHtml(html: string): number {
  */
 export function stripEditorialApparatus(html: string): string {
   return html.replace(
-    /<section\b[^>]*class=(["'])[^"']*(?:references-section|nx-computed-exhibit|nx-quant-section|nx-adversarial-review|colophon)[^"']*\1[^>]*>[\s\S]*?<\/section\s*>/gi,
+    /<section\b[^>]*class=(["'])[^"']*(?:references-section|nx-computed-exhibit|nx-quant-section|nx-adversarial-review|colophon|methodology-note|nx-block trace)[^"']*\1[^>]*>[\s\S]*?<\/section\s*>/gi,
     " ",
   );
 }

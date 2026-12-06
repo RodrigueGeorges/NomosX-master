@@ -78,3 +78,15 @@ describe('judge independence on the EFFECTIVE chain (prod 2026-11-30: deepseek s
     expect(applyJudgeIndependence('analyst_brief', undefined, ['kimi', 'glm'])).toEqual(['kimi', 'glm']);
   });
 });
+
+describe('Claude 5 thinking contract', () => {
+  it('uses the thinking-off value supported by each Claude 5 model', async () => {
+    const { anthropicThinkingParam } = await import('@/lib/llm/unified-llm');
+    expect(anthropicThinkingParam('claude-sonnet-5-5', true, false)).toEqual({ thinking: { type: 'between_tools' } });
+    expect(anthropicThinkingParam('claude-sonnet-5', true, false)).toEqual({ thinking: { type: 'disabled' } });
+    expect(anthropicThinkingParam('claude-opus-5', true, false)).toEqual({ thinking: { type: 'disabled' } });
+    expect(anthropicThinkingParam('claude-opus-5-5', true, false)).toEqual({});
+    expect(anthropicThinkingParam('claude-sonnet-5-5', true, true)).toEqual({});
+    expect(anthropicThinkingParam('claude-sonnet-5-5', false, false)).toEqual({});
+  });
+});

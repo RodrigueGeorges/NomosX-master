@@ -1662,6 +1662,16 @@ function persistCostLog(request: LLMRequest, response: LLMResponse, task: string
 /**
  * Call Anthropic Claude
  */
+/** Claude 5 thinking is model-specific: Sonnet 5.5 rejects `"disabled"` and
+ *  uses `"between_tools"` as its lowest setting; Sonnet 5 / Opus 5 accept
+ *  `"disabled"`; Opus 5.5 cannot disable adaptive thinking at all. */
+export function anthropicThinkingParam(model: string, isNewClaude: boolean, shouldThink: boolean): { thinking?: { type: "between_tools" | "disabled" } } {
+  if (!isNewClaude || shouldThink) return {};
+  if (model.startsWith("claude-opus-5-5")) return {};
+  if (model.startsWith("claude-sonnet-5-5")) return { thinking: { type: "between_tools" } };
+  return { thinking: { type: "disabled" } };
+}
+
 async function callAnthropic(request: LLMRequest, model: string, signal?: AbortSignal): Promise<LLMResponse> {
   const client = getAnthropicClient();
   if (!client) {
@@ -1717,7 +1727,7 @@ async function callAnthropic(request: LLMRequest, model: string, signal?: AbortS
           model,
           max_tokens: effectiveMaxTokens,
           ...(isNewClaude ? {} : { temperature: request.temperature ?? 0.2 }),
-          ...(isNewClaude && !shouldThink ? { thinking: { type: "disabled" as const } } : {}),
+          ...anthropicThinkingParam(model, isNewClaude, shouldThink),
           system: systemMessage,
           messages: userMessages.map((m) => ({
             role: m.role as "user" | "assistant",
@@ -1748,7 +1758,7 @@ async function callAnthropic(request: LLMRequest, model: string, signal?: AbortS
         model,
         max_tokens: effectiveMaxTokens,
         ...(isNewClaude ? {} : { temperature: request.temperature ?? 0.2 }),
-        ...(isNewClaude && !shouldThink ? { thinking: { type: "disabled" as const } } : {}),
+        ...anthropicThinkingParam(model, isNewClaude, shouldThink),
         system: systemMessage,
         messages: userMessages.map((m) => ({
           role: m.role as "user" | "assistant",
