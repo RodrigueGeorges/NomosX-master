@@ -107,6 +107,11 @@ export interface PublicationGateInput {
      *  subjects need recent evidence mass; <3 = motif). Undefined when the
      *  recency quota never ran → sub-check skipped (fail-open). */
     recentSourceCount?: number;
+    /** Reference probability from prediction markets on the same question
+     *  (stats.swarmMarkets.avgProbability). */
+    marketProbability?: number | null;
+    /** Question spec: YES would be a large-scale event. */
+    highImpact?: boolean;
   };
 }
 
@@ -506,8 +511,9 @@ export function evaluatePublicationGate(input: PublicationGateInput): Publicatio
     if (fc.thesisOrigin !== 'forecast') motifs.push('thesis_origin_not_forecast');
     if (typeof fc.probability !== 'number' || !Number.isFinite(fc.probability)) {
       motifs.push('probability_missing');
-    } else if (fc.probability < 0.1 || fc.probability > 0.9) {
-      motifs.push(`probability_out_of_band:${fc.probability.toFixed(2)}`);
+    } else {
+      const value = assessPublicationValue({ probability: fc.probability, marketProbability: fc.marketProbability, highImpact: fc.highImpact });
+      if (!value.publish) motifs.push(`low_information_value:${value.reason}`);
     }
     const horizonDate = fc.horizon ? extractHorizonDate(fc.horizon) : null;
     if (!horizonDate) {
@@ -581,6 +587,38 @@ export function evaluatePublicationGate(input: PublicationGateInput): Publicatio
       novlangueDensity: Math.round(novlangue.density * 10) / 10,
     },
   };
+}
+
+// ── Editorial position: publish on information value, not on a band ──────
+// The old rule held every forecast outside 10-90 %. Best practice says the
+// value of a published forecast is what it adds to what a decision-maker
+// already has (value of information: FRI conditional trees, RAND × Metaculus
+// integrated strategic forecasting):
+//   1. a genuinely open question (15-85 %), or
+//   2. a call that DIVERGES from the market/crowd reference — when markets
+//      disagree with consensus is exactly when a forecast earns its keep, and
+//      a forecaster combined with market consensus beats consensus alone, or
+//   3. a low-probability, high-impact risk (tail risk, ≥ 1 %), the core of
+//      catastrophic-risk foresight (Sentinel publishes 8 %, 17 % calls).
+// A near-certain call that merely restates the market is not a note.
+export const CONTESTED_LOW = 0.15;
+export const CONTESTED_HIGH = 0.85;
+/** |logit(p) − logit(market)| at which a call counts as a real divergence
+ *  (≈ 10 points around 50 %, 10 % vs 4 % in the tails). */
+export const DIVERGENCE_LOGIT = 0.5;
+export const TAIL_FLOOR = 0.01;
+
+const logit = (p: number) => { const q = Math.min(0.999, Math.max(0.001, p)); return Math.log(q / (1 - q)); };
+
+export function assessPublicationValue(input: { probability: number; marketProbability?: number | null; highImpact?: boolean }): { publish: boolean; reason: string } {
+  const p = input.probability;
+  if (p >= CONTESTED_LOW && p <= CONTESTED_HIGH) return { publish: true, reason: 'contested' };
+  const m = input.marketProbability;
+  if (typeof m === 'number' && Number.isFinite(m) && Math.abs(logit(p) - logit(m)) >= DIVERGENCE_LOGIT) {
+    return { publish: true, reason: `diverges_from_market:${p.toFixed(2)}_vs_${m.toFixed(2)}` };
+  }
+  if (input.highImpact && p >= TAIL_FLOOR && p < CONTESTED_LOW) return { publish: true, reason: 'tail_risk' };
+  return { publish: false, reason: `consensus_restatement:${p.toFixed(2)}${typeof m === 'number' ? `_market_${m.toFixed(2)}` : ''}` };
 }
 
 /** Words a note may spend per cited claim before it reads as diluted. */
