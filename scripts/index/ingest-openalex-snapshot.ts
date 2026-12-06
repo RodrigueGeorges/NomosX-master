@@ -22,6 +22,7 @@ import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
 
 const BUCKET = 'https://openalex.s3.amazonaws.com';
+const headers = { 'User-Agent': 'NomosX-Index/1.0' };
 
 /** OpenAlex field display names (primary_topic.field) kept by default. */
 export const DEFAULT_FIELDS = new Set([
@@ -47,6 +48,8 @@ export interface FilterOpts { fields: Set<string>; minYear: number }
 /** Pure filter — the whole scope policy lives here (tested). */
 export function keepWork(w: any, o: FilterOpts): boolean {
   if (!w || w.is_retracted || w.is_paratext) return false;
+  // The snapshot licence is not a licence to redistribute every abstract.
+  if (!['cc0', 'cc-by'].includes(w.primary_location?.license)) return false;
   if (!w.title || !w.abstract_inverted_index) return false; // no abstract → not retrievable, not citable
   if (!KEEP_TYPES.has(w.type)) return false;
   const year = Number(w.publication_year);
@@ -77,8 +80,16 @@ function arg(name: string): string | undefined {
   return i >= 0 ? process.argv[i + 1] : undefined;
 }
 
+export function workLimit(args: string[]): number {
+  const i = args.indexOf('--max-works');
+  if (i === -1) return Infinity;
+  const n = Number(args[i + 1]);
+  if (!Number.isSafeInteger(n) || n < 1) throw new Error('--max-works requires a positive integer');
+  return n;
+}
+
 async function* streamWorks(url: string): AsyncGenerator<any> {
-  const res = await fetch(url);
+  const res = await fetch(url, { headers });
   if (!res.ok || !res.body) throw new Error(`HTTP ${res.status} on ${url}`);
   const rl = createInterface({ input: Readable.fromWeb(res.body as any).pipe(createGunzip()), crlfDelay: Infinity });
   for await (const line of rl) {
@@ -91,21 +102,26 @@ async function main() {
   const since = arg('since') ?? '2026-01-01';
   const minYear = Number(arg('min-year') ?? 2010);
   const maxParts = Number(arg('max-parts') ?? Infinity);
+  const maxWorks = workLimit(process.argv);
   const dry = process.argv.includes('--dry-run');
   const fields = arg('fields') ? new Set(arg('fields')!.split(',').map(s => s.trim())) : DEFAULT_FIELDS;
 
-  const manifest = await (await fetch(`${BUCKET}/data/jsonl/works/manifest.json`)).json();
+  const manifestResponse = await fetch(`${BUCKET}/data/jsonl/works/manifest.json`, { headers });
+  if (!manifestResponse.ok) throw new Error(`OpenAlex manifest HTTP ${manifestResponse.status}`);
+  const manifest = await manifestResponse.json();
   const parts = partitionsSince(manifest, since).slice(0, maxParts);
   console.log(`[ingest] ${parts.length} part files since ${since}`);
 
   const { normalizeOpenAlexWork } = await import('../../lib/providers/openalex');
   const { prisma } = await import('../../lib/db');
   let seen = 0, kept = 0;
+  let inserted = 0;
+  const insertOnly = process.argv.includes('--insert-only');
   let batch: any[] = [];
 
   const flush = async () => {
     if (!batch.length || dry) { batch = []; return; }
-    const ops = batch.map(w => {
+    const rows = batch.map(w => {
       const s = normalizeOpenAlexWork(w);
       const data = {
         provider: 'openalex', type: w.type === 'report' ? 'report' : 'paper',
@@ -114,12 +130,18 @@ async function main() {
         topics: s.topics, jelCodes: [], citationCount: s.citationCount,
         documentType: w.type ?? null, publishedDate: w.publication_date ? new Date(w.publication_date) : null,
         language: w.language ?? null,
-        raw: { authors: s.authors.slice(0, 20), institutions: s.institutions.slice(0, 20), ingest: 'openalex-snapshot' } as any,
+        raw: { authors: s.authors.slice(0, 20), institutions: s.institutions.slice(0, 20), license: w.primary_location.license, licenseId: w.primary_location.license_id, ingest: 'openalex-snapshot' } as any,
         lastSyncedAt: new Date(),
       };
-      return prisma.source.upsert({ where: { id: s.id }, update: data, create: { id: s.id, ...data } });
+      return { id: s.id, ...data };
     });
-    await prisma.$transaction(ops);
+    if (insertOnly) {
+      const { count } = await prisma.source.createMany({ data: rows, skipDuplicates: true });
+      inserted += count;
+    } else {
+      await prisma.$transaction(rows.map(({ id, ...data }) =>
+        prisma.source.upsert({ where: { id }, update: data, create: { id, ...data } })));
+    }
     batch = [];
   };
 
@@ -130,11 +152,13 @@ async function main() {
       kept++;
       batch.push(w);
       if (batch.length >= 200) await flush();
+      if (kept >= maxWorks) break;
     }
     await flush();
     console.log(`[ingest] part ${i + 1}/${parts.length} — seen ${seen}, kept ${kept} (${((kept / Math.max(seen, 1)) * 100).toFixed(1)}%)`);
+    if (kept >= maxWorks) break;
   }
-  console.log(`[ingest] done — ${kept} works upserted${dry ? ' (dry-run, nothing written)' : ''}. Next: scripts/reembed-sources.ts with EMBEDDING_BACKEND=local.`);
+  console.log(`[ingest] done: ${kept} selected, ${dry ? '0 written (dry-run)' : insertOnly ? `${inserted} inserted` : `${kept} upserted`}.`);
   await prisma.$disconnect();
 }
 

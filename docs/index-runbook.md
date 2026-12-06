@@ -21,6 +21,25 @@ Fix or drop any DEAD endpoint in `OAI_ENDPOINTS` before the full run.
 
 ## 1. Backbone (once, then quarterly)
 
+**Production first load:** check the database quota (not the worker volume)
+and the existing index definitions. `scripts/index/source-indexes.sql` builds
+the Source cosine HNSW and keyword GIN concurrently. Execute each statement
+separately outside a transaction; verify `indisvalid` and `indisready` for
+both indexes before setting `ENABLE_PG_FTS=1` on an index-enabled worker.
+
+For a first OpenAlex load without replacing existing rows:
+
+```bash
+node --import tsx scripts/index/ingest-openalex-snapshot.ts --since 2010-01-01 --min-year 2010 --max-works 2000000 --insert-only
+```
+
+`--since` selects update partitions, not publication years. The cap counts
+selected records in manifest order, including existing IDs; it is not a
+promise of two million new rows or a statistically representative sample.
+Only CC0/CC BY primary locations are accepted for abstract storage. Source
+fixture `openalex-W373774357.json` was captured from the public manifest's
+`updated_date=2016-06-24/part_0000.gz` (OpenAlex ID in filename).
+
 | Step | Command | Volume |
 |---|---|---|
 | OpenAlex snapshot (scoped) | `scripts/index/ingest-openalex-snapshot.ts --since 2010-01-01 --dry-run` then without | 1–5M works (decide the scope from the dry-run %) |

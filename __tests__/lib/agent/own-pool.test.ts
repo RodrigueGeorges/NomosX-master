@@ -1,15 +1,28 @@
-import { keepWork, partitionsSince, DEFAULT_FIELDS } from '../../../scripts/index/ingest-openalex-snapshot';
+import { keepWork, partitionsSince, DEFAULT_FIELDS, workLimit } from '../../../scripts/index/ingest-openalex-snapshot';
 import { parseEcbCsv, ecbSourceId } from '../../../scripts/index/ingest-ecb-speeches';
 import { mapSnippet, flattenCitations, classifyCitationStance } from '@/lib/providers/s2-passages';
 import { computeProviderValue } from '@/lib/agent/provider-value';
+import ccByWork from '../../fixtures/index/openalex-W373774357.json';
 
 const work = (o: any = {}) => ({
-  title: 'Sovereign debt', abstract_inverted_index: { a: [0] }, type: 'article', publication_year: 2018,
+  title: 'Sovereign debt', abstract_inverted_index: { a: [0] }, type: 'article', publication_year: 2018, primary_location: { license: 'cc-by' },
   primary_topic: { field: { display_name: 'Economics, Econometrics and Finance' } }, cited_by_count: 10, ...o,
 });
 const opts = { fields: DEFAULT_FIELDS, minYear: 2010 };
 
 describe('OpenAlex snapshot scope filter', () => {
+  it('excludes abstracts with absent, unknown or non-commercial primary location rights', () => {
+    expect(keepWork(ccByWork, opts)).toBe(true);
+    for (const license of [undefined, 'other-oa', 'cc-by-nc']) {
+      expect(keepWork(work({ primary_location: { is_oa: true, license } }), opts)).toBe(false);
+    }
+  });
+  it('rejects malformed write caps instead of silently running an unbounded ingest', () => {
+    for (const value of ['', '-1', 'NaN', '1.5', 'Infinity']) {
+      expect(() => workLimit(['--max-works', value])).toThrow();
+    }
+    expect(workLimit(['--max-works', '2000000'])).toBe(2000000);
+  });
   it('keeps in-scope cited work, drops out-of-scope / no-abstract / retracted / old', () => {
     expect(keepWork(work(), opts)).toBe(true);
     expect(keepWork(work({ primary_topic: { field: { display_name: 'Physics and Astronomy' } } }), opts)).toBe(false);

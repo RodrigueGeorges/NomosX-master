@@ -730,6 +730,23 @@ export async function sparseSearch(
 ): Promise<Array<{ sourceId: string; title: string; sparseScore: number }>> {
   const { limit = 30, sourceIds, minQuality, providers } = options;
 
+  if (process.env.ENABLE_PG_FTS === '1') {
+    const terms = query.match(/[\p{L}\p{N}]{3,}/gu)?.slice(0, 10);
+    if (!terms?.length) return [];
+    const vector = `to_tsvector('english', coalesce(s.title,'') || ' ' || coalesce(s.abstract,''))`;
+    const params: unknown[] = [terms.join(' | '), limit];
+    const filters = [`${vector} @@ q`, `s."deletedAt" IS NULL`];
+    if (sourceIds?.length) filters.push(`s.id = ANY($${params.push(sourceIds)}::text[])`);
+    if (providers?.length) filters.push(`s.provider = ANY($${params.push(providers)}::text[])`);
+    if (minQuality !== undefined) filters.push(`s."qualityScore" >= $${params.push(minQuality)}`);
+    const rows = await prisma.$queryRawUnsafe<{ id: string; title: string; score: number }[]>(`
+      SELECT s.id, s.title, ts_rank_cd(${vector}, q) AS score
+      FROM "Source" s CROSS JOIN to_tsquery('english', $1) AS q
+      WHERE ${filters.join(' AND ')}
+      ORDER BY score DESC, s.id LIMIT $2`, ...params);
+    return rows.map(r => ({ sourceId: r.id, title: r.title, sparseScore: Number(r.score) }));
+  }
+
   // Build ILIKE query — extracts keywords from the query and searches title + abstract
   const keywords = query
     .toLowerCase()
