@@ -8,6 +8,7 @@ import { registerJobHandler, saveJobProgress } from './durable-worker';
 import { runThinkTankCycle, type ThinkTankCycleProgress } from '@/lib/agent/think-tank-dispatcher';
 import { THINK_TANK_JOB_TYPE, thinkTankCyclePayloadSchema, isThinkTankEnabled } from './think-tank-queue';
 import { STUDIOX_JOB_TYPE } from '@/lib/studiox/enqueue';
+import { INDEX_REFRESH_JOB_TYPE } from '@/lib/index/refresh-queue';
 
 let registered = false;
 
@@ -56,5 +57,17 @@ export function registerAllJobHandlers(): void {
     const { processStudioXOrder } = await import('@/lib/studiox/runner');
     await processStudioXOrder(orderId);
     return { orderId };
+  });
+
+  registerJobHandler(INDEX_REFRESH_JOB_TYPE, async () => {
+    const { runIndexRefresh } = await import('@/lib/index/refresh');
+    const { prisma } = await import('@/lib/db');
+    const { results, totals } = await runIndexRefresh({ prisma, cwd: process.cwd(), log: msg => console.log(msg) });
+    // One source failing must not fail the job — failures are audited per
+    // source; the job result carries the per-source outcome table instead.
+    return {
+      totals,
+      sources: results.map(r => ({ source: r.source, ok: r.ok, durationMs: r.durationMs, error: r.error })),
+    };
   });
 }
