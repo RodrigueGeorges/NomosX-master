@@ -1358,11 +1358,17 @@ Return JSON: {"publishable": true|false, "reason": "<one sentence>", "fatalIssue
   // Shadow mode: verdicts are persisted for measurement; enforcement is
   // opt-in via NOMOSX_BINARY_JUDGE=enforce after shadow data justifies it.
   try {
-    const { judgeBinaryCriteria } = await import('./binary-criteria-judge');
+    const { judgeBinaryCriteria, judgeBinaryCriteriaJury } = await import('./binary-criteria-judge');
+    const { checkRenderedContract } = await import('./editorial-contract');
+    const renderedContract = checkRenderedContract(html);
+    (pipeline.stats as Record<string, unknown>).renderedContract = renderedContract;
+    // Jury by default (3 families, per-criterion majority); NOMOSX_JUDGE_JURY=off
+    // restores the single judge.
+    const judgeFn = process.env.NOMOSX_JUDGE_JURY === 'off' ? judgeBinaryCriteria : judgeBinaryCriteriaJury;
     const producerFamily =
       ((pipeline.stats.analysis as Record<string, any> | undefined)?._meta?.producerFamily as string | undefined) ??
       ((pipeline.stats.analysis as Record<string, any> | undefined)?._producerFamily as string | undefined);
-    const judgeResult = await judgeBinaryCriteria({
+    const judgeResult = await judgeFn({
       html,
       question,
       producerFamily: producerFamily as any,
@@ -1370,6 +1376,7 @@ Return JSON: {"publishable": true|false, "reason": "<one sentence>", "fatalIssue
       context: {
         trustScore, qualityScore,
         requiredElements: (pipeline.stats as any).requiredElements,
+        renderedContract: { present: renderedContract.present, missing: renderedContract.missing },
         swarmHealth: (pipeline.stats as any).swarmHealth,
         centralScenarioSelectedBy: (pipeline.stats.centralScenario as any)?.selectedBy,
         degradedSteps: Array.isArray((pipeline.stats as any).degradedSteps) ? (pipeline.stats as any).degradedSteps.length : 0,
@@ -1443,7 +1450,7 @@ Return JSON: {"publishable": true|false, "reason": "<one sentence>", "fatalIssue
   // signal (fatal_challenges, devils_advocate, claim_citation_density). The
   // composite trust score must not override an adversarial or evidence-
   // boundary failure: publish only when every failed check is stylistic.
-  const SOFT_REVISE_CHECKS = new Set(['novlangue_density', 'quality_score']);
+  const SOFT_REVISE_CHECKS = new Set(['novlangue_density', 'quality_score', 'length_density']);
   const reviseFailures = (gate.checks ?? []).filter((c) => !c.passed).map((c) => c.checkType);
   const reviseIsStylisticOnly = reviseFailures.length > 0
     && reviseFailures.every((t) => SOFT_REVISE_CHECKS.has(t));

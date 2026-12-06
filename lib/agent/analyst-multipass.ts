@@ -98,6 +98,14 @@ export interface CausalLink {
   passageVerdict?: 'grounded' | 'weak' | 'none';
 }
 
+export interface ActorMapEntry {
+  actor: string;
+  stake: string;
+  leverage: string;
+  position: 'supports' | 'opposes' | 'ambivalent';
+  commitment: string;
+}
+
 export interface ProspectiveNote {
   title: string;
   throughLine: string;
@@ -120,6 +128,10 @@ export interface ProspectiveNote {
     whatWouldChangeMind: string;
     horizonCheck: string;
   };
+  /** Actor map (required element): who can move the outcome, what they want,
+   *  what lever they hold, where they stand on the central scenario and
+   *  whether their commitment is binding. Rendered as its own section. */
+  actorMap?: ActorMapEntry[];
   evidenceAssessment: {
     strongestLinks: string[];
     weakestLink: string;
@@ -1077,6 +1089,15 @@ Return JSON:
     "whatWouldChangeMind": "100-200 words. Specific falsifiable triggers that would reverse the position.",
     "horizonCheck": "When should this projection be revisited? What date?"
   },
+  "actorMap": [
+    {
+      "actor": "A named actor who can move the outcome (government, agency, firm, armed group, court, coalition)",
+      "stake": "What this actor wants here — its incentive, in one clause",
+      "leverage": "The concrete lever it holds (veto, budget, force, ruling, market share)",
+      "position": "supports|opposes|ambivalent — toward the central scenario",
+      "commitment": "binding|non-binding|none, with the instrument and [SRC-N] (treaty, law, public pledge, none)"
+    }
+  ],
   "evidenceAssessment": {
     "strongestLinks": ["Which causal chain links are strongest and why"],
     "weakestLink": "The weakest link in the chain and why",
@@ -1099,6 +1120,7 @@ CITATION RULES (NON-NEGOTIABLE):
 - The "evidence" field of every causalChain link MUST contain at least one [SRC-N] citation to a GROUNDED source.
 - The "verdict" field MUST cite [SRC-N] for every factual anchor.
 - The "keyFindings" array: each finding MUST include [SRC-N].
+- The "actorMap" array: 3-5 actors, ≤150 words in total; every "commitment" naming an instrument MUST cite [SRC-N]. No generic actors ("the international community", "stakeholders").
 - A claim without [SRC-N] is not evidence — it is opinion. The Devil's Advocate will reject uncited claims.
 - future_extrapolation claims cite the present_fact or active_mechanism they derive from, not new sources.
 - CITATION DIVERSITY (HARD REQUIREMENT): ${groundedCount} sources are grounded and citable for facts. You MUST cite at least ${Math.max(3, Math.ceil(groundedCount * 0.5))} different [SRC-N] sources across the analysis. Do not cluster on 3-4 sources — spread citations across the grounded base.
