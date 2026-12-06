@@ -117,6 +117,6 @@ describe('embedding backends (radar run 2026-12-02: Cohere 402, OpenAI dead)', (
     process.env.COHERE_API_KEY = 'test-cohere-key-xxxxxxxx';
     delete process.env.EMBEDDING_BACKEND;
     const se = load();
-    expect(se.embeddingBackendOrder()).toEqual(['openai', 'google', 'cohere', 'local']);
+    expect(se.embeddingBackendOrder()).toEqual(['openai', 'google', 'nvidia', 'cohere', 'local']);
   });
 });

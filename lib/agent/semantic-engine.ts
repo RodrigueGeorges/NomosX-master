@@ -863,7 +863,9 @@ export async function sparseSearch(
     // Stemming must follow each ROW's language — an 'english'-only tsvector
     // mis-stems French lexemes and loses lexical recall on the corpus that
     // differentiates NomosX. The CASE expression must match the GIN index
-    // expression exactly or the planner cannot use the index.
+    // expression exactly or the planner cannot use the index. When the lexical
+    // cache is enabled, c.lex must have been built with the SAME per-row config
+    // (see scripts/index/install-lexical-cache.sql) or rankings diverge.
     const cfg = `(CASE lower(coalesce(s.language,'en'))
       WHEN 'fr' THEN 'french'::regconfig
       WHEN 'es' THEN 'spanish'::regconfig
@@ -873,7 +875,9 @@ export async function sparseSearch(
       WHEN 'ru' THEN 'russian'::regconfig
       WHEN 'tr' THEN 'turkish'::regconfig
       ELSE 'english'::regconfig END)`;
-    const vector = `to_tsvector(${cfg}, coalesce(s.title,'') || ' ' || coalesce(s.abstract,''))`;
+    const cached = process.env.NOMOSX_FTS_CACHE === '1';
+    const vector = cached ? 'c.lex' : `to_tsvector(${cfg}, coalesce(s.title,'') || ' ' || coalesce(s.abstract,''))`;
+    const cacheJoin = cached ? 'JOIN public.source_lexical_cache c ON c.id=s.id' : '';
     const params: unknown[] = [terms.join(' | '), limit];
     const filters = [`${vector} @@ qq.q`, `s."deletedAt" IS NULL`];
     if (sourceIds?.length) filters.push(`s.id = ANY($${params.push(sourceIds)}::text[])`);
@@ -881,7 +885,7 @@ export async function sparseSearch(
     if (minQuality !== undefined) filters.push(`s."qualityScore" >= $${params.push(minQuality)}`);
     const rows = await prisma.$queryRawUnsafe<{ id: string; title: string; score: number }[]>(`
       SELECT s.id, s.title, ts_rank_cd(${vector}, qq.q) AS score
-      FROM "Source" s CROSS JOIN LATERAL (SELECT to_tsquery(${cfg}, $1) AS q) qq
+      FROM "Source" s ${cacheJoin} CROSS JOIN LATERAL (SELECT to_tsquery(${cfg}, $1) AS q) qq
       WHERE ${filters.join(' AND ')}
       ORDER BY score DESC, s.id LIMIT $2`, ...params);
     return rows.map(r => ({ sourceId: r.id, title: r.title, sparseScore: Number(r.score) }));

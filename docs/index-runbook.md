@@ -46,6 +46,25 @@ the Source cosine HNSW and keyword GIN concurrently. Execute each statement
 separately outside a transaction; verify `indisvalid` and `indisready` for
 both indexes before setting `ENABLE_PG_FTS=1` on an index-enabled worker.
 
+**Exact lexical rank cache (optional, default off).** `node scripts/index/bench-lexical-cache.cjs`
+compares ordered top-ten IDs and scores for 20 deterministic titles within a
+repeatable-read transaction. Only the comparison table and its indexes are
+temporary. On the production worker the joined cache query took 169/221 ms
+(p50/p95), versus 2440/3779 ms for the expression query; no ranking drift.
+This is lexical SQL, not end-to-end search, and not a relevance evaluation.
+
+To install after approval, verify database headroom (the temporary table and
+indexes used 82,722,816 bytes for 33,479 rows, excluding WAL) and ensure every
+Source writer can write to the cache under its production role. Run
+`scripts/index/install-lexical-cache.sql` as one transaction, then
+`node scripts/index/backfill-lexical-cache.cjs`. This is a separate derived
+table, not a rewrite of Source. Inserts and text edits maintain it inside the
+writer's transaction. A writer without cache privileges would fail its write.
+Enable `NOMOSX_FTS_CACHE=1` only with zero missing rows, a verified `SELECT`
+grant for readers, an index-enabled release and `ENABLE_PG_FTS=1`. Unsetting
+the cache flag restores the expression query without deleting data; it does
+not remove the maintenance triggers.
+
 For a first OpenAlex load without replacing existing rows:
 
 ```bash
