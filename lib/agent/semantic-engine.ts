@@ -153,6 +153,129 @@ async function cohereEmbed(texts: string[], inputType: "search_document" | "sear
   return out;
 }
 
+// ── Local open-weights backend ─────────────────────────────────────────────
+// EmbeddingGemma-300M (Google, open weights): #1 on MTEB multilingual /
+// English / code under 500M parameters, 768-dim with Matryoshka truncation,
+// ONNX via @huggingface/transformers (already a dependency for the local NLI
+// model). Runs on the worker CPU: no API key, no bill, no outage. Vectors are
+// zero-padded to EMBEDDING_DIMS (cosine and dot products are unchanged by
+// zero padding) so they fit the vector(1536) column, and tagged with their
+// own embeddingModel — searches only ever compare same-model vectors.
+export const LOCAL_EMBED_MODEL = process.env.LOCAL_EMBED_MODEL_NAME || 'embeddinggemma-300m';
+const LOCAL_EMBED_ID = process.env.LOCAL_EMBED_MODEL_ID || 'onnx-community/embeddinggemma-300m-ONNX';
+const LOCAL_EMBED_DTYPE = process.env.LOCAL_EMBED_DTYPE || 'q8';
+const LOCAL_BATCH = 16;
+let localEmbeddingDead = false;
+let localModelPromise: Promise<{ tokenizer: any; model: any } | null> | null = null;
+
+function loadLocalModel(): Promise<{ tokenizer: any; model: any } | null> {
+  if (!localModelPromise) {
+    localModelPromise = (async () => {
+      try {
+        const tf: any = await import('@huggingface/transformers');
+        const tokenizer = await tf.AutoTokenizer.from_pretrained(LOCAL_EMBED_ID);
+        const model = await tf.AutoModel.from_pretrained(LOCAL_EMBED_ID, { dtype: LOCAL_EMBED_DTYPE });
+        return { tokenizer, model };
+      } catch (err) {
+        localEmbeddingDead = true;
+        embeddingHealth.lastError = `local model load failed: ${err instanceof Error ? err.message : String(err)}`.slice(0, 160);
+        console.warn(`[SemanticEngine] Local embedding model unavailable (${LOCAL_EMBED_ID}): ${embeddingHealth.lastError}`);
+        return null;
+      }
+    })();
+  }
+  return localModelPromise;
+}
+
+/** EmbeddingGemma task prefixes (model card): asymmetric query/document. */
+export function localPrefix(text: string, inputType: "search_document" | "search_query"): string {
+  return inputType === "search_query" ? `task: search result | query: ${text}` : `title: none | text: ${text}`;
+}
+
+export function padToDims(v: number[]): number[] {
+  if (v.length >= EMBEDDING_DIMS) return v.slice(0, EMBEDDING_DIMS);
+  return v.concat(new Array(EMBEDDING_DIMS - v.length).fill(0));
+}
+
+async function localEmbed(texts: string[], inputType: "search_document" | "search_query"): Promise<number[][] | null> {
+  if (localEmbeddingDead) return null;
+  const loaded = await loadLocalModel();
+  if (!loaded) return null;
+  const out: number[][] = [];
+  for (let i = 0; i < texts.length; i += LOCAL_BATCH) {
+    assertExecutionActive();
+    const chunk = texts.slice(i, i + LOCAL_BATCH).map(t => localPrefix(t.slice(0, 8000), inputType));
+    const inputs = await loaded.tokenizer(chunk, { padding: true, truncation: true, max_length: 2048 });
+    const res = await loaded.model(inputs);
+    const vecs: number[][] = res?.sentence_embedding?.tolist?.() ?? [];
+    if (vecs.length !== chunk.length) return null;
+    out.push(...vecs.map(padToDims));
+  }
+  return out;
+}
+
+type EmbedBackend = 'openai' | 'cohere' | 'local';
+
+/** EMBEDDING_BACKEND=local|openai|cohere|auto (default auto: OpenAI → Cohere
+ *  → local). "local" pins EmbeddingGemma as the single backend — the
+ *  recommended setting when no paid embedding account is funded: one model
+ *  for the whole store, no mixed spaces. */
+export function embeddingBackendOrder(): EmbedBackend[] {
+  switch ((process.env.EMBEDDING_BACKEND || 'auto').toLowerCase()) {
+    case 'local': return ['local'];
+    case 'cohere': return ['cohere', 'local'];
+    case 'openai': return ['openai', 'cohere', 'local'];
+    default: return ['openai', 'cohere', 'local'];
+  }
+}
+
+const MODEL_OF: Record<EmbedBackend, string> = { openai: EMBEDDING_MODEL, cohere: COHERE_EMBED_MODEL, local: LOCAL_EMBED_MODEL };
+
+/** The model new vectors would be produced with right now. */
+export function activeEmbeddingModel(): string {
+  for (const b of embeddingBackendOrder()) {
+    if (b === 'openai' && getClient()) return MODEL_OF.openai;
+    if (b === 'cohere' && (process.env.COHERE_API_KEY ?? '').length >= 10 && !cohereEmbeddingDead) return MODEL_OF.cohere;
+    if (b === 'local' && !localEmbeddingDead) return MODEL_OF.local;
+  }
+  return 'none';
+}
+
+async function embedWith(backend: EmbedBackend, texts: string[], inputType: "search_document" | "search_query"): Promise<number[][] | null> {
+  if (backend === 'openai') {
+    const client = getClient();
+    if (!client) return null;
+    try {
+      assertExecutionActive();
+      const response = await client.embeddings.create({
+        model: EMBEDDING_MODEL,
+        input: texts,
+        dimensions: EMBEDDING_DIMS,
+      }, { signal: getExecutionSignal(), timeout: 30000, maxRetries: 0 });
+      markOpenAIEmbeddingDead(null, true);
+      return response.data.sort((a, b) => a.index - b.index).map(d => d.embedding);
+    } catch (err) {
+      markOpenAIEmbeddingDead(err);
+      return null;
+    }
+  }
+  if (backend === 'cohere') {
+    try {
+      const v = await cohereEmbed(texts, inputType);
+      return v && v.length === texts.length ? v : null;
+    } catch (err) {
+      embeddingHealth.lastError = String(err instanceof Error ? err.message : err).slice(0, 160);
+      return null;
+    }
+  }
+  try {
+    return await localEmbed(texts, inputType);
+  } catch (err) {
+    embeddingHealth.lastError = `local embed failed: ${String(err instanceof Error ? err.message : err)}`.slice(0, 160);
+    return null;
+  }
+}
+
 function zeroVector(): number[] {
   return new Array(EMBEDDING_DIMS).fill(0);
 }
@@ -196,36 +319,15 @@ export async function embedTextDetailed(
   // Truncate to ~30k chars (~8k tokens) to stay within model limits
   const truncated = text.slice(0, 30000);
 
-  const client = getClient();
-  if (client) {
-    try {
-      assertExecutionActive();
-      const response = await client.embeddings.create({
-        model: EMBEDDING_MODEL,
-        input: truncated,
-        dimensions: EMBEDDING_DIMS,
-      }, { signal: getExecutionSignal(), timeout: 30000, maxRetries: 0 });
-      markOpenAIEmbeddingDead(null, true);
-      return { embedding: response.data[0].embedding, model: EMBEDDING_MODEL };
-    } catch (err: any) {
-      markOpenAIEmbeddingDead(err);
-      // fall through to Cohere
-    }
-  }
-
-  try {
-    const cohere = await cohereEmbed([truncated], inputType);
-    if (cohere?.[0]?.length === EMBEDDING_DIMS) {
-      return { embedding: cohere[0], model: COHERE_EMBED_MODEL };
-    }
-  } catch (err) {
-    console.warn('[SemanticEngine] Cohere embed fallback failed:', err instanceof Error ? err.message : err);
+  for (const backend of embeddingBackendOrder()) {
+    const v = await embedWith(backend, [truncated], inputType);
+    if (v?.[0]?.length === EMBEDDING_DIMS) return { embedding: v[0], model: MODEL_OF[backend] };
   }
 
   if (embeddingHealth.zeroVectors === 0) {
     console.warn('[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded (counted in stats.embeddingHealth).');
   }
-  noteZeroVectors(1, `no backend (openaiDead=${openaiEmbeddingDead}, cohereDead=${cohereEmbeddingDead})`);
+  noteZeroVectors(1, `no backend (openaiDead=${openaiEmbeddingDead}, cohereDead=${cohereEmbeddingDead}, localDead=${localEmbeddingDead})`);
   return { embedding: zeroVector(), model: "none" };
 }
 
@@ -245,8 +347,6 @@ export async function embedBatchDetailed(
   if (texts.length === 0) return { embeddings: [], model: "none" };
   if (!embeddingsAllowed()) return { embeddings: texts.map(() => zeroVector()), model: "none" };
 
-  const client = getClient();
-
   // Split into batches of BATCH_SIZE
   const batches: Array<{ index: number; texts: string[] }> = [];
   for (let i = 0; i < texts.length; i += BATCH_SIZE) {
@@ -263,28 +363,14 @@ export async function embedBatchDetailed(
     const wave = batches.slice(i, i + MAX_CONCURRENT_BATCHES);
     const waveResults = await Promise.allSettled(
       wave.map(async (batch) => {
-        if (client) {
-          try {
-            assertExecutionActive();
-            const response = await client.embeddings.create({
-              model: EMBEDDING_MODEL,
-              input: batch.texts,
-              dimensions: EMBEDDING_DIMS,
-            }, { signal: getExecutionSignal(), timeout: 30000, maxRetries: 0 });
-            // Sort by index to maintain order
-            const sorted = response.data.sort((a, b) => a.index - b.index);
-            markOpenAIEmbeddingDead(null, true);
-            return { startIndex: batch.index, embeddings: sorted.map(d => d.embedding), model: EMBEDDING_MODEL };
-          } catch (err) {
-            markOpenAIEmbeddingDead(err);
+        // One batch, one backend — tried in configured order.
+        for (const backend of embeddingBackendOrder()) {
+          const v = await embedWith(backend, batch.texts, inputType);
+          if (v && v.length === batch.texts.length && v.every(x => x.length === EMBEDDING_DIMS)) {
+            return { startIndex: batch.index, embeddings: v, model: MODEL_OF[backend] };
           }
         }
-        // Cohere fallback — 96 texts max per call, our batches are already ≤100
-        const cohere = await cohereEmbed(batch.texts, inputType);
-        if (!cohere || cohere.length !== batch.texts.length) {
-          throw new Error('Cohere embed returned no/mismatched vectors');
-        }
-        return { startIndex: batch.index, embeddings: cohere, model: COHERE_EMBED_MODEL };
+        throw new Error(`no embedding backend produced vectors (order: ${embeddingBackendOrder().join('→')})`);
       }),
     );
 
@@ -363,7 +449,7 @@ export async function embedSource(sourceId: string): Promise<void> {
   if (!source) return;
 
   // Skip if already embedded with the backend we'd use right now.
-  const expectedModel = getClient() ? EMBEDDING_MODEL : COHERE_EMBED_MODEL;
+  const expectedModel = activeEmbeddingModel();
   if (source.embeddings.length === EMBEDDING_DIMS && source.embeddingModel === expectedModel) {
     return;
   }
@@ -412,7 +498,7 @@ export async function embedSourcesBatch(sourceIds: string[]): Promise<{ embedded
   }
 
   // Filter out sources already embedded with the backend we'd use right now
-  const expectedModel = getClient() ? EMBEDDING_MODEL : COHERE_EMBED_MODEL;
+  const expectedModel = activeEmbeddingModel();
   const needsEmbedding = allSources.filter(
     s => s.embeddings.length !== EMBEDDING_DIMS || s.embeddingModel !== expectedModel
   );
@@ -899,7 +985,7 @@ export async function backfillEmbeddings(
     where: {
       OR: [
         { embeddings: { isEmpty: true } },
-        { embeddingModel: { not: EMBEDDING_MODEL } },
+        { embeddingModel: { not: activeEmbeddingModel() } },
       ],
     },
     select: { id: true },
@@ -918,7 +1004,7 @@ export async function backfillEmbeddings(
     where: {
       OR: [
         { embeddings: { isEmpty: true } },
-        { embeddingModel: { not: EMBEDDING_MODEL } },
+        { embeddingModel: { not: activeEmbeddingModel() } },
       ],
     },
   });
@@ -940,14 +1026,14 @@ export async function getEmbeddingStats(): Promise<{
 }> {
   const [total, embedded] = await Promise.all([
     prisma.source.count(),
-    prisma.source.count({ where: { embeddings: { isEmpty: false }, embeddingModel: EMBEDDING_MODEL } }),
+    prisma.source.count({ where: { embeddings: { isEmpty: false }, embeddingModel: activeEmbeddingModel() } }),
   ]);
 
   return {
     total,
     embedded,
     unembedded: total - embedded,
-    model: EMBEDDING_MODEL,
+    model: activeEmbeddingModel(),
     coverage: total > 0 ? embedded / total : 0,
   };
 }
