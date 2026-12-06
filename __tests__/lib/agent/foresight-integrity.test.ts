@@ -11,7 +11,7 @@ import { decideResolution, bestShrinkFactor, RESOLUTION_GRACE_DAYS } from '@/lib
 const VALID_SENTINEL = {
   statement: 'GCC sovereign fund announces a new renewable-energy joint venture by the stated deadline',
   dueInDays: 60,
-  resolutionCriteria: 'A joint venture or MoU is publicly announced before 2026-12-01',
+  resolutionCriteria: `A joint venture or MoU is publicly announced before ${new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10)}`,
   resolutionSource: 'Official ministry press release',
   linkId: 3,
 };
