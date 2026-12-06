@@ -1150,8 +1150,12 @@ const APITUBE_GEOPOLITICS_QUERY =
 async function sweepApitubeGeopolitics(): Promise<RadarTopic[]> {
   try {
     const { searchAPITube } = await import('../providers/apitube-provider');
-    const items = await searchAPITube(APITUBE_GEOPOLITICS_QUERY, 25);
-    return items.slice(0, 25).map((item: any, i: number) => {
+    const items = await searchAPITube(APITUBE_GEOPOLITICS_QUERY, 25, { raw: true });
+    // Fallback for the GDELT channel, so it mirrors that channel's shape: a
+    // handful of items on the same score curve. With the boolean query now
+    // reaching APITube intact (audit 2026-12-01, P0-1), the former 70+rank
+    // base over 25 items would flood triage with geopolitics (P1-6).
+    return items.slice(0, 6).map((item: any, i: number) => {
       const pub = item.publishedDate ? new Date(item.publishedDate) : null;
       return {
         id: `apitube:${hashStr(item.url || item.title)}`,
@@ -1161,7 +1165,7 @@ async function sweepApitubeGeopolitics(): Promise<RadarTopic[]> {
         source: (item.institutions?.[0] as string) || 'APITube',
         sourceType: 'news' as const,
         publishedAt: pub && !isNaN(pub.getTime()) ? pub : null,
-        score: clampScore(70 + (24 - i) * 0.8 + recencyDecay(pub) + urgencyKeywordBonus(item.title || '')),
+        score: clampScore(68 + (5 - i) * 3 + recencyDecay(pub) + urgencyKeywordBonus(item.title || '')),
         vertical: 'geopolitics',
       };
     });

@@ -110,16 +110,26 @@ export async function runArbiterForesight(deps: ArbiterForesightDeps): Promise<A
     const questionBallot = questionSpec?.resolvable !== false && questionSpec
       ? [{ linkId: QUESTION_LINK_ID, claim: `RESOLUTION OF THE ASKED QUESTION — ${questionSpec.resolution}` }]
       : [];
-    if ((chainDerivation || questionBallot.length > 0) && topSources.length >= 10) {
+    // Aligned with the pre-reader floor (PRE_READER_MIN_SOURCES, default 8):
+    // a corpus the reader accepted must be able to price the asked question
+    // (audit 2026-12-01, P0-3 — an 8-9 source corpus passed the reader gate
+    // and then silently produced no questionForecast).
+    const swarmMinSources = Number(process.env.SWARM_MIN_SOURCES ?? process.env.PRE_READER_MIN_SOURCES ?? 8);
+    if ((chainDerivation || questionBallot.length > 0) && topSources.length >= swarmMinSources) {
       try {
         const { runSwarmVote, buildLinkCards } = await import('../swarm-forecaster');
         // Sentinels are drafted first so the same ballots price them.
         const { writeSentinels } = await import('../sentinel-writer');
-        const drafted = await writeSentinels({
-          question: query,
-          uncertainties: chainUncertainties.map(u => ({ linkId: u.linkId, claim: u.claim })),
-          runId: pipelineRunId,
-        });
+        // Sentinels hang on chain links — with no chain there is nothing to
+        // sentinel and the call was paid for nothing (P0-3). They watch the
+        // ASKED question, not the research framing.
+        const drafted = chainUncertainties.length > 0
+          ? await writeSentinels({
+              question: forecasterQuestion,
+              uncertainties: chainUncertainties.map(u => ({ linkId: u.linkId, claim: u.claim })),
+              runId: pipelineRunId,
+            })
+          : { sentinels: [] as Awaited<ReturnType<typeof writeSentinels>>['sentinels'], rejected: 0, costUsd: 0 };
         sentinelDrafts = drafted.sentinels;
         addCost(drafted.costUsd, 'SENTINEL_WRITER');
         // Market reference for the ballots: crowd odds on the mother question
@@ -131,7 +141,7 @@ export async function runArbiterForesight(deps: ArbiterForesightDeps): Promise<A
           const { fetchPredictionMarketData } = await import('../prediction-markets');
           const { captureInput } = await import('../frozen-inputs');
           const scenarioNames = chainScenarios.map(s => s.name).filter(Boolean).slice(0, 5);
-          const md = await captureInput('swarm:markets', () => fetchPredictionMarketData(query, scenarioNames));
+          const md = await captureInput('swarm:markets', () => fetchPredictionMarketData(forecasterQuestion, scenarioNames));
           if (md.avgProbability != null || md.predictions.length > 0) {
             stats.swarmMarkets = {
               avgProbability: md.avgProbability,
@@ -163,7 +173,15 @@ export async function runArbiterForesight(deps: ArbiterForesightDeps): Promise<A
           ...drafted.sentinels.map(sn => ({ linkId: sn.voteId, claim: `By ${sn.dueAt}: ${sn.statement} (resolved as: ${sn.resolutionCriteria})` })),
           ...contestedExtras,
         ];
-        const swarmCards = buildLinkCards(topSources, deps.readings, [...chainUncertainties, ...contestedExtras]);
+        // Cards are ranked by passage relevance to the claims they must
+        // price. The asked question is the claim that matters most: without
+        // it, a thin chain scores every passage 0 and cards fall back to
+        // academic prestige — the forecast lane is in the corpus but never
+        // reaches the forecasters (audit 2026-12-01, P0-3).
+        const questionCardClaims = questionBallot.length > 0
+          ? [{ claim: `${forecasterQuestion} ${questionSpec?.resolution ?? ''}`.trim() }]
+          : [{ claim: forecasterQuestion }];
+        const swarmCards = buildLinkCards(topSources, deps.readings, [...questionCardClaims, ...chainUncertainties, ...contestedExtras]);
         const swarmHorizon = typeof analysis.trajectory === 'object' && analysis.trajectory
           ? String((analysis.trajectory as { horizon?: string }).horizon ?? '') : undefined;
 
