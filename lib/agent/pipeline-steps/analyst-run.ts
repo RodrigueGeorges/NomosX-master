@@ -31,6 +31,7 @@ export interface AnalystRunDeps {
   addCost: (usd: number | undefined, step: string) => void;
   durable: <T>(name: string, fn: () => Promise<T>, costUsd?: number) => Promise<T>;
   analystMultipass: (query: string, topSources: any[], readings: any[], opts: any) => Promise<any>;
+  prePass3Research?: (requests: any[], info: { question: string; startSourceIndex: number }) => Promise<{ context?: string; costUsd?: number; queriesRun?: string[] } | null>;
   bumpAnalysisArtifact: () => void;
   ctx: {
     setAnalystOutput: (analysis: any) => void;
@@ -48,7 +49,7 @@ export async function runAnalystExecution(deps: AnalystRunDeps): Promise<Analyst
     query, topSources, slimReadings, fullContextBlock, detectedDomain,
     isStrategic, useMixtureOfAgents, runningCostUsd, maxBudgetUsd,
     stats, label, pipelineRunId, pipelineStart, emitProgress, addCost,
-    durable, analystMultipass, bumpAnalysisArtifact, ctx,
+    durable, analystMultipass, prePass3Research, bumpAnalysisArtifact, ctx,
   } = deps;
   let analysis: any;
 
@@ -200,6 +201,7 @@ export async function runAnalystExecution(deps: AnalystRunDeps): Promise<Analyst
       // still caches the final result; inner passes bound the loss window to
       // ~1 pass instead of the whole 3-pass run when the worker dies mid-way.
       durableStep: durable,
+      prePass3Research,
     }));
     bumpAnalysisArtifact();
   }

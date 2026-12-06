@@ -885,6 +885,83 @@ async function runPipelineCore(query: string, opts: PipelineCoreOptions) {
     }
     return stale;
   };
+
+  // Targeted pre-pass-3 retrieval for the deterministic editorial plan.
+  // Append-only mutation keeps every [SRC-N] already emitted by passes 1/2
+  // stable; additions are relevance-screened against their own gap query and
+  // immediately read so the analyst can cite substance rather than metadata.
+  const prePass3Research = async (requests: any[], info: { question: string; startSourceIndex: number }) => {
+    if (opts.skipGapFillRetrieval === true || !Array.isArray(requests) || requests.length === 0) return null;
+    const contexts: string[] = [];
+    const queriesRun: string[] = [];
+    let added = 0;
+    try {
+      for (const req of requests.slice(0, 2)) {
+        const q = String(req?.query ?? '').slice(0, 220);
+        if (q.length < 12) continue;
+        queriesRun.push(q);
+        const sc = await frozenScout(q, ['crossref', 'semanticscholar', 'europepmc'], 8);
+        const newIds = Array.isArray(sc) ? sc.map((x: any) => x.id) : (sc?.sourceIds ?? []);
+        const beforeIds = new Set(allSourceIds.map(String));
+        const unseen = newIds.filter((id: any) => !beforeIds.has(String(id)));
+        if (unseen.length === 0) continue;
+        allSourceIds = [...new Set([...allSourceIds, ...unseen])];
+        const ranked = await rank(q, { ...rankOpts, sourceIds: allSourceIds, limit: (rankOpts.limit ?? 12) + 4 });
+        const existing = new Set(topSources.map((x: any) => String(x.id)));
+        let additions = ranked.filter((x: any) => unseen.map(String).includes(String(x.id)) && !existing.has(String(x.id))).slice(0, 3);
+        if (additions.length === 0) continue;
+        try {
+          const { screenSourcesForRelevance } = await import('./pipeline-steps/relevance-screen');
+          const screened = await screenSourcesForRelevance({ query: q, candidates: additions, label, addCost, costStep: 'RELEVANCE_SCREEN_PREPASS3' });
+          if (screened) additions = additions.filter((x: any) => !screened.dropIds.has(String(x.id)));
+        } catch { /* screening is fail-open by design */ }
+        if (additions.length === 0) continue;
+
+        let extracted: any[] = [];
+        try {
+          const { readerAgentV3 } = await import('./reader-agent-v3');
+          extracted = await readerAgentV3(additions, { enablePdf: true, maxConcurrency: 2, timeout: 120000, domain: detectedDomain });
+        } catch (readErr) {
+          console.warn(`${label} PRE-PASS3 RESEARCH: reader failed for ${q.slice(0, 80)} (continuing with abstracts):`, readErr);
+        }
+        const byId = new Map(extracted.map((r: any) => [String(r?.sourceId), r]));
+        for (const src of additions) {
+          topSources.push(src);
+          const reading = byId.get(String(src.id));
+          if (reading) {
+            readings.push(reading);
+            slimReadings.push({
+              sourceId: reading.sourceId,
+              claims: reading.claims || [], methods: reading.methods || [],
+              results: reading.results || [], limitations: reading.limitations || [],
+              confidence: reading.confidence || 'medium',
+            });
+          }
+          const n = topSources.length;
+          const extraction = reading && reading.confidence !== 'low'
+            ? `READER EXTRACTIONS:
+  CLAIMS: ${(reading.claims ?? []).slice(0, 5).map((x: any) => String(x).slice(0, 180)).join(' | ') || 'None'}
+  RESULTS: ${(reading.results ?? []).slice(0, 4).map((x: any) => String(x).slice(0, 180)).join(' | ') || 'None'}
+  CONFIDENCE: ${reading.confidence}`
+            : 'EXTRACTION: ABSTRACT-ONLY (metadata — context only, do NOT cite for specific facts/numbers)';
+          contexts.push(`[SRC-${n}] TARGETED EDITORIAL-PLAN EVIDENCE (${String(req.element ?? 'missing element')})
+${extraction}
+Title: ${src.title}
+Year: ${src.year || 'N/A'}
+ABSTRACT: ${String(src.abstract ?? '').slice(0, 1200)}`);
+          added++;
+        }
+      }
+    } catch (err) {
+      console.warn(`${label} PRE-PASS3 RESEARCH: bounded retrieval failed (non-blocking):`, err);
+    }
+    return {
+      context: contexts.length ? `\n\nTARGETED PRE-PASS-3 EVIDENCE — retrieved because the deterministic editorial plan lacked proof. Use these additions only for the missing element they target.\n${contexts.join('\n\n')}` : '',
+      queriesRun,
+      costUsd: 0,
+    };
+  };
+
   // -- ANALYST EXECUTION — extracted to pipeline-steps/analyst-run.ts --
   const analystOut = await runAnalystExecution({
     query, topSources, slimReadings, fullContextBlock, detectedDomain,
@@ -892,7 +969,7 @@ async function runPipelineCore(query: string, opts: PipelineCoreOptions) {
     maxBudgetUsd: opts.maxBudgetUsd,
     stats: stats as Record<string, any>, label, pipelineRunId: pipelineRun.id,
     pipelineStart, emitProgress, addCost, durable, analystMultipass,
-    bumpAnalysisArtifact, ctx,
+    prePass3Research, bumpAnalysisArtifact, ctx,
   });
   analysis = analystOut.analysis;
   const analystCostUsd = analystOut.analystCostUsd;
@@ -1869,9 +1946,71 @@ Return JSON: {"queries": ["...", "..."]} — one query per gap, same order.`,
       }
     }
 
+
+  // Targeted post-render editorial repair: if the deterministic contract sees
+  // a missing element, regenerate ONLY the missing structured fields, then
+  // re-render and re-check. This is deliberately not a full-analysis retry —
+  // one bounded call, strict validation, no invention of quantitative facts.
+  const runTargetedEditorialRegeneration = async (): Promise<void> => {
+    if (!editorialV2 || process.env.NOMOSX_EDITORIAL_TARGETED_REGEN === '0') return;
+    try {
+      const { checkRenderedContract } = await import('./editorial-contract');
+      const before = checkRenderedContract(html);
+      if (before.missing.length === 0) return;
+      const { regenerateMissingEditorialFields, targetedPatchHasContent } = await import('./targeted-editorial-regen');
+      const regen = await regenerateMissingEditorialFields({
+        question: query,
+        analysis: analysis as Record<string, any>,
+        missing: before.missing,
+        sourceCount: topSources.length,
+        language: opts.publicationLanguage === 'fr' ? 'fr' : 'en',
+        maxCostUsd: Number(process.env.NOMOSX_TARGETED_EDITORIAL_REGEN_COST ?? 0.012),
+      });
+      addCost(regen.costUsd, 'targeted editorial field regeneration');
+      if (!targetedPatchHasContent(regen.patch)) {
+        (stats as any).targetedEditorialRegen = { attempted: true, applied: false, before: before.missing, costUsd: regen.costUsd, reason: 'no_valid_patch' };
+        console.warn(`${label} TARGETED EDITORIAL REGEN: no valid patch for ${before.missing.join(', ')}`);
+        return;
+      }
+      const patch = regen.patch;
+      if (patch.actorMap) (analysis as any).actorMap = patch.actorMap;
+      if (patch.baseRate) (analysis as any).baseRate = patch.baseRate;
+      if (patch.whatToWatch?.conditional?.length) {
+        const prior = Array.isArray((analysis as any).whatToWatch?.conditional) ? (analysis as any).whatToWatch.conditional : [];
+        const seen = new Set(prior.map((x: any) => String(x?.signal ?? '').toLowerCase()));
+        (analysis as any).whatToWatch = {
+          ...((analysis as any).whatToWatch ?? {}),
+          conditional: [...prior, ...patch.whatToWatch.conditional.filter(x => !seen.has(x.signal.toLowerCase()))],
+        };
+      }
+      if (patch.recommendations) {
+        (analysis as any).recommendations = patch.recommendations;
+        if (institutePosition) (institutePosition as any).recommendations = patch.recommendations;
+      }
+      if (patch.inBrief && institutePosition) (institutePosition as any).inBrief = patch.inBrief;
+
+      html = await renderEditorHtml();
+      bumpHtmlArtifact();
+      const after = checkRenderedContract(html);
+      (stats as any).targetedEditorialRegen = {
+        attempted: true,
+        applied: true,
+        before: before.missing,
+        after: after.missing,
+        requestedFields: regen.requestedFields,
+        costUsd: regen.costUsd,
+      };
+      console.log(`${label} TARGETED EDITORIAL REGEN: missing ${before.missing.length} → ${after.missing.length}${after.missing.length ? ` (${after.missing.join(', ')})` : ''}`);
+    } catch (regenErr) {
+      console.warn(`${label} TARGETED EDITORIAL REGEN failed (non-blocking):`, regenErr);
+      recordDegradedStep(stats as Record<string, any>, 'TARGETED_EDITORIAL_REGEN', regenErr);
+    }
+  };
+
     const renderedHtml = await durable('render', () => renderEditorHtml());
     html = renderedHtml;
     bumpHtmlArtifact();
+    await runTargetedEditorialRegeneration();
 
     // DA section + peer review + think-tank pack extracted to
     // pipeline-steps/post-render-extras.ts (peer review ∥ pack — same input

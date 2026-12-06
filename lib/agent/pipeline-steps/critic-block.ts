@@ -656,9 +656,9 @@ export async function runCriticBlock(deps: CriticBlockDeps): Promise<CriticBlock
   // is handled by the existing NLI verifier and claim-grounding layers.
   if (isStrategic) {
     try {
-      const { extractClaims, planVerificationQuestions } = await import('../chain-verification');
+      const { extractClaimsChunked, planVerificationQuestions } = await import('../chain-verification');
       const analysisText = typeof analysis === 'string' ? analysis : (analysis as any)?.html ?? JSON.stringify(analysis);
-      const { claims, costUsd: extractCost } = await extractClaims(analysisText.slice(0, 6000));
+      const { claims, costUsd: extractCost, chunks: extractionChunks } = await extractClaimsChunked(analysisText);
       if (claims.length > 0) {
         const { questions, costUsd: planCost } = await planVerificationQuestions(claims.slice(0, 10), {
           searchFn: async () => ({ sourceIds: [], found: 0 }),
@@ -668,7 +668,7 @@ export async function runCriticBlock(deps: CriticBlockDeps): Promise<CriticBlock
         });
         addCost(extractCost + planCost, 'COVE (claim extraction + question planning)');
         console.log(`${label} COVE: extracted ${claims.length} claims, generated ${questions.length} verification questions`);
-        stats.chainVerification = { claimsExtracted: claims.length, questionsGenerated: questions.length };
+        stats.chainVerification = { claimsExtracted: claims.length, questionsGenerated: questions.length, extractionChunks };
       }
     } catch (coveErr) {
       console.warn(`${label} COVE: failed (non-blocking):`, coveErr instanceof Error ? coveErr.message : String(coveErr));

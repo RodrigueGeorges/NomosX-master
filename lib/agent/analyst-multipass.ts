@@ -23,6 +23,7 @@ import { NOMOS_EDITORIAL_LINE_SHORT, NOMOSX_EDITORIAL_STANCE } from './editorial
 import { runAllPruningGates, type PruningResult } from './pruning-gates';
 import { applyClaimPassageContract, refineClaimPassageWithNLI, type ClaimPassageNLIResult } from './claim-passage-contract';
 import { hasRunHeadroomWithReserve, remainingRunMs } from './pipeline-steps/time-budget';
+import { buildEditorialPlan, type EditorialResearchRequest } from './editorial-plan';
 
 // ============================================================================
 // TYPES
@@ -112,6 +113,15 @@ export interface ProspectiveNote {
   verdict: string;
   convictionLevel: "firm" | "tempered" | "causal_only";
   anchoringBasis: string;
+  /** Structured base rate for the central claim: reference class, observed
+   * frequency, period and the source backing it. Rendered in the anchoring
+   * block; prose-only base rates are too easy to fake or omit. */
+  baseRate?: {
+    referenceClass: string;
+    frequency: string;
+    period: string;
+    source: string;
+  };
   causalChain: CausalLink[];
   trajectory: {
     horizon: string;
@@ -177,6 +187,12 @@ export interface ProspectiveNote {
       skippedNoReading: number;
       /** v2 NLI refinement outcome (only when NOMOSX_CLAIM_PASSAGE_NLI=1). */
       nli?: ClaimPassageNLIResult;
+    };
+    /** Deterministic seven-element plan imposed before pass 3. */
+    editorialPlan?: {
+      missing: string[];
+      researchRequests: Array<{ element: string; query: string; reason: string }>;
+      research?: Record<string, unknown>;
     };
     error?: string;
   };
@@ -861,7 +877,8 @@ async function pass3ProspectiveSynthesis(
   domainContext?: string,
   depth?: "brief" | "strategic",
   boundThesis?: string,
-  premortem?: string
+  premortem?: string,
+  editorialPlanBlock?: string
 ): Promise<{ analysis: AnalysisOutput; tokens: number; cost: number; family: import('../llm/unified-llm').LLMFamily }> {
   console.log(`[Analyst V3] PASS 3/3: Prospective Synthesis (depth: ${depth ?? 'brief'})...`);
 
@@ -1064,6 +1081,12 @@ Return JSON:
   "verdict": "${depth === "strategic" ? "400-700" : "200-400"} words. The institute's position. State it first, then justify with the causal chain. Cite [SRC-N] for every factual anchor. State the position confidently but with causal prudence — use 'the evidence indicates', 'the central finding is that', NOT 'X is the critical variable' or 'X determines Y' unless the source explicitly establishes causation. Then qualify.",
   "convictionLevel": "firm|tempered|causal_only",
   "anchoringBasis": "${depth === "strategic" ? "200-400" : "100-200"} words. What grounds this analysis — the strongest present facts and the data behind them. With [SRC-N].",
+  "baseRate": {
+    "referenceClass": "The named class of comparable episodes or entities (never generic 'similar cases')",
+    "frequency": "Observed frequency in that class — e.g. '7 of 12 episodes' or 'about 58%'; use 'non établie' if the corpus does not support one",
+    "period": "The period or sample window the frequency covers",
+    "source": "[SRC-N] citation supporting the frequency"
+  },
   "causalChain": [
     {
       "id": 1,
@@ -1156,7 +1179,7 @@ ${collisionBrief || "None assessed"}
 SURVIVING MECHANISMS: ${(stressTestMap.survivingMechanisms ?? []).join(", ") || "none"}
 STRONGEST CHAIN: ${stressTestMap.strongestChain?.projectedFuture || "not identified"}
 
-=== YOUR MISSION FOR THIS CALL — PASS 3 of 3 ===
+${editorialPlanBlock ? `${editorialPlanBlock}\n\n` : ''}=== YOUR MISSION FOR THIS CALL — PASS 3 of 3 ===
 ${missionPrompt}
 
 YOUR MISSION:
@@ -1439,6 +1462,11 @@ export async function analystAgentV3(
      *  Sources arrive in any language; all output fields are written in this
      *  language. Overrides question-language detection when set. */
     language?: 'en' | 'fr';
+    /** Targeted retrieval hook invoked between pass 2 and pass 3 when the
+     *  deterministic editorial plan has an unsupported element. The hook may
+     *  mutate the shared sources/readings arrays (append-only) and returns
+     *  already-numbered additional corpus context. */
+    prePass3Research?: (requests: EditorialResearchRequest[], info: { question: string; startSourceIndex: number }) => Promise<{ context?: string; costUsd?: number; queriesRun?: string[] } | null>;
   }
 ): Promise<MultiPassAnalysis> {
   assertPermission(AgentRole.ANALYST, "write:analysis");
@@ -1452,7 +1480,10 @@ export async function analystAgentV3(
   const lang = options?.language === 'fr' ? 'FRENCH'
     : options?.language === 'en' ? 'ENGLISH'
     : detectLanguage(question);
-  const { ctx: builtCtx, groundedCount, groundedIndices } = buildSourceContext(sources, readings, options?.depth);
+  const initialContext = buildSourceContext(sources, readings, options?.depth);
+  const builtCtx = initialContext.ctx;
+  const groundedIndices = initialContext.groundedIndices;
+  let groundedCount = initialContext.groundedCount;
   let ctx = builtCtx;
   if (groundedCount < sources.length) {
     console.log(`[Analyst V3] GROUNDING: ${groundedCount}/${sources.length} sources carry extracted content — factual citations restricted to grounded tier`);
@@ -1638,6 +1669,58 @@ export async function analystAgentV3(
       p2 = emptyP2();
     }
 
+    // Mandatory editorial plan: the seven rendered-note elements are planned
+    // from pass-1/pass-2 evidence BEFORE pass 3. Unsupported elements emit
+    // targeted NOT_REACHED research requests; pass 3 then receives the plan
+    // and must fill each element only from its listed evidence.
+    const editorialPlan = buildEditorialPlan({
+      question,
+      frictionMap: validatedMap.map,
+      stressTestMap: p2.map,
+    });
+    let prePass3ResearchMeta: Record<string, unknown> | undefined;
+    let prePass3ResearchCost = 0;
+    if (editorialPlan.researchRequests.length > 0 && options?.prePass3Research) {
+      try {
+        const beforeSources = sources.length;
+        const research = await options.prePass3Research(editorialPlan.researchRequests.slice(0, 2), {
+          question,
+          startSourceIndex: beforeSources + 1,
+        });
+        prePass3ResearchCost += research?.costUsd ?? 0;
+        if (research?.context) ctx = `${ctx}\n\n${research.context}`;
+        // Append-only retrieval keeps every existing [SRC-N] stable. Mark
+        // grounded additions citable when their reader extraction/full text
+        // arrived with them.
+        const readingById = new Map((readings ?? []).map((r: any) => [r?.sourceId, r]));
+        for (let i = beforeSources; i < sources.length; i++) {
+          const s: any = sources[i];
+          const r: any = readingById.get(s?.id);
+          if ((r && r.confidence !== 'low') || String(s?.fullText ?? '').length > 200) {
+            groundedIndices.add(i + 1);
+            groundedCount++;
+          }
+        }
+        prePass3ResearchMeta = {
+          requested: editorialPlan.researchRequests.length,
+          attempted: Math.min(2, editorialPlan.researchRequests.length),
+          queriesRun: research?.queriesRun ?? [],
+          sourcesAdded: Math.max(0, sources.length - beforeSources),
+          costUsd: prePass3ResearchCost,
+        };
+        if ((prePass3ResearchMeta.sourcesAdded as number) > 0) {
+          console.log(`[Analyst V3] EDITORIAL PLAN: targeted pre-pass-3 research added ${prePass3ResearchMeta.sourcesAdded} source(s) for ${editorialPlan.missing.map(e => e.id).join(', ')}`);
+        } else {
+          console.warn(`[Analyst V3] EDITORIAL PLAN: ${editorialPlan.missing.length} element(s) unsupported; targeted research found no usable addition`);
+        }
+      } catch (planResearchErr) {
+        console.warn('[Analyst V3] EDITORIAL PLAN targeted research failed (non-blocking):', planResearchErr);
+        prePass3ResearchMeta = { requested: editorialPlan.researchRequests.length, error: String(planResearchErr).slice(0, 160) };
+      }
+    } else if (editorialPlan.researchRequests.length > 0) {
+      console.warn(`[Analyst V3] EDITORIAL PLAN: unsupported elements before pass 3 — ${editorialPlan.missing.map(e => e.id).join(', ')}`);
+    }
+
     // S15-01: REFRAIN (ACL 2026) — Adaptive early-stopping for CoT reasoning
     // Uses the refrain.ts module's convergence detection (Jaccard similarity + confidence stabilization)
     // If Pass 2 found very few new insights (surviving mechanisms) compared to Pass 1,
@@ -1733,7 +1816,7 @@ export async function analystAgentV3(
         }
       }
       // PASS 3: Prospective Synthesis (uses Pass 1 + Pass 2 outputs)
-      p3 = await dstep('analyst:p3', () => pass3ProspectiveSynthesis(question, ctx, p1.map, p2.map, sources.length, groundedCount, avgQuality, lang, domainContext, depth, options?.boundThesis, premortemText));
+      p3 = await dstep('analyst:p3', () => pass3ProspectiveSynthesis(question, ctx, p1.map, p2.map, sources.length, groundedCount, avgQuality, lang, domainContext, depth, options?.boundThesis, premortemText, editorialPlan.promptBlock));
     }
 
     // CITATION SANITIZATION: Strip all out-of-range [SRC-N] from analysis JSON.
@@ -1937,7 +2020,7 @@ export async function analystAgentV3(
     }
 
     const totalTokens = p1.tokens + p2.tokens + p3.tokens;
-    const totalCost = p1.cost + p2.cost + p3.cost + preDraftReviewCost + claimLedgerCost + inlineGateCost + premortemCostTotal;
+    const totalCost = p1.cost + p2.cost + p3.cost + preDraftReviewCost + claimLedgerCost + inlineGateCost + premortemCostTotal + prePass3ResearchCost;
     const elapsed = Date.now() - startTime;
 
     console.log(`[Analyst V3] Complete in ${elapsed}ms | 3 passes${p2Compact ? ' (P2 compact)' : ''} | ${totalTokens} tokens | $${totalCost.toFixed(4)} | cascade violations: ${chainValidation.cascadeViolations}`);
@@ -2030,6 +2113,11 @@ export async function analystAgentV3(
         claimPassageContract: passageContract.checked > 0 || passageContract.skippedNoReading > 0
           ? { ...passageContract, nli: passageNLI }
           : undefined,
+        editorialPlan: {
+          missing: editorialPlan.missing.map(e => e.id),
+          researchRequests: editorialPlan.researchRequests,
+          ...(prePass3ResearchMeta ? { research: prePass3ResearchMeta } : {}),
+        },
         ...(inlineThesisGateMeta ? { inlineThesisGate: inlineThesisGateMeta } : {}),
       },
     };

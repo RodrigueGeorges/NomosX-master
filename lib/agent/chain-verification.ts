@@ -140,6 +140,48 @@ ${draft.slice(0, 5000)}`,
   return { claims: sentences, costUsd: 0 };
 }
 
+
+/**
+ * Extract claims over the whole analysis instead of only its opening.
+ * The production critic used to truncate the draft at 6k chars, so the final
+ * third of long notes escaped verification. Chunks overlap slightly; claims
+ * are deduplicated case-insensitively. maxChunks bounds cost on pathological
+ * inputs while covering ordinary notes (4 × ~4.5k chars).
+ */
+export async function extractClaimsChunked(
+  draft: string,
+  opts: { chunkChars?: number; overlapChars?: number; maxChunks?: number } = {},
+): Promise<{ claims: string[]; costUsd: number; chunks: number }> {
+  const text = String(draft ?? '');
+  const chunkChars = opts.chunkChars ?? 4500;
+  const overlap = Math.min(opts.overlapChars ?? 300, Math.floor(chunkChars / 2));
+  const maxChunks = opts.maxChunks ?? 4;
+  if (text.length <= chunkChars) {
+    const one = await extractClaims(text);
+    return { ...one, chunks: text.length ? 1 : 0 };
+  }
+  const chunks: string[] = [];
+  for (let start = 0; start < text.length && chunks.length < maxChunks; start += chunkChars - overlap) {
+    chunks.push(text.slice(start, start + chunkChars));
+    if (start + chunkChars >= text.length) break;
+  }
+  const seen = new Set<string>();
+  const claims: string[] = [];
+  let costUsd = 0;
+  for (const chunk of chunks) {
+    const r = await extractClaims(chunk);
+    costUsd += r.costUsd;
+    for (const c of r.claims) {
+      const key = c.toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 240);
+      if (key && !seen.has(key)) {
+        seen.add(key);
+        claims.push(c);
+      }
+    }
+  }
+  return { claims, costUsd, chunks: chunks.length };
+}
+
 // ─── Step 2: Plan Verification Questions ────────────────────────────────────
 
 /**
