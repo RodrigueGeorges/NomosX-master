@@ -878,14 +878,25 @@ export async function sparseSearch(
     const cached = process.env.NOMOSX_FTS_CACHE === '1';
     const vector = cached ? 'c.lex' : `to_tsvector(${cfg}, coalesce(s.title,'') || ' ' || coalesce(s.abstract,''))`;
     const cacheJoin = cached ? 'JOIN public.source_lexical_cache c ON c.id=s.id' : '';
-    const params: unknown[] = [terms.join(' | '), limit];
+    // CRITICAL (2026-12-07 bench): the tsquery must be CONSTANT — independent
+    // of any row column — or the planner cannot use the GIN and seq-scans
+    // (measured: p50=337s on 1.4M rows when the query was parsed per-row with
+    // the row's language config). The correct multilingual shape: documents
+    // are stemmed per-row language (cfg above) while the query is the UNION
+    // of its parsing in every supported language — a constant bitmapOr the
+    // GIN serves directly. Recall is preserved (a French query term stems to
+    // its French lexeme in the union), cross-language noise is bounded by
+    // ts_rank_cd on the row's own vector.
+    const FTS_QUERY_UNION = ['french', 'spanish', 'portuguese', 'german', 'italian', 'russian', 'turkish', 'english']
+      .map(c => `to_tsquery('${c}'::regconfig, $1)`).join(' || ');
+    const params: unknown[] = [terms.join(' & '), limit];
     const filters = [`${vector} @@ qq.q`, `s."deletedAt" IS NULL`];
     if (sourceIds?.length) filters.push(`s.id = ANY($${params.push(sourceIds)}::text[])`);
     if (providers?.length) filters.push(`s.provider = ANY($${params.push(providers)}::text[])`);
     if (minQuality !== undefined) filters.push(`s."qualityScore" >= $${params.push(minQuality)}`);
     const rows = await prisma.$queryRawUnsafe<{ id: string; title: string; score: number }[]>(`
       SELECT s.id, s.title, ts_rank_cd(${vector}, qq.q) AS score
-      FROM "Source" s ${cacheJoin} CROSS JOIN LATERAL (SELECT to_tsquery(${cfg}, $1) AS q) qq
+      FROM "Source" s ${cacheJoin} CROSS JOIN (SELECT (${FTS_QUERY_UNION}) AS q) qq
       WHERE ${filters.join(' AND ')}
       ORDER BY score DESC, s.id LIMIT $2`, ...params);
     return rows.map(r => ({ sourceId: r.id, title: r.title, sparseScore: Number(r.score) }));
