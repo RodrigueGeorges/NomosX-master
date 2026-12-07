@@ -79,9 +79,19 @@ async function embedWithBisect(rows: Row[], model: string, depth = 0): Promise<n
     return persist(rows, embeddings, model);
   }
   if (rows.length === 1) {
-    // singleton failure — content screening or unembeddable text: exclude permanently
-    console.warn(`[embed-backbone] excluding poison row ${rows[0].id.slice(0, 60)} — ${getEmbeddingHealth().lastError.slice(0, 80)}`);
-    await tagExcluded(rows[0]);
+    // CRITICAL (measured 2026-12-07): only genuine content-screening rejections
+    // may be excluded permanently. During NIM throttling/degradation the same
+    // bisection reaches singletons whose failure is transient (429/5xx/network)
+    // — tagging those excluded wrongfully removes valid rows forever. The
+    // discriminator is the error itself: HTTP 422 / content-safety is a property
+    // of the text; anything else is a property of the moment.
+    const err = getEmbeddingHealth().lastError;
+    if (/content safety|content-screening|HTTP 422/i.test(err)) {
+      console.warn(`[embed-backbone] excluding poison row ${rows[0].id.slice(0, 60)} — ${err.slice(0, 80)}`);
+      await tagExcluded(rows[0]);
+    } else {
+      console.warn(`[embed-backbone] singleton failed on transient error, NOT excluding ${rows[0].id.slice(0, 60)} — ${err.slice(0, 80)}`);
+    }
     return 0;
   }
   // bisect
