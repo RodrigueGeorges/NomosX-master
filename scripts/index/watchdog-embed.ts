@@ -57,8 +57,7 @@ function relaunchShard(shard: number) {
     { cwd: process.cwd(), env: { ...process.env, EMBEDDING_BACKEND: 'nvidia' }, stdio: ['ignore', out, err], detached: true });
   child.unref();
   const existing = readPidFile().filter(alive).filter(p => p !== child.pid);
-  fs.writeFileSync(PIDFILE, [...existing, child.pid].join('
-'));
+  fs.writeFileSync(PIDFILE, [...existing, child.pid].join('\n'));
   return child.pid;
 }
 
