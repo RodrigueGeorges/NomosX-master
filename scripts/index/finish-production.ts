@@ -126,6 +126,17 @@ async function main() {
     log(`phase4: relaunched ingest writers oai=${oai}, ecb=${ecb}`);
   } else log('phase4: already done, skipping');
 
+  // ---- phase 5: production deployment (user-authorized 2026-12-06 via
+  // workspace token). Ordering guarantee: the GIN exists by now, so
+  // ENABLE_PG_FTS=1 never runs unindexed. The push aborts safely if main is
+  // protected or has diverged — nothing is forced. ----
+  if (!state.deployed) {
+    log('phase5: deploying to production (main push + env vars + verification)');
+    const code = await runScript('scripts/index/deploy-production.ts', [], { RAILWAY_TOKEN: process.env.RAILWAY_TOKEN ?? '', NVIDIA_API_KEY: process.env.NVIDIA_API_KEY ?? '' }, 'deploy-production');
+    if (code !== 0) { log(`phase5: deploy script exited ${code} — see logs/deploy-production.log, manual intervention needed`); }
+    else { state.deployed = true; saveState(state); log('phase5: PRODUCTION DEPLOYED'); }
+  } else log('phase5: already done, skipping');
+
   log('orchestrator complete — production chain finished');
   process.exit(0);
 }
