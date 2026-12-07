@@ -33,13 +33,20 @@ function log(msg: string) {
   fs.appendFileSync(LOG, line + '\n');
 }
 
+const PIDFILE = path.join(process.cwd(), 'logs', 'embed-shards.pids');
+
+function readPidFile(): number[] {
+  try { return fs.readFileSync(PIDFILE, 'utf8').split(/\s+/).filter(Boolean).map(Number); } catch { return []; }
+}
+function alive(pid: number): boolean {
+  try { process.kill(pid, 0); return true; } catch { return false; }
+}
 function shardPids(): number[] {
-  try {
-    const out = execSync(
-      `powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \\"Name='node.exe'\\" | Where-Object { \\$_.CommandLine -match 'embed-backbone' } | ForEach-Object { \\$_.ProcessId }"`,
-      { encoding: 'utf8', timeout: 20000 });
-    return out.split(/\s+/).filter(Boolean).map(Number).filter(n => n > 0);
-  } catch { return []; }
+  // pid-file based detection (2026-12-07 fix): the previous powershell/WMI
+  // detection broke on nested-quote escaping, reported 0 shards while 11 ran,
+  // and the watchdog itself spawned 3 duplicates every cycle. The watchdog
+  // launches the shards, so it tracks their pids directly.
+  return readPidFile().filter(alive);
 }
 
 function relaunchShard(shard: number) {
@@ -49,6 +56,9 @@ function relaunchShard(shard: number) {
     ['--env-file=../.env.local', '--import', 'tsx', 'scripts/index/embed-backbone.ts', '--rpm', '100', '--batch', '50', '--shard', `${shard}/${TARGET_SHARDS}`],
     { cwd: process.cwd(), env: { ...process.env, EMBEDDING_BACKEND: 'nvidia' }, stdio: ['ignore', out, err], detached: true });
   child.unref();
+  const existing = readPidFile().filter(alive).filter(p => p !== child.pid);
+  fs.writeFileSync(PIDFILE, [...existing, child.pid].join('
+'));
   return child.pid;
 }
 
@@ -77,6 +87,7 @@ async function cycle(state: { lastEmbedded: number; lastProgress: number; exclus
     // double the API spend on identical rows. Resume is costless by design.
     log(`HEAL shards ${pids.length}/${TARGET_SHARDS} alive — restarting the full set`);
     for (const pid of pids) { try { process.kill(pid); } catch { /* already dead */ } }
+    fs.writeFileSync(PIDFILE, '');
     await new Promise(r => setTimeout(r, 3000));
     for (let s = 0; s < TARGET_SHARDS; s++) relaunchShard(s);
   }
