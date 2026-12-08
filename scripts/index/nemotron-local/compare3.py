@@ -104,18 +104,25 @@ def main():
         weight_map = json.load(open(idxf))['weight_map']
         shard_dir = os.path.dirname(idxf)
         from safetensors import safe_open
-        sd = {}
-        shards = sorted(set(weight_map.values()))
-        for sh in shards:
-            with safe_open(os.path.join(shard_dir, sh), framework='pt') as f:
-                for k in f.keys():
-                    if k.startswith('language_model.'):
-                        sd[k[len('language_model.'):]] = f.get_tensor(k).to(torch.float32)
-        missing, unexpected = model.load_state_dict(sd, strict=False)
-        real_missing = [m for m in missing if 'lm_head' not in m]
-        log(f"remap done — {len(sd)} keys loaded, missing={len(real_missing)} unexpected={len(unexpected)}")
-        if real_missing:
-            log(f"CRITICAL missing keys: {real_missing[:6]} — parity impossible, abort")
+        # param-by-param copy — building a full fp32 state dict alongside the
+        # fp32 model doubles peak RAM and OOMs (measured). copy_ converts dtype.
+        params = dict(model.named_parameters())
+        loaded, missing = 0, []
+        with torch.no_grad():
+            for sh in sorted(set(weight_map.values())):
+                with safe_open(os.path.join(shard_dir, sh), framework='pt') as f:
+                    for k in f.keys():
+                        if not k.startswith('language_model.'):
+                            continue
+                        name = k[len('language_model.'):]
+                        if name in params:
+                            params[name].copy_(f.get_tensor(k))
+                            loaded += 1
+        missing = [n for n, p in params.items() if 'lm_head' not in n and n not in
+                   {k[len('language_model.'):] for kk in [weight_map] for k in kk if k.startswith('language_model.')}]
+        log(f"remap done — {loaded} params copied, missing={len(missing)}")
+        if missing:
+            log(f"CRITICAL missing params: {missing[:6]} — parity impossible, abort")
             sys.exit(4)
         model.eval()
         log(f"peak RAM after load: {ram.peak:.2f} GB dtype={next(model.parameters()).dtype}")

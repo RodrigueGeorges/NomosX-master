@@ -56,23 +56,31 @@ def _load_model():
     cls = getattr(transformers, arch)
     model = cls(tcfg)
     idxf = os.path.join(path, 'model.safetensors.index.json')
-    sd = {}
+    # param-by-param copy — building a full fp32 state dict alongside the fp32
+    # model doubles peak RAM and OOMs (measured). copy_ converts dtype itself.
+    params = dict(model.named_parameters())
+    files = []
     if os.path.exists(idxf):
         weight_map = json.load(open(idxf))['weight_map']
-        for sh in sorted(set(weight_map.values())):
+        files = sorted(set(weight_map.values()))
+    else:
+        files = ['model.safetensors']
+    loaded = 0
+    loaded_names = set()
+    with torch.no_grad():
+        for sh in files:
             with safe_open(os.path.join(path, sh), framework='pt') as f:
                 for k in f.keys():
-                    if k.startswith('language_model.'):
-                        sd[k[len('language_model.'):]] = f.get_tensor(k).to(torch.float32)
-    else:
-        with safe_open(os.path.join(path, 'model.safetensors'), framework='pt') as f:
-            for k in f.keys():
-                if k.startswith('language_model.'):
-                    sd[k[len('language_model.'):]] = f.get_tensor(k).to(torch.float32)
-    missing, _unexpected = model.load_state_dict(sd, strict=False)
-    real_missing = [m for m in missing if 'lm_head' not in m]
+                    if not k.startswith('language_model.'):
+                        continue
+                    name = k[len('language_model.'):]
+                    if name in params:
+                        params[name].copy_(f.get_tensor(k))
+                        loaded += 1
+                        loaded_names.add(name)
+    real_missing = [n for n in params if n not in loaded_names and 'lm_head' not in n]
     if real_missing:
-        raise RuntimeError(f'remapped checkpoint incomplete — missing keys: {real_missing[:5]}')
+        raise RuntimeError(f'remapped checkpoint incomplete — missing params: {real_missing[:5]}')
     model.eval()
     return model, tok
 
