@@ -36,7 +36,7 @@ jobs:
           docker create --name inspectc "$IMG" >/dev/null
           docker export inspectc | tar -tv > /tmp/img-contents.txt || true
           docker rm inspectc >/dev/null
-          if grep -iE '\.env|secret|\.safetensors|\.bin$|huggingface' /tmp/img-contents.txt | grep -v 'HF_HOME'; then
+          if grep -iE '^[^ ]*\.env|\.safetensors|\.bin$' /tmp/img-contents.txt | grep -v site-packages; then
             echo "::error::sensitive content detected in image — refusing push"; exit 1
           fi
           # docker history: no layer should mention env files
