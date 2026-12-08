@@ -1,35 +1,41 @@
-# Embed service — cost report (2026-12-08)
+# Embed service — cost report v2, consumption-based (2026-12-08, corrected)
 
-## Railway pricing basis (usage-based, hobby)
-- vCPU: ~$20/vCPU-month equivalent ($0.000463/vCPU-min class billing)
-- RAM: ~$10/GB-month equivalent
-- Figures below are order-of-magnitude estimates — validate on the first invoice.
+Railway bills CONSUMPTION, not reserved capacity: vCPU-seconds actually burned
+plus GB-hours of RAM actually occupied. An idle embedding service costs almost
+only its resident RAM. Rates (order of magnitude, validate on first invoice):
+~$20/vCPU-month continuous equivalent, ~$10/GB-month RAM.
 
-## The three service configurations
+## Postgres HNSW vs memory — measured just now (decisive numbers)
 
-| Config | Resources | Monthly cost (continuous) | Query latency expectation |
-|---|---|---|---|
-| fp32 full multimodal | 4 vCPU / 8 GB | ~$160 (4×20 + 8×10) | unknown until measured — bf16 was 10s+/query on loaded machine, fp32 SIMD faster but multimodal overhead included |
-| fp32 text-only rekeyed (current) | 4 vCPU / 6 GB | ~$140 | the measurement target — queries are short, plausible 1-4s range on 4 vCPU |
-| int8 ONNX (fallback if p95>2s) | 2 vCPU / 3 GB | ~$50 | typically 3-4× faster than fp32 — the config most likely to pass <2s at lowest cost |
+| Metric | Value |
+|---|---|
+| pg_relation_size HNSW | **9.56 GB** (grew from 5GB — 1,254,045 vectors embedded) |
+| pg_relation_size GIN | 816 MB |
+| shared_buffers | **128 MB** — 1.3% of the index |
+| effective_cache_size | 4 GB (planner estimate incl. OS cache) |
+| db total | 24.6 GB |
 
-Key insight: int8 is not just the fallback — if it passes parity it is strictly
-dominant (cheaper AND faster). The fp32 measurement exists to establish the
-parity reference and the latency curve, not to be the production config.
+HNSW does RANDOM access across the whole graph — with 128MB of buffers over a
+9.56GB index, a cold memory means storage IO on nearly every hop. The
+cold-restart bench is therefore genuinely decisive, per the agreed rule:
+p95 < 500ms cold -> touch nothing; else halfvec first (halves index AND fits
+more graph per buffer byte), more RAM second. Neon compute auto-suspend gives
+the cold-memory condition naturally after idle — no manual restart needed.
 
-## Postgres RAM vs HNSW index
-- HNSW index size: 5.0 GB on disk (measured, 1.2M+ vectors at 1536 dims).
-- Neon Postgres shared buffers cache: the index does NOT need to fit in RAM —
-  HNSW traversal reads only O(log N) graph nodes per query (~few MB per query).
-- Measured p95 dense: 862ms INCLUDING the embedding API round-trip — the index
-  is not the bottleneck even cold. Warm cache brings graph traversal to ms.
-- No Postgres RAM upgrade needed for the index itself; the contention observed
-  during bench was shard bulk-writes, which end with the backbone.
+## The three service configurations, consumption-based
 
-## Serverless GPU comparison (weekly document batch)
-- L4 ~$0.75-0.80/h, per-second billing: 10-20k docs at 10-20 docs/s = 20-30 min = under $0.50/week.
-- Query-time GPU: ruled out for cost except via wake-at-run-start (already wired).
+Assumes query-time usage only: sparse requests, CPU idle >95% of the time.
+CPU cost is then negligible; RAM occupation dominates.
 
-## Decision-relevant totals
-- Continuous embed service (int8, likeliest production): ~$50/month
-- vs NIM query embedding at current usage: marginal cost already paid in the API plan — the service only pays off if NIM throttling/latency is unacceptable or volume grows.
+| Config | Resident RAM | CPU avg | Monthly cost | Note |
+|---|---|---|---|---|
+| fp32 text-only rekeyed, always-on | ~5.5 GB | <0.2 vCPU | ~$55 RAM + ~$4 CPU = **~$59** | dominated by RAM, not capacity |
+| int8 ONNX, always-on | ~2.5 GB | <0.2 vCPU | ~$25 + ~$4 = **~$29** | dominant config: cheaper AND 3-4× faster |
+| int8 with sleep (scale-to-zero) | 0 when idle | ~0 | **~$0-5** cold-start cost per wake | NOT native on Railway — no auto scale-to-zero; options: (a) manual/serverless GPU wake-at-run-start (already wired in pipeline-init), (b) Railway cron pausing, (c) accept always-on int8 at $29 |
+
+Correction of my earlier error: I had priced RESERVED capacity (4 vCPU/8GB
+continuous = $160). Real consumption pricing makes even fp32 always-on
+cheaper than the wrong estimate — and int8 always-on lands at ~$29/month.
+
+## Serverless GPU for the weekly document batch (unchanged)
+L4 ~$0.75-0.80/h per-second: 10-20k docs in 20-30 min = under $0.50/week.
