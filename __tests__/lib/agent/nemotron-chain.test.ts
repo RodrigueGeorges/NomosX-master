@@ -130,4 +130,41 @@ describe('nemotron-only embedding chain (review corrections 2026-12-08)', () => 
     expect(h.nimFallbackUsed).toBe(0);
     expect(h.nimFallbackCapped).toBe(false);
   });
+
+  it('6. mass encoding is structurally exempt from the NIM cap', async () => {
+    const calls = { local: 0, nim: 0, other: 0 };
+    makeFetch({ localOk: true, nimOk: true, calls });
+    process.env.NOMOSX_NIM_FALLBACK_MAX = '2';
+    const se = load();
+    se.exemptMassEncodingFromNimCap();
+    // far beyond the cap of 2 — every document must still be embedded
+    for (let i = 0; i < 5; i++) {
+      const r = await se.embedTextDetailed(`mass doc ${i}`, 'search_document');
+      expect(r.model).toBe('nemotron-3.5-embed-1b');
+      expect(r.embedding.some(x => x !== 0)).toBe(true);
+    }
+    expect(calls.nim).toBe(5);
+    // and the cap was never engaged — no refusal, no degradation
+    expect(se.getEmbeddingHealth().nimFallbackCapped).toBe(false);
+    expect(se.getEmbeddingHealth().keywordOnlyMode).toBe(false);
+  });
+
+  it('7. two successive runs in the same process each start the cap from zero', async () => {
+    const calls = { local: 0, nim: 0, other: 0 };
+    makeFetch({ localOk: false, nimOk: true, calls });
+    process.env.NOMOSX_NIM_FALLBACK_MAX = '1';
+    const se = load();
+    // run 1: consumes the whole cap, second document degrades
+    await se.embedTextDetailed('run1 doc', 'search_document');
+    const r1 = await se.embedTextDetailed('run1 doc over', 'search_document');
+    expect(r1.model).toBe('none');
+    expect(se.getEmbeddingHealth().nimFallbackCapped).toBe(true);
+    // run 2 starts — pipeline-init calls resetEmbeddingHealth
+    se.resetEmbeddingHealth();
+    const r2 = await se.embedTextDetailed('run2 doc', 'search_document');
+    expect(r2.model).toBe('nemotron-3.5-embed-1b');
+    expect(r2.embedding.some(x => x !== 0)).toBe(true);
+    expect(se.getEmbeddingHealth().nimFallbackUsed).toBe(1);
+    expect(se.getEmbeddingHealth().nimFallbackCapped).toBe(false);
+  });
 });

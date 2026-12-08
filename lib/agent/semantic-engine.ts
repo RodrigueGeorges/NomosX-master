@@ -181,16 +181,32 @@ let nvidiaEmbeddingDead = false;
 // driver can set the env var before first use.
 const nimFallbackMax = () => Number(process.env.NOMOSX_NIM_FALLBACK_MAX ?? 200);
 let nimFallbackUsed = 0;
+// The cap concerns the runtime fallback only — mass encoding (embed-backbone
+// driver) is the legitimate bulk use of NIM and is structurally exempt, not
+// merely given a high number (review 2026-12-08). The driver process calls
+// this once at startup; runtime workers never do.
+let nimCapExempt = false;
+export function exemptMassEncodingFromNimCap(): void { nimCapExempt = true; }
 
 async function nvidiaEmbed(texts: string[], inputType: "search_document" | "search_query"): Promise<number[][] | null> {
   const key = process.env.NVIDIA_API_KEY;
-  if (!key || key.length < 10 || nvidiaEmbeddingDead) return null;
-  if (nimFallbackUsed + texts.length > nimFallbackMax()) {
-    embeddingHealth.nimFallbackCapped = true;
+  if (!key || key.length < 10 || nvidiaEmbeddingDead) {
+    // Silent refusals MUST overwrite lastError (review 2026-12-08): a stale
+    // content-screening message from an earlier row would otherwise be read
+    // by the backbone driver's bisection as proof of poison and wrongfully
+    // exclude valid rows forever. These markers never match the poison regex.
+    embeddingHealth.lastError = 'nim refused: missing key or auth-dead';
     return null;
   }
-  nimFallbackUsed += texts.length;
-  embeddingHealth.nimFallbackUsed = nimFallbackUsed;
+  if (!nimCapExempt) {
+    if (nimFallbackUsed + texts.length > nimFallbackMax()) {
+      embeddingHealth.nimFallbackCapped = true;
+      embeddingHealth.lastError = 'nim refused: runtime fallback cap reached';
+      return null;
+    }
+    nimFallbackUsed += texts.length;
+    embeddingHealth.nimFallbackUsed = nimFallbackUsed;
+  }
   assertExecutionActive();
   const parent = getExecutionSignal();
   const out: number[][] = [];

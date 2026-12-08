@@ -20,7 +20,7 @@
  *   EMBEDDING_BACKEND=nvidia node --env-file=.env.local --import tsx scripts/index/embed-backbone.ts [--rpm 100] [--max 2000000] [--stats-only]
  */
 import { prisma } from '../../lib/db';
-import { embedBatchDetailed, activeEmbeddingModel, getEmbeddingHealth } from '../../lib/agent/semantic-engine';
+import { embedBatchDetailed, activeEmbeddingModel, getEmbeddingHealth, exemptMassEncodingFromNimCap } from '../../lib/agent/semantic-engine';
 
 function arg(flag: string, dflt: number): number {
   const i = process.argv.indexOf(flag);
@@ -102,6 +102,11 @@ async function embedWithBisect(rows: Row[], model: string, depth = 0): Promise<n
 }
 
 async function main() {
+  // Mass encoding is the legitimate bulk use of NIM — structurally exempt from
+  // the runtime fallback cap (review 2026-12-08): the cap governs incidental
+  // worker embedding only. Without this a watchdog-respawned shard would stop
+  // after 200 documents.
+  exemptMassEncodingFromNimCap();
   const rpm = arg('--rpm', 100);
   const max = arg('--max', 2000000);
   // --shard i/n: parallel drivers partition the candidate space by hash,

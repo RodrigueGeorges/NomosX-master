@@ -31,6 +31,14 @@ import type { PipelineStats } from '../pipeline-types';
 import type { PipelineCoreOptions } from '../pipeline-v2';
 
 export async function runPipelineInit(query: string, opts: PipelineCoreOptions) {
+  // Per-run embedding health (review 2026-12-08): the NIM runtime-fallback cap
+  // is a PER-RUN budget — without this reset the cap of the first run would
+  // be spent for the whole worker lifetime and every subsequent run would
+  // degrade to keyword-only. Mass-encoding processes are exempt from the cap
+  // entirely; this reset only concerns runtime workers.
+  const { resetEmbeddingHealth } = await import('../semantic-engine');
+  resetEmbeddingHealth();
+
   // LOT 6.3: FAILURE POLICY
   // CRITICAL agents (throw on failure): SCOUT, RANK, ANALYST
   // NON-BLOCKING agents (warn + continue): CONTEXT_PRIMER, EMBED, GAP_FILLER,

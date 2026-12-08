@@ -84,23 +84,20 @@ def main():
     log(f"torch {torch.__version__} cuda={torch.cuda.is_available()} threads={torch.get_num_threads()}")
     tok = AutoTokenizer.from_pretrained(mid)
 
-    # ---- attempt 1: text-only loading (user requirement 3) ----
+    # ---- full multimodal fp32 (2026-12-08 correction) ----
+    # Text-only extraction was measured CORRUPT: the checkpoint namespaces the
+    # LM weights, so Ministral3Model.from_pretrained leaves embed_tokens
+    # randomly initialized (MISSING warning) and produces orthogonal vectors
+    # (cos ~0.00 vs NIM). The only parity-validated load is the full model;
+    # fp32 (not bf16) because CPU has no bf16 acceleration — fp32 uses native
+    # SIMD and is typically several times faster per token.
     model = None; load_mode = None; ram = RamMeter()
     with ram:
         try:
-            import transformers
-            # try loading only the language model sub-config
-            from transformers import AutoConfig
-            cfg = AutoConfig.from_pretrained(mid, trust_remote_code=True)
-            tcfg = getattr(cfg, 'text_config', None)
-            if tcfg is not None:
-                arch = getattr(tcfg, 'architectures', [None])[0] or 'Ministral3Model'
-                cls = getattr(transformers, arch, None)
-                if cls is not None:
-                    model = cls.from_pretrained(mid, config=tcfg, torch_dtype=torch.float32)
-                    load_mode = f'text-only:{arch}:fp32'
+            model = AutoModel.from_pretrained(mid, torch_dtype=torch.float32, trust_remote_code=True)
+            load_mode = 'full-multimodal:fp32'
         except Exception as e:
-            log(f"text-only load failed: {type(e).__name__} {str(e)[:150]}")
+            log(f"fp32 full load failed: {type(e).__name__} {str(e)[:150]}")
         if model is None:
             try:
                 model = AutoModel.from_pretrained(mid, torch_dtype=torch.bfloat16, trust_remote_code=True)
@@ -122,19 +119,6 @@ def main():
                 out.append((v / v.norm()).numpy())
             return out
 
-        # ---- document parity (100) ----
-        rows = json.load(open('sample100.json', encoding='utf-8'))
-        batch = [f"{r['title']}\n\n{r['abstract']}".strip()[:2000] or ' ' for r in rows]
-        dsims, dlat = [], []
-        for i in range(0, len(batch), 10):
-            t = time.time()
-            vecs = embed(batch[i:i+10], 'passage:')
-            dlat.append((time.time() - t) / len(vecs))
-            for j, v in enumerate(vecs):
-                dsims.append(float(np.dot(norm1536(rows[i+j]['embedding']), norm1536(v))))
-            log(f"doc batch {i//10+1}/10 mean cos {np.mean(dsims):.4f}")
-        dsims = np.array(dsims)
-
         # ---- query parity (20) — NIM query vectors fetched live ----
         qsims, qlat = [], []
         if key:
@@ -149,6 +133,19 @@ def main():
         else:
             log('no NVIDIA_API_KEY — query parity skipped')
         qsims = np.array(qsims) if qsims else np.array([0.0])
+
+        # ---- document parity (100) ----
+        rows = json.load(open('sample100.json', encoding='utf-8'))
+        batch = [f"{r['title']}\n\n{r['abstract']}".strip()[:2000] or ' ' for r in rows]
+        dsims, dlat = [], []
+        for i in range(0, len(batch), 10):
+            t = time.time()
+            vecs = embed(batch[i:i+10], 'passage:')
+            dlat.append((time.time() - t) / len(vecs))
+            for j, v in enumerate(vecs):
+                dsims.append(float(np.dot(norm1536(rows[i+j]['embedding']), norm1536(v))))
+            log(f"doc batch {i//10+1}/10 mean cos {np.mean(dsims):.4f}")
+        dsims = np.array(dsims)
 
     result = {
         'load_mode': load_mode, 'dtype': str(dtype_used),
