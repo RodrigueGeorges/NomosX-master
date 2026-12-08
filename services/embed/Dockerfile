@@ -9,8 +9,8 @@ WORKDIR /app
 RUN pip install --no-cache-dir \
     torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu && \
     pip install --no-cache-dir \
-    transformers==4.47.1 safetensors==0.4.5 numpy==1.26.4 \
-    fastapi==0.115.6 uvicorn==0.32.1 huggingface_hub==0.26.5 psutil==6.1.0
+    transformers==5.27.0 safetensors==0.5.3 numpy==1.26.4 \
+    fastapi==0.124.0 uvicorn==0.35.0 huggingface_hub==0.36.0 psutil==6.1.0
 COPY server.py reference-vectors.json ./
 EXPOSE 8090
 # weights download happens once into the volume on first boot (~3GB, a few
