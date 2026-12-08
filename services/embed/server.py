@@ -1,0 +1,162 @@
+"""NomosX self-hosted nemotron embedding service (Python 3.12).
+
+Serves QUERIES ONLY (input_type=query) — documents never pass through this
+service (a document batch exceeds 15s on CPU and would knock the service out
+for queries too; documents go through the bounded NIM quota or the weekly
+GPU batch with the same weights).
+
+Startup self-check (2026-12-08 spec): encodes the 5 reference texts and
+compares against the NIM reference vectors stored in the repo
+(reference-vectors.json). If ANY cosine is below 0.99 the service refuses
+to serve (503 on /embed) — the TS chain then degrades to bounded NIM, then
+keyword-only. Never silently serves a wrong vector space.
+
+Run: uvicorn server:app --host 127.0.0.1 --port 8090
+"""
+import json, os, time, threading
+import numpy as np
+
+MODEL_ID = 'nvidia/Nemotron-3.5-Embed-1B-BF16'
+TRUNC_DIMS = 1536
+SELF_CHECK_THRESHOLD = 0.99
+
+_state = {
+    'model': None, 'tok': None, 'ready': False,
+    'refusing': False, 'refuse_reason': '',
+    'selfcheck': None,
+}
+
+
+def _norm1536(v):
+    a = np.array(v[:TRUNC_DIMS], dtype=np.float32)
+    n = np.linalg.norm(a)
+    return a / n if n > 0 else a
+
+
+def _load_model():
+    """Text-only loading with remapped keys (strip 'language_model.' prefix).
+
+    Direct Ministral3Model.from_pretrained leaves embed_tokens randomly
+    initialized (measured cos ~0.00 vs NIM — the checkpoint namespaces the LM
+    weights for the multimodal wrapper). The manual remap loads the real
+    weights. fp32: CPU has no bf16 acceleration, fp32 uses native SIMD.
+    """
+    import torch
+    import transformers
+    from transformers import AutoTokenizer, AutoConfig
+    from safetensors import safe_open
+    import glob
+    from huggingface_hub import snapshot_download
+
+    path = snapshot_download(MODEL_ID)
+    tok = AutoTokenizer.from_pretrained(MODEL_ID)
+    cfg = AutoConfig.from_pretrained(MODEL_ID, trust_remote_code=True)
+    tcfg = cfg.text_config
+    arch = getattr(tcfg, 'architectures', [None])[0] or 'Ministral3Model'
+    cls = getattr(transformers, arch)
+    model = cls(tcfg)
+    idxf = os.path.join(path, 'model.safetensors.index.json')
+    sd = {}
+    if os.path.exists(idxf):
+        weight_map = json.load(open(idxf))['weight_map']
+        for sh in sorted(set(weight_map.values())):
+            with safe_open(os.path.join(path, sh), framework='pt') as f:
+                for k in f.keys():
+                    if k.startswith('language_model.'):
+                        sd[k[len('language_model.'):]] = f.get_tensor(k).to(torch.float32)
+    else:
+        with safe_open(os.path.join(path, 'model.safetensors'), framework='pt') as f:
+            for k in f.keys():
+                if k.startswith('language_model.'):
+                    sd[k[len('language_model.'):]] = f.get_tensor(k).to(torch.float32)
+    missing, _unexpected = model.load_state_dict(sd, strict=False)
+    real_missing = [m for m in missing if 'lm_head' not in m]
+    if real_missing:
+        raise RuntimeError(f'remapped checkpoint incomplete — missing keys: {real_missing[:5]}')
+    model.eval()
+    return model, tok
+
+
+def _embed_local(texts, prefix):
+    import torch
+    model, tok = _state['model'], _state['tok']
+    out = []
+    for tx in texts:
+        inp = tok(prefix + ' ' + tx, return_tensors='pt', truncation=True, max_length=2048)
+        with torch.no_grad():
+            h = model(**inp).last_hidden_state[0]
+        mask = inp['attention_mask'][0].bool()
+        v = h[mask].mean(dim=0).float()
+        out.append((v / v.norm()).numpy())
+    return out
+
+
+def _startup_selfcheck():
+    """Encode the 5 reference texts, compare to the stored NIM vectors."""
+    try:
+        ref_path = os.path.join(os.path.dirname(__file__), 'reference-vectors.json')
+        ref = json.load(open(ref_path, encoding='utf-8'))
+        local = _embed_local(ref['texts'], 'query:')
+        sims = [float(np.dot(_norm1536(ref['embeddings'][i]), _norm1536(local[i])))
+                for i in range(len(ref['texts']))]
+        passed = all(s >= SELF_CHECK_THRESHOLD for s in sims)
+        _state['selfcheck'] = {'sims': sims, 'min': min(sims), 'pass': passed}
+        if not passed:
+            _state['refusing'] = True
+            _state['refuse_reason'] = f'parity self-check failed — min cosine {min(sims):.4f} < {SELF_CHECK_THRESHOLD}'
+    except Exception as e:
+        _state['refusing'] = True
+        _state['refuse_reason'] = f'self-check error: {type(e).__name__} {str(e)[:120]}'
+
+
+def _boot():
+    try:
+        model, tok = _load_model()
+        _state['model'] = model
+        _state['tok'] = tok
+        _startup_selfcheck()
+        _state['ready'] = True
+    except Exception as e:
+        _state['refusing'] = True
+        _state['refuse_reason'] = f'model load failed: {type(e).__name__} {str(e)[:150]}'
+        _state['ready'] = True  # ready to refuse
+
+
+threading.Thread(target=_boot, daemon=True).start()
+
+try:
+    from fastapi import FastAPI, Request
+    from fastapi.responses import JSONResponse
+    app = FastAPI()
+
+    @app.get('/health')
+    async def health():
+        return {
+            'ready': _state['ready'],
+            'refusing': _state['refusing'],
+            'reason': _state['refuse_reason'],
+            'selfcheck': _state['selfcheck'],
+        }
+
+    @app.post('/embed')
+    async def embed(req: Request):
+        if not _state['ready']:
+            return JSONResponse({'error': 'model still loading'}, status_code=503)
+        if _state['refusing']:
+            return JSONResponse({'error': _state['refuse_reason']}, status_code=503)
+        body = await req.json()
+        texts = body.get('texts') or []
+        input_type = body.get('input_type', 'query')
+        if input_type not in ('query', 'search_query'):
+            # documents are refused by design — they would stall the service for queries
+            return JSONResponse({'error': 'queries only — documents use bounded NIM or the weekly GPU batch'}, status_code=400)
+        if not texts or len(texts) > 8:
+            return JSONResponse({'error': 'texts must be 1..8 short queries'}, status_code=400)
+        vecs = _embed_local([str(t)[:2000] for t in texts], 'query:')
+        # truncate to 1536 + renorm — exactly the driver's cut, identical to NIM output shape
+        out = [_norm1536(v).tolist() for v in vecs]
+        return {'embeddings': out}
+
+except ImportError:
+    # fastapi not installed yet — the module still exposes _load_model/_startup_selfcheck for tests
+    app = None

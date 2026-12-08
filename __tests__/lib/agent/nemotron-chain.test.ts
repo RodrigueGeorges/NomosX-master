@@ -167,4 +167,42 @@ describe('nemotron-only embedding chain (review corrections 2026-12-08)', () => 
     expect(se.getEmbeddingHealth().nimFallbackUsed).toBe(1);
     expect(se.getEmbeddingHealth().nimFallbackCapped).toBe(false);
   });
+
+  it('8. a local service refusing to serve (failed startup self-check) degrades to capped NIM then keyword-only', async () => {
+    // the /embed service answers 503 when its startup parity self-check fails
+    // (cos < 0.99 vs the reference vectors) — the chain must treat the refusal
+    // exactly like an outage: bounded NIM, then keyword-only. Never another model.
+    const calls = { local: 0, nim: 0, other: 0 };
+    const impl: any = async (input: any, init?: any) => {
+      const url = String(typeof input === 'string' ? input : input?.url ?? '');
+      const body = JSON.parse(init?.body ?? '{}');
+      if (url.startsWith(LOCAL_URL)) {
+        calls.local++;
+        return new Response('parity self-check failed — refusing to serve', { status: 503 }) as any;
+      }
+      if (url.startsWith(NIM_URL)) {
+        calls.nim++;
+        const inputs = Array.isArray(body.input) ? body.input : [body.input];
+        return new Response(JSON.stringify({
+          data: inputs.map((_: string, i: number) => ({ index: i, embedding: vec1536(i + 100) })),
+        }), { status: 200 }) as any;
+      }
+      calls.other++;
+      throw new Error(`unexpected fetch ${url.slice(0, 80)}`);
+    };
+    (globalThis as any).fetch = impl;
+    process.env.NOMOSX_NIM_FALLBACK_MAX = '1';
+    const se = load();
+    // query: local refuses -> bounded NIM serves (same model, cap 1)
+    const r1 = await se.embedTextDetailed('a query', 'search_query');
+    expect(r1.model).toBe('nemotron-3.5-embed-1b');
+    expect(calls.local).toBe(1);
+    expect(calls.nim).toBe(1);
+    expect(se.getEmbeddingHealth().localServiceDown).toBe(true);
+    // cap now spent — next embedding degrades keyword-only
+    const r2 = await se.embedTextDetailed('another query', 'search_query');
+    expect(r2.model).toBe('none');
+    expect(se.getEmbeddingHealth().keywordOnlyMode).toBe(true);
+    expect(calls.other).toBe(0);
+  });
 });
