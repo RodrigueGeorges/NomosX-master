@@ -27,16 +27,14 @@ async function gql(query: string, variables: any = {}) {
 
 async function main() {
   if (!TOKEN) throw new Error('no RAILWAY_TOKEN');
-  // 1. find the NomosX project + production environment
-  const me = await gql(`{ me { workspaces { name projects { edges { node { id name environments { edges { node { id name } } } } } } } } }`);
-  const projects = me.workspaces.flatMap((w: any) => w.projects.edges.map((e: any) => ({ ...e.node, ws: w.name })));
-  const proj = projects.find((p: any) => /nomosx/i.test(p.name)) ?? projects[0];
-  const env = proj.environments.edges.find((e: any) => e.node.name === 'production')?.node ?? proj.environments.edges[0].node;
-  console.log(`project=${proj.name} (${proj.id}) env=${env.name} (${env.id})`);
+  // 1. project/env ids — project-scoped token cannot query `me` (measured);
+  //    ids are stable, same source as deploy-production.ts.
+  const proj = { id: '69571967-f246-4bc0-bf91-4b8e29b18ab7', name: 'NomosX' };
+  const env = { id: '950d9e13-4254-49d3-8580-0d57e6d86989', name: 'production' };
+  console.log(`project=${proj.name} env=${env.name}`);
 
   // 2. existing embed service? else create
-  const svcs = await gql(`query($p:String!,$e:String!){ services(projectId:$p){ edges { node { id name } } } }`, {});
-  let svc = (await gql(`query($id:ID!){ project(id:$id){ services { edges { node { id name } } } } }`, { id: proj.id }))
+  let svc = (await gql(`query($id:String!){ project(id:$id){ services { edges { node { id name } } } } }`, { id: proj.id }))
     .project.services.edges.find((e: any) => /embed/i.test(e.node.name))?.node;
   if (svc) {
     console.log(`service already exists: ${svc.name} (${svc.id}) — idempotent, no duplication`);
@@ -51,7 +49,7 @@ async function main() {
   // 3. persistent volume for the weights (/data/hf)
   try {
     await gql(`mutation($input: VolumeCreateInput!){ volumeCreate(input:$input){ id name } }`, {
-      input: { projectId: proj.id, environmentId: env.id, serviceId: svc.id, name: 'hf-weights', mountPath: '/data/hf' },
+      input: { environmentId: env.id, serviceId: svc.id, mountPath: '/data/hf' },
     });
     console.log('volume hf-weights mounted at /data/hf');
   } catch (e: any) {
@@ -59,7 +57,7 @@ async function main() {
   }
 
   // 4. service instance config: root directory, healthcheck, replicas sizing note
-  await gql(`mutation($id:ID!,$env:ID!,$input:ServiceInstanceUpdateInput!){ serviceInstanceUpdate(serviceId:$id, environmentId:$env, input:$input) }`, {
+  await gql(`mutation($id:String!,$env:String!,$input:ServiceInstanceUpdateInput!){ serviceInstanceUpdate(serviceId:$id, environmentId:$env, input:$input) }`, {
     id: svc.id, env: env.id,
     input: {
       rootDirectory: 'services/embed',
