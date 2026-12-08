@@ -141,6 +141,15 @@ try:
     from fastapi.responses import JSONResponse
     app = FastAPI()
 
+    @app.get('/healthz')
+    async def healthz():
+        # Railway healthcheck: passes only when the model is loaded AND the
+        # startup parity self-check passed — a service that would serve wrong
+        # vectors never enters the load balancer.
+        if _state['ready'] and not _state['refusing']:
+            return {'status': 'ok'}
+        return JSONResponse({'status': 'not-ready', 'reason': _state['refuse_reason']}, status_code=503)
+
     @app.get('/health')
     async def health():
         return {
