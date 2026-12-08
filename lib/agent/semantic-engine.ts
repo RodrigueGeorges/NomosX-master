@@ -89,7 +89,7 @@ let cohereEmbeddingDead = false;
 
 // Embedding health — degradation must be visible in run stats, not only in
 // logs. Read by persistence-tail into stats.embeddingHealth.
-const embeddingHealth = { zeroVectors: 0, calls: 0, lastError: '' as string };
+const embeddingHealth = { zeroVectors: 0, calls: 0, lastError: '' as string, localServiceDown: false, keywordOnlyMode: false };
 
 export function getEmbeddingHealth() {
   return {
@@ -317,7 +317,36 @@ async function localEmbed(texts: string[], inputType: "search_document" | "searc
   return out;
 }
 
-type EmbedBackend = 'openai' | 'google' | 'nvidia' | 'cohere' | 'local';
+type EmbedBackend = 'openai' | 'google' | 'nvidia' | 'cohere' | 'local' | 'nemotron-local';
+
+/** Self-hosted nemotron /embed service (2026-12-08): same weights as NIM,
+ *  same vector space — the only fallback chain allowed to mix. Contract:
+ *  POST {texts: string[], input_type} → {embeddings: number[][]} in fp32
+ *  truncated to 1536 + L2-renormalized server-side, identical to NIM output. */
+const LOCAL_EMBED_SERVICE_URL = process.env.LOCAL_EMBED_URL || 'http://127.0.0.1:8090/embed';
+let nemotronLocalDead = false;
+
+async function nemotronLocalEmbed(texts: string[], inputType: "search_document" | "search_query"): Promise<number[][] | null> {
+  if (nemotronLocalDead) return null;
+  try {
+    const res = await fetch(LOCAL_EMBED_SERVICE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ texts, input_type: inputType }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!res.ok) throw new Error(`local embed service HTTP ${res.status}`);
+    const data = await res.json() as { embeddings: number[][] };
+    if (!Array.isArray(data.embeddings) || data.embeddings.length !== texts.length) throw new Error('local embed service: bad shape');
+    return data.embeddings;
+  } catch (err) {
+    if (!nemotronLocalDead) console.warn(`[SemanticEngine] nemotron-local /embed unavailable — bounded NIM fallback (same model), never another model.`);
+    nemotronLocalDead = true;
+    embeddingHealth.lastError = String(err instanceof Error ? err.message : err).slice(0, 160);
+    embeddingHealth.localServiceDown = true;
+    return null;
+  }
+}
 
 /** EMBEDDING_BACKEND=local|openai|google|cohere|auto (default auto: OpenAI →
  *  Google → Cohere → local). "local" pins EmbeddingGemma as the single
@@ -328,14 +357,16 @@ export function embeddingBackendOrder(): EmbedBackend[] {
   switch ((process.env.EMBEDDING_BACKEND || 'auto').toLowerCase()) {
     case 'local': return ['local'];
     case 'google': return ['google']; // pinned: once the store is gemini-embedded, a fallback vector only matches the wrong space — explicit degradation beats silent wrong-space recall
-    case 'nvidia': return ['nvidia']; // pinned for the same reason
+    case 'nvidia': return ['nemotron-local', 'nvidia']; // nemotron space ONLY (2026-12-08 spec): self-hosted first, bounded NIM fallback — never another model
+    case 'nemotron': return ['nemotron-local', 'nvidia'];
+    case 'nemotron-local': return ['nemotron-local', 'nvidia'];
     case 'cohere': return ['cohere', 'google', 'nvidia', 'local'];
     case 'openai': return ['openai', 'google', 'nvidia', 'cohere', 'local'];
     default: return ['openai', 'google', 'nvidia', 'cohere', 'local'];
   }
 }
 
-const MODEL_OF: Record<EmbedBackend, string> = { openai: EMBEDDING_MODEL, google: GOOGLE_EMBED_MODEL, nvidia: NVIDIA_EMBED_MODEL, cohere: COHERE_EMBED_MODEL, local: LOCAL_EMBED_MODEL };
+const MODEL_OF: Record<EmbedBackend, string> = { openai: EMBEDDING_MODEL, google: GOOGLE_EMBED_MODEL, nvidia: NVIDIA_EMBED_MODEL, cohere: COHERE_EMBED_MODEL, local: LOCAL_EMBED_MODEL, 'nemotron-local': NVIDIA_EMBED_MODEL };
 
 /** The model new vectors would be produced with right now. */
 export function activeEmbeddingModel(): string {
@@ -343,6 +374,7 @@ export function activeEmbeddingModel(): string {
     if (b === 'openai' && getClient()) return MODEL_OF.openai;
     if (b === 'google' && (process.env.GOOGLE_API_KEY ?? '').length >= 10 && !googleEmbeddingDead) return MODEL_OF.google;
     if (b === 'nvidia' && (process.env.NVIDIA_API_KEY ?? '').length >= 10 && !nvidiaEmbeddingDead) return MODEL_OF.nvidia;
+    if (b === 'nemotron-local' && !nemotronLocalDead) return MODEL_OF['nemotron-local'];
     if (b === 'cohere' && (process.env.COHERE_API_KEY ?? '').length >= 10 && !cohereEmbeddingDead) return MODEL_OF.cohere;
     if (b === 'local' && !localEmbeddingDead) return MODEL_OF.local;
   }
@@ -379,6 +411,15 @@ async function embedWith(backend: EmbedBackend, texts: string[], inputType: "sea
   if (backend === 'google') {
     try {
       const v = await googleEmbed(texts, inputType);
+      return v && v.length === texts.length ? v : null;
+    } catch (err) {
+      embeddingHealth.lastError = String(err instanceof Error ? err.message : err).slice(0, 160);
+      return null;
+    }
+  }
+  if (backend === 'nemotron-local') {
+    try {
+      const v = await nemotronLocalEmbed(texts, inputType);
       return v && v.length === texts.length ? v : null;
     } catch (err) {
       embeddingHealth.lastError = String(err instanceof Error ? err.message : err).slice(0, 160);
@@ -453,7 +494,11 @@ export async function embedTextDetailed(
   if (embeddingHealth.zeroVectors === 0) {
     console.warn('[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded (counted in stats.embeddingHealth).');
   }
-  noteZeroVectors(1, `no backend (openaiDead=${openaiEmbeddingDead}, cohereDead=${cohereEmbeddingDead}, localDead=${localEmbeddingDead})`);
+  // 2026-12-08 spec: total embedding failure means the scout runs keyword-only
+  // retrieval — consigned explicitly so stats.embeddingHealth reflects the
+  // degraded mode rather than a silent quality loss.
+  embeddingHealth.keywordOnlyMode = true;
+  noteZeroVectors(1, `no backend (openaiDead=${openaiEmbeddingDead}, cohereDead=${cohereEmbeddingDead}, localDead=${localEmbeddingDead}, nemotronLocalDead=${nemotronLocalDead}, nvidiaDead=${nvidiaEmbeddingDead})`);
   return { embedding: zeroVector(), model: "none" };
 }
 
