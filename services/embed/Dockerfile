@@ -11,7 +11,7 @@ RUN pip install --no-cache-dir \
     pip install --no-cache-dir \
     transformers==5.27.0 safetensors==0.5.3 numpy==1.26.4 \
     fastapi==0.124.0 uvicorn==0.35.0 huggingface_hub==0.36.0 psutil==6.1.0
-COPY server.py reference-vectors.json ./
+COPY services/embed/server.py services/embed/reference-vectors.json ./
 EXPOSE 8090
 # weights download happens once into the volume on first boot (~3GB, a few
 # minutes), subsequent boots are warm.
