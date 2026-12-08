@@ -404,20 +404,30 @@ async function nemotronLocalEmbed(texts: string[], inputType: "search_document" 
  *  backend; "google" pins gemini-embedding-001 — the recommended setting
  *  when no paid embedding account is funded but a Google key exists: one
  *  model for the whole store, native 1536 dims, no mixed spaces. */
+// Priority order (2026-12-08): int8-capable local service first, then the
+// serverless GPU woken at pipeline start (few minutes per run is enough when
+// the wake overlaps early stages), capped NIM as last resort only.
+function nemotronChain(): EmbedBackend[] {
+  const chain: EmbedBackend[] = ['nemotron-local'];
+  if ((process.env.NOMOSX_GPU_EMBED_URL ?? '').length > 8) chain.push('nemotron-gpu');
+  chain.push('nvidia');
+  return chain;
+}
+
 export function embeddingBackendOrder(): EmbedBackend[] {
   switch ((process.env.EMBEDDING_BACKEND || 'auto').toLowerCase()) {
     case 'local': return ['local'];
     case 'google': return ['google']; // pinned: once the store is gemini-embedded, a fallback vector only matches the wrong space — explicit degradation beats silent wrong-space recall
-    case 'nvidia': return ['nemotron-local', 'nvidia']; // nemotron space ONLY (2026-12-08 spec): self-hosted first, bounded NIM fallback — never another model
-    case 'nemotron': return ['nemotron-local', 'nvidia'];
-    case 'nemotron-local': return ['nemotron-local', 'nvidia'];
+    case 'nvidia': return nemotronChain(); // nemotron space ONLY: int8 local -> GPU woken at run start -> capped NIM, never another model
+    case 'nemotron': return nemotronChain();
+    case 'nemotron-local': return nemotronChain();
     case 'cohere': return ['cohere', 'google', 'nvidia', 'local'];
     case 'openai': return ['openai', 'google', 'nvidia', 'cohere', 'local'];
     default: return ['openai', 'google', 'nvidia', 'cohere', 'local'];
   }
 }
 
-const MODEL_OF: Record<EmbedBackend, string> = { openai: EMBEDDING_MODEL, google: GOOGLE_EMBED_MODEL, nvidia: NVIDIA_EMBED_MODEL, cohere: COHERE_EMBED_MODEL, local: LOCAL_EMBED_MODEL, 'nemotron-local': NVIDIA_EMBED_MODEL };
+const MODEL_OF: Record<EmbedBackend, string> = { openai: EMBEDDING_MODEL, google: GOOGLE_EMBED_MODEL, nvidia: NVIDIA_EMBED_MODEL, cohere: COHERE_EMBED_MODEL, local: LOCAL_EMBED_MODEL, 'nemotron-local': NVIDIA_EMBED_MODEL, 'nemotron-gpu': NVIDIA_EMBED_MODEL };
 
 /** The model new vectors would be produced with right now. */
 export function activeEmbeddingModel(): string {
@@ -472,6 +482,25 @@ async function embedWith(backend: EmbedBackend, texts: string[], inputType: "sea
     try {
       const v = await nemotronLocalEmbed(texts, inputType);
       return v && v.length === texts.length ? v : null;
+    } catch (err) {
+      embeddingHealth.lastError = String(err instanceof Error ? err.message : err).slice(0, 160);
+      return null;
+    }
+  }
+  if (backend === 'nemotron-gpu') {
+    try {
+      const url = process.env.NOMOSX_GPU_EMBED_URL;
+      if (!url) return null;
+      if (inputType !== 'search_query') return null; // runtime GPU serves queries only, same as the local service
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ texts, input_type: inputType }),
+        signal: AbortSignal.timeout(20000), // cold-start tolerance beyond the wake
+      });
+      if (!res.ok) throw new Error(`gpu embed HTTP ${res.status}`);
+      const data = await res.json() as { embeddings: number[][] };
+      return Array.isArray(data.embeddings) && data.embeddings.length === texts.length ? data.embeddings : null;
     } catch (err) {
       embeddingHealth.lastError = String(err instanceof Error ? err.message : err).slice(0, 160);
       return null;

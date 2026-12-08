@@ -12,31 +12,27 @@ import { prisma } from '../../lib/db';
 
 async function main() {
   const model = 'nemotron-3.5-embed-1b';
-  const r = await prisma.$queryRawUnsafe<any[]>(`
-    SELECT
-      count(*)::int total,
-      count(*) FILTER (WHERE embedding IS NOT NULL AND "embeddingModel" = '${model}')::int embedded,
-      count(*) FILTER (WHERE embedding IS NOT NULL AND "embeddingModel" <> '${model}' AND "embeddingModel" <> 'excluded:content-screening')::int wrongspace,
-      count(*) FILTER (WHERE "embeddingModel" = 'excluded:content-screening')::int excluded,
-      count(*) FILTER (WHERE embedding IS NULL AND "embeddingModel" IS NULL)::int remaining_clean,
-      count(*) FILTER (WHERE embedding IS NULL AND "embeddingModel" <> 'excluded:content-screening' AND "embeddingModel" IS NOT NULL)::int null_vec_tagged,
-      count(*) FILTER (WHERE embedding IS NOT NULL AND "embeddingModel" IS NULL)::int vec_untagged
-    FROM "Source" WHERE "deletedAt" IS NULL`);
-  const x = r[0];
-  // the driver selects: embedding IS NULL OR embeddingModel <> model — minus excluded
-  const driver_visible = await prisma.$queryRawUnsafe<any[]>(`
-    SELECT count(*)::int c FROM "Source" WHERE "deletedAt" IS NULL
-      AND (embedding IS NULL OR "embeddingModel" IS DISTINCT FROM '${model}')
-      AND "embeddingModel" IS DISTINCT FROM 'excluded:content-screening'`);
-  const remaining = driver_visible[0].c;
-  const accounted = x.embedded + remaining + x.excluded;
-  const leak = x.total - accounted;
+  // Single REPEATABLE READ transaction (2026-12-08): all counts share one
+  // snapshot — write noise between separate statements can no longer fake a
+  // leak. The gap in a consistent snapshot must be exactly 0, else real leak.
+  const out = await prisma.$transaction(async (tx) => {
+    const r = await tx.$queryRawUnsafe<any[]>(`
+      SELECT
+        count(*)::int total,
+        count(*) FILTER (WHERE embedding IS NOT NULL AND "embeddingModel" = '${model}')::int embedded,
+        count(*) FILTER (WHERE "embeddingModel" = 'excluded:content-screening')::int excluded,
+        count(*) FILTER (WHERE (embedding IS NULL OR "embeddingModel" IS DISTINCT FROM '${model}')
+                         AND "embeddingModel" IS DISTINCT FROM 'excluded:content-screening')::int remaining
+      FROM "Source" WHERE "deletedAt" IS NULL`);
+    return r[0];
+  }, { isolationLevel: 'RepeatableRead', timeout: 120000 } as any);
+  const accounted = out.embedded + out.remaining + out.excluded;
+  const leak = out.total - accounted;
   console.log(JSON.stringify({
-    total: x.total, embedded: x.embedded, wrongspace_selfhealing: x.wrongspace,
-    remaining_backlog: remaining, excluded: x.excluded,
-    null_vec_but_tagged: x.null_vec_tagged, vec_but_untagged: x.vec_untagged,
-    accounted, leak,
-    verdict: leak === 0 ? 'RECONCILED — no leak' : `LEAK of ${leak} rows — invisible to every clause`,
+    snapshot: 'REPEATABLE READ — single consistent snapshot',
+    total: out.total, embedded: out.embedded, remaining_backlog: out.remaining,
+    excluded: out.excluded, accounted, leak,
+    verdict: leak === 0 ? 'RECONCILED — zero leak' : `REAL LEAK of ${leak} rows in a consistent snapshot`,
   }, null, 1));
   process.exit(0);
 }

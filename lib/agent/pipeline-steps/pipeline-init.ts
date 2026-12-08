@@ -39,6 +39,15 @@ export async function runPipelineInit(query: string, opts: PipelineCoreOptions) 
   const { resetEmbeddingHealth } = await import('../semantic-engine');
   resetEmbeddingHealth();
 
+  // Wake the serverless GPU embed endpoint at run start (2026-12-08): the cold
+  // start (2-12s scale-to-zero, sometimes minutes on first pull) then overlaps
+  // the early pipeline stages instead of stalling the first embedding call.
+  // Fire-and-forget — a few warm minutes per run is the whole cost model.
+  const gpuWake = process.env.NOMOSX_GPU_EMBED_WAKE_URL ?? process.env.NOMOSX_GPU_EMBED_URL?.replace(/\/embed$/, '/health');
+  if (gpuWake) {
+    fetch(gpuWake, { signal: AbortSignal.timeout(8000) }).catch(() => { /* wake is best-effort */ });
+  }
+
   // LOT 6.3: FAILURE POLICY
   // CRITICAL agents (throw on failure): SCOUT, RANK, ANALYST
   // NON-BLOCKING agents (warn + continue): CONTEXT_PRIMER, EMBED, GAP_FILLER,
