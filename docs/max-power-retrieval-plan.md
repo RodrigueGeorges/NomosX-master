@@ -57,6 +57,12 @@ Costs attached per config. Output: bench-quality-results.json + markdown row.
   ~same bytes as now + chunks (step 4 multiplies rows — size TBD by measure).
 - Cost: Neon ~$0.16/CU-hour continuous → 2CU ≈ $230/mo, 4CU ≈ $460/mo.
   Decision AFTER steps 3-4 measurement — the index size determines the tier.
+- ALTERNATIVE to price against Neon (2026-12-08): dedicated Postgres+pgvector
+  on Hetzner — CCX33 (8 vCPU / 32GB RAM) ≈ $55/mo, CCX43 (16 vCPU / 64GB)
+  ≈ $110/mo. Trade: you own the pgvector upgrades, backups, failover —
+  operational burden Neon absorbs. Price it honestly: 32GB holds the HNSW
+  index + working set at ~25% of the Neon 4CU cost; the question is ops time,
+  not money.
 
 ## Execution order and dependencies
 Bench first. Step 1+2 deploy together on the same GPU service. Step 3 is the
