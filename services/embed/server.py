@@ -100,13 +100,17 @@ def _embed_local(texts, prefix):
 
 
 def _startup_selfcheck():
-    """Encode the 5 reference texts, compare to the stored NIM vectors."""
+    """Encode the reference entries — each with its own input_type prefix
+    (query entries validate the runtime path, passage entries the document
+    path reused on the weekly GPU batch) — compare to the stored NIM vectors."""
     try:
         ref_path = os.path.join(os.path.dirname(__file__), 'reference-vectors.json')
-        ref = json.load(open(ref_path, encoding='utf-8'))
-        local = _embed_local(ref['texts'], 'query:')
-        sims = [float(np.dot(_norm1536(ref['embeddings'][i]), _norm1536(local[i])))
-                for i in range(len(ref['texts']))]
+        entries = json.load(open(ref_path, encoding='utf-8'))['entries']
+        sims = []
+        for e in entries:
+            prefix = 'query:' if e['input_type'] == 'query' else 'passage:'
+            local = _embed_local([e['text']], prefix)
+            sims.append(float(np.dot(_norm1536(e['embedding']), _norm1536(local[0]))))
         passed = all(s >= SELF_CHECK_THRESHOLD for s in sims)
         _state['selfcheck'] = {'sims': sims, 'min': min(sims), 'pass': passed}
         if not passed:
@@ -155,12 +159,17 @@ try:
         body = await req.json()
         texts = body.get('texts') or []
         input_type = body.get('input_type', 'query')
-        if input_type not in ('query', 'search_query'):
-            # documents are refused by design — they would stall the service for queries
-            return JSONResponse({'error': 'queries only — documents use bounded NIM or the weekly GPU batch'}, status_code=400)
-        if not texts or len(texts) > 8:
-            return JSONResponse({'error': 'texts must be 1..8 short queries'}, status_code=400)
-        vecs = _embed_local([str(t)[:2000] for t in texts], 'query:')
+        allow_docs = os.environ.get('ALLOW_DOCUMENTS') == '1'
+        if input_type not in ('query', 'search_query') and not allow_docs:
+            # documents are refused by design on the query service — they would
+            # stall it for queries. ALLOW_DOCUMENTS=1 reuses the same server for
+            # the weekly GPU batch, where documents are the whole point.
+            return JSONResponse({'error': 'queries only — documents use bounded NIM or the weekly GPU batch (ALLOW_DOCUMENTS=1 on GPU)'}, status_code=400)
+        max_texts = 32 if allow_docs else 8
+        if not texts or len(texts) > max_texts:
+            return JSONResponse({'error': f'texts must be 1..{max_texts}'}, status_code=400)
+        is_doc = input_type not in ('query', 'search_query')
+        vecs = _embed_local([str(t)[:8000] for t in texts], 'passage:' if is_doc else 'query:')
         # truncate to 1536 + renorm — exactly the driver's cut, identical to NIM output shape
         out = [_norm1536(v).tolist() for v in vecs]
         return {'embeddings': out}

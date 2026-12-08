@@ -135,7 +135,7 @@ async function main() {
 
     const rowsAll = await prisma.$queryRawUnsafe<Row[]>(
       `SELECT id, title, COALESCE(abstract, '') abstract FROM "Source"
-       WHERE "deletedAt" IS NULL AND (embedding IS NULL OR "embeddingModel" <> '${model}') AND "embeddingModel" <> '${EXCLUDED_TAG}'${shardClause}
+       WHERE "deletedAt" IS NULL AND (embedding IS NULL OR "embeddingModel" IS DISTINCT FROM '${model}') AND "embeddingModel" IS DISTINCT FROM '${EXCLUDED_TAG}'${shardClause}
        LIMIT ${batchSize}`
     );
     if (rowsAll.length === 0) { console.log('[embed-backbone] nothing left to embed'); break; }
