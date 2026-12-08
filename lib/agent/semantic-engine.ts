@@ -89,7 +89,7 @@ let cohereEmbeddingDead = false;
 
 // Embedding health — degradation must be visible in run stats, not only in
 // logs. Read by persistence-tail into stats.embeddingHealth.
-const embeddingHealth = { zeroVectors: 0, calls: 0, lastError: '' as string, localServiceDown: false, keywordOnlyMode: false };
+const embeddingHealth = { zeroVectors: 0, calls: 0, lastError: '' as string, localServiceDown: false, keywordOnlyMode: false, nimFallbackUsed: 0, nimFallbackCapped: false };
 
 export function getEmbeddingHealth() {
   return {
@@ -103,6 +103,11 @@ export function getEmbeddingHealth() {
 /** Test hook. */
 export function resetEmbeddingHealth(): void {
   embeddingHealth.zeroVectors = 0; embeddingHealth.calls = 0; embeddingHealth.lastError = '';
+  embeddingHealth.keywordOnlyMode = false;
+  embeddingHealth.localServiceDown = false;
+  embeddingHealth.nimFallbackUsed = 0;
+  embeddingHealth.nimFallbackCapped = false;
+  nimFallbackUsed = 0;
   cohereEmbeddingDead = false;
   googleEmbeddingDead = false;
   nvidiaEmbeddingDead = false;
@@ -169,9 +174,23 @@ const NVIDIA_EMBED_API_ID = process.env.NVIDIA_EMBED_MODEL_ID || 'nvidia/nemotro
 const NVIDIA_BATCH_MAX = 50;
 let nvidiaEmbeddingDead = false;
 
+// NIM is a bounded fallback for runtime embedding (review 2026-12-08):
+// NOMOSX_NIM_FALLBACK_MAX texts per run (default 200), then keyword-only.
+// The mass-encoding backbone driver raises the cap explicitly — runtime
+// retrieval must never silently burn the hosted quota. Lazy read so the
+// driver can set the env var before first use.
+const nimFallbackMax = () => Number(process.env.NOMOSX_NIM_FALLBACK_MAX ?? 200);
+let nimFallbackUsed = 0;
+
 async function nvidiaEmbed(texts: string[], inputType: "search_document" | "search_query"): Promise<number[][] | null> {
   const key = process.env.NVIDIA_API_KEY;
   if (!key || key.length < 10 || nvidiaEmbeddingDead) return null;
+  if (nimFallbackUsed + texts.length > nimFallbackMax()) {
+    embeddingHealth.nimFallbackCapped = true;
+    return null;
+  }
+  nimFallbackUsed += texts.length;
+  embeddingHealth.nimFallbackUsed = nimFallbackUsed;
   assertExecutionActive();
   const parent = getExecutionSignal();
   const out: number[][] = [];
@@ -324,10 +343,26 @@ type EmbedBackend = 'openai' | 'google' | 'nvidia' | 'cohere' | 'local' | 'nemot
  *  POST {texts: string[], input_type} → {embeddings: number[][]} in fp32
  *  truncated to 1536 + L2-renormalized server-side, identical to NIM output. */
 const LOCAL_EMBED_SERVICE_URL = process.env.LOCAL_EMBED_URL || 'http://127.0.0.1:8090/embed';
-let nemotronLocalDead = false;
+// 2026-12-08 review: no permanent deactivation — the service is retried after
+// a 5-minute rest instead of being written off for the process lifetime.
+const NEMOTRON_LOCAL_RETRY_AFTER_MS = 5 * 60_000;
+let nemotronLocalDeadSince = 0;
+
+function nemotronLocalAvailable(): boolean {
+  if (!nemotronLocalDeadSince) return true;
+  if (Date.now() - nemotronLocalDeadSince >= NEMOTRON_LOCAL_RETRY_AFTER_MS) {
+    nemotronLocalDeadSince = 0; // rest elapsed — one fresh attempt is allowed
+    return true;
+  }
+  return false;
+}
 
 async function nemotronLocalEmbed(texts: string[], inputType: "search_document" | "search_query"): Promise<number[][] | null> {
-  if (nemotronLocalDead) return null;
+  // queries only (review 2026-12-08): a document batch exceeds 15s on CPU and
+  // would knock the service out for queries too — documents go through the
+  // bounded NIM quota or wait for the weekly GPU batch.
+  if (inputType !== 'search_query') return null;
+  if (!nemotronLocalAvailable()) return null;
   try {
     const res = await fetch(LOCAL_EMBED_SERVICE_URL, {
       method: 'POST',
@@ -340,8 +375,8 @@ async function nemotronLocalEmbed(texts: string[], inputType: "search_document" 
     if (!Array.isArray(data.embeddings) || data.embeddings.length !== texts.length) throw new Error('local embed service: bad shape');
     return data.embeddings;
   } catch (err) {
-    if (!nemotronLocalDead) console.warn(`[SemanticEngine] nemotron-local /embed unavailable — bounded NIM fallback (same model), never another model.`);
-    nemotronLocalDead = true;
+    if (!nemotronLocalDeadSince) console.warn(`[SemanticEngine] nemotron-local /embed unavailable — bounded NIM fallback (same model), never another model; retry after 5min rest.`);
+    nemotronLocalDeadSince = Date.now();
     embeddingHealth.lastError = String(err instanceof Error ? err.message : err).slice(0, 160);
     embeddingHealth.localServiceDown = true;
     return null;
@@ -374,7 +409,7 @@ export function activeEmbeddingModel(): string {
     if (b === 'openai' && getClient()) return MODEL_OF.openai;
     if (b === 'google' && (process.env.GOOGLE_API_KEY ?? '').length >= 10 && !googleEmbeddingDead) return MODEL_OF.google;
     if (b === 'nvidia' && (process.env.NVIDIA_API_KEY ?? '').length >= 10 && !nvidiaEmbeddingDead) return MODEL_OF.nvidia;
-    if (b === 'nemotron-local' && !nemotronLocalDead) return MODEL_OF['nemotron-local'];
+    if (b === 'nemotron-local' && nemotronLocalAvailable()) return MODEL_OF['nemotron-local'];
     if (b === 'cohere' && (process.env.COHERE_API_KEY ?? '').length >= 10 && !cohereEmbeddingDead) return MODEL_OF.cohere;
     if (b === 'local' && !localEmbeddingDead) return MODEL_OF.local;
   }
@@ -498,7 +533,7 @@ export async function embedTextDetailed(
   // retrieval — consigned explicitly so stats.embeddingHealth reflects the
   // degraded mode rather than a silent quality loss.
   embeddingHealth.keywordOnlyMode = true;
-  noteZeroVectors(1, `no backend (openaiDead=${openaiEmbeddingDead}, cohereDead=${cohereEmbeddingDead}, localDead=${localEmbeddingDead}, nemotronLocalDead=${nemotronLocalDead}, nvidiaDead=${nvidiaEmbeddingDead})`);
+  noteZeroVectors(1, `no backend (openaiDead=${openaiEmbeddingDead}, cohereDead=${cohereEmbeddingDead}, localDead=${localEmbeddingDead}, nemotronLocalDeadSince=${nemotronLocalDeadSince}, nvidiaDead=${nvidiaEmbeddingDead})`);
   return { embedding: zeroVector(), model: "none" };
 }
 

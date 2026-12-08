@@ -11,7 +11,7 @@ import numpy as np
 def log(m): print(m, flush=True)
 
 def env_key(name):
-    for line in open('../../../.env.local', encoding='utf-8', errors='ignore'):
+    for line in open('../../../../.env.local', encoding='utf-8', errors='ignore'):
         if line.startswith(name + '='):
             return line.split('=', 1)[1].strip().strip('"').strip("'")
     return None
