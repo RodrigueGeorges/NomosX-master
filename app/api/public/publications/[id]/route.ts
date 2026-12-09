@@ -17,7 +17,7 @@ export async function GET(
 
   try {
     const pub = await prisma.thinkTankPublication.findFirst({
-      where: publicPublicationWhere({ id }),
+      where: publicPublicationWhere({ id }, { includeUnderReview: true }),
       select: {
         id: true,
         title: true,
