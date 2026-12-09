@@ -12,8 +12,22 @@
 import { rerankAll } from '../reranker';
 import { activeRerankThreshold } from '../conformal';
 
-/** Gray-zone half-width around the threshold: inside → LLM second opinion. */
+/** Gray-zone half-width above the threshold: [floor, threshold + delta] → LLM second opinion. */
 export const GRAY_ZONE_DELTA = Number(process.env.NOMOSX_RERANK_GRAY_DELTA ?? 0.15);
+
+/**
+ * "Unrelated" floor: below it a source is auto-dropped, never sent to the LLM.
+ * A cross-encoder gives scores this low only to pairs with no topical relation
+ * (e.g. lactate-lactylation vs. a sanctions question). It is NOT a precision
+ * threshold — the conformal threshold decides relevance; the floor only stops
+ * clearly unrelated pairs from reaching the gray-zone LLM. Without it the
+ * cold-start zone [threshold − delta, …] started below 0 and NOTHING was ever
+ * auto-dropped (sigmoid scores are ≥ 0).
+ */
+export const UNRELATED_FLOOR = Number(process.env.NOMOSX_RERANK_FLOOR ?? 0.02);
+
+/** Max sources sent to the gray-zone LLM in one call; the overflow (lowest scores) is dropped, never kept. */
+export const GRAY_ZONE_MAX = Number(process.env.NOMOSX_RERANK_GRAY_MAX ?? 40);
 
 export interface RerankScreenResult {
   keepIds: Set<string>;
@@ -27,6 +41,8 @@ export interface RerankScreenResult {
     autoDropped: number;
     grayZone: number;
     grayKeptByLlm: number;
+    grayOverflowDropped?: number;
+    floor?: number;
     rerankElapsedMs: number;
     unavailable?: boolean;
     llmFailed?: boolean;
@@ -66,10 +82,19 @@ export async function rerankRelevancePass(opts: {
   let autoKept = 0, autoDropped = 0;
   candidates.forEach((s: any, i: number) => {
     const sc = ranked.scores[i];
-    if (sc >= threshold + GRAY_ZONE_DELTA) { keepIds.add(s.id); autoKept++; }
-    else if (sc < threshold - GRAY_ZONE_DELTA) { dropIds.add(s.id); autoDropped++; }
+    const lower = Math.max(UNRELATED_FLOOR, threshold - GRAY_ZONE_DELTA);
+    if (!Number.isFinite(sc)) { dropIds.add(s.id); autoDropped++; }
+    else if (sc >= threshold + GRAY_ZONE_DELTA) { keepIds.add(s.id); autoKept++; }
+    else if (sc < lower) { dropIds.add(s.id); autoDropped++; }
     else grayIdx.push(i);
   });
+
+  // Bounded gray zone: highest scores go to the LLM, the overflow is dropped (closed).
+  let grayOverflow = 0;
+  if (grayIdx.length > GRAY_ZONE_MAX) {
+    grayIdx.sort((a, b) => ranked.scores[b] - ranked.scores[a]);
+    for (const i of grayIdx.splice(GRAY_ZONE_MAX)) { dropIds.add(candidates[i].id); grayOverflow++; }
+  }
 
   // Gray zone — bounded LLM second opinion (spec: editor_in_chief, 600 chars).
   let grayKept = 0, llmCost: number | undefined, llmFailed = false;
@@ -90,6 +115,7 @@ export async function rerankRelevancePass(opts: {
         else dropIds.add(s.id);
       });
     }
+    if (llmFailed) for (const gi of grayIdx) dropIds.add(candidates[gi].id);
   }
 
   return {
@@ -98,6 +124,7 @@ export async function rerankRelevancePass(opts: {
       model: ranked.model, threshold, thresholdSource: source,
       scored: candidates.length, autoKept, autoDropped,
       grayZone: grayIdx.length, grayKeptByLlm: grayKept,
+      grayOverflowDropped: grayOverflow, floor: UNRELATED_FLOOR,
       rerankElapsedMs: ranked.elapsedMs, llmFailed, llmCostUsd: llmCost,
     },
   };

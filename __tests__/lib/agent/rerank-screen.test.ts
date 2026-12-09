@@ -64,3 +64,43 @@ describe('rerank relevance pass (étape 1)', () => {
     expect(GRAY_ZONE_DELTA).toBeGreaterThan(0);
   });
 });
+
+describe('rerank relevance pass — unrelated floor and bounded gray zone (P0 étape 1 fix)', () => {
+  it('auto-drops a clearly unrelated source (lactate vs sanctions) without any LLM call', async () => {
+    let llmCalls = 0;
+    const r = await rerankRelevancePass({
+      query: 'How do sanctions reshape patronage networks in rentier states?',
+      candidates: [
+        { id: 'sanctions', title: 'Sanctions and elite patronage in Iran', abstract: 'Rent redistribution under sanctions.' },
+        { id: 'lactate', title: 'Mechanisms for Regulatory Effects of Exercise on Metabolic Diseases from the Lactate–Lactylation', abstract: 'Exercise physiology.' },
+      ],
+      fetchImpl: fetchWith([0.92, 0.0004]),
+      llmOpinion: async () => { llmCalls++; return new Set(); },
+    });
+    expect(r!.keepIds.has('sanctions')).toBe(true);
+    expect(r!.dropIds.has('lactate')).toBe(true);
+    expect(r!.stats.autoDropped).toBe(1);
+    expect(r!.stats.grayZone).toBe(0);
+    expect(llmCalls).toBe(0);
+  });
+
+  it('cold-start gray zone starts at the floor, never below 0', async () => {
+    const r = await rerankRelevancePass({ query: 'q', candidates: cands(3), fetchImpl: fetchWith([0.001, 0.019, 0.01]), llmOpinion: async () => new Set([0, 1, 2]) });
+    expect(r!.stats.autoDropped).toBe(3);
+    expect(r!.keepIds.size).toBe(0);
+  });
+
+  it('gray-zone overflow beyond the cap is dropped, never kept', async () => {
+    const { GRAY_ZONE_MAX } = await import('@/lib/agent/pipeline-steps/rerank-screen');
+    const n = GRAY_ZONE_MAX + 5;
+    let seen = 0;
+    const r = await rerankRelevancePass({
+      query: 'q', candidates: cands(n), fetchImpl: fetchWith([0.1]),
+      llmOpinion: async (_q, batch) => { seen = batch.length; return new Set(batch.map((_: any, i: number) => i)); },
+    });
+    expect(seen).toBe(GRAY_ZONE_MAX);
+    expect(r!.stats.grayOverflowDropped).toBe(5);
+    expect(r!.keepIds.size).toBe(GRAY_ZONE_MAX);
+    expect(r!.dropIds.size).toBe(5);
+  });
+});
