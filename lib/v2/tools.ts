@@ -418,10 +418,14 @@ let bankCache: any[] | null = null;
 function questionBank(): any[] {
   if (bankCache) return bankCache;
   try {
+    // fs read at runtime — a dynamic require() defeats Turbopack resolution
+    // ("server relative imports are not implemented yet") and breaks the build.
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const fs = require('fs');
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const path = require('path');
-    const bank = require(path.resolve(process.cwd(), 'eval/backtest/questions.json'));
-    bankCache = bank.questions ?? [];
+    const raw = fs.readFileSync(path.resolve(process.cwd(), 'eval/backtest/questions.json'), 'utf-8');
+    bankCache = (JSON.parse(raw).questions ?? []);
   } catch { bankCache = []; }
   return bankCache ?? [];
 }
