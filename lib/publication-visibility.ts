@@ -248,7 +248,55 @@ function qualityRuleWhereClauses() {
   }));
 }
 
-export function publicPublicationWhere(extra: Record<string, any> = {}) {
+
+/**
+ * Publications under editorial re-examination (P0 source-integrity batch,
+ * 2026-12-09): the blind Kimi calibration proved off-topic/fabricated
+ * citations in live notes, and the deterministic autopsy flagged 20/21.
+ * These notes are WITHDRAWN FROM PUBLIC LISTINGS (pages, sitemap, RSS)
+ * and noindexed — but their direct page stays up with a re-examination
+ * banner in the page chrome. Status and content are UNCHANGED; the final
+ * retraction verdict comes after the citation-guard step.
+ */
+export const UNDER_REVIEW_PUBLICATION_IDS: ReadonlySet<string> = new Set([
+  "cmuboaeql013jbahnbdmyy9gj",
+  "cmubm3f8m01joy6hyifdjz1m9",
+  "cmtycn22z01lnjxfamli4of8j",
+  "cmt7oxytj032k6sj15s93f1n6",
+  "cmt4ue928027s2yocl65phewq",
+  "cmt4r7l6a03zi98zwp8okkzn5",
+  "cmt4qpcvf02ej98zw4uvyc10z",
+  "cmt4kepee018vt49h42x6b8jo",
+  "cmt49g8pl044pzoc8b7lu9d30",
+  "cmt46qr9w01mupxfgpozpbr1e",
+  "cmt451ae50a0eti84s60dlrvk",
+  "cmt36vqmc026lvtn0js7srwhp",
+  "cmt1uhbza01dpmu4gq0awt8zh",
+  "cmsxn0gsw04p35da7wwsqzgr5",
+  "cmsxkzxc9024w2f56dxuwnvrt",
+  "cmsuic4j403zlgyjhsxag21sh",
+  "cmsuhg72e01vpjb6ug4xs1575",
+  "cmsugtkmx02si5otnsdp86z35",
+  "cmsufgtdx02uqv7s44jdbffml",
+  "cmsucl97r03n812ho5skfnk18",
+  "cmsu675i204cw76c63stp63qs",
+]);
+
+export function isUnderReview(id: string | null | undefined): boolean {
+  return !!id && UNDER_REVIEW_PUBLICATION_IDS.has(id);
+}
+
+/** AND-clause excluding under-review notes. Applied BY DEFAULT inside
+ *  publicPublicationWhere() — exported for the rare raw query sites that
+ *  cannot use the helper (cron jobs, counts). */
+export function excludeUnderReviewClause() {
+  return { id: { notIn: [...UNDER_REVIEW_PUBLICATION_IDS] } };
+}
+
+export function publicPublicationWhere(
+  extra: Record<string, any> = {},
+  opts: { includeUnderReview?: boolean } = {},
+) {
   const existingAnd = Array.isArray(extra.AND) ? extra.AND : extra.AND ? [extra.AND] : [];
   const { AND: _and, publishedAt: extraPublishedAt, ...rest } = extra;
 
@@ -263,6 +311,10 @@ export function publicPublicationWhere(extra: Record<string, any> = {}) {
       { id: { notIn: [...DEMO_PUBLICATION_IDS] } },
       { OR: [{ publicId: null }, { publicId: { notIn: [...DEMO_PUBLIC_IDS] } }] },
       { NOT: { title: { in: DEMO_TITLE_PATTERNS } } },
+      // Under-review notes are excluded from every public surface BY DEFAULT.
+      // Direct-page fetch sites pass { includeUnderReview: true } — the page
+      // must survive so its re-examination banner is visible.
+      ...(opts.includeUnderReview ? [] : [excludeUnderReviewClause()]),
     ],
   };
 }

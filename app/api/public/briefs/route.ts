@@ -66,7 +66,7 @@ export async function GET(req: NextRequest) {
         const offset = (page - 1) * limit;
 
         // Build where clause
-        const where: any = publicPublicationWhere({ AND: [] });
+        const where: any = publicPublicationWhere();
 
         if (type !== 'all' && VALID_TYPES.has(type)) {
           if (FORMAT_TYPES_BY_FAMILY[type]) {

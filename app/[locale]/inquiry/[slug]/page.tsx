@@ -4,6 +4,7 @@ import { fetchInquiryData } from "@/lib/queries/public-inquiry";
 import { InquiryClient, InquiryNotFound } from "@/components/inquiry/InquiryClient";
 import { parseEditorialInquiry } from "@/lib/brand/inquiry-html-parse";
 import { inquiryUrl } from "@/lib/public-urls";
+import { isUnderReview } from "@/lib/publication-visibility";
 import { getPublicationFormat } from "@/lib/publication-formats";
 import { setRequestLocale } from "next-intl/server";
 
@@ -36,6 +37,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: `${inquiry.title} — NomosX`,
     description,
     alternates: { canonical },
+    // Under-review notes stay accessible (the banner needs the page) but
+    // must drop out of search indexes until the retraction verdict.
+    ...(isUnderReview(inquiry.id) || isUnderReview(inquiry.publicId)
+      ? { robots: { index: false, follow: false } }
+      : {}),
     openGraph: {
       title: inquiry.title,
       description,
@@ -113,6 +119,16 @@ export default async function InquiryPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
+      {(isUnderReview(inquiry.id) || isUnderReview(inquiry.publicId)) && (
+        <div role="alert" style={{
+          background: '#fff4e5', borderBottom: '2px solid #d97706', color: '#7c2d12',
+          padding: '10px 20px', textAlign: 'center', fontSize: '14px', fontWeight: 500,
+        }}>
+          {locale === 'fr'
+            ? 'Cette note fait l’objet d’un réexamen éditorial portant sur l’intégrité de ses sources. Son contenu est inchangé. Le résultat du réexamen sera publié ici.'
+            : 'This note is under editorial re-examination concerning the integrity of its sources. Its content is unchanged. The outcome of the review will be published here.'}
+        </div>
+      )}
       <InquiryClient inquiry={inquiry} related={related} />
     </>
   );

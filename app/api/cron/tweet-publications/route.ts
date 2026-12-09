@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { excludeUnderReviewClause } from '@/lib/publication-visibility';
 import { prisma } from "@/lib/db";
 import { postTweet, isTwitterConfigured } from "@/lib/twitter/client";
 import { generateTweet } from "@/lib/twitter/tweet-generator";
@@ -53,6 +54,7 @@ export async function POST(req: NextRequest) {
         publicId: { not: null },
         tweetedAt: null,
         publishedAt: { lt: gracePeriodAgo },
+        AND: [excludeUnderReviewClause()],
       },
       select: {
         id: true,

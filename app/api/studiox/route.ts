@@ -13,6 +13,7 @@ import { callLLM, streamLLM } from '@/lib/llm/unified-llm';
 import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth';
 import { assertRateLimit, RateLimitError } from '@/lib/security/rate-limit';
+import { excludeUnderReviewClause } from '@/lib/publication-visibility';
 import { prisma } from '@/lib/db';
 import Sentry from '@sentry/nextjs';
 import { PUBLICATION_FORMATS, getPublicationFormat } from '@/lib/publication-formats';
@@ -131,7 +132,7 @@ export async function POST(req: NextRequest) {
     // Load publication and topic context
     const [recentPublications, activeTopics] = await Promise.all([
       prisma.thinkTankPublication.findMany({
-        where: { status: 'PUBLISHED', publishedAt: { not: null } },
+        where: { status: 'PUBLISHED', publishedAt: { not: null }, AND: [excludeUnderReviewClause()] },
         orderBy: { publishedAt: 'desc' },
         take: 5,
         select: {
