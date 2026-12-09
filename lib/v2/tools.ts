@@ -418,17 +418,14 @@ let bankCache: any[] | null = null;
 function questionBank(): any[] {
   if (bankCache) return bankCache;
   try {
-    // Read at runtime with fs, NOT require(): a require() of a cwd-resolved
-    // path is traced by Turbopack at build time and fails the Next build
-    // ("server relative imports are not implemented yet"). The path comes
-    // from an env override so the bundler cannot treat it as a static import.
+    // fs read at runtime — a dynamic require() defeats Turbopack resolution
+    // ("server relative imports are not implemented yet") and breaks the build.
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const fs = require('fs');
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const path = require('path');
-    const rel = process.env.NOMOSX_QUESTION_BANK_PATH || ['eval', 'backtest', 'questions.json'].join('/');
-    const bank = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), rel), 'utf8'));
-    bankCache = bank.questions ?? [];
+    const raw = fs.readFileSync(path.resolve(process.cwd(), 'eval/backtest/questions.json'), 'utf-8');
+    bankCache = (JSON.parse(raw).questions ?? []);
   } catch { bankCache = []; }
   return bankCache ?? [];
 }
