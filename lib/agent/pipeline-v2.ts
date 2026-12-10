@@ -544,13 +544,18 @@ async function runPipelineCore(query: string, opts: PipelineCoreOptions) {
     const branchBound = new Set(planNodesForAudit.flatMap(n => n.sourceIds ?? []));
     const providerCount = new Map<string, number>();
     for (const s of topSources) providerCount.set(s.provider || 'unknown', (providerCount.get(s.provider || 'unknown') ?? 0) + 1);
+    // P0 étape 1: the provider-singleton protection only applies to sources
+    // whose relevance was VERIFIED (rerank or LLM screen) — an off-topic
+    // singleton (one isolated Tavily/UNEP hit) is no longer immune to the cap.
+    const isProtectedSingleton = (s: any) =>
+      (providerCount.get(s.provider || 'unknown') ?? 0) === 1 && s.relevanceVerified === true;
     const capped = topSources.filter((s, i) =>
-      i < corpusCap || branchBound.has(s.id) || (providerCount.get(s.provider || 'unknown') ?? 0) === 1
+      i < corpusCap || branchBound.has(s.id) || isProtectedSingleton(s)
     );
     stats.corpusCap = {
       before: topSources.length, after: capped.length, cap: corpusCap,
       protectedBranch: capped.filter(s => branchBound.has(s.id)).length,
-      protectedSingleton: capped.filter(s => !branchBound.has(s.id) && (providerCount.get(s.provider || 'unknown') ?? 0) === 1).length,
+      protectedSingleton: capped.filter((s, i) => i >= corpusCap && !branchBound.has(s.id) && isProtectedSingleton(s)).length,
     };
     topSources = capped;
     console.log(`${label} CORPUS CAP: ${stats.corpusCap.before} → ${stats.corpusCap.after} sources (branch-bound and provider-singleton protected${llmDegraded ? ', provider-degraded sizing' : ''})`);
