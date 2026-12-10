@@ -40,6 +40,43 @@ export function calibrateThreshold(relevantScores: number[], alpha: number = CON
   return Math.max(0, Math.min(1, 1 - q));
 }
 
+const CALIBRATION_PATH = 'data/calibration/rerank-v1.jsonl';
+let calibCache: number[] | null | undefined;
+
+/**
+ * Load calibration-positive reranker scores from the v1 blind-labeled set
+ * (data/calibration/rerank-v1.jsonl — rows carry {label, score}; only
+ * Claude+Kimi agreeing pairs are stored). fs runtime read — never a bundled
+ * require. null when absent/unreadable (cold start), cached per process.
+ */
+export function loadCalibrationScores(path: string = CALIBRATION_PATH): number[] | null {
+  if (path === CALIBRATION_PATH && calibCache !== undefined) return calibCache;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const fs = require('fs');
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const nodePath = require('path');
+    const raw = fs.readFileSync(nodePath.resolve(process.cwd(), path), 'utf-8');
+    const scores: number[] = [];
+    for (const line of raw.split('\n')) {
+      if (!line.trim()) continue;
+      try {
+        const row = JSON.parse(line);
+        if (row.label === true && Number.isFinite(row.score)) scores.push(row.score);
+      } catch { /* skip corrupt line — calibration must never crash the pipeline */ }
+    }
+    const out = scores.length > 0 ? scores : null;
+    if (path === CALIBRATION_PATH) calibCache = out;
+    return out;
+  } catch {
+    if (path === CALIBRATION_PATH) calibCache = null;
+    return null;
+  }
+}
+
+/** Test-only: reset the process-level calibration cache. */
+export function resetCalibrationCache(): void { calibCache = undefined; }
+
 /**
  * Active threshold. Cold start (no étape-5 calibration yet): 0.05 recall-prior
  * — deliberately permissive so precision is enforced by the downstream gray-zone
@@ -48,7 +85,8 @@ export function calibrateThreshold(relevantScores: number[], alpha: number = CON
  * RECALL-side prior, never a precision claim.
  */
 export function activeRerankThreshold(calibrationRelevantScores?: number[]): { threshold: number; source: 'conformal' | 'cold-start-recall-prior'; alpha: number } {
-  const t = calibrationRelevantScores && calibrateThreshold(calibrationRelevantScores);
+  const scores = calibrationRelevantScores ?? loadCalibrationScores() ?? undefined;
+  const t = scores && calibrateThreshold(scores);
   if (t != null) return { threshold: t, source: 'conformal', alpha: CONFORMAL_ALPHA };
   return { threshold: 0.05, source: 'cold-start-recall-prior', alpha: CONFORMAL_ALPHA };
 }

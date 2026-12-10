@@ -28,7 +28,7 @@ describe('split-conformal reranker threshold', () => {
   });
 
   it('cold start is a recall-prior flagged as such, never silent', () => {
-    const a = activeRerankThreshold();
+    const a = activeRerankThreshold([]); // explicit empty — no file fallback
     expect(a.source).toBe('cold-start-recall-prior');
     expect(a.threshold).toBeLessThanOrEqual(0.1);
     expect(a.alpha).toBe(CONFORMAL_ALPHA);
@@ -41,5 +41,35 @@ describe('split-conformal reranker threshold', () => {
 
   it('empty calibration returns null threshold, not a crash', () => {
     expect(calibrateThreshold([])).toBeNull();
+  });
+});
+
+describe('calibration file loading', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const os = require('os');
+  it('loads only label=true scores, skips corrupt lines', async () => {
+    const { loadCalibrationScores } = await import('@/lib/agent/conformal');
+    const tmp = path.join(os.tmpdir(), 'calib-test.jsonl');
+    fs.writeFileSync(tmp, [
+      JSON.stringify({ label: true, score: 0.8 }),
+      JSON.stringify({ label: false, score: 0.9 }),
+      'not json',
+      JSON.stringify({ label: true, score: 0.7 }),
+    ].join('\n'));
+    expect(loadCalibrationScores(tmp)).toEqual([0.8, 0.7]);
+  });
+  it('missing file yields null (cold start), never a crash', async () => {
+    const { loadCalibrationScores } = await import('@/lib/agent/conformal');
+    expect(loadCalibrationScores('data/calibration/does-not-exist.jsonl')).toBeNull();
+  });
+  it('activeRerankThreshold consumes the file when present', async () => {
+    const { activeRerankThreshold, loadCalibrationScores } = await import('@/lib/agent/conformal');
+    const tmp = path.join(os.tmpdir(), 'calib-test2.jsonl');
+    fs.writeFileSync(tmp, Array.from({ length: 30 }, (_, i) => JSON.stringify({ label: true, score: 0.5 + i / 100 })).join('\n'));
+    const scores = loadCalibrationScores(tmp)!;
+    const a = activeRerankThreshold(scores);
+    expect(a.source).toBe('conformal');
+    expect(a.threshold).toBeLessThan(0.8);
   });
 });
