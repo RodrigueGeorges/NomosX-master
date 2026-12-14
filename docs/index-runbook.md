@@ -173,3 +173,35 @@ Chaque phase est idempotente (état dans `logs/finish-production-state.json`) �
 - **FTS multilingue** : stemming par langue de ligne (fr/es/pt/de/it/ru/tr) — l'expression CASE du cache lexical, de la requête et de l'index doivent rester strictement identiques.
 - **PMC full-text bulk : rejeté pour l'instant** — OpenAlex couvre déjà les métadonnées PubMed, et 2,5M textes intégraux (~37GB + 12-20M chunks à encoder) dépassent la capacité Neon/embedding. La voie correcte est le **chunking paresseux** (chunks stockés à la demande pour les documents réellement exploités par le pipeline).
 - **`halfvec` migration** à préparer avant saturation : projection ~18-20 GB à couverture complète.
+
+## Restauration — sauvegarde Drive (2026-12-14)
+
+Le dump de l'index est sauvegardé hors machine sur le Google Drive de Rodrigue
+(dossier privé, aucun lien de partage) :
+
+- **Chemin** : `gdrive:NomosX-backups/2026-12/source-2026-12-08T20-36-52-324Z.dump`
+- **Taille** : 11,67 GiB (12 528 555 121 octets)
+- **SHA-256** : `23491ba8dae800f8afffa9ad891322fe4ca108319afac3ffe2350494ace75276`
+  (fichier `.sha256` copié à côté du dump dans le même dossier Drive)
+- **MD5** : `9a9b18b513e7b3a243386e19ba4a089f` — vérifié identique local/distant
+  le 2026-12-14, `rclone check --one-way` : 0 différence
+- **Date de l'envoi** : 2026-12-14 (durée ~31 min à ~5 Mo/s)
+- **Le dump local a été supprimé** après double vérification — seul le
+  `.sha256` reste sur la machine (`C:\Users\DELL\NomosX-backups\`).
+
+### Procédure de restauration
+
+```bash
+# 1. rapatrier (le remote gdrive est déjà configuré sur la machine)
+rclone copy gdrive:NomosX-backups/2026-12/source-2026-12-08T20-36-52-324Z.dump ./restore/ --progress
+
+# 2. vérifier l'intégrité AVANT toute restauration
+certutil -hashfile restore/source-2026-12-08T20-36-52-324Z.dump SHA256
+# doit donner exactement : 23491ba8dae800f8afffa9ad891322fe4ca108319afac3ffe2350494ace75276
+
+# 3. restaurer dans Postgres
+pg_restore --clean --if-exists -d <DATABASE_URL> restore/source-2026-12-08T20-36-52-324Z.dump
+```
+
+Aucun identifiant ni jeton n'est stocké dans ce document — la configuration
+rclone (jamais commitée) vit dans le profil utilisateur de la machine.
