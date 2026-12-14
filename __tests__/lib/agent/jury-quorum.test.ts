@@ -1,12 +1,19 @@
 import { aggregateJury, selectJuryMembers, type BinaryJudgeResult } from '../../../lib/agent/binary-criteria-judge';
 
+const ALL_IDS = ['falsifiable_thesis', 'scenario_probability', 'required_elements', 'ranked_sources', 'counter_evidence', 'conclusions_bounded', 'decision_ready', 'format_style'];
 function validVote(family: string): BinaryJudgeResult {
   return {
-    criteria: [
-      { id: 'falsifiable_thesis', label: 'x', passed: true, reason: 'ok' },
-      { id: 'scenario_probability', label: 'x', passed: true, reason: 'ok' },
-    ] as never,
-    passedCount: 2, total: 8, allPassed: false, costUsd: 0.001,
+    criteria: ALL_IDS.map(id => ({ id, label: 'x', passed: true, reason: 'ok' })) as never,
+    passedCount: 8, total: 8, allPassed: true, costUsd: 0.001,
+    judgeFamily: family, judgeProvider: family,
+  };
+}
+/** v11 live case: partial erosion — genuine YES where the provider answered,
+ *  errored criteria EXCLUDED (never counted as NO). */
+function erodedVote(family: string, coveredIds: string[]): BinaryJudgeResult {
+  return {
+    criteria: coveredIds.map(id => ({ id, label: 'x', passed: true, reason: 'ok' })) as never,
+    passedCount: coveredIds.length, total: 8, allPassed: false, costUsd: 0,
     judgeFamily: family, judgeProvider: family,
   };
 }
@@ -50,5 +57,34 @@ describe('jury quorum semantics', () => {
     const env = { LLM_PRE_SUSPENDED: 'openai,anthropic,google,deepseek,glm,kimi' } as never;
     const sel = selectJuryMembers(undefined, 3, undefined, env);
     expect(sel.members).toEqual([]);
+  });
+
+  it('cas 4 — érosion partielle v11: critères érodés exclus, jamais comptés NON', () => {
+    // recouvrement partiel: 4 critères atteignent le quorum de 2 votes — verdict statuable
+    const v1 = erodedVote('google', ['falsifiable_thesis', 'scenario_probability', 'required_elements', 'ranked_sources', 'counter_evidence']);
+    const v2 = erodedVote('freepool', ['scenario_probability', 'required_elements', 'ranked_sources', 'counter_evidence', 'conclusions_bounded']);
+    const agg = aggregateJury([v1, v2]);
+    expect(agg.error).toBeUndefined(); // 4/8 critères à quorum = statuable
+    // ranked_sources a 2 votes YES genuins → passe
+    const ranked = agg.criteria.find(c => c.id === 'ranked_sources');
+    expect(ranked?.passed).toBe(true);
+    // falsifiable_thesis: 1 seul vote genuin → ne passe pas, mais la raison dit indisponible, PAS rejet
+    const falsifiable = agg.criteria.find(c => c.id === 'falsifiable_thesis');
+    expect(falsifiable?.passed).toBe(false);
+    expect(falsifiable?.reason).toMatch(/single genuine verdict|unverifiable/);
+    expect(falsifiable?.reason).not.toMatch(/0\/2 judges pass/);
+    // format_style: 0 vote genuin → raison d indisponibilité explicite
+    const format = agg.criteria.find(c => c.id === 'format_style');
+    expect(format?.reason).toMatch(/no genuine verdict|unavailable/);
+  });
+
+  it('cas 5 — érosion totale dispersée: jury_unavailable même avec 2 jurés vivants', () => {
+    // chaque juré ne couvre qu un critère différent → aucun critère n atteint 2 votes
+    const v1 = erodedVote('google', ['falsifiable_thesis']);
+    const v2 = erodedVote('freepool', ['scenario_probability']);
+    const agg = aggregateJury([v1, v2]);
+    expect(agg.error).toMatch(/jury_unavailable/);
+    expect(agg.error).toMatch(/retriable/);
+    expect(agg.criteria).toEqual([]);
   });
 });
