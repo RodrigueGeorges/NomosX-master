@@ -17,6 +17,11 @@ import { prisma } from "@/lib/db";
 import { publicPublicationWhere } from "@/lib/publication-visibility";
 import { extractTopics } from "@/lib/queries/public-inquiry";
 
+// live DB at render (publications, trust scores, review status) —
+// static prerendering both breaks CI builds (no DB at build time) and
+// would serve stale integrity-sensitive content (withdrawn/reviewed notes).
+export const dynamic = "force-dynamic";
+
 /** DOMAINS key → canonical researcher id (single source: lib/researchers.ts). */
 const DOMAIN_RESEARCHER = DESK_FOR_DOMAIN;
 
