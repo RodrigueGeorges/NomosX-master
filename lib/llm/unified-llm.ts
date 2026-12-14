@@ -892,6 +892,8 @@ function getGoogleClient(): OpenAI | null {
 // but infinitely better than a dead pipeline.
 
 interface FreepoolEndpoint {
+  /** Keyless local endpoint (Ollama) — admitted without an API key. */
+  keyless?: boolean;
   name: string;
   apiKey: string;
   baseURL: string;
@@ -937,6 +939,9 @@ const FREEPOOL_ENDPOINTS: Array<Omit<FreepoolEndpoint, "apiKey"> & { envKey: key
   // Cohere trial key via the OpenAI-compatibility endpoint — free tier,
   // independent infra from every other freepool member.
   { name: "cohere",     envKey: "COHERE_API_KEY",     baseURL: "https://api.cohere.com/compatibility/v1", fastModel: "command-a-03-2025", reasoningModel: "command-a-03-2025", maxContextTokens: 60_000, tpmBudget: 30_000 },
+  // Ollama local floor (A6) — the always-available last resort: no key,
+  // no network dependency, CPU inference. Keyless localhost endpoint.
+  { name: "ollama", envKey: "OLLAMA_LOCAL_ENABLED" as never, baseURL: "http://127.0.0.1:11434/v1", fastModel: "qwen2.5:1.5b-instruct-q4_k_m", reasoningModel: "qwen2.5:3b-instruct-q4_k_m", maxContextTokens: 32_000, tpmBudget: 100_000, keyless: true },
   // HuggingFace Inference Providers router — OpenAI-compatible, free monthly
   // credits on the account. Routes across hosted providers automatically.
   { name: "huggingface", envKey: "HF_TOKEN",          baseURL: "https://router.huggingface.co/v1", fastModel: "Qwen/Qwen2.5-7B-Instruct", reasoningModel: "Qwen/Qwen2.5-72B-Instruct", maxContextTokens: 32_000, tpmBudget: 15_000 },
@@ -946,7 +951,12 @@ function getFreepoolEndpoints(): FreepoolEndpoint[] {
   const endpoints: FreepoolEndpoint[] = [];
   for (const e of FREEPOOL_ENDPOINTS) {
     const apiKey = env[e.envKey] as string | undefined;
-    if (apiKey) {
+    if ((e as { keyless?: boolean }).keyless) {
+      // Local endpoints: no key — admitted when the daemon answers (probed
+      // per-call; a dead daemon just fails fast to the next endpoint).
+      const { envKey: _omit, ...rest } = e;
+      endpoints.push({ ...rest, apiKey: 'ollama-local' } as never);
+    } else if (apiKey) {
       const { envKey: _omit, ...rest } = e;
       endpoints.push({ ...rest, apiKey });
     }
