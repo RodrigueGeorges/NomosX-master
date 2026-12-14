@@ -317,7 +317,7 @@ async function localEmbed(texts: string[], inputType: "search_document" | "searc
   return out;
 }
 
-type EmbedBackend = 'openai' | 'google' | 'nvidia' | 'cohere' | 'local';
+type EmbedBackend = 'nemotronlocal' | 'openai' | 'google' | 'nvidia' | 'cohere' | 'local';
 
 /** EMBEDDING_BACKEND=local|openai|google|cohere|auto (default auto: OpenAI →
  *  Google → Cohere → local). "local" pins EmbeddingGemma as the single
@@ -329,13 +329,18 @@ export function embeddingBackendOrder(): EmbedBackend[] {
     case 'local': return ['local'];
     case 'google': return ['google']; // pinned: once the store is gemini-embedded, a fallback vector only matches the wrong space — explicit degradation beats silent wrong-space recall
     case 'nvidia': return ['nvidia']; // pinned for the same reason
-    case 'cohere': return ['cohere', 'google', 'nvidia', 'local'];
-    case 'openai': return ['openai', 'google', 'nvidia', 'cohere', 'local'];
-    default: return ['openai', 'google', 'nvidia', 'cohere', 'local'];
+    case 'cohere': return ['nemotronlocal', 'nvidia', 'cohere', 'google', 'local'];
+    case 'openai': return ['nemotronlocal', 'nvidia', 'openai', 'google', 'cohere', 'local'];
+    // nemotronlocal first (2026-12-13): 99.9% of the corpus is embedded with
+    // nemotron-3.5-embed-1b — query vectors MUST live in the same space, and
+    // the local service (:8090) is free, rate-limit-less and bit-compatible
+    // with NIM output. openai/google/cohere produce wrong-space vectors for
+    // this corpus; they remain only as last-resort degradation.
+    default: return ['nemotronlocal', 'nvidia', 'openai', 'google', 'cohere', 'local'];
   }
 }
 
-const MODEL_OF: Record<EmbedBackend, string> = { openai: EMBEDDING_MODEL, google: GOOGLE_EMBED_MODEL, nvidia: NVIDIA_EMBED_MODEL, cohere: COHERE_EMBED_MODEL, local: LOCAL_EMBED_MODEL };
+const MODEL_OF: Record<EmbedBackend, string> = { nemotronlocal: 'nemotron-3.5-embed-1b', openai: EMBEDDING_MODEL, google: GOOGLE_EMBED_MODEL, nvidia: NVIDIA_EMBED_MODEL, cohere: COHERE_EMBED_MODEL, local: LOCAL_EMBED_MODEL };
 
 /** The model new vectors would be produced with right now. */
 export function activeEmbeddingModel(): string {
@@ -349,7 +354,35 @@ export function activeEmbeddingModel(): string {
   return 'none';
 }
 
+// Local nemotron service (:8090) — same model as 99.9% of the corpus
+// embeddings, bit-compatible with NIM (truncate-1536 + renorm). Free and
+// unrate-limited; dead-state flips after consecutive failures like the others.
+let nemotronLocalDead = false;
+async function nemotronLocalEmbed(texts: string[], inputType: "search_document" | "search_query"): Promise<number[][] | null> {
+  if (nemotronLocalDead) return null;
+  try {
+    const base = (process.env.NOMOSX_EMBED_URL || process.env.EMBED_SERVICE_URL || 'http://127.0.0.1:8090').replace(/\/$/, '');
+    const res = await fetch(`${base}/embed`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ texts, input_type: inputType }),
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!res.ok) throw new Error(`nemotron-local HTTP ${res.status}`);
+    const j = await res.json() as { embeddings?: number[][] };
+    if (!Array.isArray(j.embeddings) || j.embeddings.length !== texts.length) throw new Error('nemotron-local bad shape');
+    return j.embeddings;
+  } catch (e) {
+    nemotronLocalDead = true;
+    console.warn('[SemanticEngine] nemotron-local unavailable — falling back (', String(e).slice(0, 80), ')');
+    return null;
+  }
+}
+
 async function embedWith(backend: EmbedBackend, texts: string[], inputType: "search_document" | "search_query"): Promise<number[][] | null> {
+  if (backend === 'nemotronlocal') {
+    return nemotronLocalEmbed(texts, inputType);
+  }
   if (backend === 'openai') {
     const client = getClient();
     if (!client) return null;
@@ -889,7 +922,19 @@ export async function sparseSearch(
     // ts_rank_cd on the row's own vector.
     const FTS_QUERY_UNION = ['french', 'spanish', 'portuguese', 'german', 'italian', 'russian', 'turkish', 'english']
       .map(c => `to_tsquery('${c}'::regconfig, $1)`).join(' || ');
-    const params: unknown[] = [terms.join(' & '), limit];
+    // Recall/precision balance (2026-12-13): ANDing up to 10 terms matched
+    // literally nothing (sparse contributed 0 on every measured query) —
+    // but ORing common terms over 1.5M rows builds a bitmap of hundreds of
+    // thousands of rows that ts_rank_cd then has to score (unbounded,
+    // measured >60s). Viable shape: AND the few MOST DISCRIMINATING terms
+    // (length is a cheap inverse-frequency proxy in academic English —
+    // 'enforcement'/'regulatory' narrow the bitmap to thousands of rows the
+    // GIN intersects in ms). Fewer than 2 long terms → fall back to OR of
+    // what we have, the query is inherently narrow anyway.
+    const selective = [...terms].sort((a, b) => b.length - a.length);
+    const mandatory = selective.filter(t => t.length >= 6).slice(0, 3);
+    const tsq = mandatory.length >= 2 ? mandatory.join(' & ') : terms.slice(0, 4).join(' | ');
+    const params: unknown[] = [tsq, limit];
     const filters = [`${vector} @@ qq.q`, `s."deletedAt" IS NULL`];
     if (sourceIds?.length) filters.push(`s.id = ANY($${params.push(sourceIds)}::text[])`);
     if (providers?.length) filters.push(`s.provider = ANY($${params.push(providers)}::text[])`);

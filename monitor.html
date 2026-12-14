@@ -1,0 +1,124 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>NomosX · Console Radar P0</title>
+<style>
+:root{--bg:#080b11;--panel:#0f141d;--panel2:#131a26;--border:#1c2635;--txt:#d8e0ea;--dim:#5f7085;--ok:#2fbf71;--warn:#e8a93d;--bad:#ef5350;--acc:#4f9cf0;--vio:#9d7bea}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font:13px/1.45 "Cascadia Code","JetBrains Mono",Consolas,monospace;padding:16px 20px}
+header{display:flex;align-items:baseline;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+h1{font-size:16px;color:var(--acc);letter-spacing:.5px}
+.meta{color:var(--dim);font-size:11px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--ok)}
+.live::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+section{margin-bottom:14px}
+.pipe{display:flex;align-items:center;gap:0;margin:8px 0}
+.step{flex:1;text-align:center;position:relative;padding:6px 2px;font-size:10px;color:#666;border-top:3px solid #333}
+.step.done{color:#4ade80;border-color:#4ade80}
+.step.active{color:#facc15;border-color:#facc15;font-weight:bold;animation:pulse 1.5s infinite}
+.step.pending{color:#555}
+@keyframes pulse{50%{opacity:.5}}
+.assess{font-size:11px;line-height:1.55;padding:6px 8px;border-left:3px solid #4ade80;margin-top:6px}
+.assess.warn{border-color:#facc15}
+.assess.alert{border-color:#f87171}
+.assess div{margin:2px 0}
+.pipebar{height:5px;background:#222;border-radius:3px;margin:4px 0 8px}
+.pipefill{height:100%;background:linear-gradient(90deg,#4ade80,#facc15);border-radius:3px;transition:width .6s}
+
+.sec-title{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--dim);margin-bottom:8px;border-bottom:1px solid var(--border);padding-bottom:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
+.card h3{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:6px;font-weight:400}
+.big{font-size:22px;font-weight:700}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.acc{color:var(--acc)}.vio{color:var(--vio)}.dim{color:var(--dim)}
+.small{font-size:11px;color:var(--dim);margin-top:3px}
+.bar{height:5px;background:#182130;border-radius:3px;margin-top:8px;overflow:hidden}.bar>div{height:100%;background:linear-gradient(90deg,var(--acc),var(--vio));transition:width .6s}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{padding:6px 9px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.5px;font-weight:400}
+.pill{padding:1px 8px;border-radius:10px;font-size:10px;font-weight:700;white-space:nowrap}
+.p-failed{background:rgba(239,83,80,.15);color:var(--bad)}.p-held{background:rgba(232,169,61,.15);color:var(--warn)}.p-run{background:rgba(79,156,240,.15);color:var(--acc)}.p-pub{background:rgba(47,191,113,.15);color:var(--ok)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+#events{max-height:230px;overflow-y:auto;font-size:11px}
+#events div{padding:2px 6px;border-bottom:1px solid #101823;color:#8fa1b5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#events div:nth-child(odd){background:#0d1219}
+.spark{display:block;margin-top:6px}
+.prov{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #141c29;font-size:12px}
+.prov b{color:var(--acc)}
+.errline{font-size:11px;color:var(--bad);padding:2px 0}
+</style></head><body>
+<header><h1>◈ NomosX · Console Radar P0</h1><span class="live" id="livetxt">live</span><span class="meta" id="ts">—</span></header>
+
+<section><div class="sec-title">Santé de la stack</div><div class="kpis">
+<div class="card"><h3>Index lexical (backfill)</h3><div class="big acc" id="cache">—</div><div class="bar"><div id="cachebar" style="width:0%"></div></div><div class="small" id="cachepct"></div></div>
+<div class="card"><h3>Timeouts nomosx-index</h3><div class="big" id="idxto">—</div><div class="small">le KPI critique — doit rester 0</div></div>
+<div class="card"><h3>Reranker embed :8090</h3><div class="big" id="embed">—</div><div class="small" id="embedsub">cross-encoder bge-reranker-v2-m3</div></div>
+<div class="card"><h3>Publications aujourd'hui</h3><div class="big vio" id="pubs">—</div><div class="small">HOLD actif — validation humaine requise</div></div>
+</div></section>
+
+<section><div class="sec-title">Coût & activité LLM</div><div class="kpis">
+<div class="card"><h3>Coût cumulé</h3><div class="big warn" id="cost">—</div><canvas class="spark" id="costspark" width="150" height="26"></canvas></div>
+<div class="card"><h3>Appels LLM</h3><div class="big ok" id="llmcalls">—</div><canvas class="spark" id="llmspark" width="150" height="26"></canvas></div>
+<div class="card"><h3>Erreurs</h3><div class="big" id="llmerr">—</div><div class="small" id="errtypes"></div></div>
+</div></section>
+
+<section><div class="sec-title">Vérification P0 — reranker & retrieval</div><div class="cols">
+<div class="card"><h3>Reranker cross-encoder</h3><table>
+<tr><th>Passages écran</th><td class="acc" id="rrscan">0</td></tr>
+<tr><th>Rejetés sous seuil (coût nul)</th><td class="ok" id="rrfloor">0</td></tr>
+<tr><th>Tangentiels interceptés</th><td class="warn" id="rrtang">0</td></tr>
+<tr><th>Zone grise → LLM borné</th><td class="vio" id="rrgray">0</td></tr>
+</table></div>
+<div class="card"><h3>Retrieval par provider</h3><div id="provlist"></div></div>
+</div></section>
+
+<section><div class="sec-title">Pipeline en cours — agent d'appréciation</div><div class="card">
+<div class="pipe" id="pipesteps"></div>
+<div class="pipebar"><div class="pipefill" id="pipefill"></div></div>
+<div class="assess" id="assess"></div>
+</div></section>
+
+<section><div class="sec-title">Sujets du funnel</div><div class="card"><table><thead><tr><th>Thème</th><th>Statut</th><th>Trust</th><th>Mots</th><th>Coût</th><th>Durée</th></tr></thead><tbody id="topics"></tbody></table></div></section>
+
+<section><div class="sec-title">Journal temps réel</div><div class="card"><div id="events"></div></div></section>
+
+<script>
+function spark(id,series,color){const c=document.getElementById(id);if(!c||!series||series.length<2)return;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);const mx=Math.max(...series.map(s=>s.v),1);x.strokeStyle=color;x.lineWidth=1.5;x.beginPath();series.forEach((s,i)=>{const px=i/(series.length-1)*c.width,py=c.height-2-(s.v/mx)*(c.height-4);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
+function esc(s){return String(s).replace(/</g,'&lt;')}
+async function refresh(){
+ try{
+  const s=await (await fetch('monitor-status.json?'+Date.now())).json();
+  const st=new Date(s.started),elapsed=Math.round((new Date(s.ts)-st)/60000);
+  document.getElementById('ts').textContent='run démarré il y a '+elapsed+' min · maj '+new Date(s.ts).toLocaleTimeString('fr-FR')+' · '+s.logFile;
+  document.getElementById('cache').textContent=(s.cache.count||0).toLocaleString('fr-FR');
+  document.getElementById('cachepct').textContent=s.cache.pct+'% de '+(s.cache.total||0).toLocaleString('fr-FR')+' sources';
+  document.getElementById('cachebar').style.width=s.cache.pct+'%';
+  const it=document.getElementById('idxto');it.textContent=s.indexTimeouts?'⚠ '+s.indexTimeouts:'✓ 0';it.className='big '+(s.indexTimeouts?'bad':'ok');
+  const em=document.getElementById('embed');em.textContent=s.embed==='up'?'● UP':s.embed==='loading'?'● chargement':'● DOWN';em.className='big '+(s.embed==='up'?'ok':s.embed==='loading'?'warn':'bad');
+  document.getElementById('pubs').textContent=s.pubsToday||0;
+  document.getElementById('cost').textContent='$'+s.llm.costSum.toFixed(4);
+  document.getElementById('llmcalls').textContent=s.llm.calls;
+  const le=document.getElementById('llmerr');le.textContent=s.llm.errors;le.className='big '+(s.llm.errors>10?'bad':s.llm.errors?'warn':'ok');
+  document.getElementById('errtypes').innerHTML=Object.entries(s.llm.errorTypes||{}).slice(0,3).map(([k,v])=>'<div class="errline">'+esc(k.slice(0,40))+' ×'+v+'</div>').join('');
+  spark('costspark',s.costSeries,'#e8a93d');spark('llmspark',s.llmSeries,'#2fbf71');
+  document.getElementById('rrscan').textContent=s.rerank.scanned;
+  document.getElementById('rrfloor').textContent=s.rerank.belowFloor;
+  document.getElementById('rrtang').textContent=s.rerank.tangential;
+  document.getElementById('rrgray').textContent=s.rerank.grayZone;
+  const pl=document.getElementById('provlist');pl.innerHTML=Object.entries(s.retrieval||{}).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>'<div class="prov"><span>'+esc(k)+'</span><b>'+v+'</b></div>').join('')||'<span class="dim">—</span>';
+  // pipeline stage agent
+  if(s.pipeline){
+    const ps=document.getElementById('pipesteps');
+    ps.innerHTML=(s.pipeline.stages||[]).map(st=>`<div class="step ${st.state}">${st.label}${st.hits?` <span style="opacity:.6">${st.hits}</span>`:''}</div>`).join('');
+    document.getElementById('pipefill').style.width=(s.pipeline.pct||0)+'%';
+    const as=document.getElementById('assess');
+    as.className='assess '+(s.pipeline.tone||'ok');
+    as.innerHTML='<b style="font-size:12px">'+ (s.pipeline.furthest||'dispatch') +' — '+ (s.pipeline.pct||0) +'% du pipeline</b>' + (s.pipeline.notes||[]).map(n=>'<div>• '+n+'</div>').join('');
+  }
+  const tb=document.getElementById('topics');tb.innerHTML='';
+  if(!s.outcomes.length)tb.innerHTML='<tr><td colspan="6" class="dim">funnel en phase collecte/dispatch — les outcomes apparaissent en fin de traitement de chaque sujet (~30-60 min)</td></tr>';
+  for(const o of s.outcomes){const stt=(o.status||'en cours').toLowerCase();const cls=stt.includes('fail')?'p-failed':stt.includes('held')?'p-held':stt.includes('publish')?'p-pub':'p-run';
+   tb.innerHTML+='<tr><td>'+esc(o.topic)+'</td><td><span class="pill '+cls+'">'+esc(o.status||'en cours')+'</span></td><td>'+(o.trust==null?'—':o.trust)+'</td><td>'+(o.words==null?'—':o.words)+'</td><td>$'+(o.cost||0).toFixed(4)+'</td><td>'+(o.duration?Math.round(o.duration/60)+' min':'—')+'</td></tr>';}
+  const ev=document.getElementById('events');ev.innerHTML=(s.tail||[]).map(l=>'<div>'+esc(l)+'</div>').join('');ev.scrollTop=ev.scrollHeight;
+ }catch(e){document.getElementById('ts').textContent='erreur: '+e.message}
+}
+refresh();setInterval(refresh,5000);
+</script></body></html>

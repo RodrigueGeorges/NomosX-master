@@ -138,7 +138,10 @@ export async function judgeBinaryCriteria(input: {
       ...(input.provider ? { provider: input.provider } : {}),
       jsonMode: true,
       temperature: 0,
-      maxTokens: 1200,
+      // 8 criteria × verdict+reason ≈ 150-250 output tokens each — 1200 truncated
+      // mid-JSON deterministically (v8 root cause: anthropic non-parseable in
+      // jsonMode on every jury vote, jury dead at 1/3 twice despite self-heal).
+      maxTokens: 4000,
       runId: input.runId,
       traceName: 'binary_criteria_judge',
       messages: [
@@ -259,6 +262,24 @@ export async function judgeBinaryCriteriaJury(
       criteria: [], passedCount: 0, total: 8, allPassed: false, costUsd: 0, error: 'no result',
     } as BinaryJudgeResult),
   ));
-  const members = dedupeJurors(settled);
+  let members = dedupeJurors(settled);
+  // Quorum self-heal: a jury that cannot reach two valid votes must not
+  // deliver a verdict — votes.length >= 2 in the aggregation means a degraded
+  // jury auto-fails all 8 criteria regardless of the artifact (live evidence:
+  // trust-81 note executed 0/8 by a 1/3 jury after anthropic JSON-truncation
+  // + freepool empty). Retry failed jurors once before accepting degradation —
+  // a real jury adjourns and reconvenes, it does not convict without quorum.
+  const firstValid = members.filter(r => !r.error && r.criteria.length > 0).length;
+  if (firstValid < 2) {
+    const retrySettled = await Promise.all(providers.map((provider, i) => {
+      const cur = members[i];
+      if (cur && !cur.error && cur.criteria.length > 0) return Promise.resolve(cur);
+      return judgeBinaryCriteria({ ...input, provider }).then(r => r ?? cur);
+    }));
+    const retried = dedupeJurors(retrySettled);
+    // Keep the attempt with more valid votes; ties keep the first.
+    const validOf = (rs: BinaryJudgeResult[]) => rs.filter(r => !r.error && r.criteria.length > 0).length;
+    if (validOf(retried) >= validOf(members)) members = retried;
+  }
   return { ...aggregateJury(members), members };
 }
