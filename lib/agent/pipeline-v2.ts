@@ -2324,6 +2324,19 @@ export async function runPipeline(
     throw new Error(`Query is not a research question (${formIssues.join('; ')}): "${trimmedQuery.slice(0, 120)}". Reformulate as a question with an actor, variable, horizon, and what would settle it.`);
   }
 
+  // A2 — Capability matrix BEFORE any spend: the run refuses to start when
+  // the producer has no capable path or fewer than 3 distinct families can
+  // jury. Degradation is explicit (capability_insufficient), never silent.
+  {
+    const { computeCapabilityMatrix } = await import('./capability-matrix');
+    const matrix = computeCapabilityMatrix();
+    console.log(`[CAPABILITY] producer=${matrix.producerPaths.join('+') || 'NONE'} | judges=${matrix.judgeFamilies.join('+') || 'NONE'} (${matrix.judgeFamilies.length}) | verdict=${matrix.verdict.ok ? 'ok' : matrix.verdict.reason}`);
+    console.log(`[CAPABILITY-MATRIX] ${JSON.stringify(matrix.families.map(f => `${f.family}:${f.available ? 'up' : 'down'}`).join(' '))}`);
+    if (!matrix.verdict.ok) {
+      throw new Error(`capability_insufficient: ${matrix.verdict.reason}`);
+    }
+  }
+
   const isDossier = format === "dossier";
   const isMemo = format === "memo";
   const isStrategic = format === "strategic" || isDossier;
