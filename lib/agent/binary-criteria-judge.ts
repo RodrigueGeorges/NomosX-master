@@ -112,6 +112,47 @@ export function htmlToProse(html: string, maxChars = 50000): string {
   return `${prose.slice(0, headChars)}\n…[middle elided]…\n${prose.slice(-tailChars)}`;
 }
 
+/** A4 — single-criterion judgment: the verdict is the FIRST TOKEN (YES/NO).
+ *  Truncation-proof by construction (220-token budget, 1-token verdict),
+ *  4B-local-juror capable, clean distillation data (B3). */
+async function judgeOneCriterion(
+  criterionId: string,
+  input: {
+    html: string; question: string; producerFamily?: LLMFamily;
+    context?: Record<string, unknown>; runId?: string; provider?: LLMProvider;
+  },
+  prose: string, contextLines: string,
+): Promise<CriteriaJudgment & { errored?: boolean; costUsd?: number }> {
+  try {
+    const res = await callLLM({
+      task: 'fact_check',
+      producerFamily: input.producerFamily,
+      ...(input.provider ? { provider: input.provider } : {}),
+      temperature: 0,
+      maxTokens: 220,
+      runId: input.runId,
+      traceName: 'judge_criterion:' + criterionId,
+      messages: [
+        { role: 'system', content: JUDGE_SYSTEM },
+        { role: 'user', content: 'RESEARCH QUESTION: ' + input.question + '\n\n' + (contextLines ? 'RUN TELEMETRY (context only):\n' + contextLines + '\n\n' : '') + 'GRADE EXACTLY ONE CRITERION:\n' + criterionId + ' — ' + CRITERIA_LABELS[criterionId] + '\nGUIDANCE: ' + CRITERIA_GUIDANCE[criterionId] + '\n\nNOTE TO GRADE:\n' + prose + '\n\nAnswer with the single word YES or NO as the very first token, then one short justification sentence. YES means the criterion is satisfied.' },
+      ],
+    });
+    const text = (res.content || '').trim();
+    const m = text.match(/^(YES|NO)\b/i);
+    if (!m) {
+      return { id: criterionId, label: CRITERIA_LABELS[criterionId], passed: false, reason: 'unparseable verdict: ' + text.slice(0, 80), errored: true, costUsd: res.costUsd ?? 0 };
+    }
+    return {
+      id: criterionId, label: CRITERIA_LABELS[criterionId],
+      passed: m[1].toUpperCase() === 'YES',
+      reason: text.replace(/^(YES|NO)\b[.:—–\-\s]*/i, '').slice(0, 300) || m[1].toUpperCase(),
+      costUsd: res.costUsd ?? 0,
+    };
+  } catch (err) {
+    return { id: criterionId, label: CRITERIA_LABELS[criterionId], passed: false, reason: err instanceof Error ? err.message.slice(0, 200) : String(err).slice(0, 200), errored: true, costUsd: 0 };
+  }
+}
+
 export async function judgeBinaryCriteria(input: {
   html: string;
   question: string;
@@ -131,6 +172,22 @@ export async function judgeBinaryCriteria(input: {
         .join('\n')
     : '';
 
+  const proseForMono = htmlToProse(input.html);
+  if (process.env.NOMOSX_JUDGE_MONO !== '0') {
+    const settledMono = await Promise.all(criteriaIds.map(id => judgeOneCriterion(id, input, proseForMono, contextLines)));
+    const monoCost = settledMono.reduce((s, c) => s + (c.costUsd ?? 0), 0);
+    const allErrored = settledMono.every(c => c.errored);
+    const criteriaMono: CriteriaJudgment[] = settledMono.map(({ errored: _e, costUsd: _c, ...c }) => c);
+    const passedMono = criteriaMono.filter(c => c.passed).length;
+    return {
+      criteria: allErrored ? [] : criteriaMono,
+      passedCount: passedMono,
+      total: criteriaMono.length,
+      allPassed: passedMono === criteriaMono.length,
+      costUsd: monoCost,
+      error: allErrored ? 'all criterion calls errored' : undefined,
+    };
+  }
   try {
     const res = await callLLM({
       task: 'fact_check', // verification task → opposite-family routing applies
