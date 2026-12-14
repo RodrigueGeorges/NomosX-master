@@ -177,13 +177,19 @@ export async function judgeBinaryCriteria(input: {
     const settledMono = await Promise.all(criteriaIds.map(id => judgeOneCriterion(id, input, proseForMono, contextLines)));
     const monoCost = settledMono.reduce((s, c) => s + (c.costUsd ?? 0), 0);
     const allErrored = settledMono.every(c => c.errored);
-    const criteriaMono: CriteriaJudgment[] = settledMono.map(({ errored: _e, costUsd: _c, ...c }) => c);
+    // Errored criteria (provider timeout/exhaustion, unparseable verdict) are
+    // EXCLUDED from the vote, never counted as NO — live evidence v11: google
+    // 429-storm + freepool 240s timeouts produced a fake 1/8 verdict where
+    // every genuine vote was YES. Availability is not evidence against the
+    // note; the jury aggregation treats missing criteria as unvoted and the
+    // quorum/unavailable logic decides whether a verdict can statue at all.
+    const criteriaMono: CriteriaJudgment[] = settledMono.filter(c => !c.errored).map(({ errored: _e, costUsd: _c, ...c }) => c);
     const passedMono = criteriaMono.filter(c => c.passed).length;
     return {
       criteria: allErrored ? [] : criteriaMono,
       passedCount: passedMono,
-      total: criteriaMono.length,
-      allPassed: passedMono === criteriaMono.length,
+      total: criteriaIds.length,
+      allPassed: criteriaMono.length === criteriaIds.length && passedMono === criteriaMono.length,
       costUsd: monoCost,
       error: allErrored ? 'all criterion calls errored' : undefined,
     };
@@ -341,13 +347,33 @@ export function aggregateJury(results: BinaryJudgeResult[]): BinaryJudgeResult {
     const yes = votes.filter(v => v.passed).length;
     const passed = votes.length >= 2 && yes * 2 > votes.length;
     const dissent = votes.find(v => v.passed !== passed) ?? votes[0];
+    const sufficiency = votes.length === 0 ? 'no genuine verdict — judges unavailable on this criterion'
+      : votes.length === 1 ? 'single genuine verdict — criterion quorum is 2, unverifiable this round' : '';
     return {
       id,
       label: CRITERIA_LABELS[id],
       passed,
-      reason: `${yes}/${votes.length} judges pass${dissent ? ` — ${dissent.reason}` : ''}`.slice(0, 300),
+      reason: `${yes}/${votes.length} judges pass${sufficiency ? ` — ${sufficiency}` : ''}${dissent && !sufficiency ? ` — ${dissent.reason}` : ''}`.slice(0, 300),
     };
   });
+  // Erosion guard: a criterion needs 2 genuine votes to statue. If fewer than
+  // half the criteria even REACH that quorum, the jury could not examine the
+  // note — verdict unavailable and retriable, never a fake rejection (v11:
+  // 429-storm window would otherwise have executed an unexamined note).
+  const statuable = criteria.filter((c, i) => {
+    const id = ids[i];
+    const votes = valid.map(r => r.criteria.find(cc => cc.id === id)).filter(cc => !!cc);
+    return votes.length >= 2;
+  }).length;
+  if (statuable < ids.length / 2) {
+    return {
+      criteria: [], passedCount: 0, total: ids.length, allPassed: false,
+      costUsd: results.reduce((sum, r) => sum + (r.costUsd ?? 0), 0),
+      judgeFamily: valid.map(r => r.judgeFamily ?? '?').join('+') || undefined,
+      judgeProvider: `jury(${valid.length}/${results.length})`,
+      error: `jury_unavailable: only ${statuable}/${ids.length} criteria reached vote quorum — verdict retriable`,
+    };
+  }
   const passedCount = criteria.filter(c => c.passed).length;
   return {
     criteria,
