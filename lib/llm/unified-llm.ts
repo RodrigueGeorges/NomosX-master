@@ -255,8 +255,8 @@ const TASK_ASSIGNMENT: Record<LLMTask, TaskAssignment> = {
   // did not produce (OPPOSITE_FAMILY routes producer-family → deepseek).
   // Gemini 3.8 Flash remains the preferred verifier IF a Google key is
   // funded — swap provider back to "google" then.
-  fact_check:             { provider: "anthropic", model: "claude-sonnet-5-5", timeoutMs: 120_000 },
-  citation_verification:  { provider: "anthropic", model: "claude-sonnet-5-5", timeoutMs: 120_000 },
+  fact_check:             { provider: "google", model: "gemini-3.8-flash", timeoutMs: 120_000 }, // anthropic preferred when credits return
+  citation_verification:  { provider: "google", model: "gemini-3.8-flash", timeoutMs: 120_000 }, // anthropic preferred when credits return
 
   // Heavy INPUT + OUTPUT — Claude §2 "Rédaction": GLM-5.2 writes; the
   // cross-family chain falls back to Kimi K3.1 Pro while OpenAI/others
@@ -266,7 +266,7 @@ const TASK_ASSIGNMENT: Record<LLMTask, TaskAssignment> = {
   harvard_council:        { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 },
   // Contre-analyse — plan §3.1 juge ≠ producteur: analyst_brief produit sur
   // Kimi K3.1 Pro, donc elenchus juge sur DeepSeek V4 Pro (autre famille).
-  elenchus:               { provider: "anthropic", model: "claude-opus-5", timeoutMs: 600_000 },
+  elenchus:               { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 }, // anthropic opus preferred when credits return
 
   // Heavy structured-JSON OUTPUT — GLM-5.2 (128K-class output headroom,
   // reasoning_effort=high on reasoning tasks).
@@ -297,10 +297,10 @@ const TASK_ASSIGNMENT: Record<LLMTask, TaskAssignment> = {
   primary_data_synthesis: { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 },
   // Policy stress test — contre-analyse: DeepSeek V4 Pro (plan §3.1,
   // family ≠ producer Kimi).
-  stress_test: { provider: "anthropic", model: "claude-opus-5", timeoutMs: 600_000 },
+  stress_test: { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 }, // anthropic opus preferred when credits return
   // Final judge — plan §3.3: Claude Sonnet 5.5, once per publication
   // candidate at the publication control.
-  final_judge: { provider: "anthropic", model: "claude-opus-5", timeoutMs: 300_000 },
+  final_judge: { provider: "glm", model: GLM_JSON, timeoutMs: 300_000 }, // anthropic opus preferred when credits return
 
   // Legacy aliases — never read directly (normalizeTask() redirects before lookup),
   // kept so LLMTask stays a superset and TS doesn't complain about missing keys.
@@ -309,7 +309,7 @@ const TASK_ASSIGNMENT: Record<LLMTask, TaskAssignment> = {
   citation:               { provider: "glm", model: GLM_FAST, timeoutMs: 60_000 },
   analysis:               { provider: "glm", model: GLM_FAST, timeoutMs: 120_000 },
   strategic_analysis:     { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 },
-  critique:               { provider: "anthropic", model: "claude-opus-5", timeoutMs: 120_000 },
+  critique:               { provider: "google", model: "gemini-3.8-flash", timeoutMs: 120_000 }, // anthropic opus preferred when credits return
   rewrite:                { provider: "glm", model: GLM_FAST, timeoutMs: 120_000 },
   reflection:             { provider: "glm", model: GLM_FAST, timeoutMs: 30_000 },
   // V3.2: New tasks for 2026 innovations

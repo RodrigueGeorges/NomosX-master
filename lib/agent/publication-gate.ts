@@ -559,11 +559,25 @@ export function evaluatePublicationGate(input: PublicationGateInput): Publicatio
     ["source_depth", "trust_score", "word_count", "researcher_signoff", "citation_coverage", "central_scenario", "evaluation_freshness", "evaluation_availability", "thesis_adherence", "corpus_core_evidence", "question_answered", "quant_series", "unsourced_numbers", "forecast_contract"].includes(check.checkType)
     || (check.checkType === "quality_score" && typeof check.score === "number" && check.score < 40)
   );
-  const decision: PublicationGateDecision = failedChecks.length === 0
+  let decision: PublicationGateDecision = failedChecks.length === 0
     ? "publish"
     : hardFailures.length > 0
       ? "hold"
       : "revise";
+
+  // NOMOSX_HOLD_PUBLICATION=1 — hard editorial hold: no publication while
+  // the P0 batch (PR #56) is unmerged/uncalibrated. The pipeline still runs
+  // and measures everything; the gate simply cannot publish. Remove the env
+  // var to restore normal operation.
+  if (decision === "publish" && process.env.NOMOSX_HOLD_PUBLICATION === "1") {
+    checks.push({
+      checkType: "editorial_hold",
+      passed: false,
+      score: 0,
+      details: "NOMOSX_HOLD_PUBLICATION=1 — publication verrouillée par décision éditoriale (P0 non fusionné)",
+    } as never);
+    decision = "hold";
+  }
 
   return {
     decision,
