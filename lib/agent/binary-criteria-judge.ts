@@ -211,6 +211,47 @@ export function juryProviders(producerFamily: LLMFamily | undefined, size = 3, p
   return pool.filter(p => p !== (producerFamily as string)).slice(0, size);
 }
 
+/** Provider → env key presence check for pre-vote availability. freepool is
+ *  available when ANY of its endpoint keys exists. */
+const JUROR_ENV_KEYS: Record<string, string> = {
+  anthropic: 'ANTHROPIC_API_KEY', google: 'GOOGLE_API_KEY', deepseek: 'DEEPSEEK_API_KEY',
+  glm: 'GLM_API_KEY', kimi: 'KIMI_API_KEY', openai: 'OPENAI_API_KEY',
+};
+const FREEPOOL_ENDPOINT_KEYS = ['GROQ_API_KEY', 'CEREBRAS_API_KEY', 'NVIDIA_API_KEY', 'OPENROUTER_API_KEY', 'MISTRAL_API_KEY', 'GOOGLE_API_KEY', 'COHERE_API_KEY', 'HF_TOKEN'];
+
+export function isJurorAvailable(provider: LLMProvider, env: NodeJS.ProcessEnv = process.env): boolean {
+  const preSuspended = (env.LLM_PRE_SUSPENDED ?? 'anthropic,google').split(',').map(s => s.trim());
+  if (preSuspended.includes(provider)) return false;
+  if (provider === 'freepool') return FREEPOOL_ENDPOINT_KEYS.some(k => !!env[k]);
+  const key = JUROR_ENV_KEYS[provider];
+  return key ? !!env[key] : false;
+}
+
+/** Pre-vote jury selection with substitution: walk the pool skipping the
+ *  producer family AND unavailable jurors — a dead juror is replaced by the
+ *  next reserve family BEFORE the vote (a real jury seats alternates, it
+ *  does not vote short-handed when substitutes exist). Returns the seated
+ *  members plus the substitution log. */
+export function selectJuryMembers(
+  producerFamily: LLMFamily | undefined,
+  size = 3,
+  pool: LLMProvider[] = juryPool(),
+  env: NodeJS.ProcessEnv = process.env,
+): { members: LLMProvider[]; substitutions: string[] } {
+  const members: LLMProvider[] = [];
+  const substitutions: string[] = [];
+  for (const candidate of pool) {
+    if (members.length >= size) break;
+    if (candidate === (producerFamily as string)) continue;
+    if (isJurorAvailable(candidate, env)) {
+      members.push(candidate);
+    } else {
+      substitutions.push(`${candidate} unavailable (skipped)`);
+    }
+  }
+  return { members, substitutions };
+}
+
 /** A juror whose provider is down fails over along the cross-family chain
  *  and can land on another juror's family: two votes from one model are not
  *  independent. Keep the first valid vote per effective family. */
@@ -227,6 +268,16 @@ export function dedupeJurors(results: BinaryJudgeResult[]): BinaryJudgeResult[] 
 
 export function aggregateJury(results: BinaryJudgeResult[]): BinaryJudgeResult {
   const valid = results.filter(r => !r.error && r.criteria.length > 0);
+  if (valid.length < 2) {
+    // Non-statué: quorum is 2. Empty criteria — never an auto-rejection.
+    return {
+      criteria: [], passedCount: 0, total: 8, allPassed: false,
+      costUsd: results.reduce((sum, r) => sum + (r.costUsd ?? 0), 0),
+      judgeFamily: valid.map(r => r.judgeFamily ?? '?').join('+') || undefined,
+      judgeProvider: `jury(${valid.length}/${results.length})`,
+      error: `jury_unavailable: ${valid.length} valid vote(s) — quorum is 2, verdict retriable`,
+    };
+  }
   const ids = Object.keys(CRITERIA_LABELS);
   const criteria: CriteriaJudgment[] = ids.map(id => {
     const votes = valid.map(r => r.criteria.find(c => c.id === id)).filter((c): c is CriteriaJudgment => !!c);
@@ -249,14 +300,25 @@ export function aggregateJury(results: BinaryJudgeResult[]): BinaryJudgeResult {
     costUsd: results.reduce((sum, r) => sum + (r.costUsd ?? 0), 0),
     judgeFamily: valid.map(r => r.judgeFamily ?? '?').join('+') || undefined,
     judgeProvider: `jury(${valid.length}/${results.length})`,
-    error: valid.length < 2 ? `jury degraded: ${valid.length} valid vote(s)` : undefined,
+    error: valid.length < 2 ? `jury_unavailable: ${valid.length} valid vote(s) — quorum is 2, verdict retriable` : undefined,
   };
 }
 
 export async function judgeBinaryCriteriaJury(
   input: Parameters<typeof judgeBinaryCriteria>[0] & { size?: number; pool?: LLMProvider[] },
 ): Promise<BinaryJudgeResult & { members: BinaryJudgeResult[] }> {
-  const providers = juryProviders(input.producerFamily, input.size ?? 3, input.pool);
+  const selection = selectJuryMembers(input.producerFamily, input.size ?? 3, input.pool);
+  const providers = selection.members;
+  if (selection.substitutions.length > 0) {
+    console.log(`[JURY] seating: ${providers.join('+') || '(none available)'} — ${selection.substitutions.join('; ')}`);
+  }
+  if (providers.length === 0) {
+    return {
+      criteria: [], passedCount: 0, total: 8, allPassed: false, costUsd: 0,
+      error: 'jury_unavailable: no juror family available — verdict retriable',
+      members: [],
+    };
+  }
   const settled = await Promise.all(providers.map(provider =>
     judgeBinaryCriteria({ ...input, provider }).then(r => r ?? {
       criteria: [], passedCount: 0, total: 8, allPassed: false, costUsd: 0, error: 'no result',
