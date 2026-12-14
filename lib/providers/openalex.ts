@@ -47,9 +47,18 @@ let openAlexKeyExhaustedAt = 0;
 // (audit finding). Re-probe after 12h.
 const OPENALEX_EXHAUSTED_TTL_MS = 12 * 60 * 60_000;
 
+function msUntilUtcMidnight(): number {
+  const now = new Date();
+  const midnight = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 5, 0));
+  return midnight.getTime() - now.getTime();
+}
+
 function openAlexKeyStillExhausted(): boolean {
   if (!openAlexKeyExhausted) return false;
-  if (Date.now() - openAlexKeyExhaustedAt > OPENALEX_EXHAUSTED_TTL_MS) {
+  // Credits reset at midnight UTC (OpenAlex docs 2026) — a fixed 12h TTL both
+  // re-probed too late past midnight and too early before it. Probe once the
+  // reset has actually passed (plus 5min slack).
+  if (Date.now() - openAlexKeyExhaustedAt > Math.min(OPENALEX_EXHAUSTED_TTL_MS, msUntilUtcMidnight())) {
     openAlexKeyExhausted = false;
     console.log('[OpenAlex] exhaustion TTL elapsed — re-probing api_key');
     return false;
@@ -167,9 +176,19 @@ export async function searchOpenAlex(query: string, perPage = 25, options?: { fi
   let retryWithPolitePool = false;
   const base = env.OPENALEX_API;
   let url = `${base}?search=${encodeURIComponent(query)}&per-page=${perPage}`;
-  
-  if (options?.filter) {
-    url += `&filter=${encodeURIComponent(options.filter)}`;
+  // OpenAlex combines filters inside ONE filter param, comma-separated —
+  // duplicate filter params are not valid AND semantics.
+  const filters: string[] = [];
+  {
+    const liveDays = Number(process.env.NOMOSX_OPENALEX_LIVE_DAYS ?? 120);
+    if (liveDays > 0) {
+      const since = new Date(Date.now() - liveDays * 86400_000).toISOString().slice(0, 10);
+      filters.push(`from_publication_date:${since}`);
+    }
+  }
+  if (options?.filter) filters.push(options.filter);
+  if (filters.length > 0) {
+    url += `&filter=${encodeURIComponent(filters.join(','))}`;
   }
 
   if (options?.group_by) {

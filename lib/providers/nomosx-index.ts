@@ -90,9 +90,62 @@ export async function queryIndex(query: string, limit: number, hybrid: HybridFn,
   return out;
 }
 
+/**
+ * HyDE — Hypothetical Document Embeddings (2026-12-13, opt-out via
+ * NOMOSX_INDEX_HYDE=0). Funnel questions are long multi-clause abstractions;
+ * embedding them directly dilutes the vector against the formal academic
+ * register of the corpus. HyDE generates a short hypothetical abstract with
+ * a cheap model and retrieves with `hyde + query` — documented +50%
+ * precision/recall on exactly this register gap (Elastic production bench,
+ * ACL 2023). Cost ~$0.0002/query. Failure falls back to the raw query —
+ * retrieval must never depend on the generator.
+ */
+async function hydeExpand(query: string): Promise<string> {
+  if (process.env.NOMOSX_INDEX_HYDE === '0') return query;
+  try {
+    const { callLLM } = await import('../llm/unified-llm');
+    const res = await callLLM({
+      messages: [
+        { role: 'system', content: 'You write concise academic abstracts. Output ONLY the abstract text — no title, no commentary.' },
+        { role: 'user', content: `Write a 120-word academic abstract of a paper that would perfectly answer this research question, using the formal vocabulary of the field:
+
+"${query}"` },
+      ],
+      temperature: 0.3,
+      maxTokens: 220,
+      enableCache: true,
+      task: 'editor_in_chief',
+    });
+    const hyde = (res.content || '').trim();
+    if (hyde.length < 80) return query;
+    return `${hyde}
+${query}`;
+  } catch {
+    return query;
+  }
+}
+
+// Time-boxed wrapper (2026-12-13): the index call has a 90s deadline and the
+// scout fans out many queries; an unbounded HyDE generation under LLM
+// congestion ate the whole budget and re-tripped the index timeouts. The
+// generation gets HYDE_TIMEOUT_MS at most — past that, retrieval proceeds
+// with the raw query (dense+sparse unaffected). Never hostage, by design.
+const HYDE_TIMEOUT_MS = Math.max(5000, Number(process.env.NOMOSX_INDEX_HYDE_TIMEOUT_MS ?? 20000));
+async function hydeExpandBounded(query: string): Promise<string> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      hydeExpand(query),
+      new Promise<string>((resolve) => { timer = setTimeout(() => resolve(query), HYDE_TIMEOUT_MS); }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 export async function searchNomosxIndex(query: string, limit = 20): Promise<IndexHit[]> {
   if (process.env.NOMOSX_INDEX === '0') return [];
-  const q = query.trim();
+  const q = await hydeExpandBounded(query.trim());
   if (q.length < 3) return [];
   const key = createHash('md5').update(`${q}|${limit}`).digest('hex');
   try {

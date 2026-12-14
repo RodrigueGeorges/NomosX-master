@@ -71,6 +71,8 @@ export type LLMTask =
   // Preflight checks — semantic alignment + query reformulation
   | "preflight_semantic_check"
   | "query_reformulation"
+  | "question_verify"
+  | "question_generate"
   // Structural review — narrative arc validation (Pyramid Principle, SCR)
   | "structural_editor"
   // Primary data synthesis — expert interviews, surveys, datasets
@@ -231,7 +233,7 @@ const GLM_WRITER = env.GLM_MODEL || "glm-5.3";
  *  and returns finish=length with empty JSON (measured twice, canary-4).
  *  glm-5.2 does not always-think (glmAlwaysThinks matches 5.3+ only), so
  *  structured-JSON tasks pin to it — thinking stays disableable. */
-const GLM_JSON = env.GLM_JSON_MODEL || "glm-5.2";
+const GLM_JSON = env.GLM_JSON_MODEL || "glm-5.3";
 const KIMI_PRO = "kimi-k3.1-pro";
 const DEEPSEEK_PRO = env.DEEPSEEK_MODEL_REASONING || "deepseek-v4-pro";
 
@@ -253,8 +255,8 @@ const TASK_ASSIGNMENT: Record<LLMTask, TaskAssignment> = {
   // did not produce (OPPOSITE_FAMILY routes producer-family → deepseek).
   // Gemini 3.8 Flash remains the preferred verifier IF a Google key is
   // funded — swap provider back to "google" then.
-  fact_check:             { provider: "deepseek", model: DEEPSEEK_PRO, timeoutMs: 120_000 },
-  citation_verification:  { provider: "deepseek", model: DEEPSEEK_PRO, timeoutMs: 120_000 },
+  fact_check:             { provider: "anthropic", model: "claude-sonnet-5-5", timeoutMs: 120_000 },
+  citation_verification:  { provider: "anthropic", model: "claude-sonnet-5-5", timeoutMs: 120_000 },
 
   // Heavy INPUT + OUTPUT — Claude §2 "Rédaction": GLM-5.2 writes; the
   // cross-family chain falls back to Kimi K3.1 Pro while OpenAI/others
@@ -264,7 +266,7 @@ const TASK_ASSIGNMENT: Record<LLMTask, TaskAssignment> = {
   harvard_council:        { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 },
   // Contre-analyse — plan §3.1 juge ≠ producteur: analyst_brief produit sur
   // Kimi K3.1 Pro, donc elenchus juge sur DeepSeek V4 Pro (autre famille).
-  elenchus:               { provider: "deepseek", model: DEEPSEEK_PRO, timeoutMs: 600_000 },
+  elenchus:               { provider: "anthropic", model: "claude-opus-5", timeoutMs: 600_000 },
 
   // Heavy structured-JSON OUTPUT — GLM-5.2 (128K-class output headroom,
   // reasoning_effort=high on reasoning tasks).
@@ -284,15 +286,21 @@ const TASK_ASSIGNMENT: Record<LLMTask, TaskAssignment> = {
   enrichment_reasoner:    { provider: "glm", model: GLM_FAST, timeoutMs: 30_000 },
   preflight_semantic_check: { provider: "glm", model: GLM_FAST, timeoutMs: 30_000 },
   query_reformulation:    { provider: "glm", model: GLM_FAST, timeoutMs: 30_000 },
+  // Question-gate — the funnel's publish-rate bottleneck: epistemic judgment
+  // (resolvability, ambiguity) requires a strong verifier, not a fast-tier
+  // model. Generation on glm-5.3, independent verification on kimi (cross-
+  // family vs the generator) — measured false-reject fix, not looser standards.
+  question_generate:      { provider: "glm", model: GLM_JSON, timeoutMs: 60_000 },
+  question_verify:        { provider: "kimi", model: KIMI_PRO, timeoutMs: 60_000 },
 
   // Primary data synthesis — GLM-5.2 writing tier.
   primary_data_synthesis: { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 },
   // Policy stress test — contre-analyse: DeepSeek V4 Pro (plan §3.1,
   // family ≠ producer Kimi).
-  stress_test: { provider: "deepseek", model: DEEPSEEK_PRO, timeoutMs: 600_000 },
+  stress_test: { provider: "anthropic", model: "claude-opus-5", timeoutMs: 600_000 },
   // Final judge — plan §3.3: Claude Sonnet 5.5, once per publication
   // candidate at the publication control.
-  final_judge: { provider: "anthropic", model: "claude-sonnet-5-5", timeoutMs: 300_000 },
+  final_judge: { provider: "anthropic", model: "claude-opus-5", timeoutMs: 300_000 },
 
   // Legacy aliases — never read directly (normalizeTask() redirects before lookup),
   // kept so LLMTask stays a superset and TS doesn't complain about missing keys.
@@ -301,7 +309,7 @@ const TASK_ASSIGNMENT: Record<LLMTask, TaskAssignment> = {
   citation:               { provider: "glm", model: GLM_FAST, timeoutMs: 60_000 },
   analysis:               { provider: "glm", model: GLM_FAST, timeoutMs: 120_000 },
   strategic_analysis:     { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 },
-  critique:               { provider: "deepseek", model: DEEPSEEK_PRO, timeoutMs: 120_000 },
+  critique:               { provider: "anthropic", model: "claude-opus-5", timeoutMs: 120_000 },
   rewrite:                { provider: "glm", model: GLM_FAST, timeoutMs: 120_000 },
   reflection:             { provider: "glm", model: GLM_FAST, timeoutMs: 30_000 },
   // V3.2: New tasks for 2026 innovations
@@ -507,6 +515,7 @@ const CB_KEY = (p: string) => `nomosx:cb:llm:v2:${p}`;
 
 interface CBState { failures: number; lastFailure: number; open: boolean; suspended?: boolean; suspendedUntil?: number }
 const cbMemory: Record<string, CBState> = {}; // in-process fallback
+const detStreakMemory: Record<string, number> = {};
 
 // P2: Pre-suspend providers with known account issues (balance/credit exhausted)
 // This prevents wasted calls and timeouts before the circuit breaker would naturally trip.
@@ -563,12 +572,14 @@ function isCircuitOpenSync(provider: string): boolean {
   if (cb.suspended && cb.suspendedUntil && Date.now() >= cb.suspendedUntil) {
     // Suspension expired — reset
     cbMemory[provider] = { failures: 0, lastFailure: 0, open: false };
+    detStreakMemory[provider] = 0;
     return false;
   }
   // Check normal circuit (tier 1: 60s)
   if (!cb.open) return false;
   if (Date.now() - cb.lastFailure > CIRCUIT_BREAKER_RESET_MS) {
     cbMemory[provider] = { failures: 0, lastFailure: 0, open: false };
+    detStreakMemory[provider] = 0;
     return false;
   }
   return true;
@@ -627,7 +638,16 @@ async function recordProviderFailure(provider: string, error?: Error): Promise<v
   // - Systemic account errors (suspended, balance, auth): provider-wide outage, DO trip breaker.
   // - Transient errors (429, 500, timeout): advance breaker as before.
   if (error && isDeterministicError(error)) {
-    return;
+    // 2026 production-incident evidence (Compound AI reliability catalog):
+    // most AI failures return 200 OK with degraded content. A single empty/
+    // unparseable response is a per-call issue — but a CONSECUTIVE streak is
+    // systemic semantic degradation: the provider is effectively dead while
+    // answering (v8 evidence: freepool empty-contented every jury vote and was
+    // never tripped, dooming the quorum). 3+ in a row counts as one systemic
+    // failure; the streak resets on any success.
+    detStreakMemory[provider] = (detStreakMemory[provider] ?? 0) + 1;
+    if (detStreakMemory[provider] < 3) return;
+    console.warn(`[LLM] ${provider}: ${detStreakMemory[provider]} consecutive degraded responses (empty/unparseable) — counting as systemic failure`);
   }
   // "all endpoints quota-cooled (+Nm)" is per-endpoint rate pacing, not
   // provider health — counting it as a failure used to escalate a 3-minute

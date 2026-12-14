@@ -154,7 +154,7 @@ function todayISO(): string {
 async function estimateBaseRate(forecastQuestion: string, runId?: string): Promise<{ p: number; costUsd?: number } | null> {
   try {
     const raw = await callLLM({
-      task: 'query_reformulation',
+      task: 'question_verify',
       jsonMode: true,
       temperature: 0.1,
       maxTokens: 120,
@@ -198,6 +198,11 @@ export async function verifyDispatchQuestion(input: {
   if (!question || question.trim().length < 15) return reject('low_quality');
 
   const today = todayISO();
+  const now0 = new Date();
+  const minH0 = new Date(now0); minH0.setUTCMonth(minH0.getUTCMonth() + 1);
+  const maxH0 = new Date(now0); maxH0.setUTCFullYear(maxH0.getUTCFullYear() + 5);
+  const horizonWindow = `${minH0.toISOString().slice(0, 10)} and ${maxH0.toISOString().slice(0, 10)}`;
+  const horizonGuidance = `The resolution date MUST be a FUTURE date between ${horizonWindow} — anything sooner, past, or vague is an automatic reject.`;
   let totalCost = 0;
   const addCost = (c?: number) => { if (typeof c === 'number') totalCost += c; };
 
@@ -315,14 +320,14 @@ FORECAST QUESTION TO VERIFY: ${candidate}` },
   try {
     const raw = await captureInput(`question:verify:${question.slice(0, 120)}`, async () => {
       return callLLM({
-        task: 'query_reformulation',
+        task: 'question_generate',
         jsonMode: true,
         temperature: 0.2,
         maxTokens: 600,
         maxCostUsd: 0.015,
         runId,
         messages: [
-          { role: 'system', content: VERIFY_SYSTEM.replaceAll('{{TODAY}}', today) },
+          { role: 'system', content: VERIFY_SYSTEM.replaceAll('{{TODAY}}', today) + ' HARD CONSTRAINT: ' + horizonGuidance },
           {
             role: 'user',
             content: `SIGNAL HEADLINE: ${topicTitle ?? '(none)'}\nSIGNAL CONTEXT: ${signalContext ?? '(none)'}\nRESEARCH FRAMING (secondary — do NOT copy its wording): ${question}`,
@@ -361,7 +366,7 @@ FORECAST QUESTION TO VERIFY: ${candidate}` },
   if (!result.pass && fq && RETRYABLE_MOTIFS.has(result.motif ?? '')) {
     try {
       const reform = await callLLM({
-        task: 'query_reformulation',
+        task: 'question_generate',
         jsonMode: true,
         temperature: 0.3,
         maxTokens: 300,
@@ -373,7 +378,8 @@ FORECAST QUESTION TO VERIFY: ${candidate}` },
 SIGNAL CONTEXT: ${signalContext ?? '(none)'}
 RESEARCH FRAMING: ${question}
 REJECTED QUESTION: ${fq}
-REJECTION MOTIF: ${result.motif}` },
+REJECTION MOTIF: ${result.motif}
+WHAT TO FIX: ${result.motif?.includes('stale_horizon') ? horizonGuidance + ' Rewrite the question with an explicit resolution date inside that window.' : result.motif?.includes('unresolvable') ? 'Name a specific public source (agency, index, official publication) AND an explicit future resolution date inside the valid window: ' + horizonGuidance + '. The resolution event must be objectively checkable by a third party.' : result.motif?.includes('ambiguous') ? 'Define the exact metric, the exact actor, and the exact date — a third party must be able to settle the question without interpretation.' : 'Fix exactly the defect named by the motif while keeping the question anchored on the signal.'}` },
         ],
       });
       addCost((reform as { costUsd?: number })?.costUsd);

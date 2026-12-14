@@ -39,6 +39,47 @@ export interface EvidenceGatherResult {
   strategy: 'direct' | 'decomposed' | 'reformulated';
   costUsd: number;
   durationMs: number;
+  /** Desk-review epistemic composition of the final pool — the dispatcher
+   *  gates on the NATURE of the evidence, not just its count: a subject
+   *  covered only by press is journalistic, not research-viable. */
+  epistemic: {
+    academicCount: number;
+    institutionalCount: number;
+    newsCount: number;
+    webCount: number;
+    academicRatio: number;
+  };
+}
+
+/** Provider taxonomy for epistemic composition — academic/institutional
+ *  evidence can ground a research note; press/web cannot on its own. */
+const ACADEMIC_PROVIDERS = new Set([
+  'openalex', 'crossref', 'semantic-scholar', 'arxiv', 'hal', 'core', 'unpaywall',
+  'theses-fr', 'theses', 'ssrn', 'repec', 'jstor', 'pubmed', 'europepmc',
+  'internet-archive', 'doaj', 'base', 'openaire', 'ssoar', 'econstor', 'nber', 'ssrn-econ',
+]);
+const NEWS_PROVIDERS = new Set([
+  'gdelt-news', 'newsapi', 'mediastack', 'thenewsapi', 'gnews', 'eventregistry', 'news',
+]);
+const WEB_PROVIDERS = new Set(['tavily', 'exa', 'linkup', 'brave', 'serper', 'firecrawl']);
+
+function classifyEpistemic(sources: GatheredSource[]): {
+  academicCount: number; institutionalCount: number; newsCount: number; webCount: number; academicRatio: number;
+} {
+  let academic = 0, institutional = 0, news = 0, web = 0;
+  for (const s of sources) {
+    const prov = (s.provider || '').toLowerCase();
+    if (ACADEMIC_PROVIDERS.has(prov) || prov.includes('openalex') || prov.includes('crossref')) academic++;
+    else if (NEWS_PROVIDERS.has(prov) || prov.includes('news') || prov.includes('gdelt')) news++;
+    else if (WEB_PROVIDERS.has(prov)) web++;
+    else institutional++;
+  }
+  const total = sources.length || 1;
+  return {
+    academicCount: academic, institutionalCount: institutional,
+    newsCount: news, webCount: web,
+    academicRatio: academic / total,
+  };
 }
 
 const GATHER_TIMEOUT_MS = 20_000;
@@ -407,6 +448,7 @@ export async function gatherEvidence(
       strategy: 'direct',
       costUsd,
       durationMs: Date.now() - start,
+      epistemic: classifyEpistemic(directDeduped),
     };
   }
 
@@ -439,6 +481,7 @@ export async function gatherEvidence(
       strategy: 'direct',
       costUsd,
       durationMs: Date.now() - start,
+      epistemic: classifyEpistemic(directDeduped),
     };
   }
 
@@ -496,5 +539,6 @@ export async function gatherEvidence(
     strategy,
     costUsd,
     durationMs: Date.now() - start,
+    epistemic: classifyEpistemic(allSources),
   };
 }
