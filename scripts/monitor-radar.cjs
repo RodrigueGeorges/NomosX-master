@@ -14,7 +14,12 @@ const state = { costSeries: [], llmSeries: [], boot: Date.now() };
 
 function latestRadarLog() {
   try {
-    const files = fs.readdirSync(LOGS).filter(f => f.startsWith('radar-p0v')).sort();
+    // v10+ sort BEFORE v9 lexicographically ('1' < '9') — string sort sticks
+    // on v9 forever. Sort by mtime: the freshest log is the live run.
+    const files = fs.readdirSync(LOGS).filter(f => f.startsWith('radar-p0v'))
+      .map(f => ({ f, mt: fs.statSync(path.join(LOGS, f)).mtimeMs }))
+      .sort((a, b) => a.mt - b.mt)
+      .map(x => x.f);
     return files.length ? path.join(LOGS, files[files.length - 1]) : null;
   } catch (e) { return null; }
 }
