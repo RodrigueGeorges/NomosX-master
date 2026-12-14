@@ -30,6 +30,10 @@ jobs:
     
     - name: Check Prisma schema validity
       run: npx prisma validate
+      env:
+        # prisma validate resolves env("DATABASE_URL") at validation time
+        # (P1012 otherwise) — a dummy URL suffices, no database is contacted.
+        DATABASE_URL: "postgresql://test:test@localhost:5432/test"
     
     - name: Run tests
       run: npm test -- --passWithNoTests
