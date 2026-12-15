@@ -5,6 +5,11 @@ import { getPublicationInLocale } from '@/lib/agent/translation-service';
 import { setRequestLocale } from 'next-intl/server';
 import { SharedBriefClient } from './SharedBriefClient';
 
+// live DB at render (publications, trust scores, review status) —
+// static prerendering both breaks CI builds (no DB at build time) and
+// would serve stale integrity-sensitive content (withdrawn/reviewed notes).
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string; locale: string }> }) {
   const { id, locale } = await params;
   const brief = await prisma.thinkTankPublication.findFirst({

@@ -252,11 +252,43 @@ export async function runRankAndEnrichment(deps: RankEnrichmentDeps): Promise<Ra
   // screening new additions across every later enrichment path).
   const screenedSourceIds = new Set<string>();
   let lateAdditions = false;
-  if (!deps.skipRetrieval && topSources.length > 25) {
+  // ── CROSS-ENCODER RERANK PASS (P0 source-integrity, étape 1) — bge-reranker-v2-m3
+  // scores EVERY candidate (no >25 condition, no caps); split-conformal threshold;
+  // the gray zone gets a bounded LLM second opinion inside the pass. The legacy
+  // LLM screen below now runs ONLY as the fallback when the reranker is unavailable.
+  let rerankSucceeded = false;
+  let rerankUnavailable = false;
+  if (!deps.skipRetrieval && topSources.length > 0) {
+    try {
+      const { rerankRelevancePass } = await import('./rerank-screen');
+      const rr = await rerankRelevancePass({ query, candidates: topSources, addCost });
+      if (rr && !rr.stats.unavailable) {
+        rerankSucceeded = true;
+        const beforeRr = topSources.length;
+        topSources = topSources.filter((s: any) => rr.keepIds.has(s.id));
+        // Kept sources are relevance-verified — the corpus-cap singleton
+        // protection (pipeline-v2) only applies to verified sources.
+        for (const s of topSources) s.relevanceVerified = true;
+        for (const id of rr.dropIds) rejectedSourceIds.add(id);
+        for (const s of topSources) screenedSourceIds.add(s.id);
+        stats.relevanceScreen = { rerank: rr.stats };
+        console.log(`${label} RERANK SCREEN: kept ${topSources.length}/${beforeRr} — threshold ${rr.stats.threshold.toFixed(3)} (${rr.stats.thresholdSource}), gray-zone LLM retained ${rr.stats.grayKeptByLlm}/${rr.stats.grayZone}, rerank ${rr.stats.rerankElapsedMs}ms`);
+        ctx.addFinding('RANK', 'insight', `Cross-encoder rerank kept ${topSources.length}/${beforeRr} candidates (conformal threshold ${rr.stats.threshold.toFixed(3)})`);
+      } else {
+        rerankUnavailable = true;
+        console.warn(`${label} RERANK SCREEN: reranker unavailable — legacy LLM screen becomes the only filter (mode fermé if it fails)`);
+      }
+    } catch (rrErr) {
+      rerankUnavailable = true;
+      console.warn(`${label} RERANK SCREEN: error — falling back to LLM screen:`, rrErr);
+    }
+  }
+
+  if (!deps.skipRetrieval && !rerankSucceeded && topSources.length > 0) {
     try {
       const { callLLM } = await import('../../llm/unified-llm');
       const { parseJson } = await import('../json-utils');
-      const screened = topSources.slice(0, 60);
+      const screened = topSources; // étape 1: cap removed — every fallback candidate is screened
       for (const s of screened) screenedSourceIds.add(s.id);
       const listing = screened
         .map((s: any, i: number) => `${i}: ${(s.title || 'untitled').slice(0, 120)} — ${(s.abstract || '').replace(/\s+/g, ' ').slice(0, 160)}`)
@@ -277,27 +309,38 @@ export async function runRankAndEnrichment(deps: RankEnrichmentDeps): Promise<Ra
       });
       addCost(rel.costUsd, 'RELEVANCE_SCREEN');
       const parsed = parseJson<{ scores?: Record<string, number> }>(rel.content);
+      if ((!parsed?.scores || Object.keys(parsed.scores).length === 0) && rerankUnavailable) {
+        // MODE FERMÉ (étape 1): reranker unavailable AND LLM screen failed —
+        // nothing is retained; the empty corpus forces insufficient_evidence
+        // downstream. Never a silent fail-open publication.
+        for (const s of topSources) { if (s?.id) rejectedSourceIds.add(s.id); }
+        console.error(`${label} RELEVANCE SCREEN: MODE FERMÉ — reranker unavailable and LLM screen failed, retaining 0/${topSources.length} sources (insufficient evidence downstream)`);
+        stats.relevanceScreen = { ...(stats.relevanceScreen ?? {}), modeFerme: true, retainedAfterFailure: 0 };
+        topSources = [];
+      }
       if (parsed?.scores && Object.keys(parsed.scores).length > 0) {
         const dropIdx = new Set<number>();
         const tangIdx = new Set<number>();
         const coreIds = new Set<string>();
         screened.forEach((s: any, i: number) => {
           const sc = parsed.scores?.[String(i)];
-          if (sc === 0) {
-            dropIdx.add(i);
-            rejectedSourceIds.add(s.id);
-          } else if (sc === 1) {
+          if (sc === 1) {
             tangIdx.add(i);
           } else if ((sc === 2 || sc === 3) && s.id) {
             coreIds.add(s.id);
+            s.relevanceVerified = true;
+          } else {
+            // 0 = off-topic, and (P0 étape 1) an index missing from the
+            // verdict is NOT retained — closed semantics, same as the rerank pass.
+            dropIdx.add(i);
+            rejectedSourceIds.add(s.id);
           }
         });
-        // Strict triage (CTO lever 2): tangential sources carry no usable
-        // evidence — drop them once the corpus holds ≥8 core sources.
-        // Below that floor they stay: evidence mass beats precision.
+        // P0 étape 1: tangential sources carry no usable evidence and are
+        // never citable — always dropped. Too little core evidence triggers
+        // CRAG re-scout / refusal downstream, never a quantity floor.
         const correctEarly = coreIds.size;
-        const TANGENTIAL_FLOOR = 8;
-        const dropTangential = correctEarly >= TANGENTIAL_FLOOR;
+        const dropTangential = true;
         if (dropTangential) {
           screened.forEach((s: any, i: number) => { if (tangIdx.has(i) && s?.id) rejectedSourceIds.add(s.id); });
         }

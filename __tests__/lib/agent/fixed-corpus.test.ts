@@ -188,6 +188,8 @@ it('never restores explicitly off-topic documents to meet a quantity floor, even
     id: `s${i}`, title: `Source ${i}`, provider: 'test', qualityScore: 70, compositeScore: 90 - i,
   }));
   jest.mocked(callLLM).mockResolvedValueOnce({ content: JSON.stringify({ scores: Object.fromEntries(ranked.map((_, i) => [String(i), i < 5 ? 3 : 0])) }), costUsd: 0 } as never);
+  // P0 étape 1: the enrichment addition is screened (closed semantics) — verified relevant here.
+  jest.mocked(callLLM).mockResolvedValueOnce({ content: JSON.stringify({ scores: { '0': 3 } }), costUsd: 0 } as never);
   jest.mocked(assessEvidenceSufficiency).mockResolvedValueOnce({ verdict: 'enrich', sufficiencyScore: 40, gaps: ['Missing evidence'], enrichmentQueries: ['A targeted search'], suggestedProviders: [], costUsd: 0 } as never);
   const deps = {
     query: 'Research question', allSourceIds: ranked.map(s => s.id), isStrategic: false, stats: {}, providers: [], label: 'Test',
@@ -208,6 +210,10 @@ it('expands the pool by citation snowball on a live corpus and merges the re-ran
   }));
   jest.mocked(assessEvidenceSufficiency).mockResolvedValue({ verdict: 'proceed', sufficiencyScore: 80, gaps: [], enrichmentQueries: [], costUsd: 0 } as never);
   jest.mocked(snowballFromSeeds).mockResolvedValue({ addedIds: ['openalex:10-2-cited-x', 'openalex:10-2-cites-y'], seedsUsed: 5, candidatesFetched: 20 } as never);
+  // P0 étape 1: the screen runs on every pool (no >25 condition) and every
+  // late addition is screened with closed semantics.
+  jest.mocked(callLLM).mockResolvedValueOnce({ content: JSON.stringify({ scores: Object.fromEntries(ranked.map((_, i) => [String(i), 2])) }), costUsd: 0 } as never);
+  jest.mocked(callLLM).mockResolvedValueOnce({ content: JSON.stringify({ scores: { '0': 3 } }), costUsd: 0 } as never);
   const stats: any = {};
   const deps = {
     query: 'Research question', allSourceIds: ranked.map(s => s.id), isStrategic: false, stats, providers: [], label: 'Test',
@@ -253,7 +259,7 @@ it('never snowballs a fixed corpus, and snowballed ids respect the off-topic exc
   }));
   const withRejected = bigRanked.map((s, i) => (i === 0 ? { ...s, id: 'rejected-doc' } : s));
   jest.mocked(snowballFromSeeds).mockResolvedValue({ addedIds: ['rejected-doc'], seedsUsed: 3, candidatesFetched: 9 } as never);
-  jest.mocked(callLLM).mockResolvedValueOnce({ content: JSON.stringify({ scores: { '0': 0 } }), costUsd: 0 } as never);
+  jest.mocked(callLLM).mockResolvedValueOnce({ content: JSON.stringify({ scores: Object.fromEntries(withRejected.map((_, i) => [String(i), i === 0 ? 0 : 2])) }), costUsd: 0 } as never);
   const stats: any = {};
   const liveDeps = {
     query: 'q', allSourceIds: withRejected.map(s => s.id), isStrategic: false, stats, providers: [], label: 'Test',
@@ -279,6 +285,8 @@ it('re-scouts once for core evidence when the corpus is dominated by tangential 
   const scores: Record<string, number> = {};
   for (let i = 0; i < 30; i++) scores[String(i)] = i < 8 ? 2 : i < 18 ? 1 : 0;
   jest.mocked(callLLM).mockResolvedValueOnce({ content: JSON.stringify({ scores }), costUsd: 0 } as never);
+  // P0 étape 1: the CRAG re-scout addition goes through the closed late screen.
+  jest.mocked(callLLM).mockResolvedValueOnce({ content: JSON.stringify({ scores: { '0': 3 } }), costUsd: 0 } as never);
   jest.mocked(assessEvidenceSufficiency).mockResolvedValue({ verdict: 'proceed', sufficiencyScore: 80, gaps: [], enrichmentQueries: [], costUsd: 0 } as never);
   const stats: any = {};
   const deps = {

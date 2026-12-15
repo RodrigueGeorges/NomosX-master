@@ -1,0 +1,10 @@
+# no secrets, no weights, no debris — image is server.py + deps + reference-vectors.json only
+.env*
+*.env
+*.log
+__pycache__/
+*.pyc
+onnx-out/
+compare*.json
+sample100.json
+.git/

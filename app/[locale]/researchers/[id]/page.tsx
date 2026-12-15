@@ -31,6 +31,8 @@ interface Props {
   params: Promise<{ id: string; locale: string }>;
 }
 
+export const dynamic = "force-dynamic";
+
 export function generateStaticParams() {
   return [
     ...RESEARCHERS.map((r) => ({ id: r.id })),

@@ -8,6 +8,10 @@ import { isUnderReview } from "@/lib/publication-visibility";
 import { getPublicationFormat } from "@/lib/publication-formats";
 import { setRequestLocale } from "next-intl/server";
 
+// live DB at render — static prerendering breaks CI builds and would
+// serve stale integrity-sensitive content (withdrawn/reviewed notes).
+export const dynamic = "force-dynamic";
+
 interface PageProps {
   params: Promise<{ slug: string; locale: string }>;
 }
