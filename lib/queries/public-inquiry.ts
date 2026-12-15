@@ -125,7 +125,7 @@ export async function fetchInquiryData(slug: string, locale: string = 'en'): Pro
 }> {
   try {
     const article = await prisma.thinkTankPublication.findFirst({
-      where: publicPublicationWhere({ OR: [{ id: slug }, { publicId: slug }] }),
+      where: publicPublicationWhere({ OR: [{ id: slug }, { publicId: slug }] }, { includeUnderReview: true }),
       select: {
         id: true,
         publicId: true,

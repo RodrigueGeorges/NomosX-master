@@ -33,7 +33,7 @@ export async function GET(
         }
 
         const article = await prisma.thinkTankPublication.findFirst({
-          where: publicPublicationWhere({ id: idValidation.data.id }),
+          where: publicPublicationWhere({ id: idValidation.data.id }, { includeUnderReview: true }),
           select: {
             id: true, title: true, html: true, type: true, publishedAt: true,
             sourceIds: true, trustScore: true,

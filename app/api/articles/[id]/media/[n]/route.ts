@@ -24,7 +24,7 @@ export async function GET(
     }
 
     const article = await prisma.thinkTankPublication.findFirst({
-      where: publicPublicationWhere({ OR: [{ id }, { publicId: id }] }),
+      where: publicPublicationWhere({ OR: [{ id }, { publicId: id }] }, { includeUnderReview: true }),
       select: { html: true },
     });
     if (!article?.html) {

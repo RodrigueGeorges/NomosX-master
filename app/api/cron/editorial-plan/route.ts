@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { planEditorialAgenda } from '@/lib/agent/editorial-planner';
+import { excludeUnderReviewClause } from '@/lib/publication-visibility';
 import { prisma } from '@/lib/db';
 import { verifyBearerToken } from '@/lib/security/timing-safe';
 
@@ -33,7 +34,7 @@ export async function POST(req: NextRequest) {
     // Dynamically compute remaining slots based on publications this week
     const oneWeekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
     const pubsThisWeek = await prisma.thinkTankPublication.count({
-      where: { publishedAt: { gte: oneWeekAgo }, status: "PUBLISHED" },
+      where: { publishedAt: { gte: oneWeekAgo }, status: "PUBLISHED", AND: [excludeUnderReviewClause()] },
     });
     const maxWeeklySlots = 6; // Total weekly budget across all verticals
     const remainingSlots = Math.max(1, maxWeeklySlots - pubsThisWeek);

@@ -102,7 +102,7 @@ export async function GET(
 
         // Fetch the article
         const article = await prisma.thinkTankPublication.findFirst({
-          where: publicPublicationWhere({ OR: [{ id: idValidation.data.id }, { publicId: idValidation.data.id }] }),
+          where: publicPublicationWhere({ OR: [{ id: idValidation.data.id }, { publicId: idValidation.data.id }] }, { includeUnderReview: true }),
           select: {
             id: true,
             title: true,
