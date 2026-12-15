@@ -285,6 +285,7 @@ export async function getProviderHealthReport(): Promise<ProviderHealth[]> {
 export function resetProvider(provider: string): void {
   circuitBreakers.delete(provider);
   emptyStreaks.delete(provider);
+  emptyShed.delete(provider);
   lastPersistAt = 0; // force the next persist write
   persistBreakerState();
   console.log(`[PROVIDER HEALTH] 🔄 ${provider} circuit breaker manually reset`);
