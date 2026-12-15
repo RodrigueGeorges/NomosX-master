@@ -66,9 +66,13 @@ describe("freepool safety net", () => {
     }
   });
 
-  it("stays dormant when no free key is configured", () => {
+  it("stays alive with zero keys — the keyless local floor (A6) is always seated", () => {
+    // Post-A6 contract: freepool never fully dies because the local ollama
+    // endpoint is keyless and always admitted (dead daemon fails fast per-call
+    // to the next endpoint). "Dormant with no keys" was the pre-local-floor
+    // semantics — the resilience invariant replaced it.
     const llm = loadModule({});
-    expect(llm.getAvailableProviders()).not.toContain("freepool");
+    expect(llm.getAvailableProviders()).toContain("freepool");
   });
 
   it("activates on any single free key", () => {

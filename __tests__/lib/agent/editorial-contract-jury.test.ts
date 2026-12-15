@@ -62,7 +62,7 @@ describe('binary judge expert guidance and jury', () => {
     expect(r.costUsd).toBeCloseTo(0.03);
     const degraded = aggregateJury([vote({}), vote({}, { error: 'timeout', criteria: [] })]);
     expect(degraded.allPassed).toBe(false);
-    expect(degraded.error).toMatch(/jury degraded/);
+    expect(degraded.error).toMatch(/jury_unavailable/);
   });
 
   it('drops a second vote from the same effective family (failover collision)', () => {
@@ -80,16 +80,35 @@ describe('binary judge expert guidance and jury', () => {
     delete process.env.NOMOSX_JUDGE_POOL;
   });
 
-  it('runs one call per juror with a forced provider and the guidance in the prompt', async () => {
-    (callLLM as jest.Mock).mockReset().mockImplementation(async (req: { provider: string }) => ({
-      content: JSON.stringify({ criteria: Object.keys(CRITERIA_LABELS).map(id => ({ id, pass: true, reason: 'ok' })) }),
-      costUsd: 0.01, family: req.provider, provider: req.provider,
-    }));
-    const r = await judgeBinaryCriteriaJury({ html: FULL_NOTE, question: 'Q?', producerFamily: 'glm' });
-    const calls = (callLLM as jest.Mock).mock.calls.map(c => c[0]);
-    expect(calls.map(c => c.provider)).toEqual(['deepseek', 'google', 'anthropic']);
-    expect(calls[0].messages[1].content).toContain('GUIDANCE:');
-    expect(r.allPassed).toBe(true);
-    expect(r.members).toHaveLength(3);
+  it('seats only available jurors and runs mono-criterion calls with the guidance in the prompt', async () => {
+    // Jury seating is availability-checked pre-vote (Lot A3): jurors without
+    // a key in env are substituted out before the vote.
+    const savedEnv = { ...process.env };
+    process.env.DEEPSEEK_API_KEY = 'test';
+    process.env.GOOGLE_API_KEY = 'test';
+    process.env.ANTHROPIC_API_KEY = 'test';
+    delete process.env.NVIDIA_API_KEY;
+    delete process.env.KIMI_API_KEY;
+    // empty string — the default pre-suspension is 'anthropic,google' (credit-dead
+    // in production); this test pins the seating mechanics, not production availability
+    process.env.LLM_PRE_SUSPENDED = '';
+    try {
+      (callLLM as jest.Mock).mockReset().mockImplementation(async (req: { provider: string }) => ({
+        // mono-criterion format: verdict as first token (A4)
+        content: 'YES — ok',
+        costUsd: 0.01, family: req.provider, provider: req.provider,
+      }));
+      const r = await judgeBinaryCriteriaJury({ html: FULL_NOTE, question: 'Q?', producerFamily: 'glm' });
+      const calls = (callLLM as jest.Mock).mock.calls.map(c => c[0]);
+      // mono mode (default): 8 criteria × 3 jurors, each call pinned to its juror
+      const seated = [...new Set(calls.map(c => c.provider))].sort();
+      expect(seated).toEqual(['anthropic', 'deepseek', 'google'].sort());
+      expect(calls.length).toBeGreaterThanOrEqual(24);
+      expect(calls[0].messages[1].content).toContain('GUIDANCE:');
+      expect(calls[0].traceName).toMatch(/^judge_criterion:/);
+      expect(r.members.length).toBe(3);
+    } finally {
+      process.env = savedEnv;
+    }
   });
 });

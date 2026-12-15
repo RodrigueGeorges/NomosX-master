@@ -233,7 +233,7 @@ const GLM_WRITER = env.GLM_MODEL || "glm-5.3";
  *  and returns finish=length with empty JSON (measured twice, canary-4).
  *  glm-5.2 does not always-think (glmAlwaysThinks matches 5.3+ only), so
  *  structured-JSON tasks pin to it — thinking stays disableable. */
-const GLM_JSON = env.GLM_JSON_MODEL || "glm-5.3";
+const GLM_JSON = env.GLM_JSON_MODEL || "glm-5.2"; // measured canary-4: 5.3 burns output on thinking inside jsonMode — do NOT upgrade this default
 const KIMI_PRO = "kimi-k3.1-pro";
 const DEEPSEEK_PRO = env.DEEPSEEK_MODEL_REASONING || "deepseek-v4-pro";
 

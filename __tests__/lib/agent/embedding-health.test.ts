@@ -24,7 +24,10 @@ describe('embedding backends (radar run 2026-12-02: Cohere 402, OpenAI dead)', (
     await se.embedTextDetailed('second');
     const h = se.getEmbeddingHealth();
     expect(h.cohereDead).toBe(true);
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    // 2 fetches: nemotronlocal is probed first in auto order (keyless local
+    // service — its 402 here is the mocked catch-all), then cohere's own 402.
+    // The invariant this test pins is intact: neither is retried on the 2nd call.
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
     expect(h.degraded).toBe(true);
   });
 
@@ -111,12 +114,15 @@ describe('embedding backends (radar run 2026-12-02: Cohere 402, OpenAI dead)', (
     expect(fetchCalls).toBe(1);
   });
 
-  it('auto order places google before cohere so a dead OpenAI account falls through consistently', async () => {
+  it('auto order puts the nemotron space first — the corpus is nemotron-embedded, other spaces are wrong-space degradation', async () => {
     process.env.OPENAI_API_KEY = 'sk-test-xxxxxxxxxxxxxxxxxxxxxxxx';
     process.env.GOOGLE_API_KEY = 'test-google-key-xxxxxxxx';
     process.env.COHERE_API_KEY = 'test-cohere-key-xxxxxxxx';
     delete process.env.EMBEDDING_BACKEND;
     const se = load();
-    expect(se.embeddingBackendOrder()).toEqual(['openai', 'google', 'nvidia', 'cohere', 'local']);
+    // 99.9% of the corpus is embedded with nemotron-3.5-embed-1b: query vectors
+    // MUST live in that space (2026-12-13 correctness fix) — wrong-space
+    // backends survive only as last-resort degradation behind it.
+    expect(se.embeddingBackendOrder()).toEqual(['nemotronlocal', 'nvidia', 'openai', 'google', 'cohere', 'local']);
   });
 });

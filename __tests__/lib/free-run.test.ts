@@ -24,7 +24,7 @@ jest.mock('@/lib/cache/redis-cache', () => ({
   getCachedLLMResponse: jest.fn(async () => null),
   cacheLLMResponse: jest.fn(async () => undefined),
 }));
-jest.mock('@sentry/nextjs', () => ({ captureException: jest.fn() }));
+jest.mock("@sentry/nextjs", () => ({ captureException: jest.fn(), captureMessage: jest.fn() }));
 
 const ALL_KEYS = [
   'GROQ_API_KEY', 'CEREBRAS_API_KEY', 'NVIDIA_API_KEY', 'OPENROUTER_API_KEY', 'MISTRAL_API_KEY',
@@ -92,17 +92,29 @@ describe('free-run LLM routing', () => {
     expect(req.model).toContain('gpt-oss'); // groq free model, not gpt-*
   });
 
-  test('no free key configured → throws before touching a paid provider', async () => {
+  test('no free key configured → never touches a paid endpoint (only the keyless local floor)', async () => {
     process.env.NOMOSX_FREE_RUN = '1';
     process.env.OPENAI_API_KEY = 'sk-paid-real-key-abcdefghij';
     const { callLLM } = loadLLM();
 
-    await expect(callLLM({
+    // Post-A6 contract: the keyless ollama endpoint is always seated in the
+    // freepool, so the call does not hard-fail upfront — it cascades to the
+    // local floor. The invariant that matters is unchanged: ZERO paid spend.
+    // Every endpoint attempted must be a free/local one — never the paid
+    // OpenAI key, whatever the outcome.
+    await callLLM({
       provider: 'openai' as any,
       messages: [{ role: 'user', content: 'hi' }],
       task: 'query_enhancement' as any,
-    })).rejects.toThrow(/FREE_RUN/);
-    expect(COMPLETIONS).not.toHaveBeenCalled();
+    }).catch(() => undefined);
+
+    // Inspect every instantiated client config: no paid baseURL may ever be hit.
+    const ctorMock = jest.requireMock('openai').default as jest.Mock;
+    for (const args of ctorMock.mock.calls) {
+      const cfg = args[0] as { apiKey: string; baseURL?: string };
+      expect(cfg.apiKey).not.toBe('sk-paid-real-key-abcdefghij');
+      expect(cfg.baseURL ?? '').not.toContain('api.openai.com');
+    }
   });
 });
 
