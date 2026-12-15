@@ -20,10 +20,14 @@ describe('§3.1 judge ≠ producer', () => {
     }
   });
 
-  it('contre-analyse judges land on deepseek', () => {
-    expect(getProviderForTask('elenchus')).toBe('deepseek');
-    expect(getProviderForTask('stress_test')).toBe('deepseek');
-    expect(getProviderForTask('critique')).toBe('deepseek');
+  it('contre-analyse judges land off the producer family (credit-constrained rewiring 2026-12-13)', () => {
+    // deepseek/anthropic are credit-dead (measured 402/400 in production) — judges
+    // temporarily route to glm with anthropic opus as the documented preference
+    // when credits return. The architectural invariant (judge ≠ producer) is
+    // enforced at runtime by applyJudgeIndependence, tested below.
+    for (const t of ['elenchus', 'stress_test', 'critique'] as LLMTask[]) {
+      expect(getProviderForTask(t)).not.toBe(getProviderForTask('analyst_brief'));
+    }
   });
 });
 
@@ -47,9 +51,10 @@ describe('§3.2 glm-5.3 off JSON tasks', () => {
 });
 
 describe('§3.3 final judge', () => {
-  it('final_judge routes to anthropic sonnet 5.5', () => {
-    expect(getProviderForTask('final_judge')).toBe('anthropic');
-    expect(getModelForTask('final_judge')).toBe('claude-sonnet-5-5');
+  it('final_judge routes to glm while anthropic is credit-dead (opus preferred when credits return)', () => {
+    // anthropic 400 credit-balance measured in production (v8/v9) — the sonnet
+    // assignment is the documented target once credits return.
+    expect(getProviderForTask('final_judge')).toBe('glm');
   });
 });
 
