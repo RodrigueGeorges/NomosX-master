@@ -88,3 +88,38 @@ describe('jury quorum semantics', () => {
     expect(agg.criteria).toEqual([]);
   });
 });
+
+describe('jury independence vs producer family', () => {
+  it('seating never includes the producer family provider', () => {
+    for (const producer of ['deepseek', 'glm', 'google', 'anthropic', 'kimi'] as const) {
+      const pool = ['deepseek', 'glm', 'google', 'freepool'] as never[];
+      const sel = selectJuryMembers(producer as never, 3, pool, { GLM_API_KEY: 'x', DEEPSEEK_API_KEY: 'x', GOOGLE_API_KEY: 'x', GROQ_API_KEY: 'x' } as never);
+      expect(sel.members).not.toContain(producer);
+    }
+  });
+
+  it('a valid vote from the producer family is excluded — never counted (failover landing)', async () => {
+    // A juror asked as glm can fail over along the chain and land on the
+    // producer's own family: that vote is the producer judging itself.
+    const { enforceJuryIndependence } = await import('../../../lib/agent/binary-criteria-judge');
+    const votes = [validVote('deepseek'), validVote('glm'), validVote('google')];
+    const enforced = enforceJuryIndependence(votes, 'deepseek' as never);
+    const producer = enforced.find(v => (v.judgeFamily ?? '') === 'deepseek');
+    expect(producer?.error).toMatch(/producer family/);
+    expect(producer?.criteria.length).toBe(0);
+    const others = enforced.filter(v => (v.judgeFamily ?? '') !== 'deepseek');
+    expect(others.every(v => !v.error)).toBe(true);
+    // Aggregation over enforced votes must not count the producer vote:
+    const agg = aggregateJury(enforced);
+    expect(agg.judgeProvider).toBe('jury(2/3)');
+  });
+
+  it('excluding the producer vote can break quorum — jury_unavailable, never a self-judged verdict', async () => {
+    const { enforceJuryIndependence } = await import('../../../lib/agent/binary-criteria-judge');
+    const votes = [validVote('deepseek'), validVote('glm'), deadVote('freepool')];
+    const enforced = enforceJuryIndependence(votes, 'deepseek' as never);
+    const agg = aggregateJury(enforced);
+    expect(agg.error).toMatch(/jury_unavailable/);
+    expect(agg.criteria.length).toBe(0);
+  });
+});
