@@ -329,6 +329,27 @@ export function dedupeJurors(results: BinaryJudgeResult[]): BinaryJudgeResult[] 
   });
 }
 
+/** Independence enforcement: a juror whose effective family IS the producer's
+ *  family is the producer judging itself (self-preference bias — the reason
+ *  the jury exists). This happens when failover along the cross-family chain
+ *  lands a juror on the producer's family: the seat was independent, the vote
+ *  is not. Excluded votes never count toward quorum — a self-judged note is
+ *  worse than no verdict at all (jury_unavailable, retriable). */
+export function enforceJuryIndependence(
+  results: BinaryJudgeResult[],
+  producerFamily: LLMFamily | undefined,
+): BinaryJudgeResult[] {
+  if (!producerFamily) return results;
+  return results.map(r => {
+    if (r.error || r.criteria.length === 0) return r;
+    const fam = r.judgeFamily ?? r.judgeProvider ?? '';
+    if (fam && fam === (producerFamily as string)) {
+      return { ...r, criteria: [], error: `juror effective family == producer family (${fam}) — self-judgment excluded` };
+    }
+    return r;
+  });
+}
+
 export function aggregateJury(results: BinaryJudgeResult[]): BinaryJudgeResult {
   const valid = results.filter(r => !r.error && r.criteria.length > 0);
   if (valid.length < 2) {
@@ -407,7 +428,7 @@ export async function judgeBinaryCriteriaJury(
       criteria: [], passedCount: 0, total: 8, allPassed: false, costUsd: 0, error: 'no result',
     } as BinaryJudgeResult),
   ));
-  let members = dedupeJurors(settled);
+  let members = dedupeJurors(enforceJuryIndependence(settled, input.producerFamily));
   // Quorum self-heal: a jury that cannot reach two valid votes must not
   // deliver a verdict — votes.length >= 2 in the aggregation means a degraded
   // jury auto-fails all 8 criteria regardless of the artifact (live evidence:
@@ -421,7 +442,7 @@ export async function judgeBinaryCriteriaJury(
       if (cur && !cur.error && cur.criteria.length > 0) return Promise.resolve(cur);
       return judgeBinaryCriteria({ ...input, provider }).then(r => r ?? cur);
     }));
-    const retried = dedupeJurors(retrySettled);
+    const retried = dedupeJurors(enforceJuryIndependence(retrySettled, input.producerFamily));
     // Keep the attempt with more valid votes; ties keep the first.
     const validOf = (rs: BinaryJudgeResult[]) => rs.filter(r => !r.error && r.criteria.length > 0).length;
     if (validOf(retried) >= validOf(members)) members = retried;
