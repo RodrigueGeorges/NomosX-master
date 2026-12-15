@@ -408,7 +408,13 @@ async function record429(provider: string): Promise<void> {
     // Escalating cooldown: a provider that keeps failing after cooldown is
     // quota-dead, not rate-limited — probing every 2min forever just burns
     // requests. ×2 per repeat trip, capped at 8× the base cooldown.
-    cb.cooldownMs = threshold.cooldownMs * Math.min(2 ** (cb.totalTrips - 1), 8);
+    // Absolute cap: escalation ×2/×4/×8 can push cooldowns past a whole run's
+    // lifetime (v8 evidence: core at 86364s — 24h — inside a multi-hour radar,
+    // i.e. a death sentence for the run). Half-open semantics require probes
+    // within the work horizon: cap at 30min — a genuinely dead provider re-trips
+    // on the cheap probe, a rate-limited one recovers and contributes.
+    const CB_MAX_COOLDOWN_MS = Number(process.env.HTTP_CB_MAX_COOLDOWN_MS ?? 30 * 60_000);
+    cb.cooldownMs = Math.min(threshold.cooldownMs * Math.min(2 ** (cb.totalTrips - 1), 8), CB_MAX_COOLDOWN_MS);
     console.warn(`[CIRCUIT BREAKER] ${provider} tripped after ${cb.consecutive429s}× 429 — skipping for ${cb.cooldownMs / 1000}s (trip #${cb.totalTrips})`);
   }
 
@@ -738,7 +744,15 @@ export async function httpGet<T = any>(
     const stored = promise.then(v =>
       v !== null && typeof v === "object" ? structuredClone(v) : v
     );
-    getCache.set(key, { promise: stored, expires: Date.now() + GET_CACHE_TTL_MS });
+// Immutable-content TTL: academic metadata never changes — a paper's
+    // abstract/authors/venue are fixed forever. 10min TTL made intra-run
+    // dedup work but threw away cross-run reuse: the same OpenAlex/Crossref
+    // queries repeat across subjects and across radar runs, each costing
+    // credits against the daily budget (v8: 765 budget-exhausted events).
+    // 24h for immutable academic hosts, 10min otherwise.
+    const IMMUTABLE_HOSTS = /openalex\.org|api\.crossref\.org|api\.semanticscholar\.org|api\.core\.ac\.uk|api\.unpaywall\.org|export\.arxiv\.org/;
+    const ttlMs = IMMUTABLE_HOSTS.test(key) ? 24 * 3600_000 : GET_CACHE_TTL_MS;
+    getCache.set(key, { promise: stored, expires: Date.now() + ttlMs });
     // Self-evict oversized payloads once resolved — one stringify per unique
     // URL is cheap against the wire call it replaces.
     stored.then(v => {

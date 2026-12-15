@@ -61,7 +61,16 @@ const DEGRADED_THRESHOLD = 0.5;     // < 50% success rate = degraded
 // nothing; shed it for the rest of the process. Any non-empty result
 // resets the streak, so legitimately sparse providers stay alive.
 const EMPTY_STREAK_LIMIT = Math.max(1, Number(process.env.PROVIDER_EMPTY_STREAK_LIMIT ?? 8));
+// Half-open recovery (2026-12-13): shedding forever meant one transient
+// outage (embedding API rate-limit at fan-out, service startup race) killed
+// the provider — nomosx-index included — for the whole multi-hour run.
+// Standard breaker semantics instead: time-boxed open, then probes are
+// re-admitted; a probe success closes the circuit, a probe empty re-opens
+// it with exponential backoff (x2, capped).
+const EMPTY_SHED_COOLDOWN_MS = Math.max(60_000, Number(process.env.PROVIDER_EMPTY_SHED_COOLDOWN_MS ?? 15 * 60 * 1000));
+const EMPTY_SHED_COOLDOWN_CAP_MS = 2 * 60 * 60 * 1000;
 const emptyStreaks = new Map<string, number>();
+const emptyShed = new Map<string, { until: number; cooldownMs: number }>();
 
 // ── Redis mirror — the circuit-breaker map is process-local; without a
 // mirror, every worker redeploy loses all blacklists and dead providers get
@@ -132,8 +141,11 @@ export function recordProviderCall(result: ProviderCallResult): void {
       } else {
         const streak = (emptyStreaks.get(result.provider) || 0) + 1;
         emptyStreaks.set(result.provider, streak);
-        if (streak === EMPTY_STREAK_LIMIT) {
-          console.warn(`[PROVIDER HEALTH] ⚠️ ${result.provider} shed for this process (${streak} consecutive empty results — likely dead or rate-limited)`);
+        if (streak === EMPTY_STREAK_LIMIT && !(emptyShed.get(result.provider)?.until && emptyShed.get(result.provider)!.until > Date.now())) {
+          const prev = emptyShed.get(result.provider);
+          const cooldownMs = Math.min(prev ? prev.cooldownMs * 2 : EMPTY_SHED_COOLDOWN_MS, EMPTY_SHED_COOLDOWN_CAP_MS);
+          emptyShed.set(result.provider, { until: Date.now() + cooldownMs, cooldownMs });
+          console.warn(`[PROVIDER HEALTH] ⚠️ ${result.provider} shed for ${Math.round(cooldownMs / 60000)}min (${streak} consecutive empty — half-open probe after cooldown)`);
         }
       }
     }
@@ -186,7 +198,14 @@ export function isProviderHealthy(provider: string): boolean {
  * In-memory only: a process restart re-probes every provider once.
  */
 export function isProviderEmptyDegraded(provider: string): boolean {
-  return (emptyStreaks.get(provider) || 0) >= EMPTY_STREAK_LIMIT;
+  const shed = emptyShed.get(provider);
+  if (!shed) return (emptyStreaks.get(provider) || 0) >= EMPTY_STREAK_LIMIT;
+  if (Date.now() < shed.until) return true;
+  // Cooldown elapsed → half-open: re-admit probes. The streak is set to
+  // limit-1 so one more empty re-sheds with backoff, one success closes.
+  emptyShed.set(provider, { until: 0, cooldownMs: shed.cooldownMs });
+  emptyStreaks.set(provider, EMPTY_STREAK_LIMIT - 1);
+  return false;
 }
 
 /**
@@ -266,6 +285,7 @@ export async function getProviderHealthReport(): Promise<ProviderHealth[]> {
 export function resetProvider(provider: string): void {
   circuitBreakers.delete(provider);
   emptyStreaks.delete(provider);
+  emptyShed.delete(provider);
   lastPersistAt = 0; // force the next persist write
   persistBreakerState();
   console.log(`[PROVIDER HEALTH] 🔄 ${provider} circuit breaker manually reset`);

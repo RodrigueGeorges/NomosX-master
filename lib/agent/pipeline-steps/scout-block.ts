@@ -216,7 +216,14 @@ export async function runScoutBlock(deps: ScoutBlockDeps): Promise<ScoutBlockRes
       // blowing the pipeline timeout. A compact core set is enough for a
       // targeted sub-question; breadth lives in the root scout. Hoisted so the
       // expansion and replan paths share the same constraint.
-      const NODE_CORE_PROVIDERS = ["openalex", "crossref", "europepmc", "linkup", "tavily", "exa"] as const;
+      // Domain routing: europepmc only when the query/domain carries biomedical
+      // signal — otherwise it injects noise (live evidence: obstetrics papers on
+      // a labour-inspection question) that burns reranker screen budget.
+      const BIOMED_RE = /bio|medic|clinic|health|epidemi|pharma|genom|disease|patient|neuro|cancer|virus|immun/i;
+      const biomedSignal = BIOMED_RE.test(query || '') || BIOMED_RE.test(String((ctx as any)?.domain || ''));
+      const NODE_CORE_PROVIDERS = (biomedSignal
+        ? ["openalex", "crossref", "europepmc", "linkup", "tavily", "exa"]
+        : ["openalex", "crossref", "linkup", "tavily", "exa"]) as readonly string[];
 
       // Node scouts run through a bounded pool: the DAG's parentIds only feed
       // the expansion-query context below — scout() itself never reads parent
@@ -482,6 +489,11 @@ export async function runScoutBlock(deps: ScoutBlockDeps): Promise<ScoutBlockRes
       if (allSourceIds.length < 5) {
         adaptiveProviders.push(...["linkup", "tavily", "exa", "gdelt-news", "newsapi", "apitube"] as any);
         console.log(`${label} RE_SCOUT: only ${allSourceIds.length} sources — adding linkup, tavily, exa, gdelt-news, newsapi, apitube as web search fallback`);
+      }
+      // Domain routing — same rule as node scouts: europepmc is noise outside biomedicine.
+      if (!/bio|medic|clinic|health|epidemi|pharma|genom|disease|patient|neuro|cancer|virus|immun/i.test(query || '')) {
+        const i = adaptiveProviders.indexOf('europepmc' as any);
+        if (i >= 0) adaptiveProviders.splice(i, 1);
       }
       const uniqueAdaptiveProviders = Array.from(new Set(adaptiveProviders)) as any;
 

@@ -9,7 +9,7 @@ async function backfill(db) {
     // The trigger owns concurrent insert/update maintenance. Lock each short
     // page against edits/deletes and never replace a newer trigger entry.
     const [page] = await db.$queryRawUnsafe(`WITH batch AS MATERIALIZED (
-      SELECT id,title,abstract FROM public."Source"
+      SELECT id,title,abstract,language FROM public."Source"
       WHERE ($1::text IS NULL OR id > $1) ORDER BY id LIMIT 500 FOR SHARE
     ), written AS (
       INSERT INTO public.source_lexical_cache (id,lex)

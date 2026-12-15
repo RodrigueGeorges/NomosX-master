@@ -166,6 +166,18 @@ export function createGapRequestProcessor(deps: GapFillDeps) {
           if (state.allSourceIds.length > before) suppliedEvidence.add(requestIndex);
         }
       }
+      // Signal-consumption measurement (72/88 research): retro-register each
+      // request and mark consumed only those that actually supplied evidence —
+      // the ratio exposes whether blackboard gaps are acted on or pass by.
+      try {
+        const { emitSignal, consumeSignals } = await import('../signal-tracker');
+        for (const req of gapReqs.slice(0, 2)) {
+          emitSignal(stats as Record<string, unknown>, 'blackboard_gap', String(req?.query ?? ''), String(req?.requestedBy ?? origin));
+        }
+        for (const idx of suppliedEvidence) {
+          consumeSignals(stats as Record<string, unknown>, 'blackboard_gap', 'gap_fill', String(gapReqs[idx]?.query ?? '').slice(0, 40));
+        }
+      } catch { /* measurement non-blocking */ }
       if (gapNewCount > 0) {
         if (stats.gapAnalysis) stats.gapAnalysis.newSources = (stats.gapAnalysis.newSources ?? 0) + gapNewCount;
         console.log(`${label} BLACKBOARD: +${gapNewCount} sources from ${origin} gap requests — re-ranking`);

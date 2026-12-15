@@ -112,6 +112,47 @@ export function htmlToProse(html: string, maxChars = 50000): string {
   return `${prose.slice(0, headChars)}\n…[middle elided]…\n${prose.slice(-tailChars)}`;
 }
 
+/** A4 — single-criterion judgment: the verdict is the FIRST TOKEN (YES/NO).
+ *  Truncation-proof by construction (220-token budget, 1-token verdict),
+ *  4B-local-juror capable, clean distillation data (B3). */
+async function judgeOneCriterion(
+  criterionId: string,
+  input: {
+    html: string; question: string; producerFamily?: LLMFamily;
+    context?: Record<string, unknown>; runId?: string; provider?: LLMProvider;
+  },
+  prose: string, contextLines: string,
+): Promise<CriteriaJudgment & { errored?: boolean; costUsd?: number }> {
+  try {
+    const res = await callLLM({
+      task: 'fact_check',
+      producerFamily: input.producerFamily,
+      ...(input.provider ? { provider: input.provider } : {}),
+      temperature: 0,
+      maxTokens: 220,
+      runId: input.runId,
+      traceName: 'judge_criterion:' + criterionId,
+      messages: [
+        { role: 'system', content: JUDGE_SYSTEM },
+        { role: 'user', content: 'RESEARCH QUESTION: ' + input.question + '\n\n' + (contextLines ? 'RUN TELEMETRY (context only):\n' + contextLines + '\n\n' : '') + 'GRADE EXACTLY ONE CRITERION:\n' + criterionId + ' — ' + CRITERIA_LABELS[criterionId] + '\nGUIDANCE: ' + CRITERIA_GUIDANCE[criterionId] + '\n\nNOTE TO GRADE:\n' + prose + '\n\nAnswer with the single word YES or NO as the very first token, then one short justification sentence. YES means the criterion is satisfied.' },
+      ],
+    });
+    const text = (res.content || '').trim();
+    const m = text.match(/^(YES|NO)\b/i);
+    if (!m) {
+      return { id: criterionId, label: CRITERIA_LABELS[criterionId], passed: false, reason: 'unparseable verdict: ' + text.slice(0, 80), errored: true, costUsd: res.costUsd ?? 0 };
+    }
+    return {
+      id: criterionId, label: CRITERIA_LABELS[criterionId],
+      passed: m[1].toUpperCase() === 'YES',
+      reason: text.replace(/^(YES|NO)\b[.:—–\-\s]*/i, '').slice(0, 300) || m[1].toUpperCase(),
+      costUsd: res.costUsd ?? 0,
+    };
+  } catch (err) {
+    return { id: criterionId, label: CRITERIA_LABELS[criterionId], passed: false, reason: err instanceof Error ? err.message.slice(0, 200) : String(err).slice(0, 200), errored: true, costUsd: 0 };
+  }
+}
+
 export async function judgeBinaryCriteria(input: {
   html: string;
   question: string;
@@ -131,6 +172,28 @@ export async function judgeBinaryCriteria(input: {
         .join('\n')
     : '';
 
+  const proseForMono = htmlToProse(input.html);
+  if (process.env.NOMOSX_JUDGE_MONO !== '0') {
+    const settledMono = await Promise.all(criteriaIds.map(id => judgeOneCriterion(id, input, proseForMono, contextLines)));
+    const monoCost = settledMono.reduce((s, c) => s + (c.costUsd ?? 0), 0);
+    const allErrored = settledMono.every(c => c.errored);
+    // Errored criteria (provider timeout/exhaustion, unparseable verdict) are
+    // EXCLUDED from the vote, never counted as NO — live evidence v11: google
+    // 429-storm + freepool 240s timeouts produced a fake 1/8 verdict where
+    // every genuine vote was YES. Availability is not evidence against the
+    // note; the jury aggregation treats missing criteria as unvoted and the
+    // quorum/unavailable logic decides whether a verdict can statue at all.
+    const criteriaMono: CriteriaJudgment[] = settledMono.filter(c => !c.errored).map(({ errored: _e, costUsd: _c, ...c }) => c);
+    const passedMono = criteriaMono.filter(c => c.passed).length;
+    return {
+      criteria: allErrored ? [] : criteriaMono,
+      passedCount: passedMono,
+      total: criteriaIds.length,
+      allPassed: criteriaMono.length === criteriaIds.length && passedMono === criteriaMono.length,
+      costUsd: monoCost,
+      error: allErrored ? 'all criterion calls errored' : undefined,
+    };
+  }
   try {
     const res = await callLLM({
       task: 'fact_check', // verification task → opposite-family routing applies
@@ -138,7 +201,10 @@ export async function judgeBinaryCriteria(input: {
       ...(input.provider ? { provider: input.provider } : {}),
       jsonMode: true,
       temperature: 0,
-      maxTokens: 1200,
+      // 8 criteria × verdict+reason ≈ 150-250 output tokens each — 1200 truncated
+      // mid-JSON deterministically (v8 root cause: anthropic non-parseable in
+      // jsonMode on every jury vote, jury dead at 1/3 twice despite self-heal).
+      maxTokens: 4000,
       runId: input.runId,
       traceName: 'binary_criteria_judge',
       messages: [
@@ -208,6 +274,47 @@ export function juryProviders(producerFamily: LLMFamily | undefined, size = 3, p
   return pool.filter(p => p !== (producerFamily as string)).slice(0, size);
 }
 
+/** Provider → env key presence check for pre-vote availability. freepool is
+ *  available when ANY of its endpoint keys exists. */
+const JUROR_ENV_KEYS: Record<string, string> = {
+  anthropic: 'ANTHROPIC_API_KEY', google: 'GOOGLE_API_KEY', deepseek: 'DEEPSEEK_API_KEY',
+  glm: 'GLM_API_KEY', kimi: 'KIMI_API_KEY', openai: 'OPENAI_API_KEY',
+};
+const FREEPOOL_ENDPOINT_KEYS = ['GROQ_API_KEY', 'CEREBRAS_API_KEY', 'NVIDIA_API_KEY', 'OPENROUTER_API_KEY', 'MISTRAL_API_KEY', 'GOOGLE_API_KEY', 'COHERE_API_KEY', 'HF_TOKEN'];
+
+export function isJurorAvailable(provider: LLMProvider, env: NodeJS.ProcessEnv = process.env): boolean {
+  const preSuspended = (env.LLM_PRE_SUSPENDED ?? 'anthropic,google').split(',').map(s => s.trim());
+  if (preSuspended.includes(provider)) return false;
+  if (provider === 'freepool') return FREEPOOL_ENDPOINT_KEYS.some(k => !!env[k]);
+  const key = JUROR_ENV_KEYS[provider];
+  return key ? !!env[key] : false;
+}
+
+/** Pre-vote jury selection with substitution: walk the pool skipping the
+ *  producer family AND unavailable jurors — a dead juror is replaced by the
+ *  next reserve family BEFORE the vote (a real jury seats alternates, it
+ *  does not vote short-handed when substitutes exist). Returns the seated
+ *  members plus the substitution log. */
+export function selectJuryMembers(
+  producerFamily: LLMFamily | undefined,
+  size = 3,
+  pool: LLMProvider[] = juryPool(),
+  env: NodeJS.ProcessEnv = process.env,
+): { members: LLMProvider[]; substitutions: string[] } {
+  const members: LLMProvider[] = [];
+  const substitutions: string[] = [];
+  for (const candidate of pool) {
+    if (members.length >= size) break;
+    if (candidate === (producerFamily as string)) continue;
+    if (isJurorAvailable(candidate, env)) {
+      members.push(candidate);
+    } else {
+      substitutions.push(`${candidate} unavailable (skipped)`);
+    }
+  }
+  return { members, substitutions };
+}
+
 /** A juror whose provider is down fails over along the cross-family chain
  *  and can land on another juror's family: two votes from one model are not
  *  independent. Keep the first valid vote per effective family. */
@@ -222,21 +329,72 @@ export function dedupeJurors(results: BinaryJudgeResult[]): BinaryJudgeResult[] 
   });
 }
 
+/** Independence enforcement: a juror whose effective family IS the producer's
+ *  family is the producer judging itself (self-preference bias — the reason
+ *  the jury exists). This happens when failover along the cross-family chain
+ *  lands a juror on the producer's family: the seat was independent, the vote
+ *  is not. Excluded votes never count toward quorum — a self-judged note is
+ *  worse than no verdict at all (jury_unavailable, retriable). */
+export function enforceJuryIndependence(
+  results: BinaryJudgeResult[],
+  producerFamily: LLMFamily | undefined,
+): BinaryJudgeResult[] {
+  if (!producerFamily) return results;
+  return results.map(r => {
+    if (r.error || r.criteria.length === 0) return r;
+    const fam = r.judgeFamily ?? r.judgeProvider ?? '';
+    if (fam && fam === (producerFamily as string)) {
+      return { ...r, criteria: [], error: `juror effective family == producer family (${fam}) — self-judgment excluded` };
+    }
+    return r;
+  });
+}
+
 export function aggregateJury(results: BinaryJudgeResult[]): BinaryJudgeResult {
   const valid = results.filter(r => !r.error && r.criteria.length > 0);
+  if (valid.length < 2) {
+    // Non-statué: quorum is 2. Empty criteria — never an auto-rejection.
+    return {
+      criteria: [], passedCount: 0, total: 8, allPassed: false,
+      costUsd: results.reduce((sum, r) => sum + (r.costUsd ?? 0), 0),
+      judgeFamily: valid.map(r => r.judgeFamily ?? '?').join('+') || undefined,
+      judgeProvider: `jury(${valid.length}/${results.length})`,
+      error: `jury_unavailable: ${valid.length} valid vote(s) — quorum is 2, verdict retriable`,
+    };
+  }
   const ids = Object.keys(CRITERIA_LABELS);
   const criteria: CriteriaJudgment[] = ids.map(id => {
     const votes = valid.map(r => r.criteria.find(c => c.id === id)).filter((c): c is CriteriaJudgment => !!c);
     const yes = votes.filter(v => v.passed).length;
     const passed = votes.length >= 2 && yes * 2 > votes.length;
     const dissent = votes.find(v => v.passed !== passed) ?? votes[0];
+    const sufficiency = votes.length === 0 ? 'no genuine verdict — judges unavailable on this criterion'
+      : votes.length === 1 ? 'single genuine verdict — criterion quorum is 2, unverifiable this round' : '';
     return {
       id,
       label: CRITERIA_LABELS[id],
       passed,
-      reason: `${yes}/${votes.length} judges pass${dissent ? ` — ${dissent.reason}` : ''}`.slice(0, 300),
+      reason: `${yes}/${votes.length} judges pass${sufficiency ? ` — ${sufficiency}` : ''}${dissent && !sufficiency ? ` — ${dissent.reason}` : ''}`.slice(0, 300),
     };
   });
+  // Erosion guard: a criterion needs 2 genuine votes to statue. If fewer than
+  // half the criteria even REACH that quorum, the jury could not examine the
+  // note — verdict unavailable and retriable, never a fake rejection (v11:
+  // 429-storm window would otherwise have executed an unexamined note).
+  const statuable = criteria.filter((c, i) => {
+    const id = ids[i];
+    const votes = valid.map(r => r.criteria.find(cc => cc.id === id)).filter(cc => !!cc);
+    return votes.length >= 2;
+  }).length;
+  if (statuable < ids.length / 2) {
+    return {
+      criteria: [], passedCount: 0, total: ids.length, allPassed: false,
+      costUsd: results.reduce((sum, r) => sum + (r.costUsd ?? 0), 0),
+      judgeFamily: valid.map(r => r.judgeFamily ?? '?').join('+') || undefined,
+      judgeProvider: `jury(${valid.length}/${results.length})`,
+      error: `jury_unavailable: only ${statuable}/${ids.length} criteria reached vote quorum — verdict retriable`,
+    };
+  }
   const passedCount = criteria.filter(c => c.passed).length;
   return {
     criteria,
@@ -246,19 +404,48 @@ export function aggregateJury(results: BinaryJudgeResult[]): BinaryJudgeResult {
     costUsd: results.reduce((sum, r) => sum + (r.costUsd ?? 0), 0),
     judgeFamily: valid.map(r => r.judgeFamily ?? '?').join('+') || undefined,
     judgeProvider: `jury(${valid.length}/${results.length})`,
-    error: valid.length < 2 ? `jury degraded: ${valid.length} valid vote(s)` : undefined,
+    error: valid.length < 2 ? `jury_unavailable: ${valid.length} valid vote(s) — quorum is 2, verdict retriable` : undefined,
   };
 }
 
 export async function judgeBinaryCriteriaJury(
   input: Parameters<typeof judgeBinaryCriteria>[0] & { size?: number; pool?: LLMProvider[] },
 ): Promise<BinaryJudgeResult & { members: BinaryJudgeResult[] }> {
-  const providers = juryProviders(input.producerFamily, input.size ?? 3, input.pool);
+  const selection = selectJuryMembers(input.producerFamily, input.size ?? 3, input.pool);
+  const providers = selection.members;
+  if (selection.substitutions.length > 0) {
+    console.log(`[JURY] seating: ${providers.join('+') || '(none available)'} — ${selection.substitutions.join('; ')}`);
+  }
+  if (providers.length === 0) {
+    return {
+      criteria: [], passedCount: 0, total: 8, allPassed: false, costUsd: 0,
+      error: 'jury_unavailable: no juror family available — verdict retriable',
+      members: [],
+    };
+  }
   const settled = await Promise.all(providers.map(provider =>
     judgeBinaryCriteria({ ...input, provider }).then(r => r ?? {
       criteria: [], passedCount: 0, total: 8, allPassed: false, costUsd: 0, error: 'no result',
     } as BinaryJudgeResult),
   ));
-  const members = dedupeJurors(settled);
+  let members = dedupeJurors(enforceJuryIndependence(settled, input.producerFamily));
+  // Quorum self-heal: a jury that cannot reach two valid votes must not
+  // deliver a verdict — votes.length >= 2 in the aggregation means a degraded
+  // jury auto-fails all 8 criteria regardless of the artifact (live evidence:
+  // trust-81 note executed 0/8 by a 1/3 jury after anthropic JSON-truncation
+  // + freepool empty). Retry failed jurors once before accepting degradation —
+  // a real jury adjourns and reconvenes, it does not convict without quorum.
+  const firstValid = members.filter(r => !r.error && r.criteria.length > 0).length;
+  if (firstValid < 2) {
+    const retrySettled = await Promise.all(providers.map((provider, i) => {
+      const cur = members[i];
+      if (cur && !cur.error && cur.criteria.length > 0) return Promise.resolve(cur);
+      return judgeBinaryCriteria({ ...input, provider }).then(r => r ?? cur);
+    }));
+    const retried = dedupeJurors(enforceJuryIndependence(retrySettled, input.producerFamily));
+    // Keep the attempt with more valid votes; ties keep the first.
+    const validOf = (rs: BinaryJudgeResult[]) => rs.filter(r => !r.error && r.criteria.length > 0).length;
+    if (validOf(retried) >= validOf(members)) members = retried;
+  }
   return { ...aggregateJury(members), members };
 }

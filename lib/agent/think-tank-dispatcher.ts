@@ -352,6 +352,7 @@ async function preflightSourceCheck(researchQuestion: string, domain?: string): 
    *  coverable, not just when academic bases return hits. */
   needsMissing: string[];
   contractApplied: boolean;
+  epistemic: { academicCount: number; institutionalCount: number; newsCount: number; webCount: number; academicRatio: number };
 }> {
   // Use the adaptive evidence gatherer — it decomposes, searches, and reassesses
   const { gatherEvidence } = await import('./evidence-gatherer');
@@ -388,6 +389,7 @@ async function preflightSourceCheck(researchQuestion: string, domain?: string): 
     strategy: result.strategy,
     needsMissing: contract.missing,
     contractApplied: contract.applied,
+    epistemic: result.epistemic,
   };
 }
 
@@ -708,6 +710,31 @@ async function collectBreakingItems(
     if (!check.viable) {
       console.log(`[PREFLIGHT] ❌ Skipping "${question.slice(0, 60)}" — ${check.academicCount} sources, semantic=${Math.round(check.semanticScore * 100)}%, strategy=${check.strategy} in ${preflightMs}ms. ${check.semanticReasoning}`);
       return;
+    }
+
+    // ── DESK REVIEW — epistemic fitness (the missing stage-1) ──
+    // Count-viability says sources EXIST; the desk review asks what KIND.
+    // v8 measurement: a local-news crime subject passed the count gate on
+    // press coverage alone (semantic 25%), the pipeline executed heroically
+    // for 67min/$3.5 and produced trust-50 — no execution excellence turns
+    // a journalistic subject into a research note. The v7/v8 pair proves
+    // the outcome is predictable AT ENTRY by corpus fitness. Opt-out:
+    // NOMOSX_DESK_REVIEW=0.
+    const deskReviewOn = process.env.NOMOSX_DESK_REVIEW !== '0';
+    if (deskReviewOn) {
+      const ep = check.epistemic;
+      const academicFloor = ep.academicCount >= 5;
+      const ratioFloor = ep.academicRatio >= 0.25 && check.semanticScore >= 0.5;
+      if (!academicFloor && !ratioFloor) {
+        console.log(`[DESK-REVIEW] ❌ "${question.slice(0, 60)}" — journalistic/thin subject: academic=${ep.academicCount} institutional=${ep.institutionalCount} news=${ep.newsCount} web=${ep.webCount} (ratio=${Math.round(ep.academicRatio * 100)}%, semantic=${Math.round(check.semanticScore * 100)}%) — the pool is press/web-driven, not research ground. Skipped BEFORE pipeline spend.`);
+        preflightResults.push({
+          question: question.slice(0, 80), viable: false, count: check.academicCount,
+          details: `desk_review:epistemic_unfit`, semanticScore: check.semanticScore,
+          semanticReasoning: `desk review — academic=${ep.academicCount}, news=${ep.newsCount}, ratio=${Math.round(ep.academicRatio * 100)}%: subject coverable only by press, not research`, strategy: 'desk_review',
+        });
+        return;
+      }
+      console.log(`[DESK-REVIEW] ✅ "${question.slice(0, 60)}" — academic=${ep.academicCount} institutional=${ep.institutionalCount} news=${ep.newsCount} ratio=${Math.round(ep.academicRatio * 100)}%`);
     }
 
     // If the gatherer reformulated the question, the FINAL dispatch

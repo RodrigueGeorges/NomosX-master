@@ -1618,6 +1618,50 @@ Return JSON: {"publishable": true|false, "reason": "<one sentence>", "fatalIssue
       status = 'held';
     }
   }
+  // ── PUBLISHABLE CORE — measurement-mode salvage pass ──
+  // Research-team logic: a team never walks away empty-handed — it extracts
+  // the strongest claim the evidence strictly supports. This pass runs on
+  // every non-published terminal outcome and RECORDS what it would salvage
+  // (stats.publishableCore) without mutating the artifact. Promotion to the
+  // active rewrite+rebind path happens only after measured verdicts on live
+  // runs prove the extraction sound — repo discipline (form-grid precedent).
+  if (status !== 'published' && status !== 'ready') {
+    try {
+      const { extractPublishableCore } = await import('./publishable-core');
+      const readingsList = Array.isArray((pipeline as any).readings) ? (pipeline as any).readings : [];
+      // ReadingResultV3 carries no title/abstract — the evidentiary atoms ARE
+      // the content: claims/results/keyContributions extracted per source.
+      // That is richer salvage material than abstracts: the core extraction
+      // reasons over what the corpus actually demonstrated.
+      const evidenceDigest = readingsList
+        .slice(0, 20)
+        .map((r: any, i: number) => {
+          const claims = (Array.isArray(r?.claims) ? r.claims : []).slice(0, 3).join(' | ').slice(0, 300);
+          const results = (Array.isArray(r?.results) ? r.results : []).slice(0, 2).join(' | ').slice(0, 200);
+          const parts = [`[${i + 1}] ${String(r?.sourceId ?? '').slice(0, 60)}`];
+          if (claims) parts.push(`claims: ${claims}`);
+          if (results) parts.push(`results: ${results}`);
+          return parts.length > 1 ? parts.join(' — ') : '';
+        })
+        .filter(Boolean)
+        .join(' ');
+      const binding = (pipeline.stats as any)?.thesisBinding ?? {};
+      const salvage = await extractPublishableCore({
+        question,
+        boundThesis: binding.thesis ?? binding.boundThesis ?? binding.claim ?? undefined,
+        forecastQuestion: (pipeline.stats as any)?.forecastQuestion,
+        failedChecks: (gate.checks ?? []).filter((c) => !c.passed).map((c) => c.checkType),
+        trustScore, qualityScore,
+        evidenceDigest,
+        runId: pipeline.stats?.runId as string | undefined,
+      });
+      if (salvage) {
+        (pipeline.stats as Record<string, unknown>).publishableCore = salvage;
+        console.log(`[InquiryOrchestrator] PUBLISHABLE CORE (measurement): salvageable=${salvage.salvageable} scope=${salvage.scopeRelation ?? '-'} tier=${salvage.suggestedTier ?? '-'} — "${(salvage.coreClaim ?? salvage.rejectReason ?? '').slice(0, 90)}"`);
+      }
+    } catch { /* salvage measurement is non-blocking by contract */ }
+  }
+
   const dbStatus = resolveDbStatus(status);
 
   // 6. Persist (atomic: publication + brief link) — with DB retry for connection drops

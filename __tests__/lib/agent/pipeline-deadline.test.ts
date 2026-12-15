@@ -21,10 +21,30 @@ jest.mock('@/lib/agent/pipeline-steps/reader-block', () => ({ runReaderBlock: je
 jest.mock('@/lib/agent/pipeline-steps/analyst-context', () => ({ buildAnalystContext: jest.fn(), buildRequiredCoverageBlock: jest.fn() }));
 jest.mock('@/lib/agent/pipeline-steps/analyst-run', () => ({ runAnalystExecution: jest.fn() }));
 
+// A2 capability matrix: runPipeline refuses to start without a capable
+// producer + 3 judge families. All LLM calls in this suite are mocked below
+// the matrix layer, so dummy keys satisfy the t=0 probe without weakening
+// the invariant (the matrix itself is covered by its own test suite).
+const MATRIX_KEYS = ['GLM_API_KEY', 'DEEPSEEK_API_KEY', 'KIMI_API_KEY', 'OPENAI_API_KEY'];
+const savedKeys: Record<string, string | undefined> = {};
+beforeAll(() => {
+  for (const k of MATRIX_KEYS) {
+    savedKeys[k] = process.env[k];
+    process.env[k] = 'test-dummy-key';
+  }
+});
+afterAll(() => {
+  for (const k of MATRIX_KEYS) {
+    if (savedKeys[k] === undefined) delete process.env[k];
+    else process.env[k] = savedKeys[k];
+  }
+});
+
 beforeEach(() => {
   jest.clearAllMocks();
   jest.useFakeTimers();
   jest.spyOn(console, 'error').mockImplementation(() => {});
+  jest.spyOn(console, 'log').mockImplementation(() => {});
 });
 afterEach(() => { jest.useRealTimers(); jest.restoreAllMocks(); });
 
