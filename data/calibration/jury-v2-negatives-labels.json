@@ -1,0 +1,96 @@
+{
+ "cmsu675i204cw76c63stp63qs": {
+  "scenario_probability": false
+ },
+ "cmsxn0gsw04p35da7wwsqzgr5": {
+  "required_elements": false
+ },
+ "cmsuhg72e01vpjb6ug4xs1575": {
+  "conclusions_bounded": false
+ },
+ "cmsufgtdx02uqv7s44jdbffml": {
+  "required_elements": false
+ },
+ "cmsucl97r03n812ho5skfnk18": {
+  "scenario_probability": false
+ },
+ "cmsxkzxc9024w2f56dxuwnvrt": {
+  "scenario_probability": false,
+  "counter_evidence": false,
+  "decision_ready": false,
+  "required_elements": false
+ },
+ "cmt1uhbza01dpmu4gq0awt8zh": {
+  "scenario_probability": false,
+  "counter_evidence": false,
+  "decision_ready": false,
+  "required_elements": false
+ },
+ "cmt36vqmc026lvtn0js7srwhp": {
+  "scenario_probability": false,
+  "counter_evidence": false,
+  "decision_ready": false,
+  "required_elements": false
+ },
+ "cmt49g8pl044pzoc8b7lu9d30": {
+  "scenario_probability": false,
+  "counter_evidence": false,
+  "required_elements": false
+ },
+ "cmtycn22z01lnjxfamli4of8j": {
+  "scenario_probability": false,
+  "counter_evidence": false,
+  "decision_ready": false
+ },
+ "cmt4ue928027s2yocl65phewq": {
+  "scenario_probability": false,
+  "counter_evidence": false,
+  "decision_ready": false,
+  "required_elements": false
+ },
+ "cmt7oxytj032k6sj15s93f1n6": {
+  "scenario_probability": false,
+  "counter_evidence": false,
+  "decision_ready": false
+ },
+ "cmt4kepee018vt49h42x6b8jo": {
+  "scenario_probability": false,
+  "counter_evidence": false,
+  "decision_ready": false,
+  "required_elements": false
+ },
+ "cmubm3f8m01joy6hyifdjz1m9": {
+  "scenario_probability": false,
+  "counter_evidence": false,
+  "decision_ready": false
+ },
+ "cmt4r7l6a03zi98zwp8okkzn5": {
+  "scenario_probability": false,
+  "counter_evidence": false,
+  "decision_ready": false,
+  "required_elements": false
+ },
+ "cmuboaeql013jbahnbdmyy9gj": {
+  "scenario_probability": false,
+  "counter_evidence": false,
+  "decision_ready": false
+ },
+ "cmt4qpcvf02ej98zw4uvyc10z": {
+  "scenario_probability": false,
+  "counter_evidence": false,
+  "decision_ready": false,
+  "required_elements": false
+ },
+ "cmt46qr9w01mupxfgpozpbr1e": {
+  "scenario_probability": false,
+  "counter_evidence": false,
+  "decision_ready": false,
+  "required_elements": false
+ },
+ "cmt451ae50a0eti84s60dlrvk": {
+  "scenario_probability": false,
+  "counter_evidence": false,
+  "decision_ready": false,
+  "required_elements": false
+ }
+}

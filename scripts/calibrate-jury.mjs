@@ -110,7 +110,8 @@ async function judgeOne(juror, caseNote, criterionId) {
 async function main() {
   const args = process.argv.slice(2);
   const onlyJuror = args.includes('--juror') ? args[args.indexOf('--juror') + 1] : null;
-  const cases = readFileSync('data/calibration/jury-v1.jsonl', 'utf-8').trim().split('\n').map(l => JSON.parse(l));
+    const setName = args.includes('--set') ? args[args.indexOf('--set') + 1] : 'v1';
+  const cases = readFileSync('data/calibration/jury-' + setName + '.jsonl', 'utf-8').trim().split('\n').map(l => JSON.parse(l));
   const criteriaIds = Object.keys(CRITERIA_LABELS);
   const jurorKeys = onlyJuror ? [onlyJuror] : Object.keys(JURORS);
   const report = {};
@@ -121,13 +122,13 @@ async function main() {
     console.log('\n=== ' + juror.label + ' ===');
     const perCrit = {}; const errors = [];
     const tasks = [];
-    for (const c of cases) for (const cid of criteriaIds) tasks.push({ c, cid });
+    for (const c of cases) for (const cid of criteriaIds) { if (c.labels[cid] === undefined || c.labels[cid] === null) continue; tasks.push({ c, cid }); }
     let idx = 0;
     async function worker() {
       while (idx < tasks.length) {
         const t = tasks[idx++];
         const r = await judgeOne(juror, t.c.note, t.cid);
-        appendFileSync('data/calibration/raw-' + jk + '.jsonl', JSON.stringify({ case: t.c.id, criterion: t.cid, truth: t.c.labels[t.cid], verdict: r.verdict, error: r.error ?? null }) + '\n');
+        appendFileSync('data/calibration/raw-' + (setName === 'v1' ? '' : setName + '-') + jk + '.jsonl', JSON.stringify({ case: t.c.id, criterion: t.cid, truth: t.c.labels[t.cid], verdict: r.verdict, error: r.error ?? null }) + '\n');
         perCrit[t.cid] = perCrit[t.cid] || { correct: 0, wrong: 0, error: 0, total: 0 };
         perCrit[t.cid].total++;
         if (r.verdict === null) { perCrit[t.cid].error++; errors.push(t.c.id + '/' + t.cid + ': ' + r.error); }
