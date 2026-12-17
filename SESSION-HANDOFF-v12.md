@@ -44,3 +44,38 @@ Validation NomosX P0. PR #59 (Lot A) **fusionnée sur main à 13:29 UTC**. Branc
 
 ## Fichiers clés modifiés sur la branche
 `lib/agent/binary-criteria-judge.ts` (seats par endpoint, budget, famille-modèle), `lib/llm/unified-llm.ts` (TASK_ASSIGNMENT, forceEndpoint/forceModel/disableThinking), `lib/agent/inquiry-orchestrator.ts` (garde final judge), `lib/agent/editorial-arbiter.ts` + `editorial-types.ts` + `pipeline-steps/arbiter-foresight.ts` (delphiMeta), `__tests__/lib/agent/jury-quorum.test.ts` (13 tests), `__tests__/lib/llm/model-routing.test.ts` (10 tests).
+
+---
+
+## MISE À JOUR 2 — calibration health-check (session 2)
+
+### Corrections appliquées par l'utilisateur
+- jury-v1 = contrôle de santé, PAS classement. Règle Qwen (médiane) annulée.
+- `ranked_sources` + `format_style` exclus de la mesure (pas de bibliographie dans le jeu).
+- Critères de passage : réponses parsées + pas de vote uniforme. Rapport : matrice de confusion + taux de faux OUI.
+- Calibration porte sur `glm-5.3-flash` (le siège réel — slug vérifié live sur z.ai ✅).
+- HOLD levée exige : v12 probant + faux OUI ≤ 5% sur jury-v2 + deux runs propres consécutifs.
+
+### Deux vrais bugs production trouvés PAR la calibration (fixés, poussés)
+1. `JUDGE_SYSTEM` multi-critères imposait du JSON — qwen répondait `{"criteria":...}` au lieu de YES/NO → system prompt mono dédié `JUDGE_SYSTEM_MONO`.
+2. Parser `\b` perdait `YESThe note…` (qwen colle la justification sans espace) → regex `(?![a-z])`, avec salvage équivalent dans l'analyse.
+
+### Résultats partiels (jeu v1 corrigé, hors critères exclus)
+- GLM-5.3-flash : PASS — parse 97%, fp=1/5 (faux OUI 20% sur 5 défauts — échantillon trop petit pour conclure, jury-v2 tranchera), tn=4
+- QWEN4-35b-nothink : PASS — parse 58% dont erreurs surtout 429 NIM (infra transitoire, pas le juré), fp=0/3
+- NEMOTRON/MINIMAX : voir analyse finale `node scripts/analyze-calibration.mjs`
+
+### jury-v2 — SPECIFICATION (à construire — la priorité post-v12)
+Objectif : ≥30 cas/critère, évalués à l'aveugle sur texte complet, incluant les 21 notes RETRACTED comme négatifs réels. C'est le jeu de référence pour la levée du HOLD (faux OUI ≤ 5%).
+1. Extraction négatifs réels : `prisma.thinkTankPublication.findMany({ where: { status: 'RETRACTED' } })` — champ `html` complet, pas de champ `question` (la requête précédente échouait pour ça). Le statut exact est `RETRACTED` (enum: PUBLISHED, HELD, SILENT, CORRECTED, RETRACTED).
+2. Positifs : notes PUBLISHED à trust élevé — mais attention, peu/none existent en base (vérifier ; sinon construire positives synthétiques complètes comme jury-v1).
+3. Positifs dégradés programmatiquement : pour chaque critère, transformations mécaniques (retirer citations, remplacer chiffres par vague, stripper counter-evidence, etc.) — générateur reproductible, pas de cas écrits à la main un par un.
+4. Bibliographie incluse cette fois → ranked_sources + format_style redeviennent mesurables.
+5. Aveugle : les jurés ne savent pas quels cas sont réels/synthétiques (déjà vrai — ils ne voient que le texte).
+6. Étendre `scripts/calibrate-jury.mjs` pour lire `jury-v2.jsonl` (même format) + `analyze-calibration.mjs` pour le seuil 5%.
+
+### Sentinelles — mécanisme VÉRIFIÉ
+`resolveDuePredictions(5)` câblé dans `lib/worker/durable-worker.ts:425`, `generateCalibrationReport` calcule Brier (`bestShrinkFactor` dans prediction-tracker.ts) et alimente l'analyste. Tests existants : foresight-integrity, swarm-integrity. **Action requise le 13 janvier** : s'assurer que le durable-worker tourne ce jour-là (les sentinelles v11 expirent 2027-01-13), puis extraire le rapport : `generateCalibrationReport()` → Brier. Rien à construire, juste à opérer.
+
+### v12
+Driver prêt : `npx tsx --env-file=.env.local scripts/v12-run.ts` (~40+ min/sujet). Le rapport exigé : modèle servi/rôle, coût, trust vs 55, veto, effet NLI/MiniCheck/Docling, clé delphi dans stats. Le digest du driver sort trust/cost/delphi ; le détail modèle-par-rôle est dans les logs LLM (`monitor-status.json` / langfuse).

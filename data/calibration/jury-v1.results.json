@@ -1,0 +1,61 @@
+{
+  "at": "2026-12-17T19:03:24.218Z",
+  "report": {
+    "nemotron": {
+      "perCrit": {
+        "falsifiable_thesis": {
+          "correct": 2,
+          "wrong": 0,
+          "error": 4,
+          "total": 6
+        },
+        "required_elements": {
+          "correct": 0,
+          "wrong": 1,
+          "error": 5,
+          "total": 6
+        },
+        "scenario_probability": {
+          "correct": 2,
+          "wrong": 0,
+          "error": 4,
+          "total": 6
+        },
+        "ranked_sources": {
+          "correct": 1,
+          "wrong": 1,
+          "error": 4,
+          "total": 6
+        },
+        "counter_evidence": {
+          "correct": 2,
+          "wrong": 0,
+          "error": 4,
+          "total": 6
+        },
+        "conclusions_bounded": {
+          "correct": 1,
+          "wrong": 1,
+          "error": 4,
+          "total": 6
+        },
+        "format_style": {
+          "correct": 0,
+          "wrong": 1,
+          "error": 5,
+          "total": 6
+        },
+        "decision_ready": {
+          "correct": 1,
+          "wrong": 1,
+          "error": 4,
+          "total": 6
+        }
+      },
+      "correct": 9,
+      "wrong": 5,
+      "errors": 34,
+      "total": 48
+    }
+  }
+}
