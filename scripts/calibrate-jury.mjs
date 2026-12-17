@@ -116,9 +116,9 @@ async function main() {
   const jurorKeys = onlyJuror ? [onlyJuror] : Object.keys(JURORS);
   const report = {};
 
-  for (const jk of jurorKeys) {
+  await Promise.all(jurorKeys.map(async jk => {
     const juror = JURORS[jk];
-    if (!juror.key) { console.log('SKIP ' + jk + ': no key'); continue; }
+    if (!juror.key) { console.log('SKIP ' + jk + ': no key'); return; }
     console.log('\n=== ' + juror.label + ' ===');
     const perCrit = {}; const errors = [];
     const tasks = [];
@@ -147,7 +147,7 @@ async function main() {
     console.log('  TOTAL accuracy ' + (judged ? (100 * correct / judged).toFixed(1) : '-') + '% (' + correct + '/' + judged + '), errors ' + errCount + '/' + total);
     if (errors.length) console.log('  first errors:', errors.slice(0, 3).join(' | '));
     report[jk] = { perCrit, correct, wrong, errors: errCount, total };
-  }
+  }));
   writeFileSync('data/calibration/jury-v1.results.json', JSON.stringify({ at: new Date().toISOString(), report }, null, 2));
   console.log('\nresults written to data/calibration/jury-v1.results.json');
 }
