@@ -1,60 +1,60 @@
 {
-  "at": "2026-12-17T19:03:24.218Z",
+  "at": "2026-12-17T23:16:36.014Z",
   "report": {
-    "nemotron": {
+    "minimax": {
       "perCrit": {
         "falsifiable_thesis": {
-          "correct": 2,
+          "correct": 5,
           "wrong": 0,
-          "error": 4,
-          "total": 6
-        },
-        "required_elements": {
-          "correct": 0,
-          "wrong": 1,
-          "error": 5,
+          "error": 1,
           "total": 6
         },
         "scenario_probability": {
-          "correct": 2,
+          "correct": 4,
           "wrong": 0,
-          "error": 4,
+          "error": 2,
           "total": 6
         },
-        "ranked_sources": {
-          "correct": 1,
-          "wrong": 1,
-          "error": 4,
+        "required_elements": {
+          "correct": 3,
+          "wrong": 0,
+          "error": 3,
           "total": 6
         },
         "counter_evidence": {
-          "correct": 2,
+          "correct": 4,
           "wrong": 0,
-          "error": 4,
+          "error": 2,
           "total": 6
         },
-        "conclusions_bounded": {
-          "correct": 1,
-          "wrong": 1,
-          "error": 4,
+        "decision_ready": {
+          "correct": 3,
+          "wrong": 0,
+          "error": 3,
           "total": 6
         },
         "format_style": {
           "correct": 0,
-          "wrong": 1,
-          "error": 5,
+          "wrong": 4,
+          "error": 2,
           "total": 6
         },
-        "decision_ready": {
+        "conclusions_bounded": {
+          "correct": 3,
+          "wrong": 0,
+          "error": 3,
+          "total": 6
+        },
+        "ranked_sources": {
           "correct": 1,
-          "wrong": 1,
-          "error": 4,
+          "wrong": 2,
+          "error": 3,
           "total": 6
         }
       },
-      "correct": 9,
-      "wrong": 5,
-      "errors": 34,
+      "correct": 23,
+      "wrong": 6,
+      "errors": 19,
       "total": 48
     }
   }

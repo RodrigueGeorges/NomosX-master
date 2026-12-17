@@ -48,25 +48,35 @@ Use <h1>, <h2>, <p> tags. Invent plausible realistic sources (this is synthetic 
 async function generatePositives() {
   const key = process.env.MOONSHOT_API_KEY;
   if (!key) throw new Error('MOONSHOT_API_KEY missing');
-  const out = [];
+  // resume: reload positives already generated (network crashes are the norm,
+  // not the exception — a crash after 7/8 must not lose them)
+  const out = existsSync('data/calibration/jury-v2-positives-raw.json')
+    ? JSON.parse(readFileSync('data/calibration/jury-v2-positives-raw.json', 'utf-8')).filter(p => p.html?.length > 1500)
+    : [];
+  if (out.length) console.log('resuming with', out.length, 'cached positives');
   for (const item of QUESTIONS) {
+    if (out.some(p => p.question === item.q)) { console.log('cached:', item.q.slice(0, 55)); continue; }
     process.stdout.write('generating positive for: ' + item.q.slice(0, 60) + '... ');
-    const res = await fetch('https://api.moonshot.ai/v1/chat/completions', {
+    let res;
+    try {
+    res = await fetch('https://api.moonshot.ai/v1/chat/completions', {
       method: 'POST',
       headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: 'kimi-k3.1-pro',
-        max_tokens: 4000, temperature: 1, // kimi-k3.1-pro rejects any other value (probe 2026-12-18)
+        max_tokens: 16000, temperature: 1, // reasoning_content burns budget before content — measured: 4000 returns empty // kimi-k3.1-pro rejects any other value (probe 2026-12-18)
         messages: [{ role: 'system', content: GEN_SYSTEM }, { role: 'user', content: genPrompt(item) }],
       }),
       signal: AbortSignal.timeout(300000),
     });
+    } catch (netErr) { console.log('network error: ' + String(netErr?.message ?? netErr).slice(0, 60) + ' — skipped'); continue; }
     if (!res.ok) { console.log('HTTP ' + res.status); continue; }
     const d = await res.json();
     const content = d.choices?.[0]?.message?.content ?? '';
     if (content.length < 1500) { console.log('too short (' + content.length + ')'); continue; }
     out.push({ question: item.q, domain: item.domain, html: content });
-    console.log('ok (' + content.length + ' chars)');
+    writeFileSync('data/calibration/jury-v2-positives-raw.json', JSON.stringify(out, null, 1));
+    console.log('ok (' + content.length + ' chars) — saved');
     // spaced — the same NIM account serves the v12 jury right now
     await new Promise(r => setTimeout(r, 8000));
   }
@@ -79,8 +89,8 @@ async function generatePositives() {
 // Each takes clean html and destroys exactly ONE criterion's satisfaction.
 
 const DEGRADERS = {
-  falsifiable_thesis: (h) => h.replace(/<p><strong>Bottom line:?<\/strong>.*?<\/p>/is,
-    '<p><strong>Bottom line:</strong> The situation is complex and evolving, with many factors at play that could develop in various directions over time.</p>'),
+  falsifiable_thesis: (h) => h.replace(/<p>(?:<strong>)?Bottom line:?(?:<\/strong>)?[\s\S]*?<\/p>/i,
+    '<p>Bottom line: the situation is complex and evolving, with many factors at play that could develop in various directions over time.</p>'),
   scenario_probability: (h) => h.replace(/\d+(\.\d+)?%/g, 'a significant share').replace(/interval[^,)—]*/gi, 'some range'),
   required_elements: (h) => h.replace(/<h2>Actor map<\/h2>.*?(?=<h2>)/is, '').replace(/<h2>Actors?<\/h2>.*?(?=<h2>)/is, ''),
   ranked_sources: (h) => h.replace(/\s*\[SRC-\d+\]/g, '').replace(/<h2>Sources<\/h2>.*$/is, ''),

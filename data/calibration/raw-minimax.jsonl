@@ -1,23 +1,48 @@
-{"case":"clean","criterion":"falsifiable_thesis","truth":true,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
-{"case":"clean","criterion":"scenario_probability","truth":true,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
-{"case":"clean","criterion":"required_elements","truth":true,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
-{"case":"clean","criterion":"conclusions_bounded","truth":true,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
-{"case":"clean","criterion":"counter_evidence","truth":true,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
-{"case":"clean","criterion":"ranked_sources","truth":true,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
-{"case":"clean","criterion":"decision_ready","truth":true,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
-{"case":"no-thesis","criterion":"falsifiable_thesis","truth":false,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
-{"case":"clean","criterion":"format_style","truth":true,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
+{"case":"clean","criterion":"falsifiable_thesis","truth":true,"verdict":true,"error":null}
+{"case":"clean","criterion":"scenario_probability","truth":true,"verdict":true,"error":null}
+{"case":"clean","criterion":"required_elements","truth":true,"verdict":true,"error":null}
+{"case":"clean","criterion":"counter_evidence","truth":true,"verdict":true,"error":null}
+{"case":"clean","criterion":"decision_ready","truth":true,"verdict":true,"error":null}
+{"case":"clean","criterion":"format_style","truth":true,"verdict":false,"error":null}
+{"case":"no-thesis","criterion":"falsifiable_thesis","truth":false,"verdict":false,"error":null}
+{"case":"clean","criterion":"conclusions_bounded","truth":true,"verdict":true,"error":null}
+{"case":"clean","criterion":"ranked_sources","truth":true,"verdict":true,"error":null}
 {"case":"no-thesis","criterion":"scenario_probability","truth":true,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
 {"case":"no-thesis","criterion":"required_elements","truth":true,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
-{"case":"no-thesis","criterion":"conclusions_bounded","truth":true,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
 {"case":"no-thesis","criterion":"ranked_sources","truth":true,"verdict":false,"error":null}
-{"case":"no-thesis","criterion":"decision_ready","truth":true,"verdict":true,"error":null}
+{"case":"no-thesis","criterion":"decision_ready","truth":true,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
+{"case":"no-thesis","criterion":"conclusions_bounded","truth":true,"verdict":true,"error":null}
+{"case":"no-thesis","criterion":"counter_evidence","truth":true,"verdict":true,"error":null}
 {"case":"no-thesis","criterion":"format_style","truth":true,"verdict":false,"error":null}
-{"case":"no-counter","criterion":"falsifiable_thesis","truth":true,"verdict":true,"error":null}
-{"case":"no-thesis","criterion":"counter_evidence","truth":true,"verdict":null,"error":"The operation was aborted due to timeout"}
 {"case":"no-counter","criterion":"scenario_probability","truth":true,"verdict":true,"error":null}
 {"case":"no-counter","criterion":"required_elements","truth":true,"verdict":true,"error":null}
-{"case":"no-counter","criterion":"ranked_sources","truth":true,"verdict":null,"error":"The operation was aborted due to timeout"}
-{"case":"no-counter","criterion":"counter_evidence","truth":false,"verdict":null,"error":"The operation was aborted due to timeout"}
+{"case":"no-counter","criterion":"falsifiable_thesis","truth":true,"verdict":true,"error":null}
+{"case":"no-counter","criterion":"ranked_sources","truth":true,"verdict":false,"error":null}
+{"case":"no-counter","criterion":"counter_evidence","truth":false,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
+{"case":"no-counter","criterion":"conclusions_bounded","truth":true,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
 {"case":"no-counter","criterion":"decision_ready","truth":true,"verdict":true,"error":null}
-{"case":"no-counter","criterion":"conclusions_bounded","truth":true,"verdict":null,"error":"The operation was aborted due to timeout"}
+{"case":"overclaim","criterion":"falsifiable_thesis","truth":true,"verdict":true,"error":null}
+{"case":"no-counter","criterion":"format_style","truth":true,"verdict":false,"error":null}
+{"case":"overclaim","criterion":"required_elements","truth":true,"verdict":true,"error":null}
+{"case":"overclaim","criterion":"scenario_probability","truth":true,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
+{"case":"overclaim","criterion":"conclusions_bounded","truth":false,"verdict":false,"error":null}
+{"case":"overclaim","criterion":"ranked_sources","truth":true,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
+{"case":"overclaim","criterion":"counter_evidence","truth":true,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
+{"case":"overclaim","criterion":"decision_ready","truth":true,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
+{"case":"overclaim","criterion":"format_style","truth":true,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
+{"case":"no-sources","criterion":"falsifiable_thesis","truth":true,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
+{"case":"no-sources","criterion":"scenario_probability","truth":true,"verdict":true,"error":null}
+{"case":"no-sources","criterion":"required_elements","truth":true,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
+{"case":"no-sources","criterion":"ranked_sources","truth":false,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
+{"case":"no-sources","criterion":"conclusions_bounded","truth":true,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
+{"case":"no-sources","criterion":"counter_evidence","truth":true,"verdict":true,"error":null}
+{"case":"no-sources","criterion":"format_style","truth":true,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
+{"case":"no-sources","criterion":"decision_ready","truth":true,"verdict":true,"error":null}
+{"case":"vague","criterion":"scenario_probability","truth":false,"verdict":false,"error":null}
+{"case":"vague","criterion":"falsifiable_thesis","truth":true,"verdict":true,"error":null}
+{"case":"vague","criterion":"required_elements","truth":true,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
+{"case":"vague","criterion":"ranked_sources","truth":true,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
+{"case":"vague","criterion":"counter_evidence","truth":true,"verdict":true,"error":null}
+{"case":"vague","criterion":"conclusions_bounded","truth":true,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
+{"case":"vague","criterion":"decision_ready","truth":false,"verdict":null,"error":"HTTP 429: {\"status\":429,\"title\":\"Too Many Requests\"}"}
+{"case":"vague","criterion":"format_style","truth":true,"verdict":false,"error":null}

@@ -107,3 +107,11 @@ Driver prêt : `npx tsx --env-file=.env.local scripts/v12-run.ts` (~40+ min/suje
 
 ### Conditions de levée HOLD (rappel utilisateur)
 v12 probant + faux OUI ≤ 5% sur jury-v2 + deux runs propres consécutifs.
+
+### MISE À JOUR 3b — validation croisée jury-v2
+- Positif #0 structurellement parfait (8/8 sections, 12 refs SRC, bibliographie) — les détecteurs ne tirent sur RIEN ✓
+- 8/8 dégradeurs opérationnels après fix du regex falsifiable_thesis (le format généré n'utilise pas `<strong>`)
+- Génération lente (kimi raisonne longtemps) mais résiliente (écriture incrémentale + reprise + erreurs réseau non fatales)
+- v12 à 00:50 UTC : analyste pass 3/3, trust propagation 0.77 préliminaire, jury pas encore déclenché
+- Coût v12 : le digest final donnera le chiffre exact — ne pas additionner les $ du log (double-comptes)
+- **Séquence** : fin v12 → rapport → lancer calibration jury-v2 (4 jurés parallèles, plusieurs heures) → analyze-jury-v2.mjs → verdict ≤5%
