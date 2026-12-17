@@ -22,6 +22,13 @@ for (const jk of jurors) {
 
   let tp = 0, tn = 0, fp = 0, fn = 0, err = 0;
   for (const r of rows) {
+    // salvage: verdicts lost to the strict \b parser — error text starting
+    // 'unparseable: YES' or 'unparseable: NO' carries the verdict (parser fixed
+    // in production; this lets us score the pre-fix raw rows faithfully).
+    if (r.verdict === null && typeof r.error === 'string') {
+      const salvage = r.error.match(/^unparseable: (YES|NO)(?![a-z])/i);
+      if (salvage) r.verdict = salvage[1].toUpperCase() === 'YES';
+    }
     if (r.verdict === null) { err++; continue; }
     if (r.truth === true && r.verdict === true) tp++;
     else if (r.truth === false && r.verdict === false) tn++;

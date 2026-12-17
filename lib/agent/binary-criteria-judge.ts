@@ -153,14 +153,19 @@ async function judgeOneCriterion(
       ],
     });
     const text = (res.content || '').trim();
-    const m = text.match(/^(YES|NO)\b/i);
+    // \b fails when the juror concatenates the justification without whitespace
+    // (measured in calibration 2026-12-15: qwen answers "YESThe note…" — \b sees
+    // no boundary before an uppercase letter). Accept YES/NO followed by anything
+    // that is not a lowercase letter — no real justification continues in lowercase
+    // without a space, and no English verdict-word starts with YES/NO + uppercase.
+    const m = text.match(/^(YES|NO)(?![a-z])/i);
     if (!m) {
       return { id: criterionId, label: CRITERIA_LABELS[criterionId], passed: false, reason: 'unparseable verdict: ' + text.slice(0, 80), errored: true, costUsd: res.costUsd ?? 0 };
     }
     return {
       id: criterionId, label: CRITERIA_LABELS[criterionId],
       passed: m[1].toUpperCase() === 'YES',
-      reason: text.replace(/^(YES|NO)\b[.:—–\-\s]*/i, '').slice(0, 300) || m[1].toUpperCase(),
+      reason: text.replace(/^(YES|NO)(?![a-z])[.:—–\-\s]*/i, '').slice(0, 300) || m[1].toUpperCase(),
       costUsd: res.costUsd ?? 0,
       effectiveFamily: res.effectiveFamily ?? res.family,
       judgeProvider: res.provider,
