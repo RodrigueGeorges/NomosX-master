@@ -81,6 +81,8 @@ export interface ProspectiveFramework {
 }
 
 export interface InstitutePosition {
+  /** Delphi calibration measurement (ran + meta) — measurement only, never wiring. */
+  delphi?: { ran: boolean; convergence?: number; brierEstimate?: number; baseRateAnalysis?: string; costUsd?: number };
   headline: string;
   /** The lede — one striking opening (Economist discipline: the first sentence earns the second) */
   lede?: string;

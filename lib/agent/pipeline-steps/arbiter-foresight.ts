@@ -469,6 +469,10 @@ export async function runArbiterForesight(deps: ArbiterForesightDeps): Promise<A
       scenariosCount: institutePosition.scenarios.length,
       costUsd: institutePosition.costUsd,
     };
+    // Delphi measurement (user directive 2026-12-15): persist whether the
+    // Delphi calibration ran and its meta — never wired, pure measurement.
+    const delphiMeta = (institutePosition as { delphi?: unknown }).delphi;
+    if (delphiMeta) stats.delphi = delphiMeta;
     addCost(institutePosition.costUsd, 'EDITORIAL ARBITER');
     emitProgress(pipelineRunId, 'ARBITER', 'completed', `Position: ${institutePosition.confidence}/100 confidence`);
     console.log(`${label} ARBITER: confidence=${institutePosition.confidence}, scenarios=${institutePosition.scenarios.length}`);

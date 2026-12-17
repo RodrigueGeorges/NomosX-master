@@ -133,7 +133,11 @@ async function judgeOneCriterion(
       ...(input.forceModel ? { forceModel: input.forceModel } : {}),
       ...(input.disableThinking ? { disableThinking: input.disableThinking } : {}),
       temperature: 0,
-      maxTokens: 220,
+      // 220 truncated every reasoning-model juror: thinking burns the budget
+      // before the YES/NO token (measured live 2026-12-15: glm-5.3 content-empty
+      // at low budgets, deepseek 202 reasoning tokens on a trivial prompt).
+      // The answer itself is ~10 tokens — the headroom is for the trace.
+      maxTokens: 2000,
       runId: input.runId,
       traceName: 'judge_criterion:' + criterionId,
       messages: [

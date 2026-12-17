@@ -625,6 +625,17 @@ Return JSON:
       } : undefined,
       prospectiveFramework,
       costUsd: response.costUsd + delphiCostUsd + architectCost,
+      // Measurement only (user directive 2026-12-15): whether Delphi ran, and
+      // its calibration meta — the plan requires measuring Delphi before
+      // building on it. Absent means it did not run (election present, too
+      // few scenarios/sources) or failed non-blocking.
+      delphi: delphiMeta ? {
+        ran: true,
+        convergence: delphiMeta.convergence,
+        brierEstimate: delphiMeta.brierEstimate,
+        baseRateAnalysis: delphiMeta.baseRateAnalysis.slice(0, 400),
+        costUsd: delphiCostUsd,
+      } : { ran: false },
     };
   } catch (err) {
     console.warn('[EDITORIAL ARBITER] failed, using fallback position:', err);
