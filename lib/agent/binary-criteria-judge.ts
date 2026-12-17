@@ -310,8 +310,13 @@ export interface JurySeat {
  *  for final_judge), NO DeepSeek (the analyst's family — self-judgment).
  *  The three NIM seats share one host but are three distinct model families. */
 export const DEFAULT_JURY_SEATS: JurySeat[] = [
-  { provider: 'glm', label: 'glm-5.3' },
-  { provider: 'freepool', forceEndpoint: 'nvidia', forceModel: 'nvidia/nemotron-3-ultra-550b-a55b', label: 'nemotron-3-ultra' },
+  // glm seat pinned to the calibrated slug — bare provider routing falls back
+  // to GLM_JSON (glm-5.2), not what the health check measured.
+  { provider: 'glm', forceModel: 'glm-5.3-flash', label: 'glm-5.3-flash' },
+  // NIM deconcentration (user directive 2026-12-15): nemotron rides OpenRouter,
+  // leaving at most 2 seats dependent on the nvidia host. OpenRouter's :free
+  // slug proxies the same Nvidia upstream but rate-limits independently.
+  { provider: 'freepool', forceEndpoint: 'openrouter', forceModel: 'nvidia/nemotron-3-ultra-550b-a55b:free', label: 'nemotron-3-ultra-or' },
   { provider: 'freepool', forceEndpoint: 'nvidia', forceModel: 'qwen/qwen4-35b-a3b', disableThinking: true, label: 'qwen4-35b-nothink' },
   { provider: 'freepool', forceEndpoint: 'nvidia', forceModel: 'minimaxai/minimax-m3.1-flash', label: 'minimax-m3.1-flash' },
 ];

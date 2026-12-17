@@ -490,7 +490,14 @@ async function withRetry<T>(fn: () => Promise<T>, label: string): Promise<T> {
         throw error;
       }
       if (attempt < RETRY_CONFIG.maxRetries && isRetryableError(error)) {
-        const delay = getRetryDelay(attempt);
+        let delay = getRetryDelay(attempt);
+        // 429s are window-shaped (per-minute quota): retrying inside the same
+        // window just re-hits the cap (measured in jury calibration: NIM free
+        // 429-storms at 1-8s backoff). Space retries across window boundaries.
+        const st = error.status || error.statusCode || error?.response?.status;
+        if (st === 429 || /rate limit/i.test(error.message ?? '')) {
+          delay = Math.max(delay, 20_000 * (attempt + 1));
+        }
         console.warn(`⚠️ ${label} attempt ${attempt + 1} failed (${error.status || error.message}), retrying in ${Math.round(delay)}ms...`);
         await new Promise(resolve => setTimeout(resolve, delay));
         continue;
@@ -1069,9 +1076,25 @@ export function recordFreepoolUsage(endpointName: string, tokens: number): void 
 // rotate first-choices across endpoints and now genuinely run in parallel
 // (~1 concurrent call per alive endpoint instead of 1 total).
 const freepoolEndpointChains = new Map<string, Promise<unknown>>();
+const freepoolEndpointLastCall = new Map<string, number>();
 function enqueueOnEndpoint<T>(endpointName: string, fn: () => Promise<T>): Promise<T> {
   const prev = freepoolEndpointChains.get(endpointName) ?? Promise.resolve();
-  const run = prev.then(fn);
+  const run = prev.then(async () => {
+    // Rate limiter (user directive 2026-12-15): serialization alone lets
+    // back-to-back jury mono calls land in the same RPM window — the v11/v12
+    // 429-storm shape. NIM free tier is the tightest (~40 RPM shared across
+    // the account); space consecutive calls so a burst spreads over windows.
+    const minInterval = endpointName === 'nvidia'
+      ? Number(process.env.NOMOSX_NIM_MIN_INTERVAL_MS) || 2_000
+      : Number(process.env.NOMOSX_FREEPOOL_MIN_INTERVAL_MS) || 400;
+    const elapsed = Date.now() - (freepoolEndpointLastCall.get(endpointName) ?? 0);
+    if (elapsed < minInterval) await new Promise(r => setTimeout(r, minInterval - elapsed));
+    try {
+      return await fn();
+    } finally {
+      freepoolEndpointLastCall.set(endpointName, Date.now());
+    }
+  });
   freepoolEndpointChains.set(endpointName, run.then(() => {}, () => {}));
   return run;
 }
@@ -1490,6 +1513,13 @@ async function callOpenAICompatible(
   // requested, auto-substitute with the non-reasoning variant which
   // honours the parameter and returns clean JSON.
   let effectiveModel = model;
+  // Jury seat pinning: forceModel overrides the task-routed model on direct
+  // providers too (freepool handles its own override inside callFreepool).
+  // Without this, the glm jury seat silently served GLM_JSON (glm-5.2) instead
+  // of the calibrated glm-5.3-flash.
+  if (request.forceModel && provider !== "freepool") {
+    effectiveModel = request.forceModel;
+  }
   if (request.jsonMode && provider === "deepseek") {
     const REASONING_MODELS = new Set(["deepseek-v4-pro", "deepseek-reasoner", "deepseek-r1"]);
     if (REASONING_MODELS.has(model)) {

@@ -55,8 +55,8 @@ const JURORS = {
   },
   nemotron: {
     label: 'nemotron-3-ultra (NIM)',
-    url: 'https://integrate.api.nvidia.com/v1/chat/completions',
-    key: env('NVIDIA_API_KEY'), model: 'nvidia/nemotron-3-ultra-550b-a55b', extra: {},
+    url: 'https://openrouter.ai/api/v1/chat/completions',
+    key: env('OPENROUTER_API_KEY'), model: 'nvidia/nemotron-3-ultra-550b-a55b:free', extra: {},
   },
   qwen: {
     label: 'qwen4-35b nothink (NIM)',

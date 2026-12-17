@@ -1,4 +1,4 @@
-import { aggregateJury, selectJuryMembers, type BinaryJudgeResult } from '../../../lib/agent/binary-criteria-judge';
+import { aggregateJury, selectJuryMembers, selectJurySeats, DEFAULT_JURY_SEATS, type BinaryJudgeResult, type JurySeat } from '../../../lib/agent/binary-criteria-judge';
 
 const ALL_IDS = ['falsifiable_thesis', 'scenario_probability', 'required_elements', 'ranked_sources', 'counter_evidence', 'conclusions_bounded', 'decision_ready', 'format_style'];
 function validVote(family: string): BinaryJudgeResult {
@@ -176,5 +176,33 @@ describe('final judge independence', () => {
     // Current explicit config: analyst deepseek-flash, final judge kimi (user directive)
     expect(analyst![1]).toBe('deepseek');
     expect(judge![1]).toBe('kimi');
+  });
+});
+
+describe('jury host concentration — user directive 2026-12-15', () => {
+  const hostOf = (s: JurySeat) => s.forceEndpoint ?? s.provider;
+  const maxPerHost = (seats: JurySeat[]) => {
+    const counts = new Map<string, number>();
+    for (const s of seats) counts.set(hostOf(s), (counts.get(hostOf(s)) ?? 0) + 1);
+    return Math.max(...counts.values());
+  };
+
+  test('DEFAULT_JURY_SEATS: no more than two seats depend on the same host', () => {
+    expect(maxPerHost(DEFAULT_JURY_SEATS)).toBeLessThanOrEqual(2);
+  });
+
+  test('selectJurySeats output: never more than two seats on one host, even with full keys', () => {
+    const env = { NVIDIA_API_KEY: 'x', OPENROUTER_API_KEY: 'x', GLM_API_KEY: 'x', MOONSHOT_API_KEY: 'x' } as unknown as NodeJS.ProcessEnv;
+    for (const size of [2, 3, 4]) {
+      const sel = selectJurySeats('deepseek', size, DEFAULT_JURY_SEATS, env);
+      expect(maxPerHost(sel.seats)).toBeLessThanOrEqual(2);
+    }
+  });
+
+  test('nemotron rides openrouter, not nvidia (NIM deconcentration)', () => {
+    const nemo = DEFAULT_JURY_SEATS.find(s => s.label.includes('nemotron'));
+    expect(nemo?.forceEndpoint).toBe('openrouter');
+    const nvidiaSeats = DEFAULT_JURY_SEATS.filter(s => s.forceEndpoint === 'nvidia');
+    expect(nvidiaSeats.length).toBeLessThanOrEqual(2);
   });
 });
