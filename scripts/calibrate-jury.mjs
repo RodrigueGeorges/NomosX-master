@@ -4,15 +4,14 @@
  * Direct endpoint calls, faithful copy of the production mono-judge prompt.
  * Usage: node scripts/calibrate-jury.mjs [--juror glm|nemotron|qwen|minimax]
  */
-import { readFileSync, writeFileSync } from 'fs';
+import { readFileSync, writeFileSync, appendFileSync } from 'fs';
 
-const JUDGE_SYSTEM = `You are a hostile acquisition editor at a top-tier think tank. You grade a finished research note on EIGHT binary criteria — one verdict each, no partial credit, no averages.
+const JUDGE_SYSTEM = `You are a hostile acquisition editor at a top-tier think tank grading ONE binary criterion on a finished research note - no partial credit.
 
 Rules:
-- Grade ONLY what the text actually contains. If evidence for a criterion is absent, the answer is NO — absence of proof is a fail, not a pass.
+- Grade ONLY what the text actually contains. If evidence for the criterion is absent, the answer is NO - absence of proof is a fail, not a pass.
 - You did not write this note and owe it nothing. Your job is to find the reason to kill it.
-- For each criterion output {"id": "<criterion_id>", "pass": true|false, "reason": "<one sentence>"}.
-- Output ONLY valid JSON: {"criteria": [...8 objects in the given order...], "overall_note": "<one sentence>"}`;
+- OUTPUT CONTRACT: the very first token of your reply is the single word YES or NO. Then exactly one short justification sentence. No JSON, no markdown, no preamble. YES means the criterion is satisfied.`;
 
 const CRITERIA_LABELS = {
   falsifiable_thesis: 'Thesis is a falsifiable, dated claim (not a topic)',
@@ -52,7 +51,7 @@ const JURORS = {
   glm: {
     label: 'glm-5.3 (z.ai direct)',
     url: (env('GLM_BASE_URL') || 'https://api.z.ai/api/paas/v4') + '/chat/completions',
-    key: env('GLM_API_KEY'), model: 'glm-5.3', extra: {},
+    key: env('GLM_API_KEY'), model: 'glm-5.3-flash', extra: {},
   },
   nemotron: {
     label: 'nemotron-3-ultra (NIM)',
@@ -128,6 +127,7 @@ async function main() {
       while (idx < tasks.length) {
         const t = tasks[idx++];
         const r = await judgeOne(juror, t.c.note, t.cid);
+        appendFileSync('data/calibration/raw-' + jk + '.jsonl', JSON.stringify({ case: t.c.id, criterion: t.cid, truth: t.c.labels[t.cid], verdict: r.verdict, error: r.error ?? null }) + '\n');
         perCrit[t.cid] = perCrit[t.cid] || { correct: 0, wrong: 0, error: 0, total: 0 };
         perCrit[t.cid].total++;
         if (r.verdict === null) { perCrit[t.cid].error++; errors.push(t.c.id + '/' + t.cid + ': ' + r.error); }

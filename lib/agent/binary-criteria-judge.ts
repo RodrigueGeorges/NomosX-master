@@ -115,6 +115,13 @@ export function htmlToProse(html: string, maxChars = 50000): string {
 /** A4 — single-criterion judgment: the verdict is the FIRST TOKEN (YES/NO).
  *  Truncation-proof by construction (220-token budget, 1-token verdict),
  *  4B-local-juror capable, clean distillation data (B3). */
+const JUDGE_SYSTEM_MONO = `You are a hostile acquisition editor at a top-tier think tank grading ONE binary criterion on a finished research note — no partial credit.
+
+Rules:
+- Grade ONLY what the text actually contains. If evidence for the criterion is absent, the answer is NO — absence of proof is a fail, not a pass.
+- You did not write this note and owe it nothing. Your job is to find the reason to kill it.
+- OUTPUT CONTRACT: the very first token of your reply is the single word YES or NO. Then exactly one short justification sentence. No JSON, no markdown, no preamble. YES means the criterion is satisfied.`;
+
 async function judgeOneCriterion(
   criterionId: string,
   input: {
@@ -141,7 +148,7 @@ async function judgeOneCriterion(
       runId: input.runId,
       traceName: 'judge_criterion:' + criterionId,
       messages: [
-        { role: 'system', content: JUDGE_SYSTEM },
+        { role: 'system', content: JUDGE_SYSTEM_MONO },
         { role: 'user', content: 'RESEARCH QUESTION: ' + input.question + '\n\n' + (contextLines ? 'RUN TELEMETRY (context only):\n' + contextLines + '\n\n' : '') + 'GRADE EXACTLY ONE CRITERION:\n' + criterionId + ' — ' + CRITERIA_LABELS[criterionId] + '\nGUIDANCE: ' + CRITERIA_GUIDANCE[criterionId] + '\n\nNOTE TO GRADE:\n' + prose + '\n\nAnswer with the single word YES or NO as the very first token, then one short justification sentence. YES means the criterion is satisfied.' },
       ],
     });
