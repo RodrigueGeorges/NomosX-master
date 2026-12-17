@@ -120,14 +120,18 @@ async function judgeOneCriterion(
   input: {
     html: string; question: string; producerFamily?: LLMFamily;
     context?: Record<string, unknown>; runId?: string; provider?: LLMProvider;
+    forceEndpoint?: string; forceModel?: string; disableThinking?: boolean;
   },
   prose: string, contextLines: string,
-): Promise<CriteriaJudgment & { errored?: boolean; costUsd?: number }> {
+): Promise<CriteriaJudgment & { errored?: boolean; costUsd?: number; effectiveFamily?: string; judgeProvider?: string }> {
   try {
     const res = await callLLM({
       task: 'fact_check',
       producerFamily: input.producerFamily,
       ...(input.provider ? { provider: input.provider } : {}),
+      ...(input.forceEndpoint ? { forceEndpoint: input.forceEndpoint } : {}),
+      ...(input.forceModel ? { forceModel: input.forceModel } : {}),
+      ...(input.disableThinking ? { disableThinking: input.disableThinking } : {}),
       temperature: 0,
       maxTokens: 220,
       runId: input.runId,
@@ -147,6 +151,8 @@ async function judgeOneCriterion(
       passed: m[1].toUpperCase() === 'YES',
       reason: text.replace(/^(YES|NO)\b[.:—–\-\s]*/i, '').slice(0, 300) || m[1].toUpperCase(),
       costUsd: res.costUsd ?? 0,
+      effectiveFamily: res.effectiveFamily ?? res.family,
+      judgeProvider: res.provider,
     };
   } catch (err) {
     return { id: criterionId, label: CRITERIA_LABELS[criterionId], passed: false, reason: err instanceof Error ? err.message.slice(0, 200) : String(err).slice(0, 200), errored: true, costUsd: 0 };
@@ -163,6 +169,11 @@ export async function judgeBinaryCriteria(input: {
   runId?: string;
   /** Force one judge provider (jury members). Omitted → opposite-family routing. */
   provider?: LLMProvider;
+  /** Freepool seat pinning: specific endpoint + model (jury independence is
+   *  at the model-family level, not the host). */
+  forceEndpoint?: string;
+  forceModel?: string;
+  disableThinking?: boolean;
 }): Promise<BinaryJudgeResult | null> {
   const criteriaIds = Object.keys(CRITERIA_LABELS);
   const contextLines = input.context
@@ -185,12 +196,15 @@ export async function judgeBinaryCriteria(input: {
     // quorum/unavailable logic decides whether a verdict can statue at all.
     const criteriaMono: CriteriaJudgment[] = settledMono.filter(c => !c.errored).map(({ errored: _e, costUsd: _c, ...c }) => c);
     const passedMono = criteriaMono.filter(c => c.passed).length;
+    const firstValidMono = settledMono.find(c => !c.errored);
     return {
       criteria: allErrored ? [] : criteriaMono,
       passedCount: passedMono,
       total: criteriaIds.length,
       allPassed: criteriaMono.length === criteriaIds.length && passedMono === criteriaMono.length,
       costUsd: monoCost,
+      judgeFamily: (firstValidMono?.effectiveFamily ?? undefined) as never,
+      judgeProvider: firstValidMono?.judgeProvider ?? undefined,
       error: allErrored ? 'all criterion calls errored' : undefined,
     };
   }
@@ -199,6 +213,9 @@ export async function judgeBinaryCriteria(input: {
       task: 'fact_check', // verification task → opposite-family routing applies
       producerFamily: input.producerFamily,
       ...(input.provider ? { provider: input.provider } : {}),
+      ...(input.forceEndpoint ? { forceEndpoint: input.forceEndpoint } : {}),
+      ...(input.forceModel ? { forceModel: input.forceModel } : {}),
+      ...(input.disableThinking ? { disableThinking: input.disableThinking } : {}),
       jsonMode: true,
       temperature: 0,
       // 8 criteria × verdict+reason ≈ 150-250 output tokens each — 1200 truncated
@@ -235,7 +252,7 @@ export async function judgeBinaryCriteria(input: {
       total: criteria.length,
       allPassed: passedCount === criteria.length,
       costUsd: res.costUsd ?? 0,
-      judgeFamily: res.family,
+      judgeFamily: (res.effectiveFamily ?? res.family) as never,
       judgeProvider: res.provider,
     };
   } catch (err) {
@@ -260,6 +277,90 @@ export async function judgeBinaryCriteria(input: {
 // vote fails closed, like a missing verdict.
 
 export const DEFAULT_JURY: LLMProvider[] = ['deepseek', 'google', 'anthropic', 'glm', 'kimi', 'freepool'];
+
+/** A jury seat: provider + optional freepool endpoint/model pinning. Jury
+ *  independence is enforced at the MODEL family level — two seats on one
+ *  host (NIM) are independent iff their model families differ. */
+export interface JurySeat {
+  provider: LLMProvider;
+  forceEndpoint?: string;
+  forceModel?: string;
+  disableThinking?: boolean;
+  label: string;
+}
+
+/** User directive 2026-12-15: GLM-5.3, Nemotron 3 Ultra, Qwen4-35B (thinking
+ *  OFF — it burns the answer budget), MiniMax M3.1 Flash. NO Kimi (reserved
+ *  for final_judge), NO DeepSeek (the analyst's family — self-judgment).
+ *  The three NIM seats share one host but are three distinct model families. */
+export const DEFAULT_JURY_SEATS: JurySeat[] = [
+  { provider: 'glm', label: 'glm-5.3' },
+  { provider: 'freepool', forceEndpoint: 'nvidia', forceModel: 'nvidia/nemotron-3-ultra-550b-a55b', label: 'nemotron-3-ultra' },
+  { provider: 'freepool', forceEndpoint: 'nvidia', forceModel: 'qwen/qwen4-35b-a3b', disableThinking: true, label: 'qwen4-35b-nothink' },
+  { provider: 'freepool', forceEndpoint: 'nvidia', forceModel: 'minimaxai/minimax-m3.1-flash', label: 'minimax-m3.1-flash' },
+];
+
+/** The effective model family a seat will vote from — deterministic when the
+ *  model is pinned, provider-level otherwise. */
+export function seatFamily(seat: JurySeat): string {
+  if (seat.forceModel) {
+    const m = seat.forceModel.toLowerCase();
+    if (m.includes('qwen')) return 'qwen';
+    if (m.includes('nemotron')) return 'nemotron';
+    if (m.includes('minimax')) return 'minimax';
+    if (m.includes('deepseek')) return 'deepseek';
+    if (m.includes('glm')) return 'glm';
+    if (m.includes('kimi')) return 'kimi';
+  }
+  return seat.provider as string;
+}
+
+/** Seat-level availability: a pinned freepool seat needs its endpoint key;
+ *  a direct seat needs the provider configured (same check as before). */
+export function isSeatAvailable(seat: JurySeat, env: NodeJS.ProcessEnv = process.env): boolean {
+  if (seat.forceEndpoint) {
+    const ENDPOINT_KEYS: Record<string, string> = {
+      nvidia: 'NVIDIA_API_KEY', groq: 'GROQ_API_KEY', cerebras: 'CEREBRAS_API_KEY',
+      openrouter: 'OPENROUTER_API_KEY', mistral: 'MISTRAL_API_KEY', gemini: 'GOOGLE_API_KEY', cohere: 'COHERE_API_KEY',
+    };
+    if (seat.forceEndpoint === 'ollama') return true; // keyless local floor
+    const key = ENDPOINT_KEYS[seat.forceEndpoint];
+    return key ? !!env[key] : false;
+  }
+  return isJurorAvailable(seat.provider, env);
+}
+
+/** Seat selection with substitution, mirroring selectJuryMembers semantics:
+ *  skip the producer family (at MODEL level) and unavailable seats. */
+export function selectJurySeats(
+  producerFamily: LLMFamily | undefined,
+  size = 4,
+  seats: JurySeat[] = DEFAULT_JURY_SEATS,
+  env: NodeJS.ProcessEnv = process.env,
+): { seats: JurySeat[]; substitutions: string[] } {
+  const picked: JurySeat[] = [];
+  const substitutions: string[] = [];
+  const seenFamilies = new Set<string>();
+  for (const seat of seats) {
+    if (picked.length >= size) break;
+    const fam = seatFamily(seat);
+    if (producerFamily && fam === (producerFamily as string)) {
+      substitutions.push(`${seat.label} skipped — same family as producer (${fam})`);
+      continue;
+    }
+    if (seenFamilies.has(fam)) {
+      substitutions.push(`${seat.label} skipped — duplicate family ${fam}`);
+      continue;
+    }
+    if (!isSeatAvailable(seat, env)) {
+      substitutions.push(`${seat.label} unavailable (skipped)`);
+      continue;
+    }
+    seenFamilies.add(fam);
+    picked.push(seat);
+  }
+  return { seats: picked, substitutions };
+}
 
 /** NOMOSX_JUDGE_POOL=deepseek,google,glm overrides the pool — e.g. to drop
  *  anthropic while calibrating against Claude-made reference labels. */
@@ -409,8 +510,44 @@ export function aggregateJury(results: BinaryJudgeResult[]): BinaryJudgeResult {
 }
 
 export async function judgeBinaryCriteriaJury(
-  input: Parameters<typeof judgeBinaryCriteria>[0] & { size?: number; pool?: LLMProvider[] },
+  input: Parameters<typeof judgeBinaryCriteria>[0] & { size?: number; pool?: LLMProvider[]; seats?: JurySeat[] },
 ): Promise<BinaryJudgeResult & { members: BinaryJudgeResult[] }> {
+  // Seat-spec path (default, user directive 2026-12-15): pinned model families.
+  // Legacy provider-pool path kept for tests/calibration overrides.
+  if (!input.pool) {
+    const selection = selectJurySeats(input.producerFamily, input.size ?? 4, input.seats ?? DEFAULT_JURY_SEATS);
+    const seats = selection.seats;
+    console.log(`[JURY] seating: ${seats.map(s => s.label).join('+') || '(none available)'} — ${selection.substitutions.join('; ') || 'no substitutions'}`);
+    if (seats.length === 0) {
+      return {
+        criteria: [], passedCount: 0, total: 8, allPassed: false, costUsd: 0,
+        error: 'jury_unavailable: no juror family available — verdict retriable',
+        members: [],
+      };
+    }
+    const settleSeats = (ss: JurySeat[]) => Promise.all(ss.map(seat =>
+      judgeBinaryCriteria({
+        ...input,
+        provider: seat.provider,
+        ...(seat.forceEndpoint ? { forceEndpoint: seat.forceEndpoint } : {}),
+        ...(seat.forceModel ? { forceModel: seat.forceModel } : {}),
+        ...(seat.disableThinking ? { disableThinking: seat.disableThinking } : {}),
+      }).then(r => r ?? {
+        criteria: [], passedCount: 0, total: 8, allPassed: false, costUsd: 0, error: 'no result',
+      } as BinaryJudgeResult),
+    ));
+    const settled = await settleSeats(seats);
+    let members = dedupeJurors(enforceJuryIndependence(settled, input.producerFamily));
+    const firstValid = members.filter(r => !r.error && r.criteria.length > 0).length;
+    if (firstValid < 2) {
+      const retrySettled = await settleSeats(seats);
+      const retried = dedupeJurors(enforceJuryIndependence(retrySettled, input.producerFamily));
+      const validOf = (rs: BinaryJudgeResult[]) => rs.filter(r => !r.error && r.criteria.length > 0).length;
+      if (validOf(retried) >= validOf(members)) members = retried;
+    }
+    return { ...aggregateJury(members), members };
+  }
+
   const selection = selectJuryMembers(input.producerFamily, input.size ?? 3, input.pool);
   const providers = selection.members;
   if (selection.substitutions.length > 0) {

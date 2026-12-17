@@ -43,18 +43,24 @@ describe('§3.2 glm-5.3 off JSON tasks', () => {
     }
   });
 
-  it('JSON tasks resolve to glm-5.2 (thinking disableable)', () => {
-    for (const t of jsonTasks) {
+  it('JSON tasks on the glm tier resolve to glm-5.2 (thinking disableable)', () => {
+    // strategic_analyst left the glm tier: the analyst is deepseek-flash
+    // (user directive 2026-12-15, reloaded account probed live).
+    const glmJsonTasks = jsonTasks.filter(t => t !== 'strategic_analyst');
+    for (const t of glmJsonTasks) {
       expect(getModelForTask(t)).toBe('glm-5.2');
     }
+    expect(getModelForTask('strategic_analyst')).toBe('deepseek-flash');
+    expect(getProviderForTask('strategic_analyst')).toBe('deepseek');
   });
 });
 
 describe('§3.3 final judge', () => {
-  it('final_judge routes to glm while anthropic is credit-dead (opus preferred when credits return)', () => {
-    // anthropic 400 credit-balance measured in production (v8/v9) — the sonnet
-    // assignment is the documented target once credits return.
-    expect(getProviderForTask('final_judge')).toBe('glm');
+  it('final_judge routes to kimi — explicit config, never a fallback (user directive 2026-12-15)', () => {
+    // Kimi K3.1 Pro by explicit choice; anthropic is NOT preferred even when
+    // credits return — and the analyst being deepseek keeps judge ≠ producer.
+    expect(getProviderForTask('final_judge')).toBe('kimi');
+    expect(getProviderForTask('final_judge')).not.toBe(getProviderForTask('analyst_brief'));
   });
 });
 
@@ -63,15 +69,19 @@ describe('judge independence on the EFFECTIVE chain (prod 2026-11-30: deepseek s
   const { applyJudgeIndependence, JUDGE_TASKS } = require('@/lib/llm/unified-llm');
 
   it('strips the producer provider from every judge chain when the assigned judge is down', () => {
-    // deepseek down → cross-family chain starts with kimi (the analyst)
+    // analyst is deepseek (user directive 2026-12-15) → deepseek is stripped,
+    // kimi survives (it is the final judge now, independent of the producer).
     for (const t of ['elenchus', 'stress_test', 'fact_check', 'citation_verification'] as LLMTask[]) {
       expect(JUDGE_TASKS.has(t)).toBe(true);
-      expect(applyJudgeIndependence(t, undefined, ['kimi', 'glm', 'freepool'])).toEqual(['glm', 'freepool']);
+      expect(applyJudgeIndependence(t, undefined, ['deepseek', 'glm', 'freepool'])).toEqual(['glm', 'freepool']);
+      expect(applyJudgeIndependence(t, undefined, ['kimi', 'deepseek', 'glm'])).toEqual(['kimi', 'glm']);
     }
   });
 
-  it('final judge falls to a non-producer family when anthropic is unavailable', () => {
-    expect(applyJudgeIndependence('final_judge', undefined, ['kimi', 'deepseek', 'glm'])[0]).toBe('deepseek');
+  it('final judge never lands on the producer family through failover', () => {
+    // producer is deepseek — a chain containing it must see it stripped.
+    expect(applyJudgeIndependence('final_judge', undefined, ['kimi', 'deepseek', 'glm'])).not.toContain('deepseek');
+    expect(applyJudgeIndependence('final_judge', undefined, ['kimi', 'deepseek', 'glm'])[0]).toBe('kimi');
   });
 
   it('honours a declared producer family', () => {

@@ -902,6 +902,21 @@ Return JSON: {"publishable": true|false, "reason": "<one sentence>", "fatalIssue
           ],
         });
         costUsd += verdict.costUsd ?? 0;
+        // Independence enforcement (user directive 2026-12-15): the final judge
+        // must NEVER be the analyst's family. Routing pins final_judge to kimi
+        // and the analyst to deepseek, but a mid-call failover can land the
+        // verdict on the producer's family — that vote is self-judgment and
+        // is discarded as unavailable (advisory, never blocking, same as an
+        // unavailable judge).
+        const judgeFam = ((verdict as { effectiveFamily?: string }).effectiveFamily ?? verdict.family) as string | undefined;
+        const analystFam = 'deepseek'; // TASK_ASSIGNMENT.analyst_brief provider — single source of truth is the routing table; pinned here for the enforcement path
+        if (judgeFam && judgeFam === analystFam) {
+          console.warn(`[InquiryOrchestrator] FINAL JUDGE independence violation — verdict landed on producer family ${judgeFam}, discarded (advisory)`);
+          (pipeline.stats as Record<string, unknown>).finalJudge = {
+            discarded: true, reason: `independence violation: judge family == analyst family (${judgeFam})`,
+          };
+          throw new Error('final_judge_independence_violation');
+        }
         const parsed = JSON.parse(verdict.content || '{}') as { publishable?: boolean; reason?: string; fatalIssue?: string };
         (pipeline.stats as Record<string, unknown>).finalJudge = {
           publishable: parsed.publishable, reason: String(parsed.reason ?? '').slice(0, 300),

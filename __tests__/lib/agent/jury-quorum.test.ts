@@ -123,3 +123,58 @@ describe('jury independence vs producer family', () => {
     expect(agg.criteria.length).toBe(0);
   });
 });
+
+describe('jury seats — user directive 2026-12-15', () => {
+  it('default seats are glm + nemotron + qwen + minimax — never deepseek (analyst), never kimi (final judge)', async () => {
+    const { DEFAULT_JURY_SEATS, seatFamily } = await import('../../../lib/agent/binary-criteria-judge');
+    const fams = DEFAULT_JURY_SEATS.map(s => seatFamily(s));
+    expect(fams).not.toContain('deepseek');
+    expect(fams).not.toContain('kimi');
+    expect(new Set(fams).size).toBe(fams.length); // all distinct model families
+    expect(fams).toEqual(expect.arrayContaining(['glm', 'nemotron', 'qwen', 'minimax']));
+  });
+
+  it('seat selection skips a seat whose model family is the producer — even pinned on a shared host', async () => {
+    const { selectJurySeats } = await import('../../../lib/agent/binary-criteria-judge');
+    const seats = [
+      { provider: 'freepool' as never, forceEndpoint: 'nvidia', forceModel: 'deepseek-ai/deepseek-v4.1-flash', label: 'ds-on-nim' },
+      { provider: 'glm' as never, label: 'glm-5.3' },
+    ];
+    const sel = selectJurySeats('deepseek' as never, 4, seats, { GLM_API_KEY: 'x', NVIDIA_API_KEY: 'x' } as never);
+    expect(sel.seats.map(s => s.label)).toEqual(['glm-5.3']);
+    expect(sel.substitutions.join(' ')).toMatch(/same family as producer/);
+  });
+
+  it('three seats on ONE host (nvidia) are independent when model families differ', async () => {
+    const { selectJurySeats } = await import('../../../lib/agent/binary-criteria-judge');
+    const seats = [
+      { provider: 'freepool' as never, forceEndpoint: 'nvidia', forceModel: 'nvidia/nemotron-3-ultra-550b-a55b', label: 'nemotron' },
+      { provider: 'freepool' as never, forceEndpoint: 'nvidia', forceModel: 'qwen/qwen4-35b-a3b', label: 'qwen' },
+      { provider: 'freepool' as never, forceEndpoint: 'nvidia', forceModel: 'minimaxai/minimax-m3.1-flash', label: 'minimax' },
+    ];
+    const sel = selectJurySeats('deepseek' as never, 4, seats, { NVIDIA_API_KEY: 'x' } as never);
+    expect(sel.seats.length).toBe(3);
+  });
+
+  it('qwen4 seat has thinking disabled (output budget goes to the answer)', async () => {
+    const { DEFAULT_JURY_SEATS } = await import('../../../lib/agent/binary-criteria-judge');
+    const qwen = DEFAULT_JURY_SEATS.find(s => s.label.includes('qwen'));
+    expect(qwen?.disableThinking).toBe(true);
+  });
+});
+
+describe('final judge independence', () => {
+  it('final_judge routing is never the analyst family — static invariant on the routing table', async () => {
+    // Pin the architectural rule: the final judge provider family must differ
+    // from the analyst producer family, whatever the routing table evolves to.
+    const src = require('fs').readFileSync(require('path').join(__dirname, '../../../lib/llm/unified-llm.ts'), 'utf-8');
+    const analyst = src.match(/analyst_brief:\s*\{ provider: "(\w+)"/);
+    const judge = src.match(/final_judge: \{ provider: "(\w+)"/);
+    expect(analyst).toBeTruthy();
+    expect(judge).toBeTruthy();
+    expect(judge![1]).not.toBe(analyst![1]);
+    // Current explicit config: analyst deepseek-flash, final judge kimi (user directive)
+    expect(analyst![1]).toBe('deepseek');
+    expect(judge![1]).toBe('kimi');
+  });
+});

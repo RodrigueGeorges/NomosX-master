@@ -262,7 +262,7 @@ const TASK_ASSIGNMENT: Record<LLMTask, TaskAssignment> = {
   // cross-family chain falls back to Kimi K3.1 Pro while OpenAI/others
   // are suspended. reader_v3 stays on the volume tier (glm-4.5-air).
   reader_v3:              { provider: "glm", model: GLM_FAST, timeoutMs: 300_000 },
-  strategic_analyst:      { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 },
+  strategic_analyst:      { provider: "deepseek", model: "deepseek-flash", timeoutMs: 600_000 },
   harvard_council:        { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 },
   // Contre-analyse — plan §3.1 juge ≠ producteur: analyst_brief produit sur
   // Kimi K3.1 Pro, donc elenchus juge sur DeepSeek V4 Pro (autre famille).
@@ -273,7 +273,10 @@ const TASK_ASSIGNMENT: Record<LLMTask, TaskAssignment> = {
   // glm-5.3 burns the full output budget on thinking inside jsonMode and
   // returns finish=length with empty JSON (measured twice, canary-4) —
   // kimi rescued both passes via fallback, so it is now the primary.
-  analyst_brief:          { provider: "kimi", model: KIMI_PRO, timeoutMs: 600_000 },
+  // Analyst: deepseek-flash direct (user directive 2026-12-15 — reloaded
+  // account, probed live). Hard-stop if the key/balance dies: the capability
+  // matrix catches absence at t=0, the breaker catches death mid-run.
+  analyst_brief:          { provider: "deepseek", model: "deepseek-flash", timeoutMs: 600_000 },
   auto_revision:          { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 },
   editorial_arbiter:      { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 },
 
@@ -300,7 +303,7 @@ const TASK_ASSIGNMENT: Record<LLMTask, TaskAssignment> = {
   stress_test: { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 }, // anthropic opus preferred when credits return
   // Final judge — plan §3.3: Claude Sonnet 5.5, once per publication
   // candidate at the publication control.
-  final_judge: { provider: "glm", model: GLM_JSON, timeoutMs: 300_000 }, // anthropic opus preferred when credits return
+  final_judge: { provider: "kimi", model: KIMI_PRO, timeoutMs: 300_000 }, // explicit config (user directive 2026-12-15): Kimi K3.1 Pro — NOT a fallback; anthropic never preferred
 
   // Legacy aliases — never read directly (normalizeTask() redirects before lookup),
   // kept so LLMTask stays a superset and TS doesn't complain about missing keys.
@@ -926,7 +929,7 @@ const FREEPOOL_ENDPOINTS: Array<Omit<FreepoolEndpoint, "apiKey"> & { envKey: key
   { name: "cerebras",   envKey: "CEREBRAS_API_KEY",   baseURL: "https://api.cerebras.ai/v1",              fastModel: "gpt-oss-120b",                            reasoningModel: "gpt-oss-120b", maxContextTokens: 8_000, tpmBudget: 30_000 },
   // nvidia: meta/llama-3.2-90b-vision-instruct hit end-of-life (410 Gone);
   // nemotron-3.5-lightning-30b-a3b is the verified live chat model.
-  { name: "nvidia",     envKey: "NVIDIA_API_KEY",     baseURL: "https://integrate.api.nvidia.com/v1",     fastModel: "nvidia/nemotron-3.5-lightning-30b-a3b",   reasoningModel: "nvidia/nemotron-3-ultra-550b-a55b", tokenHeadroom: 2000 },
+  { name: "nvidia",     envKey: "NVIDIA_API_KEY",     baseURL: "https://integrate.api.nvidia.com/v1",     fastModel: "minimaxai/minimax-m3.1-flash",   reasoningModel: "nvidia/nemotron-3-ultra-550b-a55b", tokenHeadroom: 2000 },
   // openrouter: every named :free fallback probed dead (404/400 invalid id);
   // 'openrouter/free' is the maintained auto-router and returns 200.
   { name: "openrouter", envKey: "OPENROUTER_API_KEY", baseURL: "https://openrouter.ai/api/v1",            fastModel: "nvidia/nemotron-3.5-lightning:free",    reasoningModel: "nvidia/nemotron-3.5-lightning:free", tokenHeadroom: 1500, tpmBudget: 20_000,
@@ -1073,6 +1076,25 @@ function enqueueOnEndpoint<T>(endpointName: string, fn: () => Promise<T>): Promi
   return run;
 }
 
+/** Derive the model family from a served model id — the granularity the
+ *  jury independence rule actually needs (a host is not a family). */
+export function modelFamilyOf(modelId: string): string {
+  const m = modelId.toLowerCase();
+  if (m.includes('qwen')) return 'qwen';
+  if (m.includes('nemotron')) return 'nemotron';
+  if (m.includes('minimax')) return 'minimax';
+  if (m.includes('deepseek')) return 'deepseek';
+  if (m.includes('glm')) return 'glm';
+  if (m.includes('kimi') || m.includes('moonshot')) return 'kimi';
+  if (m.includes('llama') || m.includes('meta/')) return 'llama';
+  if (m.includes('gemini') || m.includes('gemma')) return 'google';
+  if (m.includes('mistral') || m.includes('mixtral')) return 'mistral';
+  if (m.includes('command')) return 'cohere';
+  if (m.includes('gpt-oss') || m.includes('openai/')) return 'gpt-oss';
+  if (m.includes('claude')) return 'anthropic';
+  return m.split('/')[0] || 'unknown';
+}
+
 async function callFreepool(request: LLMRequest, signal?: AbortSignal): Promise<LLMResponse> {
   return callFreepoolInner(request, signal);
 }
@@ -1089,7 +1111,12 @@ async function callFreepoolInner(request: LLMRequest, signal?: AbortSignal): Pro
   // TPM load and lets cohere/cerebras/hf serve their share. Dead endpoints
   // still self-eject via cooldowns.
   const rot = freepoolCallSeq++ % baseEndpoints.length;
-  const endpoints = [...baseEndpoints.slice(rot), ...baseEndpoints.slice(0, rot)];
+  let endpoints = [...baseEndpoints.slice(rot), ...baseEndpoints.slice(0, rot)];
+  // Jury seating / pinned routing: restrict the cascade to one endpoint.
+  if (request.forceEndpoint) {
+    endpoints = endpoints.filter(e => e.name === request.forceEndpoint);
+    if (endpoints.length === 0) throw new Error(`freepool: forced endpoint "${request.forceEndpoint}" not available (key missing or unknown)`);
+  }
 
   const task = normalizeTask(request.task);
   const isFast = FAST_TASKS.has(task);
@@ -1120,7 +1147,7 @@ async function callFreepoolInner(request: LLMRequest, signal?: AbortSignal): Pro
       const result = await enqueueOnEndpoint(ep.name, async () => {
         const estMaxTokens = Math.max(request.maxTokens ?? 4000, 1000) + (ep.tokenHeadroom ?? 0);
         await paceFreepool(ep.name, ep.tpmBudget ?? DEFAULT_FREEPOOL_TPM_BUDGET, promptTokens + estMaxTokens);
-        const model = isFast ? ep.fastModel : ep.reasoningModel;
+        const model = request.forceModel ?? (isFast ? ep.fastModel : ep.reasoningModel);
         const client = getFreepoolClient(ep);
         const callParams = (jsonMode: boolean) => ({
           model,
@@ -1131,6 +1158,9 @@ async function callFreepoolInner(request: LLMRequest, signal?: AbortSignal): Pro
           ...(request.tools?.length ? { tools: request.tools as any } : {}),
           // OpenRouter caps the `models` array at 3 entries — model + 2 fallbacks.
           ...(ep.modelFallbacks?.length ? { models: [model, ...ep.modelFallbacks].slice(0, 3) } : {}),
+          // Thinking toggle (NIM qwen/nemotron reasoning models): off means the
+          // whole output budget goes to the answer, not the reasoning trace.
+          ...(request.disableThinking ? { chat_template_kwargs: { enable_thinking: false }, reasoning_effort: 'none' } : {}),
         }) as any;
         let completion;
         try {
@@ -1160,6 +1190,7 @@ async function callFreepoolInner(request: LLMRequest, signal?: AbortSignal): Pro
           model: `${ep.name}/${model}`,
           provider: "freepool" as const,
           family: "freepool" as const,
+          effectiveFamily: modelFamilyOf(model),
           tokensInput,
           tokensOutput,
           costUsd: 0,
@@ -1338,6 +1369,14 @@ export interface LLMRequest {
   model?: string;
   /** Explicit provider override — bypasses TASK_ASSIGNMENT. Use sparingly. */
   provider?: LLMProvider;
+  /** Freepool-only: force a specific endpoint (e.g. "nvidia") and/or model id.
+   *  Jury seating uses this to pin jurors to specific model families on shared
+   *  endpoints — independence is at the MODEL family level, not the host. */
+  forceEndpoint?: string;
+  forceModel?: string;
+  /** Disable reasoning/thinking on endpoints that support the toggle (NIM
+   *  qwen/nemotron): thinking burns the output budget before the answer. */
+  disableThinking?: boolean;
   task?: LLMTask;
   enableCache?: boolean;
   /** Family that produced the text being verified — required for opposite-family rule to activate. */
@@ -1393,6 +1432,12 @@ export interface LLMResponse {
   provider: LLMProvider;
   model: string;
   family: LLMFamily;
+  /** Model-derived family for endpoint-multiplexed providers (freepool):
+   *  "qwen", "nemotron", "minimax", "glm", … — the jury dedupe/independence
+   *  uses this over `family` when present: two votes through one host from
+   *  different model families ARE independent; two votes of one family
+   *  through different hosts are NOT. */
+  effectiveFamily?: string;
   tokensInput: number;
   tokensOutput: number;
   /** Tokens served from provider-side prompt cache (GLM prefix caching), if any. */
