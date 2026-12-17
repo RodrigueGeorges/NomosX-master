@@ -79,3 +79,31 @@ Objectif : ≥30 cas/critère, évalués à l'aveugle sur texte complet, incluan
 
 ### v12
 Driver prêt : `npx tsx --env-file=.env.local scripts/v12-run.ts` (~40+ min/sujet). Le rapport exigé : modèle servi/rôle, coût, trust vs 55, veto, effet NLI/MiniCheck/Docling, clé delphi dans stats. Le digest du driver sort trust/cost/delphi ; le détail modèle-par-rôle est dans les logs LLM (`monitor-status.json` / langfuse).
+
+---
+
+## MISE À JOUR 3 — session 2 : déconcentration NIM, v12 relancé, jury-v2 en construction
+
+### Fait et poussé (commits jusqu'à 5aaf4cc+)
+1. **v12 premier lancement MORT** : `memory allocation failed` — machine 7,6 Go RAM. Relancé avec `NODE_OPTIONS=--max-old-space-size=3072`. **Le driver ne doit JAMAIS tourner sans ce plafond sur cette machine.**
+2. **Déconcentration NIM** : nemotron siège via OpenRouter (`nvidia/nemotron-3-ultra-550b-a55b:free`, slug probé). Max 2 sièges/hôte. Test d'invariant ajouté (16/16 passent).
+3. **Rate limiter** : intervalle min entre appels même endpoint (nvidia 2s, autres 400ms) + retry 429 espacés à 20s×tentative (fenêtres RPM). 429 persistante → juror_unavailable, jamais NO (déjà structurel : critères érodés exclus du vote).
+4. **forceModel honoré sur providers directs** — sinon le siège glm servait silencieusement glm-5.2 au lieu du glm-5.3-flash calibré.
+5. **Health check final 4/4 PASS** sur le nouveau câblage : nemotron-or parse **100% zéro 429** (réusite totale de la déconcentration), glm 97%, qwen/minimax non-uniformes (erreurs = 429 infra).
+6. **v12 tourne** (lancé ~00:15 UTC 2026-12-18) : dense=8 embeddings réparés confirmés, kimi-k3.1-pro servi en editor_in_chief. Attention : `nemotron-local` absent d'ollama (HTTP 400) — fallback cloud sert les embeddings. Jury pas encore déclenché à ce stade du run.
+
+### jury-v2 — état de construction
+- Extraction : 21/21 notes + 86 quality checks ✅ (`scripts/extract-jury-v2-negatives.mjs`)
+- Étiquetage conservateur : `scripts/label-jury-v2-negatives.mjs` — détecteurs déterministes à vocabulaire élargi (les notes anciennes utilisent Controversies/Recommendations, pas les sections mono-critères). ranked_sources correctement NON-défectueux partout (citations [n]+href riches). Distribution : scenario_probability 16, counter_evidence 14, decision_ready 13, required_elements 12, conclusions_bounded 1.
+- **Les quality checks persistés ne portent PAS de défaut par critère** (gate-level only) — les étiquettes viennent de détecteurs reproductibles, documenté comme hypothèse à valider par l'utilisateur.
+- Génération positives : kimi-k3.1-pro direct (moonshot). Pièges résolus : temperature=1 obligatoire, max_tokens 16000 (reasoning brûle le budget).
+- **VALIDATION REQUISE après assemblage** : les détecteurs ne doivent tirer sur AUCUN positif synthétique — sinon recalibrer avant de faire confiance aux négatifs.
+- Calibration v2 : ~600+ paires cas×critère par juré = plusieurs heures, surtout en contention NIM avec v12. **Séquencement recommandé : lancer APRÈS la fin de v12**, 4 jurés en parallèle : `node scripts/calibrate-jury.mjs --juror X --set v2`.
+- Analyse : `node scripts/analyze-jury-v2.mjs` — faux OUI par critère avec IC Wilson, seuil ≤5% borne sup.
+
+### 13 janvier — vérifié
+- Veille machine : **désactivée** (timeout 0 AC+DC) ✅
+- Worker : 4 processus durable-worker actifs MAIS rien ne redémarre en cas de crash — vérification manuelle requise ce jour-là, puis `resolveDuePredictions` tourne dans la boucle.
+
+### Conditions de levée HOLD (rappel utilisateur)
+v12 probant + faux OUI ≤ 5% sur jury-v2 + deux runs propres consécutifs.
