@@ -6,6 +6,20 @@
  * changes nothing to publication behavior. It logs per-subject: models
  * actually served per role (from stats), cost, trust, vetoes, delphi key.
  */
+// Heap cap coded IN the driver (user directive 2026-12-18): this machine has
+// 7.6GB total RAM and the first v12 attempt died on memory allocation failure.
+// If launched without the flag, respawn ourselves with it — process-level
+// insurance that does not depend on the launcher remembering.
+if (!process.env.NODE_OPTIONS?.includes('max-old-space-size') && !process.argv.includes('--heap-capped')) {
+  const { spawn } = await import('child_process');
+  const child = spawn(process.execPath, [
+    '--max-old-space-size=3072', '--heap-capped',
+    ...process.argv.slice(1).filter(a => a !== '--heap-capped'),
+  ], { stdio: 'inherit', env: process.env });
+  child.on('exit', (code) => process.exit(code ?? 0));
+  await new Promise(() => {});
+}
+
 import { runInquiryOnly } from '../lib/agent/inquiry-orchestrator';
 
 const SUBJECTS = [

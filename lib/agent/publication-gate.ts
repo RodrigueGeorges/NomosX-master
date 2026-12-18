@@ -4,6 +4,7 @@ import { detectNovlangue } from "./novlangue-detector";
 import { centralScenarioIssues, type CentralScenarioDecision } from './editorial-types';
 import { parseEditorialInquiry } from '@/lib/brand/inquiry-html-parse';
 import { isPositionFirstBrief } from './brief-html-extract';
+import { checkStructuralIntegrity } from './structural-integrity';
 import { diagnoseGateResult, type GateDiagnosis } from './gate-diagnosis';
 import { extractHorizonDate } from './question-verifiers';
 import { countEditorialWordsHtml } from './inquiry-funnel-utils';
@@ -552,11 +553,26 @@ export function evaluatePublicationGate(input: PublicationGateInput): Publicatio
     score: Math.round(wordsPerCitedClaim),
     details: `${wordCount} words / ${evidenceLedger.citedClaimCount} cited claims = ${Math.round(wordsPerCitedClaim)} words per claim (cap ${lengthCap})`,
   });
+  // Structural integrity (deterministic, user directive 2026-12-18): the four
+  // structural criteria are machine-checkable — scenario probabilities present,
+  // counter-evidence discussed, actor/base-rate elements present, citations
+  // exist. Conservative detectors fire only on real absence. The three judgment
+  // criteria stay with the LLM jury.
+  const structural = checkStructuralIntegrity(input.html || '');
+  checks.push({
+    checkType: "structural_integrity",
+    passed: structural.passed,
+    score: 100 - Math.round((100 * structural.failures.length) / 4),
+    details: structural.passed
+      ? "structural criteria satisfied (scenarios/counter-evidence/elements/citations)"
+      : `structural defects: ${structural.failures.map((f) => `${f} (${structural.details[f]?.evidence ?? ''})`).join('; ')}`,
+  });
+
   const failedChecks = checks.filter((check) => !check.passed);
   // quality_score is advisory when trust_score passes AND quality ≥ 40 — don't treat as hard failure
   // But quality < 40 is always a hard failure (prevents publishing garbage with good trust)
   const hardFailures = failedChecks.filter((check) =>
-    ["source_depth", "trust_score", "word_count", "researcher_signoff", "citation_coverage", "central_scenario", "evaluation_freshness", "evaluation_availability", "thesis_adherence", "corpus_core_evidence", "question_answered", "quant_series", "unsourced_numbers", "forecast_contract"].includes(check.checkType)
+    ["source_depth", "trust_score", "word_count", "researcher_signoff", "citation_coverage", "central_scenario", "evaluation_freshness", "evaluation_availability", "thesis_adherence", "corpus_core_evidence", "question_answered", "quant_series", "unsourced_numbers", "forecast_contract", "structural_integrity"].includes(check.checkType)
     || (check.checkType === "quality_score" && typeof check.score === "number" && check.score < 40)
   );
   let decision: PublicationGateDecision = failedChecks.length === 0
