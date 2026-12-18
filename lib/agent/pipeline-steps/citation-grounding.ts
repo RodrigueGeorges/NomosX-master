@@ -165,59 +165,54 @@ export async function runPostRenderCitationAndGrounding(deps: CitationGroundingD
   }
   stats.htmlLength = html.length;
 
-  // TOPICAL CITATION GUARD: a source cited in the final artifact must share
-  // topical vocabulary with the research question. Relevance screening is
-  // fail-open and scores are discarded after the drop decision, so tangential
-  // documents (observed: World Bank pension/microfinance papers cited in an
-  // AI-policy note) can survive into citations. Deterministic lexical check:
-  // a cited source sharing ZERO content words with the question cannot
-  // evidence the claim — strip its citation tokens here so the citation
-  // filter below treats the claim as uncited (backtrack or removal).
-  // Conservative by construction: only literal zero-overlap triggers.
-  try {
+  // TOPICAL CITATION GUARD: a source cited in the final artifact must be
+  // topically relevant to the research question. Replaced the lexical
+  // one-common-word rule (PR #60 review): a single shared non-generic word
+  // kept patents/pension papers cited in AI-policy notes. Now the same
+  // instrument as the corpus screen — cross-encoder reranker score on
+  // (question, source), conformal threshold, hard stop on error: a topical
+  // guard that cannot verify is worse than none, because citations to
+  // off-topic sources are how unsupported claims get laundered.
+  {
     const queryText = String(deps.query ?? '');
     if (queryText.trim().length >= 10) {
-      const STOP = new Set(('the and for with that this from have has are was were will would could should about into over under between within without their they them his her its our your per via than then when where which while'.split(' ')));
-      // Generic research/AI vocabulary carries no topical signal — "AI-generated
-      // content" appears in telecom, marketing and publishing papers alike.
-      // Observed failure: a wireless-networks diffusion paper survived a
-      // zero-overlap guard by matching only "generated"+"content".
-      const GENERIC = new Set(('content generated generation model models system systems network networks data digital technology technologies intelligent learning artificial based using use uses approach approaches framework frameworks method methods methodology analysis analyze study studies research paper papers review application applications design development performance results result proposed novel state art collaborative distributed diffusion wireless telecommunications'.split(' ')));
-      const kw = (t: string) => new Set(
-        String(t).toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/)
-          .filter(w => w.length >= 4 && !STOP.has(w))
-      );
-      const qAll = kw(queryText);
-      const qKw = new Set([...qAll].filter(w => !GENERIC.has(w)));
-      // Fall back to all keywords only when the question is mostly generic
-      // vocabulary — otherwise require discriminating-word overlap.
-      const effectiveQ = qKw.size >= 3 ? qKw : qAll;
-      if (effectiveQ.size > 0) {
-        const citedRefs = new Set<number>();
-        for (const m of html.matchAll(/\[SRC-(\d+)\]/g)) citedRefs.add(parseInt(m[1], 10));
-        const offTopicRefs = new Set<number>();
-        for (const ref of citedRefs) {
+      const citedRefs = new Set<number>();
+      for (const m of html.matchAll(/\[SRC-(\d+)\]/g)) citedRefs.add(parseInt(m[1], 10));
+      if (citedRefs.size > 0) {
+        const { rerankAll } = await import('../reranker');
+        const { activeRerankThreshold } = await import('../conformal');
+        const { threshold, source: threshSource } = activeRerankThreshold();
+        const docs = [...citedRefs].sort((a, b) => a - b).map(ref => {
           const src: any = topSources[ref - 1];
-          if (!src) continue;
-          const sAll = kw(`${src.title || ''} ${src.abstract || ''}`.slice(0, 800));
-          const sKw = new Set([...sAll].filter(w => !GENERIC.has(w)));
-          const effectiveS = sKw.size >= 2 ? sKw : sAll;
-          let overlap = 0;
-          for (const w of effectiveQ) if (effectiveS.has(w)) { overlap++; break; }
-          if (overlap === 0) offTopicRefs.add(ref);
+          return `${src?.title ?? ''} — ${(src?.abstract ?? '').slice(0, 600)}`;
+        });
+        const refList = [...citedRefs].sort((a, b) => a - b);
+        // null = service failure — no catch, no degraded step: the run dies
+        // here rather than ship citations nobody verified (mode fermé)
+        const rr = await rerankAll(queryText, docs);
+        if (!rr) {
+          throw new Error('capability_insufficient: topical citation guard — reranker service failed, cited sources unverifiable');
         }
+        const offTopicRefs = new Set<number>();
+        refList.forEach((ref, i) => {
+          const score = rr.scores[i] ?? 0;
+          if (score < threshold) offTopicRefs.add(ref);
+        });
         if (offTopicRefs.size > 0) {
           html = html.replace(/\[SRC-(\d+)\]/g, (tok, ref) => (offTopicRefs.has(parseInt(ref, 10)) ? '' : tok));
-          html = html.replace(/[ \t]{2,}/g, ' ');
+          html = html.replace(/[ 	]{2,}/g, ' ');
           bumpHtmlArtifact();
-          stats.topicalCitationGuard = { stripped: offTopicRefs.size, refs: [...offTopicRefs].sort((a, b) => a - b) };
-          console.warn(`${label} TOPICAL CITATION GUARD: stripped ${offTopicRefs.size} citation(s) to sources sharing zero topical vocabulary with the question (SRC ${[...offTopicRefs].sort((a, b) => a - b).join(',')})`);
         }
+        stats.topicalCitationGuard = {
+          stripped: offTopicRefs.size,
+          refs: [...offTopicRefs].sort((a, b) => a - b),
+          method: 'reranker-conformal',
+          threshold, thresholdSource: threshSource,
+          scores: Object.fromEntries(refList.map((ref, i) => [ref, Math.round((rr.scores[i] ?? 0) * 1000) / 1000])),
+        };
+        console.log(`${label} TOPICAL CITATION GUARD (reranker@${threshold.toFixed(3)} ${threshSource}): ${offTopicRefs.size}/${refList.length} cited sources below threshold${offTopicRefs.size ? ` — stripped SRC ${[...offTopicRefs].sort((a, b) => a - b).join(',')}` : ''}`);
       }
     }
-  } catch (guardErr) {
-    console.warn(`${label} TOPICAL CITATION GUARD: failed (non-blocking):`, guardErr);
-    recordDegradedStep(stats, 'TOPICAL_CITATION_GUARD', guardErr);
   }
 
   // P1.1: Post-generation citation filter — back-track implicit citations + flag uncited claims
@@ -253,10 +248,10 @@ export async function runPostRenderCitationAndGrounding(deps: CitationGroundingD
         const { extractPublishedClaims } = await import('../claim-grounding');
         const published = extractPublishedClaims(html);
         const pairs: Array<{ claim: string; document: string }> = [];
-        // Sized to stay well under the quant-service timeout: the reader
-        // shadow measured ~5s/pair — 12 pairs ≈ 60s vs the 120s client cap.
+        // Full coverage of every cited published claim — a 12-pair sample
+        // certified at most a fraction of the artifact. Batching happens
+        // below the client cap (6 pairs/call ≈ 30-40s vs 120s timeout).
         for (const c of published) {
-          if (pairs.length >= 12) break;
           const ref = c.sourceRef!;
           if (ref < 1 || ref > topSources.length) continue;
           const src: any = topSources[ref - 1];
@@ -268,17 +263,29 @@ export async function runPostRenderCitationAndGrounding(deps: CitationGroundingD
           const claim = String(c.text ?? '').replace(/\[SRC-\d+\]/g, '').trim();
           if (claim.length >= 20) pairs.push({ claim: claim.slice(0, 1000), document: doc });
         }
-        let mc = await minicheckCheck(pairs);
-        // Fail-closed gate: one bounded retry on a smaller payload beats an
-        // immediate unavailable verdict when the quant service is merely slow.
-        if (!mc && pairs.length > 6) {
-          mc = await minicheckCheck(pairs.slice(0, 6));
-          if (mc) console.log(`${label} MINICHECK published: retry on 6 pairs succeeded`);
+        // batched over ALL pairs — 6 per call stays inside the client
+        // timeout; one batch failure does not void the others, but a batch
+        // that returns nothing is recorded as unverified coverage
+        const MC_BATCH = 6;
+        const allResults: Array<{ label: 'supported' | 'not_supported' | 'unclear'; score: number }> = [];
+        let batchesFailed = 0, durationMs = 0;
+        for (let i = 0; i < pairs.length; i += MC_BATCH) {
+          const mc = await minicheckCheck(pairs.slice(i, i + MC_BATCH));
+          if (mc) {
+            allResults.push(...mc.results);
+            durationMs += mc.durationMs;
+          } else {
+            batchesFailed++;
+          }
         }
+        const mc = allResults.length > 0 ? { results: allResults, checked: allResults.length, durationMs } : null;
         if (mc) {
           const tally = { supported: 0, not_supported: 0, unclear: 0 };
           for (const v of mc.results) tally[v.label] = (tally[v.label] ?? 0) + 1;
-          const unsupportedRatio = mc.checked > 0 ? tally.not_supported / mc.checked : 0;
+          // unclear counts as unsupported — "the verifier cannot tell" is
+          // not evidence the claim holds, and treating it as neutral is how
+          // unsupported material slips through
+          const unsupportedRatio = mc.checked > 0 ? (tally.not_supported + tally.unclear) / mc.checked : 0;
           stats.minicheckPublished = {
             checked: mc.checked,
             pairsOffered: pairs.length,
@@ -286,9 +293,11 @@ export async function runPostRenderCitationAndGrounding(deps: CitationGroundingD
             ...tally,
             unsupportedRatio: Math.round(unsupportedRatio * 1000) / 1000,
             durationMs: mc.durationMs,
-            maxUnsupportedRatio: Number(process.env.NOMOSX_MINICHECK_MAX_UNSUPPORTED ?? 0.4),
+            batchesFailed,
+            coverageComplete: batchesFailed === 0 && mc.checked === pairs.length,
+            maxUnsupportedRatio: Number(process.env.NOMOSX_MINICHECK_MAX_UNSUPPORTED ?? 0.1),
           };
-          console.log(`${label} MINICHECK published: ${mc.checked}/${pairs.length} pairs — ${tally.supported} supported / ${tally.not_supported} not / ${tally.unclear} unclear (${Math.round(unsupportedRatio * 100)}% unsupported)`);
+          console.log(`${label} MINICHECK published: ${mc.checked}/${pairs.length} pairs — ${tally.supported} supported / ${tally.not_supported} not / ${tally.unclear} unclear (${Math.round(unsupportedRatio * 100)}% unsupported incl. unclear)${batchesFailed ? ` — ${batchesFailed} batch(es) failed` : ''}`);
         } else {
           // Enabled but verifier unavailable → fail-closed signal for the gate.
           stats.minicheckPublished = { unavailable: true, pairsOffered: pairs.length, publishedClaims: published.length };

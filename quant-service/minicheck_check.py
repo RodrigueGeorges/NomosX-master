@@ -150,24 +150,23 @@ def check_pairs(pairs: list[dict[str, str]]) -> list[dict[str, Any]]:
                     **inputs, max_new_tokens=8, do_sample=False,
                     output_scores=True, return_dict_in_generate=True,
                 )
-            # sequences[0] is input+output — decode only the generated tail,
-            # otherwise the fallback keyword scan reads the premise text and
-            # any "supported"/"true" inside the document becomes a verdict.
-            gen_ids = gen.sequences[0][inputs.input_ids.shape[1]:]
-            text = tokenizer.decode(gen_ids, skip_special_tokens=True)
+            # T5 is an encoder-decoder: gen.sequences holds ONLY the decoder
+            # output (input is encoded, never concatenated). The old slice by
+            # input length cut past the whole sequence — every verdict text
+            # was empty and only the logit path carried signal.
+            text = tokenizer.decode(gen.sequences[0], skip_special_tokens=True)
             probs = _verdict_probs(model, gen.scores, tokenizer, device)
             text_label, text_score = _label_for(text)
-            if probs is not None:
+            # The generated token IS the model's answer — when it is a clean
+            # verdict digit/word it wins. The first-step logit read is a noisy
+            # proxy (vocab-form mismatches measured live: text "0" with the
+            # logit read favoring support, inflating unclear) and only serves
+            # when the text itself is not decidable.
+            if text_label in ("supported", "not_supported"):
+                label, score = text_label, text_score
+            elif probs is not None:
                 p1, p0 = probs
-                prob_label = "supported" if p1 >= p0 else "not_supported"
-                # The generated token is the model's actual answer. When the
-                # first-step logit read disagrees with it (observed live:
-                # raw "0" labelled supported), neither signal is trustworthy
-                # — mark unclear rather than pick a side.
-                if text_label in ("supported", "not_supported") and text_label != prob_label:
-                    label, score = "unclear", 0.3
-                else:
-                    label, score = prob_label, round(max(p1, p0), 4)
+                label, score = ("supported" if p1 >= p0 else "not_supported"), round(max(p1, p0), 4)
             else:
                 label, score = text_label, text_score
             results.append({"label": label, "score": score, "raw": text[:80]})

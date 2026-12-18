@@ -1,0 +1,212 @@
+[
+ {
+  "idx": 0,
+  "gold": "supported",
+  "label": "not_supported",
+  "correct": false,
+  "raw": "0"
+ },
+ {
+  "idx": 1,
+  "gold": "supported",
+  "label": "supported",
+  "correct": true,
+  "raw": "1"
+ },
+ {
+  "idx": 2,
+  "gold": "supported",
+  "label": "supported",
+  "correct": true,
+  "raw": "1"
+ },
+ {
+  "idx": 3,
+  "gold": "supported",
+  "label": "supported",
+  "correct": true,
+  "raw": "1"
+ },
+ {
+  "idx": 4,
+  "gold": "supported",
+  "label": "supported",
+  "correct": true,
+  "raw": "1"
+ },
+ {
+  "idx": 5,
+  "gold": "supported",
+  "label": "supported",
+  "correct": true,
+  "raw": "1"
+ },
+ {
+  "idx": 6,
+  "gold": "supported",
+  "label": "supported",
+  "correct": true,
+  "raw": "1"
+ },
+ {
+  "idx": 7,
+  "gold": "supported",
+  "label": "supported",
+  "correct": true,
+  "raw": "1"
+ },
+ {
+  "idx": 8,
+  "gold": "supported",
+  "label": "supported",
+  "correct": true,
+  "raw": "1"
+ },
+ {
+  "idx": 9,
+  "gold": "supported",
+  "label": "not_supported",
+  "correct": false,
+  "raw": "0"
+ },
+ {
+  "idx": 10,
+  "gold": "supported",
+  "label": "supported",
+  "correct": true,
+  "raw": "1"
+ },
+ {
+  "idx": 11,
+  "gold": "supported",
+  "label": "supported",
+  "correct": true,
+  "raw": "1"
+ },
+ {
+  "idx": 12,
+  "gold": "supported",
+  "label": "supported",
+  "correct": true,
+  "raw": "1"
+ },
+ {
+  "idx": 13,
+  "gold": "supported",
+  "label": "supported",
+  "correct": true,
+  "raw": "1"
+ },
+ {
+  "idx": 14,
+  "gold": "supported",
+  "label": "supported",
+  "correct": true,
+  "raw": "1"
+ },
+ {
+  "idx": 15,
+  "gold": "not_supported",
+  "label": "not_supported",
+  "correct": true,
+  "raw": "0"
+ },
+ {
+  "idx": 16,
+  "gold": "not_supported",
+  "label": "not_supported",
+  "correct": true,
+  "raw": "0"
+ },
+ {
+  "idx": 17,
+  "gold": "not_supported",
+  "label": "not_supported",
+  "correct": true,
+  "raw": "0"
+ },
+ {
+  "idx": 18,
+  "gold": "not_supported",
+  "label": "not_supported",
+  "correct": true,
+  "raw": "0"
+ },
+ {
+  "idx": 19,
+  "gold": "not_supported",
+  "label": "not_supported",
+  "correct": true,
+  "raw": "0"
+ },
+ {
+  "idx": 20,
+  "gold": "not_supported",
+  "label": "not_supported",
+  "correct": true,
+  "raw": "0"
+ },
+ {
+  "idx": 21,
+  "gold": "not_supported",
+  "label": "not_supported",
+  "correct": true,
+  "raw": "0"
+ },
+ {
+  "idx": 22,
+  "gold": "not_supported",
+  "label": "not_supported",
+  "correct": true,
+  "raw": "0"
+ },
+ {
+  "idx": 23,
+  "gold": "not_supported",
+  "label": "not_supported",
+  "correct": true,
+  "raw": "0"
+ },
+ {
+  "idx": 24,
+  "gold": "not_supported",
+  "label": "not_supported",
+  "correct": true,
+  "raw": "0"
+ },
+ {
+  "idx": 25,
+  "gold": "not_supported",
+  "label": "not_supported",
+  "correct": true,
+  "raw": "0"
+ },
+ {
+  "idx": 26,
+  "gold": "not_supported",
+  "label": "not_supported",
+  "correct": true,
+  "raw": "0"
+ },
+ {
+  "idx": 27,
+  "gold": "not_supported",
+  "label": "not_supported",
+  "correct": true,
+  "raw": "0"
+ },
+ {
+  "idx": 28,
+  "gold": "not_supported",
+  "label": "not_supported",
+  "correct": true,
+  "raw": "0"
+ },
+ {
+  "idx": 29,
+  "gold": "not_supported",
+  "label": "not_supported",
+  "correct": true,
+  "raw": "0"
+ }
+]

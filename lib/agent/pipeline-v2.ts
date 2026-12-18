@@ -2344,6 +2344,10 @@ export async function runPipeline(
     // a live probe would break determinism without measuring anything real.
     const cassetteMode = process.env.NOMOSX_LLM_MODE === 'replay' || process.env.NOMOSX_LLM_MODE === 'record';
     if (!cassetteMode) {
+      // fresh run — zero the NLI fallback counters so the 5% hard-stop
+      // measures THIS run, not the process lifetime
+      const { resetNLIRunCounters } = await import('./nli-engine');
+      resetNLIRunCounters();
       const { probeVerifierCapabilities } = await import('./capability-matrix');
       const verifiers = await probeVerifierCapabilities();
       console.log(`[CAPABILITY] verifiers: ${verifiers.probes.map(p => `${p.verifier}=${p.enabled ? (p.ok ? 'ok' : 'FAIL') : 'off'}`).join(' ')}`);

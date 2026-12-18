@@ -354,8 +354,10 @@ export function evaluatePublicationGate(input: PublicationGateInput): Publicatio
   // unavailability or when the unsupported ratio exceeds the recorded cap.
   if (input.minicheckPublished) {
     const mc = input.minicheckPublished;
-    const maxRatio = mc.maxUnsupportedRatio ?? 0.4;
-    const ratio = mc.unsupportedRatio ?? (mc.checked ? (mc.not_supported ?? 0) / mc.checked : 1);
+    const maxRatio = mc.maxUnsupportedRatio ?? 0.1;
+    // unclear counts as unsupported everywhere — an undecidable verdict is
+    // not evidence the claim holds
+    const ratio = mc.unsupportedRatio ?? (mc.checked ? ((mc.not_supported ?? 0) + (mc.unclear ?? 0)) / mc.checked : 1);
     const unavailable = mc.unavailable === true || (mc.checked ?? 0) === 0;
     checks.push({
       checkType: "minicheck_support",

@@ -727,6 +727,7 @@ export async function groundClaimsWithNLI(
 
     for (const rejected of nliSettled) {
       if (rejected.status === 'rejected') {
+        if (rejected.reason?.name === 'NLICapabilityError') throw rejected.reason;
         console.warn('[ClaimGrounding] NLI classification failed:', rejected.reason);
       }
     }
@@ -848,6 +849,7 @@ export async function groundClaimsWithNLI(
       console.log(`[CLAIM GROUNDING NLI] DEER: ${deerChecked} uncited factual claims checked against nearest cited source — ${deerSupported} supported, ${deerContradicted} contradicted`);
       details.push(`DEER: ${deerChecked} uncited claims verified (${deerSupported} supported, ${deerContradicted} contradicted)`);
     } catch (err) {
+      if ((err as Error)?.name === 'NLICapabilityError') throw err;
       console.warn('[CLAIM GROUNDING NLI] DEER pass failed (non-blocking):', String(err).slice(0, 120));
     }
   }

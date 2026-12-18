@@ -396,6 +396,45 @@ function findBestEvidenceSnippet(claim: string, sourceContent: string): string |
   return bestScore > 0.2 ? bestSnippet : undefined;
 }
 
+
+// ─── Run-level fallback accounting ─────────────────────────────────────────
+// If the local model dies mid-run, every pair silently degrades to the
+// embedding/lexical fallback and the verification layer becomes theatre.
+// Past 5% fallback pairs (min 20 pairs — small samples are noisy), the run
+// hard-stops as capability_insufficient: repair the model, don't certify
+// with a broken verifier. Cassette replay never counts (frozen verdicts
+// bypass the uncached path entirely).
+export class NLICapabilityError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'NLICapabilityError';
+  }
+}
+
+const NLI_FALLBACK_MIN_SAMPLE = 20;
+const NLI_FALLBACK_MAX_RATE = 0.05;
+let _runPairs = 0;
+let _runFallbackPairs = 0;
+
+export function resetNLIRunCounters(): void {
+  _runPairs = 0;
+  _runFallbackPairs = 0;
+}
+
+export function nliRunFallbackStats(): { pairs: number; fallbackPairs: number; fallbackRate: number } {
+  return { pairs: _runPairs, fallbackPairs: _runFallbackPairs, fallbackRate: _runPairs ? _runFallbackPairs / _runPairs : 0 };
+}
+
+function accountNLIPair(result: NLIClassification): void {
+  _runPairs++;
+  if (result.source !== 'local-nli') _runFallbackPairs++;
+  if (_runPairs >= NLI_FALLBACK_MIN_SAMPLE && _runFallbackPairs / _runPairs > NLI_FALLBACK_MAX_RATE) {
+    throw new NLICapabilityError(
+      `capability_insufficient: ${_runFallbackPairs}/${_runPairs} NLI pairs (${Math.round(_runFallbackPairs / _runPairs * 100)}%) served by fallback — the local model is not doing the verifying. Refusing to certify with a broken verifier.`
+    );
+  }
+}
+
 // ─── Public API ─────────────────────────────────────────────────────────────
 
 /**
@@ -411,12 +450,14 @@ export async function classifyNLI(
   sourceContent: string,
 ): Promise<NLIClassification> {
   if (!sourceContent || sourceContent.length < 20) {
-    return {
+    const degenerate: NLIClassification = {
       verdict: 'neutral',
       confidence: 0.5,
       scores: { entailment: 0.2, neutral: 0.6, contradiction: 0.2 },
       source: 'embedding-fallback',
     };
+    accountNLIPair(degenerate);
+    return degenerate;
   }
 
   // NLI verdicts are a frozen-inputs channel (`nli:<md5>`), keyed by CONTENT
@@ -490,26 +531,23 @@ export async function classifyNLIBatch(
  * This allows the NLI engine to be used as a drop-in replacement for lexical grounding.
  */
 export function nliToGroundingVerdict(nli: NLIClassification): 'supported' | 'partial' | 'unsupported' | 'contradicted' {
-  // When using embedding fallback, use more lenient thresholds — the fallback
-  // is inherently less accurate and shouldn't be as punitive as the real NLI model.
-  const isFallback = nli.source === 'embedding-fallback';
+  // A verdict from ANY fallback (embedding or lexical) is UNVERIFIED, and
+  // unverified counts as unsupported — the fallback's lenient thresholds
+  // used to convert a broken model into soft passes, which is exactly how
+  // "verified" became a lie. Even a fallback contradiction is not trusted:
+  // trusting it would mean trusting the fallback.
+  if (nli.source !== 'local-nli') return 'unsupported';
 
   switch (nli.verdict) {
     case 'entailment':
-      if (isFallback) {
-        if (nli.confidence > 0.6) return 'supported';
-        return 'partial';
-      }
       if (nli.confidence > 0.7) return 'supported';
       if (nli.confidence > 0.4) return 'partial';
       return 'unsupported';
     case 'neutral':
-      if (isFallback) {
-        // Embedding fallback neutral is unreliable — be lenient
-        if (nli.confidence > 0.55) return 'unsupported';
-        return 'partial';
-      }
-      return nli.confidence > 0.4 ? 'unsupported' : 'partial';
+      // neutral means the source does NOT establish the claim — that is
+      // unsupported, never partial. The old confidence band let neutral
+      // verdicts pass as partial support.
+      return 'unsupported';
     case 'contradiction':
       return 'contradicted';
     default:
@@ -521,12 +559,14 @@ export function nliToGroundingVerdict(nli: NLIClassification): 'supported' | 'pa
  * Map NLI verdict to the citation-verifier verdict system.
  */
 export function nliToCitationVerdict(nli: NLIClassification): 'supported' | 'partially_supported' | 'unsupported' | 'misattributed' | 'unverifiable' {
+  // fallback verdicts are unverifiable — and unverifiable is never counted
+  // as supported anywhere downstream
+  if (nli.source !== 'local-nli') return 'unverifiable';
   switch (nli.verdict) {
     case 'entailment':
       return nli.confidence > 0.7 ? 'supported' : 'partially_supported';
     case 'neutral':
-      if (nli.confidence > 0.7) return 'unsupported';
-      return 'unverifiable';
+      return 'unsupported';
     case 'contradiction':
       return 'misattributed';
     default:

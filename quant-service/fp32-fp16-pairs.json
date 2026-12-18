@@ -1,0 +1,182 @@
+[
+ {
+  "idx": 0,
+  "gold": "supported",
+  "claim": "Water boils at 100 degrees Celsius at sea level.",
+  "document": "At standard atmospheric pressure, water boils at exactly 100 degrees Celsius."
+ },
+ {
+  "idx": 1,
+  "gold": "supported",
+  "claim": "The Eiffel Tower is located in Paris.",
+  "document": "The Eiffel Tower, completed in 1889, stands in the 7th arrondissement of Paris, France."
+ },
+ {
+  "idx": 2,
+  "gold": "supported",
+  "claim": "World War II ended in 1945.",
+  "document": "The Second World War concluded in September 1945 with the formal surrender of Japan."
+ },
+ {
+  "idx": 3,
+  "gold": "supported",
+  "claim": "The Earth orbits the Sun.",
+  "document": "Earth follows an elliptical orbit around the Sun, completing one revolution per year."
+ },
+ {
+  "idx": 4,
+  "gold": "supported",
+  "claim": "Photosynthesis produces oxygen.",
+  "document": "During photosynthesis, plants convert light energy and release oxygen as a byproduct."
+ },
+ {
+  "idx": 5,
+  "gold": "supported",
+  "claim": "The Amazon is the largest rainforest.",
+  "document": "The Amazon rainforest covers over 5.5 million square kilometers, making it the largest tropical rainforest on Earth."
+ },
+ {
+  "idx": 6,
+  "gold": "supported",
+  "claim": "Shakespeare wrote Hamlet.",
+  "document": "Hamlet is a tragedy written by William Shakespeare around the year 1600."
+ },
+ {
+  "idx": 7,
+  "gold": "supported",
+  "claim": "The human body has 206 bones.",
+  "document": "An adult human skeleton typically consists of 206 bones."
+ },
+ {
+  "idx": 8,
+  "gold": "supported",
+  "claim": "Mount Everest is the highest mountain.",
+  "document": "Mount Everest rises 8,849 meters above sea level, the highest point on Earth."
+ },
+ {
+  "idx": 9,
+  "gold": "supported",
+  "claim": "The speed of light is approximately 300,000 km/s.",
+  "document": "Light travels through vacuum at roughly 299,792 kilometers per second."
+ },
+ {
+  "idx": 10,
+  "gold": "supported",
+  "claim": "DNA carries genetic information.",
+  "document": "Deoxyribonucleic acid (DNA) stores the genetic instructions used in the development of all living organisms."
+ },
+ {
+  "idx": 11,
+  "gold": "supported",
+  "claim": "The Great Wall is in China.",
+  "document": "The Great Wall of China stretches across northern China over thousands of kilometers."
+ },
+ {
+  "idx": 12,
+  "gold": "supported",
+  "claim": "Mercury is closest to the Sun.",
+  "document": "Mercury is the innermost planet of the solar system, orbiting closest to the Sun."
+ },
+ {
+  "idx": 13,
+  "gold": "supported",
+  "claim": "The Pacific is the largest ocean.",
+  "document": "Covering about a third of Earths surface, the Pacific Ocean is the largest and deepest ocean."
+ },
+ {
+  "idx": 14,
+  "gold": "supported",
+  "claim": "Vaccines stimulate immune response.",
+  "document": "Vaccination works by stimulating the immune system to produce antibodies against specific pathogens."
+ },
+ {
+  "idx": 15,
+  "gold": "not_supported",
+  "claim": "Water boils at 50 degrees Celsius at sea level.",
+  "document": "At standard atmospheric pressure, water boils at exactly 100 degrees Celsius."
+ },
+ {
+  "idx": 16,
+  "gold": "not_supported",
+  "claim": "The Eiffel Tower is located in London.",
+  "document": "The Eiffel Tower, completed in 1889, stands in the 7th arrondissement of Paris, France."
+ },
+ {
+  "idx": 17,
+  "gold": "not_supported",
+  "claim": "World War II ended in 1939.",
+  "document": "The Second World War concluded in September 1945 with the formal surrender of Japan."
+ },
+ {
+  "idx": 18,
+  "gold": "not_supported",
+  "claim": "The Sun orbits the Earth.",
+  "document": "Earth follows an elliptical orbit around the Sun, completing one revolution per year."
+ },
+ {
+  "idx": 19,
+  "gold": "not_supported",
+  "claim": "Photosynthesis produces carbon dioxide.",
+  "document": "During photosynthesis, plants convert light energy and release oxygen as a byproduct."
+ },
+ {
+  "idx": 20,
+  "gold": "not_supported",
+  "claim": "The Sahara is the largest rainforest.",
+  "document": "The Amazon rainforest covers over 5.5 million square kilometers, making it the largest tropical rainforest on Earth."
+ },
+ {
+  "idx": 21,
+  "gold": "not_supported",
+  "claim": "Dickens wrote Hamlet.",
+  "document": "Hamlet is a tragedy written by William Shakespeare around the year 1600."
+ },
+ {
+  "idx": 22,
+  "gold": "not_supported",
+  "claim": "The human body has 500 bones.",
+  "document": "An adult human skeleton typically consists of 206 bones."
+ },
+ {
+  "idx": 23,
+  "gold": "not_supported",
+  "claim": "K2 is the highest mountain.",
+  "document": "Mount Everest rises 8,849 meters above sea level, the highest point on Earth."
+ },
+ {
+  "idx": 24,
+  "gold": "not_supported",
+  "claim": "The speed of light is 150,000 km/s.",
+  "document": "Light travels through vacuum at roughly 299,792 kilometers per second."
+ },
+ {
+  "idx": 25,
+  "gold": "not_supported",
+  "claim": "RNA carries all genetic information.",
+  "document": "Deoxyribonucleic acid (DNA) stores the genetic instructions used in the development of all living organisms."
+ },
+ {
+  "idx": 26,
+  "gold": "not_supported",
+  "claim": "The Great Wall is in Japan.",
+  "document": "The Great Wall of China stretches across northern China over thousands of kilometers."
+ },
+ {
+  "idx": 27,
+  "gold": "not_supported",
+  "claim": "Venus is closest to the Sun.",
+  "document": "Mercury is the innermost planet of the solar system, orbiting closest to the Sun."
+ },
+ {
+  "idx": 28,
+  "gold": "not_supported",
+  "claim": "The Atlantic is the largest ocean.",
+  "document": "Covering about a third of Earths surface, the Pacific Ocean is the largest and deepest ocean."
+ },
+ {
+  "idx": 29,
+  "gold": "not_supported",
+  "claim": "Vaccines suppress the immune system.",
+  "document": "Vaccination works by stimulating the immune system to produce antibodies against specific pathogens."
+ }
+]

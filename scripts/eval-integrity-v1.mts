@@ -114,10 +114,12 @@ async function main() {
       for (const p of passages) {
         try {
           const nli = await classifyNLI(row.citingSentence.slice(0, 1000), p);
-          verdict.nliTop3.push(nli.verdict);
+          // full verdict+confidence+source — the production verdict mapping
+          // needs all three (fallback sources never count as support)
+          verdict.nliTop3.push({ verdict: nli.verdict, confidence: nli.confidence, source: nli.source });
         } catch { verdict.nliTop3.push(null); }
       }
-      verdict.nli = verdict.nliTop3[0] ?? null; // legacy field = best passage
+      verdict.nli = verdict.nliTop3[0]?.verdict ?? null; // legacy field = best passage
       verdict.passage = undefined; // never persist payloads in the verdict file
       out.write(JSON.stringify(verdict) + '\n');
     }
@@ -154,14 +156,24 @@ async function main() {
   // ── scoring ──
   const chainRows = loadJsonl<any>(CHAIN_PATH);
   const mcRows = new Map(loadJsonl<any>('data/calibration/integrity-v1-chain-minicheck.jsonl').map(r => [r.key, r.minicheck]));
-  const RERANK_REJECT_BELOW = 0.35; // production-consistent floor — see reranker usage in hybrid search
+  // production functions, not reimplementation: same conformal threshold as
+  // the topical guard, same verdict mapping as claim-grounding
+  const { activeRerankThreshold } = await import('../lib/agent/conformal');
+  const { nliToGroundingVerdict } = await import('../lib/agent/nli-engine');
+  const RERANK_REJECT_BELOW = activeRerankThreshold().threshold;
+  console.log(`chain config: conformal reranker threshold ${RERANK_REJECT_BELOW.toFixed(3)} + production nliToGroundingVerdict`);
 
   const scored = chainRows.filter(r => r.nli != null || (r.nliTop3 ?? []).some((v: any) => v != null)).map(r => {
     const mc = mcRows.get(r.key);
     const rerankerRejects = r.rerankerScore != null && r.rerankerScore < RERANK_REJECT_BELOW;
     // passage-level spec: unsupported only if NONE of the top-3 entails
-    const top3: any[] = r.nliTop3 ?? (r.nli != null ? [r.nli] : []);
-    const nliRejects = top3.length > 0 && !top3.some(v => v === 'entailment');
+    const top3: any[] = r.nliTop3 ?? (r.nli != null ? [{ verdict: r.nli, confidence: 0.5, source: 'local-nli' }] : []);
+    // production mapping verbatim: unsupported unless some passage reaches
+    // supported/partial through the real verdict function
+    const groundingVerdicts = top3.filter(v => v != null).map(v => typeof v === 'object'
+      ? nliToGroundingVerdict({ verdict: v.verdict, confidence: v.confidence, scores: { entailment: 0, neutral: 0, contradiction: 0 }, source: v.source ?? 'local-nli' } as any)
+      : 'unsupported');
+    const nliRejects = top3.length > 0 && !groundingVerdicts.some(v => v === 'supported' || v === 'partial');
     const mcRejects = mc != null && mc !== 'supported';
     return {
       truth: r.truth,

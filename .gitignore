@@ -132,3 +132,12 @@ eval/editorial-bench/notes/
 eval/editorial-bench/results-*.json
 
 .deploy-main/
+# Large calibration artifacts — backed up on Drive, not versioned
+data/calibration/jury-v2-negatives-raw.json
+data/calibration/jury-v2-positives-raw.json
+data/calibration/jury-v2.jsonl
+calib-*.txt
+monitor-status.json
+monitor.html
+__pycache__/
+*.pyc

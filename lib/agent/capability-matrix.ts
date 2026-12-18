@@ -175,10 +175,16 @@ export async function probeVerifierCapabilities(deps: VerifierProbeDeps = {}): P
     let ok = !enabled, detail: string | undefined;
     if (enabled) {
       try {
+        // known-answer test, not a ping: a verifier that cannot tell a true
+        // pair from a false one would certify garbage all run long
         const probe = deps.minicheckProbe ?? (async () => {
           const { minicheckCheck } = await import('../quant/minicheck-client');
-          const r = await minicheckCheck([{ claim: 'The sky is blue.', document: 'On a clear day the sky appears blue.' }]);
-          return r != null && r.results.length > 0;
+          const r = await minicheckCheck([
+            { claim: 'Water boils at 100 degrees Celsius at sea level.', document: 'At standard atmospheric pressure, water boils at exactly 100 degrees Celsius.' },
+            { claim: 'Water boils at 50 degrees Celsius at sea level.', document: 'At standard atmospheric pressure, water boils at exactly 100 degrees Celsius.' },
+          ]);
+          if (!r || r.results.length < 2) return false;
+          return r.results[0].label === 'supported' && r.results[1].label === 'not_supported';
         });
         ok = await probe();
         detail = ok ? undefined : 'enabled but the service did not return a verdict';
