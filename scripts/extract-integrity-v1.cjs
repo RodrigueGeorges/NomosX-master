@@ -27,17 +27,27 @@ function bestPassage(content, citingSent, maxLen = 700) {
   if (!qTok.size) return null;
   // split into paragraph-ish chunks
   const chunks = content.split(/\n{2,}|(?<=[.!?])\s+(?=[A-Z])/);
-  let best = null, bestScore = 0;
-  // sliding window of ~3 sentences
+  // sliding windows of ~3 sentences, each scored — keep top-3 DISTINCT windows
+  // (passage-level metric: unsupported only if none of the top-3 supports)
+  const scoredWindows = [];
   for (let i = 0; i < chunks.length; i++) {
     const window = chunks.slice(i, i + 3).join(' ').slice(0, maxLen * 2);
     const wTok = tokenize(window);
     let overlap = 0;
     for (const t of qTok) if (wTok.has(t)) overlap++;
-    const score = overlap / qTok.size;
-    if (score > bestScore) { bestScore = score; best = window; }
+    scoredWindows.push({ text: window, score: overlap / qTok.size, idx: i });
   }
-  return best ? { text: best.slice(0, maxLen), overlapScore: Math.round(bestScore * 100) / 100 } : null;
+  scoredWindows.sort((a, b) => b.score - a.score);
+  const top3 = [];
+  for (const w of scoredWindows) {
+    if (w.score <= 0) break;
+    // skip windows overlapping an already-selected one (same evidence)
+    if (top3.some(t => Math.abs(t.idx - w.idx) < 3)) continue;
+    top3.push({ text: w.text.slice(0, maxLen), overlapScore: Math.round(w.score * 100) / 100 });
+    if (top3.length >= 3) break;
+  }
+  if (!top3.length) return null;
+  return { text: top3[0].text, overlapScore: top3[0].overlapScore, top3 };
 }
 
 (async () => {
@@ -115,17 +125,20 @@ function bestPassage(content, citingSent, maxLen = 700) {
       const chunks = chunksBySource.get(src.id) ?? [];
       let passage = null;
       if (chunks.length) {
-        // score each chunk, take best (chunks are pre-segmented passages)
+        // score each chunk, keep top 3 (passage-level metric: a claim is
+        // unsupported only if NONE of the top-3 supports it)
         const qTok = tokenize(citing);
-        let bestScore = 0, bestText = null;
+        const scoredChunks = [];
         for (const c of chunks) {
           const wTok = tokenize(c);
           let overlap = 0;
           for (const t of qTok) if (wTok.has(t)) overlap++;
           const score = qTok.size ? overlap / qTok.size : 0;
-          if (score > bestScore) { bestScore = score; bestText = c; }
+          scoredChunks.push({ text: c.slice(0, 700), overlapScore: Math.round(score * 100) / 100 });
         }
-        if (bestText) passage = { text: bestText.slice(0, 700), overlapScore: Math.round(bestScore * 100) / 100 };
+        scoredChunks.sort((a, b) => b.overlapScore - a.overlapScore);
+        const top3 = scoredChunks.slice(0, 3).filter(p => p.overlapScore > 0);
+        if (top3.length) passage = { text: top3[0].text, overlapScore: top3[0].overlapScore, top3 };
       }
       if (!passage) passage = bestPassage(src.abstract || '', citing);
       if (!passage) { stats.noPassage++; continue; }
@@ -134,7 +147,7 @@ function bestPassage(content, citingSent, maxLen = 700) {
         pubId: pub.id, pubTitle: (pub.title ?? '').slice(0, 120),
         ref: cit.ref, citingSentence: citing,
         sourceId: src.id, sourceTitle: (src.title ?? '').slice(0, 120), sourceUrl: bib.url,
-        passage: passage.text, passageOverlap: passage.overlapScore,
+        passage: passage.text, passageOverlap: passage.overlapScore, top3Passages: passage.top3 ?? undefined,
       }) + '\n');
     }
     console.log(`${pub.id}: ${citations.length} citations, biblio entries: ${Object.keys(biblio).length}, sources in db: ${sources.length}`);

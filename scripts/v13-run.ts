@@ -1,0 +1,142 @@
+/**
+ * v13 validation run — the two v11/v12 subjects, sequential, through the
+ * FULL production path (runAndPublishInquiry) so the binary-criteria jury
+ * and final judge actually seat — v12's harness bypassed them entirely.
+ *
+ * Usage: npx tsx --env-file=.env.local scripts/v13-run.ts [--subject 1|2]
+ * Launch with log rotation (evidence survives a crash):
+ *   npx tsx --env-file=.env.local scripts/v13-run.ts > v13-run-$(date +%s).log 2>&1
+ *
+ * Pre-flight: probes DeepSeek + Moonshot balances and refuses to start
+ * below the threshold — never again a run launched on a dying account.
+ * Post-run: reports per-provider cost (central meter), trust, and the
+ * kimi-independence audit (zero kimi calls outside final judge).
+ */
+if (!process.env.NODE_OPTIONS?.includes('max-old-space-size') && !process.argv.includes('--heap-capped')) {
+  const { spawn } = await import('child_process');
+  const child = spawn(process.execPath, [
+    '--max-old-space-size=3072', '--heap-capped',
+    ...process.argv.slice(1).filter(a => a !== '--heap-capped'),
+  ], { stdio: 'inherit', env: process.env });
+  child.on('exit', (code) => process.exit(code ?? 0));
+  await new Promise(() => {});
+}
+
+import { runAndPublishInquiry } from '../lib/agent/inquiry-orchestrator';
+import { beginCostScope, endCostScope, getCostScope, getCostScopeEntries } from '../lib/llm/unified-llm';
+
+const SUBJECTS = [
+  {
+    id: 1,
+    question: 'How do asymmetric naval strategies affect regional power dynamics in the Persian Gulf during periods of heightened US-Iran tensions?',
+    domain: 'geopolitics',
+  },
+  {
+    id: 2,
+    question: 'How does the normalization of relations between Arab states and Israel affect regional security architectures and Palestinian diplomatic positioning?',
+    domain: 'geopolitics',
+  },
+];
+
+const BALANCE_FLOOR_USD = 3;
+
+async function probeBalances(): Promise<{ deepseek: number | null; moonshot: number | null }> {
+  const out: { deepseek: number | null; moonshot: number | null } = { deepseek: null, moonshot: null };
+  try {
+    const r = await fetch('https://api.deepseek.com/user/balance', {
+      headers: { Authorization: 'Bearer ' + process.env.DEEPSEEK_API_KEY },
+    });
+    const j = await r.json() as { balance_infos?: Array<{ total_balance?: string }> };
+    out.deepseek = parseFloat(j.balance_infos?.[0]?.total_balance ?? 'NaN');
+  } catch { out.deepseek = null; }
+  try {
+    const r = await fetch('https://api.moonshot.ai/v1/users/me/balance', {
+      headers: { Authorization: 'Bearer ' + process.env.MOONSHOT_API_KEY },
+    });
+    const j = await r.json() as { data?: { available_balance?: number } };
+    out.moonshot = j.data?.available_balance ?? null;
+  } catch { out.moonshot = null; }
+  return out;
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const only = args.includes('--subject') ? Number(args[args.indexOf('--subject') + 1]) : null;
+  if (process.env.NOMOSX_HOLD_PUBLICATION !== '1') {
+    console.error('[v13] ABORT: NOMOSX_HOLD_PUBLICATION is not 1');
+    process.exit(1);
+  }
+
+  // ── pre-flight balance probe — a run on a dying account is how v12 lost
+  // its analyst mid-flight (402 → suspension → silent kimi contamination) ──
+  const bal = await probeBalances();
+  console.log(`[v13] pre-flight balances: deepseek=${bal.deepseek} moonshot=${bal.moonshot} (floor $${BALANCE_FLOOR_USD})`);
+  if (bal.deepseek == null || bal.deepseek < BALANCE_FLOOR_USD) {
+    console.error(`[v13] ABORT: deepseek balance ${bal.deepseek} below floor — recharge before launching`);
+    process.exit(1);
+  }
+  if (bal.moonshot != null && bal.moonshot < 0) {
+    console.error(`[v13] ABORT: moonshot balance negative (${bal.moonshot}) — the final judge would be dead on arrival`);
+    process.exit(1);
+  }
+
+  for (const s of SUBJECTS) {
+    if (only && s.id !== only) continue;
+    console.log(`\n[v13] ═══ subject ${s.id}: ${s.question.slice(0, 90)}…`);
+    const started = Date.now();
+    const runScope = `v13-s${s.id}-${started}`;
+    // driver-level scope: every metered call in this process is recorded here
+    // AND in the pipeline's own scope — the kimi audit reads these entries
+    beginCostScope(runScope);
+    try {
+      const result = await runAndPublishInquiry({
+        question: s.question,
+        domain: s.domain,
+        depth: 'strategic',
+        verticalSlug: 'geopolitics',
+        source: 'manual',
+        skipDuplicateCheck: true,
+      });
+      const mins = ((Date.now() - started) / 60000).toFixed(1);
+      const stats = ((result.pipeline?.stats ?? {}) as Record<string, unknown>);
+
+      // ── kimi independence audit — proof from the central meter, not logs ──
+      const entries = getCostScopeEntries(runScope);
+      const kimiCalls = entries.filter(e => e.provider === 'kimi' || /kimi|moonshot/i.test(e.model));
+      const kimiOutsideJudge = kimiCalls.filter(e => e.task !== 'final_judge');
+      const scopeTotal = getCostScope(runScope);
+
+      const digest = {
+        subject: s.id,
+        status: result.status,
+        durationMin: Number(mins),
+        trustScore: result.trustScore,
+        qualityScore: result.qualityScore,
+        publicationId: result.publicationId,
+        costByProvider: scopeTotal.byProvider,
+        costTotalUsd: Math.round(scopeTotal.totalUsd * 10000) / 10000,
+        burnedUsd: Math.round(scopeTotal.burnedUsd * 10000) / 10000,
+        meteredCalls: scopeTotal.calls,
+        kimiAudit: {
+          totalKimiCalls: kimiCalls.length,
+          outsideFinalJudge: kimiOutsideJudge.length,
+          violationTasks: [...new Set(kimiOutsideJudge.map(e => e.task ?? 'untagged'))],
+          verdict: kimiOutsideJudge.length === 0 ? 'CLEAN — kimi served only final_judge' : 'VIOLATION',
+        },
+        juryKeys: Object.keys(stats).filter(k => /jury|binaryJudge|finalJudge/i.test(k)),
+        delphi: stats.delphiMeta ? 'present' : 'ABSENT',
+      };
+      console.log(`[v13] subject ${s.id} digest: ${JSON.stringify(digest, null, 1)}`);
+    } catch (err) {
+      const mins = ((Date.now() - started) / 60000).toFixed(1);
+      console.log(`[v13] subject ${s.id} THREW after ${mins}min: ${(err as Error).message?.slice(0, 300)}`);
+    } finally {
+      endCostScope(runScope);
+    }
+  }
+
+  const post = await probeBalances();
+  console.log(`\n[v13] all subjects done — post-run balances: deepseek=${post.deepseek} moonshot=${post.moonshot} (compare with pre-flight for provider-side truth)`);
+}
+
+main().catch(e => { console.error(e); process.exit(1); });

@@ -44,20 +44,22 @@ async function labelGLM(citing, passage) {
   return j.choices?.[0]?.message?.content ?? '';
 }
 
-async function labelNemotron(citing, passage) {
-  const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+// nemotron via OpenRouter was saturated upstream (429s, 2/584 labels in hours)
+// — per the pre-authorized fallback the second labeler is MiniMax M3.1 Flash
+// via NVIDIA NIM (different model family from GLM — independence preserved)
+async function labelMiniMax(citing, passage) {
+  const r = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
     method: 'POST',
-    headers: { Authorization: 'Bearer ' + env.OPENROUTER_API_KEY, 'Content-Type': 'application/json' },
+    headers: { Authorization: 'Bearer ' + env.NVIDIA_API_KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: 'nvidia/nemotron-3-ultra-550b-a55b:free',
+      model: 'minimaxai/minimax-m3.1-flash',
       messages: [{ role: 'user', content: PROMPT(citing, passage) }],
       max_tokens: 1500, temperature: 0.1,
-      // nemotron is a reasoning model too — disable thinking for one-word verdicts
-      reasoning_effort: 'none',
+      // measured: 12.9s/call with thinking vs 4.7s without on one-word verdicts
       chat_template_kwargs: { enable_thinking: false },
     }),
   });
-  if (!r.ok) throw new Error('nemotron ' + r.status);
+  if (!r.ok) throw new Error('minimax ' + r.status);
   const j = await r.json();
   return j.choices?.[0]?.message?.content ?? '';
 }
@@ -82,7 +84,10 @@ async function worker(rows, labelFn, key, outPath, concurrency, spacingMs) {
   console.log(`${key}: ${done.size} already done, ${rows.length - done.size} to go`);
   async function one(row) {
     const k = row.pubId + '#' + row.ref + '#' + row.citingSentence.slice(0, 40);
+    // claim the key IMMEDIATELY — without this, duplicate keys within one run
+    // (same ref cited twice in a note) all get labeled, doubling the spend
     if (done.has(k)) return;
+    done.add(k);
     let attempts = 0, ok = false;
     while (attempts < 5 && !ok) {
       attempts++;
@@ -100,7 +105,7 @@ async function worker(rows, labelFn, key, outPath, concurrency, spacingMs) {
           // resume retries them (a recorded null would mark it done forever)
           console.log(key + ' permanent-fail: ' + e.message.slice(0, 70));
         } else {
-          await new Promise(r => setTimeout(r, attempts * 15000));
+          await new Promise(r => setTimeout(r, attempts * 5000));
         }
       }
     }
@@ -118,12 +123,12 @@ async function worker(rows, labelFn, key, outPath, concurrency, spacingMs) {
 }
 
 (async () => {
-  const rows = fs.readFileSync('data/calibration/integrity-v1-citations.jsonl', 'utf8')
+  const rows = fs.readFileSync('data/calibration/integrity-v1-sample600.jsonl', 'utf8')
     .split('\n').filter(Boolean).map(l => JSON.parse(l));
   console.log('citations to label:', rows.length);
   // run both labelers in parallel — different providers, no contention
   await Promise.all([
     worker(rows, labelGLM, 'glm', 'data/calibration/integrity-v1-labels-glm.jsonl', 4, 300),
-    worker(rows, labelNemotron, 'nemotron', 'data/calibration/integrity-v1-labels-nemotron.jsonl', 1, 2500),
+    worker(rows, labelMiniMax, 'minimax', 'data/calibration/integrity-v1-labels-minimax.jsonl', 4, 400),
   ]);
 })().catch(e => { console.error('ERR:', e.message); process.exit(1); });

@@ -1516,6 +1516,8 @@ export interface CostMeterEntry {
   /** true when the call burned tokens but its content was discarded (e.g.
    *  reasoning model returning empty content — the money is spent either way). */
   burned: boolean;
+  /** routing task — the kimi-independence audit groups spend by this */
+  task?: string;
 }
 interface CostScope {
   id: string;
@@ -1562,6 +1564,11 @@ export function assertCostScopesWithinCap(): void {
 }
 export function endCostScope(scopeId: string): void {
   ACTIVE_SCOPES.delete(scopeId);
+}
+/** Raw meter entries — the v13 kimi-independence audit needs per-task
+ *  granularity (proof that no kimi call served anything but final judge). */
+export function getCostScopeEntries(scopeId: string): CostMeterEntry[] {
+  return COST_SCOPES.get(scopeId)?.entries ?? [];
 }
 export function getCostScope(scopeId: string): { totalUsd: number; tokensInput: number; tokensOutput: number; calls: number; byProvider: Record<string, number>; burnedUsd: number } {
   const scope = COST_SCOPES.get(scopeId);
@@ -1800,7 +1807,7 @@ async function callOpenAICompatible(
     recordMeteredSpend({
       provider, model: effectiveModel,
       costUsd: calculateCost(provider, effectiveModel, tokensInput, tokensOutput, cachedInputTokens || undefined),
-      tokensInput, tokensOutput, at: Date.now(), stream: false, burned: true,
+      tokensInput, tokensOutput, at: Date.now(), stream: false, burned: true, task: request.task,
     });
     throw new Error(
       `${provider}/${effectiveModel} returned empty content (finish_reason=${finishReason}, out_tokens=${tokensOutput})`
@@ -1810,7 +1817,7 @@ async function callOpenAICompatible(
   const successCost = calculateCost(provider, effectiveModel, tokensInput, tokensOutput, cachedInputTokens || undefined);
   recordMeteredSpend({
     provider, model: effectiveModel, costUsd: successCost,
-    tokensInput, tokensOutput, at: Date.now(), stream: false, burned: false,
+    tokensInput, tokensOutput, at: Date.now(), stream: false, burned: false, task: request.task,
   });
   return {
     content,
@@ -2016,7 +2023,7 @@ async function callAnthropic(request: LLMRequest, model: string, signal?: AbortS
   const anthroCost = calculateCost("anthropic", model, tokensInput, tokensOutput);
   recordMeteredSpend({
     provider: "anthropic", model, costUsd: anthroCost,
-    tokensInput, tokensOutput, at: Date.now(), stream: false, burned: false,
+    tokensInput, tokensOutput, at: Date.now(), stream: false, burned: false, task: request.task,
   });
   return {
     content,
@@ -2906,7 +2913,7 @@ export async function streamLLM(
     const streamCost = calculateCost(provider, model, tokensInput, tokensOutput);
     recordMeteredSpend({
       provider, model, costUsd: streamCost,
-      tokensInput, tokensOutput, at: Date.now(), stream: true, burned: false,
+      tokensInput, tokensOutput, at: Date.now(), stream: true, burned: false, task: request.task,
     });
     const response: LLMResponse = {
       content: finalContent,

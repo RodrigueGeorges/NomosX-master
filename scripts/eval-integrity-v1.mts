@@ -16,7 +16,7 @@ const AUDIT_PATH = 'data/calibration/integrity-v1-audit.jsonl';
 const CHAIN_PATH = 'data/calibration/integrity-v1-chain.jsonl';
 const REPORT_PATH = 'data/calibration/integrity-v1-report.json';
 
-interface CitRow { pubId: string; ref: string; citingSentence: string; passage: string; sourceTitle: string; pubTitle: string }
+interface CitRow { pubId: string; ref: string; citingSentence: string; passage: string; sourceTitle: string; pubTitle: string; top3Passages?: Array<{ text: string; overlapScore: number }> }
 interface LabelRow { key: string; verdict: string | null }
 
 function keyOf(r: CitRow): string {
@@ -38,9 +38,12 @@ function wilson(k: number, n: number): { center: number; lo: number; hi: number 
 }
 
 async function main() {
-  const citations = loadJsonl<CitRow>('data/calibration/integrity-v1-citations.jsonl');
+  // evaluation runs on the stratified 600-citation sample, not the full extraction
+  const citations = loadJsonl<CitRow>('data/calibration/integrity-v1-sample600.jsonl');
   const glm = new Map(loadJsonl<LabelRow>('data/calibration/integrity-v1-labels-glm.jsonl').map(r => [r.key, r.verdict]));
-  const nemo = new Map(loadJsonl<LabelRow>('data/calibration/integrity-v1-labels-nemotron.jsonl').map(r => [r.key, r.verdict]));
+  // second labeler: MiniMax M3.1 Flash via NIM — nemotron/OpenRouter was
+  // upstream-saturated (2/584 in hours), fallback pre-authorized by the user
+  const nemo = new Map(loadJsonl<LabelRow>('data/calibration/integrity-v1-labels-minimax.jsonl').map(r => [r.key, r.verdict]));
 
   const agreements: Array<CitRow & { truth: string }> = [];
   const disagreements: Array<CitRow & { glm: string; nemotron: string }> = [];
@@ -68,8 +71,8 @@ async function main() {
       return a;
     };
     const auditRows = [
-      ...seededShuffle(agreements, 42).slice(0, 30).map(r => ({ kind: 'agreement', truth: r.truth, citingSentence: r.citingSentence, passage: r.passage, glm: r.truth, nemotron: r.truth, pubTitle: r.pubTitle, sourceTitle: r.sourceTitle })),
-      ...seededShuffle(disagreements, 43).slice(0, 20).map(r => ({ kind: 'disagreement', truth: null, citingSentence: r.citingSentence, passage: r.passage, glm: r.glm, nemotron: r.nemotron, pubTitle: r.pubTitle, sourceTitle: r.sourceTitle })),
+      ...seededShuffle(agreements, 42).slice(0, 30).map(r => ({ kind: 'agreement', truth: r.truth, citingSentence: r.citingSentence, passage: r.passage, glm: r.truth, secondLabel: r.truth, pubTitle: r.pubTitle, sourceTitle: r.sourceTitle })),
+      ...seededShuffle(disagreements, 43).slice(0, 20).map(r => ({ kind: 'disagreement', truth: null, citingSentence: r.citingSentence, passage: r.passage, glm: r.glm, secondLabel: r.nemotron, pubTitle: r.pubTitle, sourceTitle: r.sourceTitle })),
     ];
     const out = fs.createWriteStream(AUDIT_PATH);
     for (const r of auditRows) out.write(JSON.stringify(r) + '\n');
@@ -104,10 +107,17 @@ async function main() {
         const rr = await rerankPairs(row.citingSentence, [row.passage]);
         verdict.rerankerScore = rr?.scores?.[0] ?? null;
       } catch { verdict.rerankerScore = null; }
-      try {
-        const nli = await classifyNLI(row.citingSentence.slice(0, 1000), row.passage);
-        verdict.nli = nli.verdict;
-      } catch { verdict.nli = null; }
+      // passage-level spec: NLI against EACH of the top-3 passages — the
+      // citation is unsupported only if NONE of the three entails the claim
+      const passages = (row.top3Passages?.length ? row.top3Passages.map(p => p.text) : [row.passage]).slice(0, 3);
+      verdict.nliTop3 = [];
+      for (const p of passages) {
+        try {
+          const nli = await classifyNLI(row.citingSentence.slice(0, 1000), p);
+          verdict.nliTop3.push(nli.verdict);
+        } catch { verdict.nliTop3.push(null); }
+      }
+      verdict.nli = verdict.nliTop3[0] ?? null; // legacy field = best passage
       verdict.passage = undefined; // never persist payloads in the verdict file
       out.write(JSON.stringify(verdict) + '\n');
     }
@@ -146,10 +156,12 @@ async function main() {
   const mcRows = new Map(loadJsonl<any>('data/calibration/integrity-v1-chain-minicheck.jsonl').map(r => [r.key, r.minicheck]));
   const RERANK_REJECT_BELOW = 0.35; // production-consistent floor — see reranker usage in hybrid search
 
-  const scored = chainRows.filter(r => r.nli != null).map(r => {
+  const scored = chainRows.filter(r => r.nli != null || (r.nliTop3 ?? []).some((v: any) => v != null)).map(r => {
     const mc = mcRows.get(r.key);
     const rerankerRejects = r.rerankerScore != null && r.rerankerScore < RERANK_REJECT_BELOW;
-    const nliRejects = r.nli !== 'entailment';
+    // passage-level spec: unsupported only if NONE of the top-3 entails
+    const top3: any[] = r.nliTop3 ?? (r.nli != null ? [r.nli] : []);
+    const nliRejects = top3.length > 0 && !top3.some(v => v === 'entailment');
     const mcRejects = mc != null && mc !== 'supported';
     return {
       truth: r.truth,
@@ -158,35 +170,61 @@ async function main() {
     };
   });
 
-  const negatives = scored.filter(s => s.truth === 'HORS_SUJET' || s.truth === 'NON_SOUTENUE');
+  // ── two separate metrics per spec ──
+  // PRIMARY: hors-sujet at SOURCE level — the chain must reject off-topic sources
+  const horsSujet = scored.filter(s => s.truth === 'HORS_SUJET');
+  const hsCaught = horsSujet.filter(s => s.rejected).length;
+  const hsW = wilson(hsCaught, horsSujet.length);
+  // SECONDARY: non-soutenue at PASSAGE level (top-3 logic already applied above)
+  const nonSoutenue = scored.filter(s => s.truth === 'NON_SOUTENUE');
+  const nsCaught = nonSoutenue.filter(s => s.rejected).length;
+  const nsW = wilson(nsCaught, nonSoutenue.length);
   const positives = scored.filter(s => s.truth === 'PERTINENTE');
-  const caught = negatives.filter(s => s.rejected).length;
   const falseReject = positives.filter(s => s.rejected).length;
-
-  const recallW = wilson(caught, negatives.length);
   const frW = wilson(falseReject, positives.length);
+
+  // defect accounting: citations whose source could not be resolved at all —
+  // the production chain must FLAG these, they never reach this bench
+  const extStats = fs.existsSync('data/calibration/integrity-v1-extraction-stats.json')
+    ? JSON.parse(fs.readFileSync('data/calibration/integrity-v1-extraction-stats.json', 'utf8'))
+    : null;
+
   const report = {
     generatedAt: new Date().toISOString(),
+    sample: citations.length,
     labeled, agreements: agreements.length, disagreements: disagreements.length,
     disagreementRate: disagreements.length / Math.max(1, labeled),
+    secondLabeler: 'minimaxai/minimax-m3.1-flash (NIM) — nemotron upstream-saturated, pre-authorized fallback',
     truthDistribution: {
       pertinente: positives.length,
-      horsSujet: negatives.filter(n => n.truth === 'HORS_SUJET').length,
-      nonSoutenue: negatives.filter(n => n.truth === 'NON_SOUTENUE').length,
+      horsSujet: horsSujet.length,
+      nonSoutenue: nonSoutenue.length,
     },
-    chainRecallOnNegatives: { caught, total: negatives.length, rate: caught / Math.max(1, negatives.length), wilson: recallW, target: 0.95, pass: recallW.lo >= 0.95 },
+    unresolvedDefects: extStats ? {
+      totalCitations: extStats.citations,
+      noBiblioRef: extStats.noBiblioRef, noSourceMatch: extStats.noSourceMatch,
+      defectCount: extStats.noBiblioRef + extStats.noSourceMatch,
+      defectRate: (extStats.noBiblioRef + extStats.noSourceMatch) / Math.max(1, extStats.citations),
+      note: 'the chain must flag these as unresolvable — they never reach the semantic bench',
+    } : null,
+    primary_sourceLevel_horsSujet: { caught: hsCaught, total: horsSujet.length, rate: hsCaught / Math.max(1, horsSujet.length), wilson: hsW, target: 0.95, pass: hsW.lo >= 0.95 },
+    secondary_passageLevel_nonSoutenue: { caught: nsCaught, total: nonSoutenue.length, rate: nsCaught / Math.max(1, nonSoutenue.length), wilson: nsW },
     falseRejectionRate: { rejected: falseReject, total: positives.length, rate: falseReject / Math.max(1, positives.length), wilson: frW },
     perComponent: {
-      rerankerCaught: negatives.filter(s => s.rerankerRejects).length,
-      nliCaught: negatives.filter(s => s.nliRejects).length,
-      minicheckCaught: negatives.filter(s => s.mcRejects).length,
+      rerankerCaught: horsSujet.filter(s => s.rerankerRejects).length,
+      nliCaught: nonSoutenue.filter(s => s.nliRejects).length,
+      minicheckCaught: nonSoutenue.filter(s => s.mcRejects).length,
       minicheckCoverage: scored.filter(s => s.hasMc).length,
     },
   };
   fs.writeFileSync(REPORT_PATH, JSON.stringify(report, null, 2));
   console.log('\n══ INTEGRITY-V1 REPORT ══');
-  console.log(`recall on off-topic+unsupported: ${caught}/${negatives.length} = ${(report.chainRecallOnNegatives.rate * 100).toFixed(1)}% [Wilson lo ${(recallW.lo * 100).toFixed(1)}%] — target ≥95%: ${report.chainRecallOnNegatives.pass ? 'PASS' : 'FAIL'}`);
+  const p = report.primary_sourceLevel_horsSujet;
+  console.log(`PRIMARY (source-level hors-sujet): ${p.caught}/${p.total} = ${(p.rate * 100).toFixed(1)}% [Wilson lo ${(hsW.lo * 100).toFixed(1)}%] — target ≥95%: ${p.pass ? 'PASS' : 'FAIL'}`);
+  const s = report.secondary_passageLevel_nonSoutenue;
+  console.log(`SECONDARY (passage-level non-soutenue, top-3): ${s.caught}/${s.total} = ${(s.rate * 100).toFixed(1)}%`);
   console.log(`false rejection on relevant: ${falseReject}/${positives.length} = ${(report.falseRejectionRate.rate * 100).toFixed(1)}%`);
+  if (report.unresolvedDefects) console.log(`unresolved-source defects: ${report.unresolvedDefects.defectCount}/${report.unresolvedDefects.totalCitations} = ${(report.unresolvedDefects.defectRate * 100).toFixed(1)}% (flagged separately)`);
   console.log(`disagreement rate: ${(report.disagreementRate * 100).toFixed(1)}% (excluded from truth)`);
 }
 
