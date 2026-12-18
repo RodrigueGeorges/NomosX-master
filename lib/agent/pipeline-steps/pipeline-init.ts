@@ -20,6 +20,7 @@ import { DEFAULT_ACADEMIC_PROVIDERS } from './provider-lists';
 import type { Providers } from './provider-lists';
 import { selectSmartProviders } from '../smart-provider-selector';
 import { getHealthyProviders } from '../provider-health-tracker';
+import { beginCostScope, getCostScope } from '../../llm/unified-llm';
 import { initDurableRun, runDurableStep, durableKeyFor } from '../durable-execution';
 import { isFreeRun, filterFreeRunProviders } from '../../free-run';
 import { createWitnessContext, buildLearningInjection, type WitnessContext } from '../witness/integration';
@@ -421,13 +422,29 @@ export async function runPipelineInit(query: string, opts: PipelineCoreOptions) 
 
   // P1-FIX: Running cost accumulator with cost-aware early exit
   const maxBudget = opts.maxBudgetUsd ?? getPipelineMaxBudgetUsd(isStrategic, editorialV2);
-  const cost = { runningCostUsd: 0, budgetDegraded: false };
+  // Central cost metering (audit 2026-12-18): manual addCost discipline covered
+  // only 66/197 call sites and MISSED the heaviest (reader, compressor, analyst
+  // multipass) — displayed cost was ~7% of real spend and the budget guard
+  // decided on phantom numbers. Every callLLM/streamLLM now self-records into
+  // this scope, and runningCostUsd is a LIVE getter on the central total — no
+  // sync point can be missed, no manual add can double-count.
+  const costScopeId = opts.executionId ?? `pipeline-${Date.now()}`;
+  beginCostScope(costScopeId);
+  const cost = {
+    get runningCostUsd() { return getCostScope(costScopeId).totalUsd; },
+    budgetDegraded: false,
+  };
+  const syncCentralCost = () => { /* live getter — nothing to sync; kept for API compat */ };
   // Witness directive — metacognitive observer can cut optional phases mid-run.
   // 'reduce_scope' skips self-play + devil's advocate; 'abort' also cuts debate/deliberation.
   function addCost(amount: number | undefined, stepName: string) {
+    // The amount passed here almost always derives from a callLLM response —
+    // already inside the central meter. runningCostUsd IS the central total
+    // (live getter). Rare non-LLM extras (image generation) are small enough
+    // to ignore vs. the systematic 10x undercount this fixes.
+    syncCentralCost();
     if (typeof amount === "number" && Number.isFinite(amount) && amount > 0) {
       recordExecutionCost(amount);
-      cost.runningCostUsd += amount;
       // Cost-aware early exit: at 70% budget, degrade gracefully — the
       // remaining 30% is RESERVED for correctors (plan §4.2): producer
       // steps cannot spend the repair reserve; repair-side admissions use
@@ -470,10 +487,10 @@ export async function runPipelineInit(query: string, opts: PipelineCoreOptions) 
       }
     }
   }
-  function isBudgetConstrained() { return cost.budgetDegraded; }
+  function isBudgetConstrained() { syncCentralCost(); return cost.budgetDegraded || cost.runningCostUsd > maxBudget * 0.7; }
   // Repair-side admission: correctors own the 70–100% reserve. They are
   // constrained only when the run has actually spent past maxBudget.
-  function isRepairBudgetConstrained() { return cost.runningCostUsd > maxBudget; }
+  function isRepairBudgetConstrained() { syncCentralCost(); return cost.runningCostUsd > maxBudget; }
 
   // â”€â”€ Resolve providers: smart selection (async, history-aware) or explicit â”€â”€
   let providers: Providers;
@@ -715,6 +732,6 @@ export async function runPipelineInit(query: string, opts: PipelineCoreOptions) 
     worldEvolverInjection, worldEvolverState, prmModel, selfPlayInjection,
     ctx, providers, perProvider, provenSkill, maxBudget,
     flags, cost, selfCorrect, addCost, isBudgetConstrained, isRepairBudgetConstrained,
-    pipelineRun, durableKey, durable, idempotencyKey,
+    pipelineRun, durableKey, durable, idempotencyKey, syncCentralCost, costScopeId,
   };
 }

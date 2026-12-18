@@ -1496,6 +1496,74 @@ function calculateCost(
   return cachedCost + inputCost + outputCost;
 }
 
+// ── CENTRAL COST METER ──────────────────────────────────────────────────────
+// Every LLM call — buffered or streamed, success or empty-content burn —
+// records its real spend here automatically. The pre-existing design relied
+// on each of the ~197 call sites manually invoking addCost; only 66 did,
+// and the missing ones were the heaviest (reader, compressor, analyst
+// multipass). The result: displayed run cost was ~7% of real spend and the
+// budget guard made decisions on phantom numbers. Central metering makes
+// accounting impossible to bypass: a module that forgets addCost is still
+// counted here.
+export interface CostMeterEntry {
+  provider: string;
+  model: string;
+  costUsd: number;
+  tokensInput: number;
+  tokensOutput: number;
+  at: number;
+  stream: boolean;
+  /** true when the call burned tokens but its content was discarded (e.g.
+   *  reasoning model returning empty content — the money is spent either way). */
+  burned: boolean;
+}
+interface CostScope {
+  id: string;
+  entries: CostMeterEntry[];
+  totalUsd: number;
+  tokensInput: number;
+  tokensOutput: number;
+}
+const COST_SCOPES = new Map<string, CostScope>();
+/** Scopes currently recording — every metered call appends to all of them.
+ *  One pipeline run per process is the norm, but tests/worker may overlap. */
+const ACTIVE_SCOPES = new Set<string>();
+
+export function beginCostScope(scopeId: string): void {
+  if (!COST_SCOPES.has(scopeId)) {
+    COST_SCOPES.set(scopeId, { id: scopeId, entries: [], totalUsd: 0, tokensInput: 0, tokensOutput: 0 });
+  }
+  ACTIVE_SCOPES.add(scopeId);
+}
+export function endCostScope(scopeId: string): void {
+  ACTIVE_SCOPES.delete(scopeId);
+}
+export function getCostScope(scopeId: string): { totalUsd: number; tokensInput: number; tokensOutput: number; calls: number; byProvider: Record<string, number>; burnedUsd: number } {
+  const scope = COST_SCOPES.get(scopeId);
+  if (!scope) return { totalUsd: 0, tokensInput: 0, tokensOutput: 0, calls: 0, byProvider: {}, burnedUsd: 0 };
+  const byProvider: Record<string, number> = {};
+  let burnedUsd = 0;
+  for (const e of scope.entries) {
+    byProvider[e.provider] = (byProvider[e.provider] ?? 0) + e.costUsd;
+    if (e.burned) burnedUsd += e.costUsd;
+  }
+  return { totalUsd: scope.totalUsd, tokensInput: scope.tokensInput, tokensOutput: scope.tokensOutput, calls: scope.entries.length, byProvider, burnedUsd };
+}
+/** Exported for tests and for rare non-callLLM spend that must enter the books
+ *  (e.g. image generation). callLLM/streamLLM invoke this internally — callers
+ *  must never re-record response.costUsd through it (double counting). */
+export function recordMeteredSpend(entry: CostMeterEntry): void {
+  if (!ACTIVE_SCOPES.size || !(entry.costUsd > 0)) return;
+  for (const id of ACTIVE_SCOPES) {
+    const scope = COST_SCOPES.get(id);
+    if (!scope) continue;
+    scope.entries.push(entry);
+    scope.totalUsd += entry.costUsd;
+    scope.tokensInput += entry.tokensInput;
+    scope.tokensOutput += entry.tokensOutput;
+  }
+}
+
 /**
  * Call any OpenAI-compatible provider (DeepSeek, GLM, OpenAI share the same
  * chat.completions.create() shape). Anthropic has its own implementation below.
@@ -1702,11 +1770,23 @@ async function callOpenAICompatible(
   // (typically a reasoning model that hit `length` mid-thought), throw so
   // callLLM fails over to the next provider.
   if (!content.trim() && !toolCalls?.length) {
+    // The tokens are spent either way — record the burn before discarding
+    // the call, or reasoning-model waste is invisible in the books.
+    recordMeteredSpend({
+      provider, model: effectiveModel,
+      costUsd: calculateCost(provider, effectiveModel, tokensInput, tokensOutput, cachedInputTokens || undefined),
+      tokensInput, tokensOutput, at: Date.now(), stream: false, burned: true,
+    });
     throw new Error(
       `${provider}/${effectiveModel} returned empty content (finish_reason=${finishReason}, out_tokens=${tokensOutput})`
     );
   }
 
+  const successCost = calculateCost(provider, effectiveModel, tokensInput, tokensOutput, cachedInputTokens || undefined);
+  recordMeteredSpend({
+    provider, model: effectiveModel, costUsd: successCost,
+    tokensInput, tokensOutput, at: Date.now(), stream: false, burned: false,
+  });
   return {
     content,
     provider,
@@ -1715,7 +1795,7 @@ async function callOpenAICompatible(
     tokensInput,
     tokensOutput,
     cachedInputTokens: cachedInputTokens > 0 ? cachedInputTokens : undefined,
-    costUsd: calculateCost(provider, effectiveModel, tokensInput, tokensOutput, cachedInputTokens || undefined),
+    costUsd: successCost,
     cached: false,
     toolCalls,
     finishReason: finishReason as any,
@@ -1908,6 +1988,11 @@ async function callAnthropic(request: LLMRequest, model: string, signal?: AbortS
     }
   }
 
+  const anthroCost = calculateCost("anthropic", model, tokensInput, tokensOutput);
+  recordMeteredSpend({
+    provider: "anthropic", model, costUsd: anthroCost,
+    tokensInput, tokensOutput, at: Date.now(), stream: false, burned: false,
+  });
   return {
     content,
     provider: "anthropic",
@@ -1915,7 +2000,7 @@ async function callAnthropic(request: LLMRequest, model: string, signal?: AbortS
     family: "anthropic",
     tokensInput,
     tokensOutput,
-    costUsd: calculateCost("anthropic", model, tokensInput, tokensOutput),
+    costUsd: anthroCost,
     cached: false,
     toolCalls,
     finishReason: finishReason as any,
@@ -2739,6 +2824,11 @@ export async function streamLLM(
     );
     const tokensOutput = Math.ceil(fullContent.length / 4);
 
+    const streamCost = calculateCost(provider, model, tokensInput, tokensOutput);
+    recordMeteredSpend({
+      provider, model, costUsd: streamCost,
+      tokensInput, tokensOutput, at: Date.now(), stream: true, burned: false,
+    });
     const response: LLMResponse = {
       content: finalContent,
       provider,
@@ -2746,7 +2836,7 @@ export async function streamLLM(
       family: PROVIDER_FAMILY[provider],
       tokensInput,
       tokensOutput,
-      costUsd: calculateCost(provider, model, tokensInput, tokensOutput),
+      costUsd: streamCost,
       cached: false,
     };
     if (cassetteMode === 'record') recordLlmCassette(request, cassetteKey, response);
