@@ -49,19 +49,52 @@ function runEval(tag) {
   });
 }
 
+function relaunchLabeler() {
+  // user directive: 10 minutes without a new label = automatic relaunch.
+  // The labeler resumes incrementally from the labels file — a relaunch
+  // loses nothing.
+  log2('labeler stale >10min or dead with work remaining — relaunching');
+  try {
+    const out = fs.openSync('label-integrity.log', 'a');
+    const child = spawn('node', ['scripts/label-integrity-v1.cjs'], {
+      detached: true, stdio: ['ignore', out, out], windowsHide: true,
+    });
+    child.unref();
+  } catch (e) { log2('relaunch failed: ' + e.message); }
+}
+function log2(msg) {
+  const line = `[${new Date().toISOString()}] ${msg}
+`;
+  try { fs.appendFileSync('logs/integrity-driver.log', line); } catch {}
+  console.log(line.trim());
+}
+
 async function waitForLabeling() {
   status({ phase: 'wait-labeling', state: 'waiting', minimax: minimaxCount() });
   // the labeler may finish between scans — require it dead AND the count
-  // stable across two scans (guards against a scanning race mid-append)
-  let last = -1, stableScans = 0;
+  // stable across two scans (guards against a scanning race mid-append).
+  // 10min without progress while incomplete = relaunch (permanent rule).
+  let last = -1, stableScans = 0, lastProgressAt = Date.now(), lastRelaunchAt = 0;
   for (;;) {
     const alive = labelingAlive();
     const n = minimaxCount();
+    if (n > last) { lastProgressAt = Date.now(); stableScans = 0; }
     if (!alive && n === last) {
       stableScans++;
+      // completion: dead + stable — but only if coverage is effectively
+      // finished; the labeler prints DONE and exits on completion, so death
+      // with stability IS the completion signal either way
       if (stableScans >= 2) return n;
     } else {
       stableScans = 0;
+    }
+    // stale guard: no progress for 10min while the labeler should still be
+    // working. One relaunch per 10min at most — a crash-loop is semantic.
+    const staleMs = Date.now() - lastProgressAt;
+    if (staleMs > 10 * 60 * 1000 && Date.now() - lastRelaunchAt > 10 * 60 * 1000 && stableScans < 2) {
+      lastRelaunchAt = Date.now();
+      lastProgressAt = Date.now();
+      relaunchLabeler();
     }
     last = n;
     await new Promise(r => setTimeout(r, 60000));

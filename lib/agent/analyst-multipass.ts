@@ -258,7 +258,7 @@ function buildDomainAnalystContext(domain?: string): string {
 // CONTEXT BUILDER
 // ============================================================================
 
-function buildSourceContext(sources: any[], readings?: any[], depth: 'brief' | 'strategic' = 'brief'): { ctx: string; groundedCount: number; groundedIndices: Set<number> } {
+export function buildSourceContext(sources: any[], readings?: any[], depth: 'brief' | 'strategic' = 'brief'): { ctx: string; groundedCount: number; groundedIndices: Set<number> } {
   // Adaptive tiered context: top sources get full treatment, rest get compact.
   // Tier scales with corpus size — 25% of sources get full context. The brief
   // floor is lower than strategic: reader extractions carry the citable
@@ -314,7 +314,7 @@ function buildSourceContext(sources: any[], readings?: any[], depth: 'brief' | '
 
       // Build context: full tier gets everything, compact tier gets title + abstract only
       const displayQuality = (s.qualityScore || 0) > 0 ? s.qualityScore : ((s as any).sourceQuality?.overall || 0);
-      let context = `[SRC-${i + 1}] ${String(s.provider ?? 'unknown').toUpperCase()} | Quality: ${displayQuality}/100 | Citations: ${s.citationCount || 0} | EXTRACTION: ${grounded ? "GROUNDED (full-text/reader — citable for facts)" : "ABSTRACT-ONLY (metadata — context only, do NOT cite for specific facts/numbers)"}
+      let context = `[SRC-${i + 1}] ${String(s.provider ?? 'unknown').toUpperCase()} | Quality: ${displayQuality}/100 | Citations: ${s.citationCount || 0} | EXTRACTION: ${grounded ? "GROUNDED (full-text/reader — citable for facts)" : "ABSTRACT-ONLY (metadata — context only, do NOT cite for specific facts/numbers)"} | READ-LEVEL: ${grounded ? "FULL-TEXT" : "ABSTRACT-ONLY"}
 Title: ${s.title}
 Authors: ${authors.join(", ") || "N/A"}
 Year: ${s.year || "N/A"}`;
@@ -546,6 +546,10 @@ CITATION RULES (NON-NEGOTIABLE):
 - You have EXACTLY ${sourceCount} sources, numbered [SRC-1] through [SRC-${sourceCount}]. Do NOT cite [SRC-${sourceCount + 1}] or higher.
 - GROUNDING TIER: ${groundedCount} of your sources are marked EXTRACTION: GROUNDED — the reader extracted their full content. The rest are marked ABSTRACT-ONLY: only their title and a short abstract were read.
 - HARD RULE: Every factual claim, number, mechanism, or dataPoint MUST cite a GROUNDED source. NEVER cite an ABSTRACT-ONLY source for a specific fact or figure — you have not read its content, so you cannot know it supports the claim. ABSTRACT-ONLY sources exist for context and thematic scope only.
+- READING DISCIPLINE (non-negotiable): write only what you have read.
+  * Numbers, dates, specific findings, methods and mechanisms come ONLY from sources marked READ-LEVEL: FULL-TEXT.
+  * An ABSTRACT-ONLY source supports a claim ONLY at the level of what its abstract literally states — never a number, detail, method or finding that is not written in the abstract text shown to you.
+  * NOTHING beyond the passages you were shown. If an element the analysis needs is absent from the read passages, write it as an explicit limitation (e.g. "the consulted literature does not specify...") — never fill the gap from prior knowledge or inference about what the full text "probably" says.
 - Every dataPoint MUST end with [SRC-N] referencing the GROUNDED source it came from.
 - A dataPoint without [SRC-N] is NOT a data point — it is an opinion.
 - Do NOT extract numbers you cannot trace to a specific source's extracted text.
@@ -1131,6 +1135,10 @@ CITATION RULES (NON-NEGOTIABLE):
 - Any citation with N > ${sourceCount} or N < 1 is INVALID and will be DELETED by the system.
 - Do NOT use [SRC-${sourceCount + 1}] or higher — they do not exist. This is the #1 cause of rejected reports.
 - GROUNDING TIER: ${groundedCount} of your sources are marked EXTRACTION: GROUNDED (reader-extracted or full-text). Sources marked ABSTRACT-ONLY provided only title + short abstract — NEVER cite them for a specific fact, figure, mechanism, or evidence field. Citing a source whose content you have not read is fabrication.
+- READING DISCIPLINE (non-negotiable): write only what you have read.
+  * Numbers, dates, specific findings, methods and mechanisms come ONLY from sources marked READ-LEVEL: FULL-TEXT.
+  * An ABSTRACT-ONLY source supports a claim ONLY at the level of what its abstract literally states — never a number, detail, method or finding absent from the abstract text shown to you.
+  * NOTHING beyond the passages you were shown. A missing element is written as an explicit limitation ("the consulted literature does not specify..."), never filled from prior knowledge.
 - Every factual claim, number, or data point MUST have a [SRC-N] citation pointing at a GROUNDED source.
 - The "evidence" field of every causalChain link MUST contain at least one [SRC-N] citation to a GROUNDED source.
 - The "verdict" field MUST cite [SRC-N] for every factual anchor.

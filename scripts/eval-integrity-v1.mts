@@ -38,6 +38,18 @@ function wilson(k: number, n: number): { center: number; lo: number; hi: number 
 }
 
 async function main() {
+  // fail-closed startup (permanent rule): every verifier in the chain must
+  // answer its probe — a degraded bench measures nothing. NOMOSX_MINICHECK=1
+  // is required for the bench, so it is probed too.
+  if (!process.env.NOMOSX_MINICHECK) process.env.NOMOSX_MINICHECK = '1';
+  const { probeVerifierCapabilities } = await import('../lib/agent/capability-matrix');
+  const verdict = await probeVerifierCapabilities();
+  console.log(`verifier probes: ${verdict.probes.map(p => `${p.verifier}=${p.ok ? 'ok' : 'FAIL'}`).join(' ')}`);
+  if (!verdict.ok) {
+    console.error(`ABORT — ${verdict.reason}`);
+    process.exit(1);
+  }
+
   // evaluation runs on the stratified 600-citation sample, not the full extraction
   const citations = loadJsonl<CitRow>('data/calibration/integrity-v1-sample600.jsonl');
   const glm = new Map(loadJsonl<LabelRow>('data/calibration/integrity-v1-labels-glm.jsonl').map(r => [r.key, r.verdict]));
