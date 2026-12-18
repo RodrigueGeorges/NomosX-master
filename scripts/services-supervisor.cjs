@@ -24,6 +24,32 @@ const ROOT = path.join(__dirname, '..');
 const LOG = path.join(ROOT, 'logs', 'services-supervisor.log');
 const SCAN_MS = 60 * 1000;
 const RESTART_COOLDOWN_MS = 5 * 60 * 1000;
+const { execSync } = require('child_process');
+
+/** Process-watched entries — the durable worker is a node/tsx process, not
+ *  a port. Detected by command-line match; restarted through npm run. */
+const PROCESS_WATCHES = [
+  {
+    name: 'durable-worker',
+    match: 'pipeline-worker',
+    cwd: ROOT,
+    shell: 'cmd',
+    args: ['/c', 'npm', 'run', 'worker:pipeline'],
+    log: path.join(ROOT, 'logs', 'durable-worker.log'),
+  },
+];
+
+function processAlive(match) {
+  try {
+    const out = execSync(
+      `powershell -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match '${match}' -and $_.Name -match 'node|tsx' } | Measure-Object | Select-Object -ExpandProperty Count"`,
+      { encoding: 'utf8', timeout: 15000 }
+    );
+    return parseInt(out.trim(), 10) > 0;
+  } catch {
+    return true; // unsure → do not spawn a duplicate
+  }
+}
 
 const SERVICES = [
   {
@@ -81,6 +107,25 @@ function startService(svc) {
   }
 }
 
+function startProcessWatch(w) {
+  const now = Date.now();
+  if (now - (lastRestart[w.name] ?? 0) < RESTART_COOLDOWN_MS) return;
+  lastRestart[w.name] = now;
+  log(`${w.name}: process dead — restarting`);
+  try {
+    const out = fs.openSync(w.log, 'a');
+    const child = spawn(w.shell, w.args, {
+      cwd: w.cwd, detached: true, stdio: ['ignore', out, out],
+      windowsHide: true, shell: false,
+    });
+    child.unref();
+    child.on('error', (err) => log(`${w.name}: spawn failed — ${err.message}`));
+    log(`${w.name}: spawned pid ${child.pid}`);
+  } catch (err) {
+    log(`${w.name}: restart failed — ${err.message}`);
+  }
+}
+
 async function scan() {
   if (process.env.SERVICES_SUPERVISOR_DISABLE === '1') return;
   for (const svc of SERVICES) {
@@ -91,8 +136,15 @@ async function scan() {
       log(`${svc.name}: scan error — ${err.message}`);
     }
   }
+  for (const w of PROCESS_WATCHES) {
+    try {
+      if (!processAlive(w.match)) startProcessWatch(w);
+    } catch (err) {
+      log(`${w.name}: scan error — ${err.message}`);
+    }
+  }
 }
 
-log('services supervisor started — watching embed:8090 quant:8100 (scan 60s)');
+log('services supervisor started — watching embed:8090 quant:8100 durable-worker (scan 60s)');
 scan();
 setInterval(scan, SCAN_MS);

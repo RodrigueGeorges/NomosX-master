@@ -251,15 +251,20 @@ export async function runPostRenderCitationAndGrounding(deps: CitationGroundingD
         // Full coverage of every cited published claim — a 12-pair sample
         // certified at most a fraction of the artifact. Batching happens
         // below the client cap (6 pairs/call ≈ 30-40s vs 120s timeout).
+        // Claims skipped for lack of a document are NOT free passes — they
+        // are unverifiable, counted as unsupported, and stay in the ratio
+        // denominator. A cited claim whose source carried no readable text
+        // is exactly the material this verifier exists to catch.
+        let unverifiableNoDoc = 0;
         for (const c of published) {
           const ref = c.sourceRef!;
-          if (ref < 1 || ref > topSources.length) continue;
+          if (ref < 1 || ref > topSources.length) { unverifiableNoDoc++; continue; }
           const src: any = topSources[ref - 1];
           const doc = String(
             (readings as any[]).find(r => r.sourceId === src.id)?.extractedText
             ?? src.fullText ?? src.abstract ?? ''
           ).slice(0, 8000);
-          if (doc.length < 200) continue;
+          if (doc.length < 200) { unverifiableNoDoc++; continue; }
           const claim = String(c.text ?? '').replace(/\[SRC-\d+\]/g, '').trim();
           if (claim.length >= 20) pairs.push({ claim: claim.slice(0, 1000), document: doc });
         }
@@ -268,14 +273,19 @@ export async function runPostRenderCitationAndGrounding(deps: CitationGroundingD
         // that returns nothing is recorded as unverified coverage
         const MC_BATCH = 6;
         const allResults: Array<{ label: 'supported' | 'not_supported' | 'unclear'; score: number }> = [];
-        let batchesFailed = 0, durationMs = 0;
+        let batchesFailed = 0, unverified = 0, durationMs = 0;
         for (let i = 0; i < pairs.length; i += MC_BATCH) {
-          const mc = await minicheckCheck(pairs.slice(i, i + MC_BATCH));
+          const batch = pairs.slice(i, i + MC_BATCH);
+          const mc = await minicheckCheck(batch);
           if (mc) {
             allResults.push(...mc.results);
             durationMs += mc.durationMs;
+            // A short count inside a "successful" batch is still unverified
+            // coverage — silence is not support.
+            unverified += Math.max(0, batch.length - mc.results.length);
           } else {
             batchesFailed++;
+            unverified += batch.length;
           }
         }
         const mc = allResults.length > 0 ? { results: allResults, checked: allResults.length, durationMs } : null;
@@ -283,21 +293,28 @@ export async function runPostRenderCitationAndGrounding(deps: CitationGroundingD
           const tally = { supported: 0, not_supported: 0, unclear: 0 };
           for (const v of mc.results) tally[v.label] = (tally[v.label] ?? 0) + 1;
           // unclear counts as unsupported — "the verifier cannot tell" is
-          // not evidence the claim holds, and treating it as neutral is how
-          // unsupported material slips through
-          const unsupportedRatio = mc.checked > 0 ? (tally.not_supported + tally.unclear) / mc.checked : 0;
+          // not evidence the claim holds. Unverified (failed batches, short
+          // counts) and unverifiable (no usable document) claims count as
+          // unsupported too, and ALL of them stay in the denominator — a
+          // claim the verifier never judged cannot certify itself.
+          const denominator = mc.checked + unverified + unverifiableNoDoc;
+          const unsupportedRatio = denominator > 0
+            ? (tally.not_supported + tally.unclear + unverified + unverifiableNoDoc) / denominator
+            : 0;
           stats.minicheckPublished = {
             checked: mc.checked,
             pairsOffered: pairs.length,
             publishedClaims: published.length,
             ...tally,
+            unverified,
+            unverifiableNoDoc,
             unsupportedRatio: Math.round(unsupportedRatio * 1000) / 1000,
             durationMs: mc.durationMs,
             batchesFailed,
-            coverageComplete: batchesFailed === 0 && mc.checked === pairs.length,
+            coverageComplete: batchesFailed === 0 && unverified === 0 && mc.checked === pairs.length,
             maxUnsupportedRatio: Number(process.env.NOMOSX_MINICHECK_MAX_UNSUPPORTED ?? 0.1),
           };
-          console.log(`${label} MINICHECK published: ${mc.checked}/${pairs.length} pairs — ${tally.supported} supported / ${tally.not_supported} not / ${tally.unclear} unclear (${Math.round(unsupportedRatio * 100)}% unsupported incl. unclear)${batchesFailed ? ` — ${batchesFailed} batch(es) failed` : ''}`);
+          console.log(`${label} MINICHECK published: ${mc.checked}/${pairs.length} pairs — ${tally.supported} supported / ${tally.not_supported} not / ${tally.unclear} unclear / ${unverified} unverified / ${unverifiableNoDoc} no-doc (${Math.round(unsupportedRatio * 100)}% unsupported incl. unclear+unverified)${batchesFailed ? ` — ${batchesFailed} batch(es) failed` : ''}`);
         } else {
           // Enabled but verifier unavailable → fail-closed signal for the gate.
           stats.minicheckPublished = { unavailable: true, pairsOffered: pairs.length, publishedClaims: published.length };

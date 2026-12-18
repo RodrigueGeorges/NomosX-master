@@ -76,8 +76,11 @@ export interface PublicationGateInput {
     checked?: number;
     not_supported?: number;
     unclear?: number;
+    unverified?: number;
+    unverifiableNoDoc?: number;
     unsupportedRatio?: number;
     unavailable?: boolean;
+    coverageComplete?: boolean;
     maxUnsupportedRatio?: number;
   };
   /** P0-C: real primary-data series fetched by the quant core
@@ -356,16 +359,34 @@ export function evaluatePublicationGate(input: PublicationGateInput): Publicatio
     const mc = input.minicheckPublished;
     const maxRatio = mc.maxUnsupportedRatio ?? 0.1;
     // unclear counts as unsupported everywhere — an undecidable verdict is
-    // not evidence the claim holds
+    // not evidence the claim holds. The pipeline-side ratio already folds
+    // unverified (failed batches) and unverifiable (no document) claims
+    // into numerator AND denominator.
     const ratio = mc.unsupportedRatio ?? (mc.checked ? ((mc.not_supported ?? 0) + (mc.unclear ?? 0)) / mc.checked : 1);
     const unavailable = mc.unavailable === true || (mc.checked ?? 0) === 0;
+    // Coverage must be complete — a run where some batches failed or some
+    // pairs never came back has unjudged claims in the artifact, and the
+    // ratio cannot certify what was never measured.
+    const coverageIncomplete = mc.coverageComplete === false;
     checks.push({
       checkType: "minicheck_support",
-      passed: !unavailable && ratio <= maxRatio,
+      passed: !unavailable && !coverageIncomplete && ratio <= maxRatio,
       score: Math.round((1 - ratio) * 100),
       details: unavailable
         ? "MiniCheck enabled but unavailable — published claims unverified (fail-closed)"
-        : `${mc.checked} published claims checked — ${Math.round(ratio * 100)}% not_supported (max ${Math.round(maxRatio * 100)}%)`,
+        : coverageIncomplete
+          ? `MiniCheck coverage incomplete (${mc.unverified ?? 0} unverified of ${mc.checked ?? 0} checked) — unjudged claims in artifact (fail-closed)`
+          : `${mc.checked} published claims checked — ${Math.round(ratio * 100)}% not_supported (max ${Math.round(maxRatio * 100)}%)`,
+    });
+  } else if (process.env.NOMOSX_MINICHECK === "1") {
+    // The verifier is enabled but its results never reached the gate — the
+    // post-render pass was skipped, crashed, or the stats were lost. An
+    // enabled verifier that produces no record cannot certify the artifact.
+    checks.push({
+      checkType: "minicheck_support",
+      passed: false,
+      score: 0,
+      details: "NOMOSX_MINICHECK=1 but no published-claim verification reached the gate — fail-closed",
     });
   }
 
@@ -574,7 +595,7 @@ export function evaluatePublicationGate(input: PublicationGateInput): Publicatio
   // quality_score is advisory when trust_score passes AND quality ≥ 40 — don't treat as hard failure
   // But quality < 40 is always a hard failure (prevents publishing garbage with good trust)
   const hardFailures = failedChecks.filter((check) =>
-    ["source_depth", "trust_score", "word_count", "researcher_signoff", "citation_coverage", "central_scenario", "evaluation_freshness", "evaluation_availability", "thesis_adherence", "corpus_core_evidence", "question_answered", "quant_series", "unsourced_numbers", "forecast_contract", "structural_integrity"].includes(check.checkType)
+    ["source_depth", "trust_score", "word_count", "researcher_signoff", "citation_coverage", "central_scenario", "evaluation_freshness", "evaluation_availability", "thesis_adherence", "corpus_core_evidence", "question_answered", "quant_series", "unsourced_numbers", "forecast_contract", "structural_integrity", "minicheck_support"].includes(check.checkType)
     || (check.checkType === "quality_score" && typeof check.score === "number" && check.score < 40)
   );
   let decision: PublicationGateDecision = failedChecks.length === 0
