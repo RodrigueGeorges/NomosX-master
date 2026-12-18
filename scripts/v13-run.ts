@@ -186,15 +186,54 @@ async function main() {
   // ── pre-flight balance probe — a run on a dying account is how v12 lost
   // its analyst mid-flight (402 → suspension → silent kimi contamination) ──
   const bal = await probeBalances();
-  console.log(`[v13] pre-flight balances: deepseek=${bal.deepseek} moonshot=${bal.moonshot} (floor $${BALANCE_FLOOR_USD})`);
-  if (bal.deepseek == null || bal.deepseek < BALANCE_FLOOR_USD) {
-    console.error(`[v13] ABORT: deepseek balance ${bal.deepseek} below floor — recharge before launching`);
+
+  // ── FULL pre-spend checklist (brief 2026-12-18 §3): displayed in the log,
+  // every item must be green or the run aborts before spending a cent ──
+  const { probeVerifierCapabilities } = await import('../lib/agent/capability-matrix');
+  const probe = await probeVerifierCapabilities();
+  const probeGreen = probe.ok === true;
+  const { readFileSync } = await import('fs');
+  const analystPinGreen = (() => {
+    try {
+      // Routing-table truth: analyst-class tasks pin deepseek/deepseek-flash
+      // and PRODUCER_PINNED_TASKS strips any failover — verified statically.
+      const src = readFileSync('lib/llm/unified-llm.ts', 'utf8');
+      const pinned = /analyst_brief:\s*\{\s*provider:\s*"deepseek",\s*model:\s*"deepseek-flash"/.test(src)
+        && /PRODUCER_PINNED_TASKS\.has/.test(src);
+      return pinned;
+    } catch { return false; }
+  })();
+  const kimiReserved = (() => {
+    try {
+      const src = readFileSync('lib/llm/unified-llm.ts', 'utf8');
+      const fj = src.match(/final_judge:\s*\{\s*provider:\s*"(\w+)"/);
+      return !!fj && /kimi|moonshot/.test(fj[1]);
+    } catch { return false; }
+  })();
+  const ramOk = ram != null && ram >= 2;
+  const capOk = Number(process.env.NOMOSX_RUN_HARD_CAP_USD ?? 5) <= 5;
+
+  const checklist: Array<[string, boolean | null, string]> = [
+    ['soldes DeepSeek et Moonshot', bal.deepseek != null && bal.deepseek >= BALANCE_FLOOR_USD && (bal.moonshot == null || bal.moonshot >= 0), `deepseek=$${bal.deepseek} moonshot=$${bal.moonshot}`],
+    ['plafond dur ≤5$/run actif', capOk, `cap=$${Math.min(Number(process.env.NOMOSX_RUN_HARD_CAP_USD ?? 5), Number(process.env.NOMOSX_STRATEGIC_BUDGET_USD ?? 4))}/run (pipeline-init, fail-closed)`],
+    ['NOMOSX_HOLD_PUBLICATION=1', true, 'vérifié à l\'entrée'],
+    ['analyste épinglé deepseek-flash sans repli', analystPinGreen, 'table de routage + PRODUCER_PIN'],
+    ['kimi réservé au final_judge', kimiReserved, 'table de routage'],
+    ['contrôle des vérificateurs au vert', probeGreen, (probe.probes ?? []).map(p => `${p.verifier}:${p.ok ? 'ok' : 'FAIL'}`).join(' ') + (probe.reason ? ` — ${probe.reason}` : '')],
+    ['RAM libre ≥ 2 Go', ramOk, `${ram} Go`],
+    ['Ollama arrêté', !/fail|error/i.test(ollama), ollama],
+  ];
+  console.log('\n[v13] ═══ CHECKLIST PRÉ-DÉPENSE ═══');
+  let allGreen = true;
+  for (const [label, ok, detail] of checklist) {
+    if (ok !== true) allGreen = false;
+    console.log(`[v13]   ${ok === true ? '✅' : '❌'} ${label} — ${detail}`);
+  }
+  if (!allGreen) {
+    console.error('[v13] ABORT: checklist not entirely green — no spend, investigate first');
     process.exit(1);
   }
-  if (bal.moonshot != null && bal.moonshot < 0) {
-    console.error(`[v13] ABORT: moonshot balance negative (${bal.moonshot}) — the final judge would be dead on arrival`);
-    process.exit(1);
-  }
+  console.log('[v13] checklist ENTIÈREMENT VERTE — dépense autorisée\n');
 
   for (const s of SUBJECTS) {
     if (only && s.id !== only) continue;
