@@ -1,0 +1,193 @@
+/**
+ * integrity-v1 evaluation — runs the production verification chain (reranker,
+ * NLI, MiniCheck) over the double-labeled citation set and reports:
+ *   - recall on HORS_SUJET + NON_SOUTENUE (chain must REJECT them; target ≥95%, Wilson bound)
+ *   - false-rejection rate on PERTINENTE (chain must keep them)
+ *   - per-component breakdown so a weak link is visible
+ * Also exports the 50-pair blind audit sample (30 agreements / 20 disagreements)
+ * for human review — data/calibration/integrity-v1-audit.jsonl.
+ *
+ * Usage: npx tsx --env-file=.env.local scripts/eval-integrity-v1.mts [--sample N]
+ * Resumable: chain verdicts are appended to integrity-v1-chain.jsonl.
+ */
+import fs from 'fs';
+
+const AUDIT_PATH = 'data/calibration/integrity-v1-audit.jsonl';
+const CHAIN_PATH = 'data/calibration/integrity-v1-chain.jsonl';
+const REPORT_PATH = 'data/calibration/integrity-v1-report.json';
+
+interface CitRow { pubId: string; ref: string; citingSentence: string; passage: string; sourceTitle: string; pubTitle: string }
+interface LabelRow { key: string; verdict: string | null }
+
+function keyOf(r: CitRow): string {
+  return r.pubId + '#' + r.ref + '#' + r.citingSentence.slice(0, 40);
+}
+function loadJsonl<T>(path: string): T[] {
+  if (!fs.existsSync(path)) return [];
+  return fs.readFileSync(path, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l));
+}
+
+/** Wilson score interval, 95%. */
+function wilson(k: number, n: number): { center: number; lo: number; hi: number } {
+  if (n === 0) return { center: 0, lo: 0, hi: 0 };
+  const z = 1.96, p = k / n;
+  const denom = 1 + z * z / n;
+  const center = (p + z * z / (2 * n)) / denom;
+  const half = (z * Math.sqrt((p * (1 - p) + z * z / (4 * n)) / n)) / denom;
+  return { center, lo: Math.max(0, center - half), hi: Math.min(1, center + half) };
+}
+
+async function main() {
+  const citations = loadJsonl<CitRow>('data/calibration/integrity-v1-citations.jsonl');
+  const glm = new Map(loadJsonl<LabelRow>('data/calibration/integrity-v1-labels-glm.jsonl').map(r => [r.key, r.verdict]));
+  const nemo = new Map(loadJsonl<LabelRow>('data/calibration/integrity-v1-labels-nemotron.jsonl').map(r => [r.key, r.verdict]));
+
+  const agreements: Array<CitRow & { truth: string }> = [];
+  const disagreements: Array<CitRow & { glm: string; nemotron: string }> = [];
+  let unlabeled = 0;
+  for (const c of citations) {
+    const k = keyOf(c);
+    const g = glm.get(k), n = nemo.get(k);
+    if (!g || !n) { unlabeled++; continue; }
+    if (g === n) agreements.push({ ...c, truth: g });
+    else disagreements.push({ ...c, glm: g, nemotron: n });
+  }
+  const labeled = agreements.length + disagreements.length;
+  console.log(`labeled: ${labeled}/${citations.length} (${unlabeled} pending) | agreements: ${agreements.length} | disagreements: ${disagreements.length} (${(disagreements.length / Math.max(1, labeled) * 100).toFixed(1)}%)`);
+
+  // ── audit export: 30 agreements + 20 disagreements, random but seeded ──
+  if (!fs.existsSync(AUDIT_PATH) && labeled > 100) {
+    const seededShuffle = <T,>(arr: T[], seed: number): T[] => {
+      const a = [...arr];
+      let s = seed;
+      for (let i = a.length - 1; i > 0; i--) {
+        s = (s * 1103515245 + 12345) % 2147483648;
+        const j = s % (i + 1);
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+    const auditRows = [
+      ...seededShuffle(agreements, 42).slice(0, 30).map(r => ({ kind: 'agreement', truth: r.truth, citingSentence: r.citingSentence, passage: r.passage, glm: r.truth, nemotron: r.truth, pubTitle: r.pubTitle, sourceTitle: r.sourceTitle })),
+      ...seededShuffle(disagreements, 43).slice(0, 20).map(r => ({ kind: 'disagreement', truth: null, citingSentence: r.citingSentence, passage: r.passage, glm: r.glm, nemotron: r.nemotron, pubTitle: r.pubTitle, sourceTitle: r.sourceTitle })),
+    ];
+    const out = fs.createWriteStream(AUDIT_PATH);
+    for (const r of auditRows) out.write(JSON.stringify(r) + '\n');
+    out.end();
+    console.log(`audit sample exported: ${auditRows.length} rows → ${AUDIT_PATH}`);
+  }
+
+  if (agreements.length < 50) {
+    console.log('not enough agreements yet — rerun when labeling completes');
+    return;
+  }
+
+  // ── chain evaluation on agreements ──
+  const { rerankPairs } = await import('../lib/agent/reranker');
+  const { classifyNLI } = await import('../lib/agent/nli-engine');
+  const { minicheckEnabled, minicheckCheck } = await import('../lib/quant/minicheck-client');
+  const mcOn = minicheckEnabled();
+  console.log(`chain components: reranker + NLI (local)${mcOn ? ' + MiniCheck' : ' — MiniCheck DISABLED (set quant service)'}`);
+
+  const doneKeys = new Set(loadJsonl<any>(CHAIN_PATH).map(r => r.key));
+  const out = fs.createWriteStream(CHAIN_PATH, { flags: 'a' });
+  const todo = agreements.filter(r => !doneKeys.has(keyOf(r)));
+  console.log(`chain verdicts to compute: ${todo.length} (${doneKeys.size} done)`);
+
+  const BATCH = 20;
+  for (let i = 0; i < todo.length; i += BATCH) {
+    const batch = todo.slice(i, i + BATCH);
+    for (const row of batch) {
+      const k = keyOf(row);
+      const verdict: any = { key: k, truth: row.truth };
+      try {
+        const rr = await rerankPairs(row.citingSentence, [row.passage]);
+        verdict.rerankerScore = rr?.scores?.[0] ?? null;
+      } catch { verdict.rerankerScore = null; }
+      try {
+        const nli = await classifyNLI(row.citingSentence.slice(0, 1000), row.passage);
+        verdict.nli = nli.verdict;
+      } catch { verdict.nli = null; }
+      verdict.passage = undefined; // never persist payloads in the verdict file
+      out.write(JSON.stringify(verdict) + '\n');
+    }
+    if ((i / BATCH) % 5 === 0) console.log(`chain: ${Math.min(i + BATCH, todo.length)}/${todo.length}`);
+  }
+
+  // MiniCheck in batches of 6 pairs (production sizing)
+  if (mcOn) {
+    const chainRows = loadJsonl<any>(CHAIN_PATH);
+    const needMc = chainRows.filter(r => r.minicheck === undefined && todo.some(t => keyOf(t) === r.key) || (r.minicheck === undefined));
+    console.log(`minicheck pairs: ${needMc.length}`);
+    // re-read citations for payloads
+    const byKey = new Map(agreements.map(r => [keyOf(r), r]));
+    // rewrite chain file with minicheck verdicts merged at the end — simpler: separate file
+    const MC_PATH = 'data/calibration/integrity-v1-chain-minicheck.jsonl';
+    const mcDone = new Set(loadJsonl<any>(MC_PATH).map(r => r.key));
+    const mcOut = fs.createWriteStream(MC_PATH, { flags: 'a' });
+    const mcTodo = chainRows.filter(r => byKey.has(r.key) && !mcDone.has(r.key));
+    for (let i = 0; i < mcTodo.length; i += 6) {
+      const batch = mcTodo.slice(i, i + 6);
+      const pairs = batch.map(r => ({ claim: byKey.get(r.key)!.citingSentence.slice(0, 1000), document: byKey.get(r.key)!.passage }));
+      try {
+        const mc = await minicheckCheck(pairs);
+        if (mc) {
+          batch.forEach((r, j) => mcOut.write(JSON.stringify({ key: r.key, minicheck: mc.results[j]?.label ?? null }) + '\n'));
+        }
+      } catch { /* service down — leave pending */ }
+      if ((i / 6) % 20 === 0) console.log(`minicheck: ${i}/${mcTodo.length}`);
+    }
+    mcOut.end();
+  }
+  out.end();
+
+  // ── scoring ──
+  const chainRows = loadJsonl<any>(CHAIN_PATH);
+  const mcRows = new Map(loadJsonl<any>('data/calibration/integrity-v1-chain-minicheck.jsonl').map(r => [r.key, r.minicheck]));
+  const RERANK_REJECT_BELOW = 0.35; // production-consistent floor — see reranker usage in hybrid search
+
+  const scored = chainRows.filter(r => r.nli != null).map(r => {
+    const mc = mcRows.get(r.key);
+    const rerankerRejects = r.rerankerScore != null && r.rerankerScore < RERANK_REJECT_BELOW;
+    const nliRejects = r.nli !== 'entailment';
+    const mcRejects = mc != null && mc !== 'supported';
+    return {
+      truth: r.truth,
+      rejected: rerankerRejects || nliRejects || (mc != null ? mcRejects : false),
+      rerankerRejects, nliRejects, mcRejects, hasMc: mc != null,
+    };
+  });
+
+  const negatives = scored.filter(s => s.truth === 'HORS_SUJET' || s.truth === 'NON_SOUTENUE');
+  const positives = scored.filter(s => s.truth === 'PERTINENTE');
+  const caught = negatives.filter(s => s.rejected).length;
+  const falseReject = positives.filter(s => s.rejected).length;
+
+  const recallW = wilson(caught, negatives.length);
+  const frW = wilson(falseReject, positives.length);
+  const report = {
+    generatedAt: new Date().toISOString(),
+    labeled, agreements: agreements.length, disagreements: disagreements.length,
+    disagreementRate: disagreements.length / Math.max(1, labeled),
+    truthDistribution: {
+      pertinente: positives.length,
+      horsSujet: negatives.filter(n => n.truth === 'HORS_SUJET').length,
+      nonSoutenue: negatives.filter(n => n.truth === 'NON_SOUTENUE').length,
+    },
+    chainRecallOnNegatives: { caught, total: negatives.length, rate: caught / Math.max(1, negatives.length), wilson: recallW, target: 0.95, pass: recallW.lo >= 0.95 },
+    falseRejectionRate: { rejected: falseReject, total: positives.length, rate: falseReject / Math.max(1, positives.length), wilson: frW },
+    perComponent: {
+      rerankerCaught: negatives.filter(s => s.rerankerRejects).length,
+      nliCaught: negatives.filter(s => s.nliRejects).length,
+      minicheckCaught: negatives.filter(s => s.mcRejects).length,
+      minicheckCoverage: scored.filter(s => s.hasMc).length,
+    },
+  };
+  fs.writeFileSync(REPORT_PATH, JSON.stringify(report, null, 2));
+  console.log('\n══ INTEGRITY-V1 REPORT ══');
+  console.log(`recall on off-topic+unsupported: ${caught}/${negatives.length} = ${(report.chainRecallOnNegatives.rate * 100).toFixed(1)}% [Wilson lo ${(recallW.lo * 100).toFixed(1)}%] — target ≥95%: ${report.chainRecallOnNegatives.pass ? 'PASS' : 'FAIL'}`);
+  console.log(`false rejection on relevant: ${falseReject}/${positives.length} = ${(report.falseRejectionRate.rate * 100).toFixed(1)}%`);
+  console.log(`disagreement rate: ${(report.disagreementRate * 100).toFixed(1)}% (excluded from truth)`);
+}
+
+main().catch(e => { console.error('ERR:', e); process.exit(1); });

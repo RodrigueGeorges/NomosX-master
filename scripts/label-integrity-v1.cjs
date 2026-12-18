@@ -34,6 +34,9 @@ async function labelGLM(citing, passage) {
       model: 'glm-5.3-flash',
       messages: [{ role: 'user', content: PROMPT(citing, passage) }],
       max_tokens: 1500, temperature: 0.1,
+      // one-word verdicts must not burn 20s of thinking per call — measured
+      // 3/min throughput with thinking vs ~20/min without on trivial prompts
+      reasoning_effort: 'low',
     }),
   });
   if (!r.ok) throw new Error('glm ' + r.status);
@@ -49,6 +52,9 @@ async function labelNemotron(citing, passage) {
       model: 'nvidia/nemotron-3-ultra-550b-a55b:free',
       messages: [{ role: 'user', content: PROMPT(citing, passage) }],
       max_tokens: 1500, temperature: 0.1,
+      // nemotron is a reasoning model too — disable thinking for one-word verdicts
+      reasoning_effort: 'none',
+      chat_template_kwargs: { enable_thinking: false },
     }),
   });
   if (!r.ok) throw new Error('nemotron ' + r.status);
