@@ -87,6 +87,86 @@ async function stopOllama(): Promise<string> {
   }
 }
 
+interface ProcSnapshot { pid: number; name: string; mb: number; cmd: string }
+
+/** Top memory consumers with identity — python services are told apart by
+ *  the port in their command line (embed:8090 vs quant:8100). */
+async function topConsumers(): Promise<ProcSnapshot[]> {
+  if (process.platform !== 'win32') return [];
+  try {
+    const { execSync } = await import('child_process');
+    const out = execSync(
+      "powershell -NoProfile -Command \"Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'node|python' } | Select-Object ProcessId,Name,WorkingSetSize,CommandLine | ConvertTo-Json -Compress\"",
+      { encoding: 'utf8', timeout: 20000, maxBuffer: 4 * 1024 * 1024 },
+    );
+    const rows = JSON.parse(out.trim() || '[]');
+    const arr = (Array.isArray(rows) ? rows : [rows]) as Array<{ ProcessId: number; Name: string; WorkingSetSize: number; CommandLine?: string }>;
+    return arr.map(r => ({
+      pid: r.ProcessId,
+      name: r.Name,
+      mb: Math.round((r.WorkingSetSize ?? 0) / 1024 / 1024),
+      cmd: (r.CommandLine ?? '').slice(0, 110),
+    })).sort((a, b) => b.mb - a.mb).slice(0, 8);
+  } catch { return []; }
+}
+
+function serviceTag(c: ProcSnapshot): string {
+  if (/8090/.test(c.cmd)) return 'embed-service(:8090)';
+  if (/8100/.test(c.cmd)) return 'quant-service(:8100)';
+  if (/v13-run/.test(c.cmd)) return 'v13-driver';
+  if (/pipeline-worker/.test(c.cmd)) return 'durable-worker';
+  return c.name;
+}
+
+/** Memory watchdog (user directive 2026-12-18): if free RAM collapses during
+ *  v13 — sustained under 500MB across two samples — stop cleanly, report the
+ *  RAM at abort time and WHICH service consumed (baseline vs abort deltas),
+ *  exit code 2. No retry loop: the operator decides whether MiniCheck moves
+ *  off-machine. The supervisor's autolaunch reads the abort marker and never
+ *  relaunches once it exists. */
+const MEMORY_ABORT_PATH = 'logs/v13-memory-abort.json';
+const FREE_FLOOR_MB = 500;
+let memBaseline: ProcSnapshot[] = [];
+
+async function startMemoryWatchdog(): Promise<void> {
+  memBaseline = await topConsumers();
+  let consecutiveLow = 0;
+  const timer = setInterval(async () => {
+    const free = await freeRamGB();
+    if (free == null) return;
+    if (free * 1024 < FREE_FLOOR_MB) {
+      consecutiveLow++;
+    } else {
+      consecutiveLow = 0;
+    }
+    if (consecutiveLow >= 2) {
+      clearInterval(timer);
+      const atAbort = await topConsumers();
+      const baseByPid = new Map(memBaseline.map(c => [c.pid, c.mb]));
+      const deltas = atAbort.map(c => ({
+        service: serviceTag(c), pid: c.pid, mbNow: c.mb,
+        mbAtStart: baseByPid.get(c.pid) ?? null,
+        deltaMb: baseByPid.has(c.pid) ? c.mb - (baseByPid.get(c.pid) ?? 0) : null,
+      })).sort((a, b) => (b.deltaMb ?? b.mbNow) - (a.deltaMb ?? a.mbNow));
+      const report = {
+        abortedAt: new Date().toISOString(),
+        freeRamGBAtAbort: free,
+        floorMB: FREE_FLOOR_MB,
+        consumers: deltas,
+        baselineAtStart: memBaseline.map(c => ({ service: serviceTag(c), pid: c.pid, mb: c.mb })),
+        note: 'memory exhaustion during v13 — clean stop, NO automatic retry. Operator decides whether MiniCheck moves off-machine.',
+      };
+      try {
+        const { writeFileSync } = await import('fs');
+        writeFileSync(MEMORY_ABORT_PATH, JSON.stringify(report, null, 1));
+      } catch { /* reporting must not block the stop */ }
+      console.error(`[v13] MEMORY ABORT — free RAM ${free}GB < ${FREE_FLOOR_MB}MB floor sustained. Top consumer deltas: ${deltas.slice(0, 3).map(d => `${d.service} +${d.deltaMb ?? '?'}MB (${d.mbNow}MB)`).join(', ')}. Report: ${MEMORY_ABORT_PATH}. Clean stop, no retry.`);
+      process.exit(2);
+    }
+  }, 30_000);
+  timer.unref();
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const only = args.includes('--subject') ? Number(args[args.indexOf('--subject') + 1]) : null;
@@ -99,6 +179,8 @@ async function main() {
   const ollama = await stopOllama();
   const ram = await freeRamGB();
   console.log(`[v13] memory regime: ollama ${ollama} — free RAM at startup: ${ram} GB`);
+  await startMemoryWatchdog();
+  console.log(`[v13] memory watchdog armed — abort floor ${FREE_FLOOR_MB}MB free (sustained), report → ${MEMORY_ABORT_PATH}`);
 
   // ── pre-flight balance probe — a run on a dying account is how v12 lost
   // its analyst mid-flight (402 → suspension → silent kimi contamination) ──

@@ -197,9 +197,14 @@ function processAlive2(match) {
 }
 
 let v13Launching = false;
+const V13_MEMORY_ABORT = path.join(ROOT, 'logs', 'v13-memory-abort.json');
+
 function maybeLaunchV13() {
   if (process.env.V13_AUTOLAUNCH_DISABLE === '1') return;
   if (v13Launching) return;
+  // memory abort is TERMINAL for autolaunch (user directive 2026-12-18):
+  // no retry loop — the operator decides whether MiniCheck moves off-machine
+  if (fs.existsSync(V13_MEMORY_ABORT)) return;
   const st = v13State();
   if (st.completed) return;
   if (st.nextRetryAfter && Date.now() < st.nextRetryAfter) return;
