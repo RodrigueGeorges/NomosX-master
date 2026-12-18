@@ -103,7 +103,8 @@ import { prisma } from '@/lib/db';
 import { withExecutionDeadline, withExecutionSignal } from '@/lib/worker/execution-scope';
 
 const words = (n: number) => Array(n).fill('evidence').join(' ');
-const WORDS_3200 = `<p>${words(3200)}</p>`;
+const STRUCT_OK = `<h1>Scenarios</h1><p>Scenario alpha forty-five 45% probability; scenario beta 30%.</p><h1>Counter-evidence</h1><p>Against this reading, critics raise objections and limitations.</p><h1>Actors</h1><p>Stakeholder mapping grounded in the base rate of the reference class.</p><p>Cited claims carry markers [1] [2] [3].</p>`;
+const WORDS_3200 = `${STRUCT_OK}<p>${words(3200)}</p>`;
 
 /** S32-realistic stats: trust passes (71), quality lands ~62 (<70 advisory),
  *  central scenario required but absent → hard-fail → gate 'hold'. */
