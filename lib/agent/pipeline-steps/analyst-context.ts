@@ -405,7 +405,18 @@ export async function buildAnalystContext(deps: AnalystContextDeps): Promise<Ana
   }
 
   // Context surgery (2026 best practice): pass slim readings to analyst — only extracted fields, not full abstracts
-  const slimReadings = readings.map((r: any) => ({
+  // Diet regime (directive 2026-12-18): cap the analyst's evidence diet at the
+  // top-40 reranked sources. v12 fed readings from the entire 229-source
+  // corpus into every analyst pass — the dominant cost driver of the $10
+  // burn. topSources is already in reranker order; a reading outside the
+  // top-40 never reaches a pass prompt.
+  const ANALYST_EVIDENCE_CAP = 40;
+  const rankedIds = new Set((topSources as any[]).slice(0, ANALYST_EVIDENCE_CAP).map((s: any) => s.id));
+  const cappedReadings = readings.filter((r: any) => rankedIds.size === 0 || rankedIds.has(r.sourceId));
+  if (readings.length > cappedReadings.length) {
+    console.log(`${label} ANALYST DIET: ${cappedReadings.length}/${readings.length} readings kept (top-${ANALYST_EVIDENCE_CAP} reranker cap)`);
+  }
+  const slimReadings = cappedReadings.map((r: any) => ({
     sourceId: r.sourceId,
     claims: r.claims || [],
     methods: r.methods || [],

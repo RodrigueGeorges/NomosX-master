@@ -12,7 +12,18 @@
  * PASS 3 — PROSPECTIVE SYNTHESIS: Build the causal chain argument with warrants, take position
  */
 
-import { callLLM } from '../llm/unified-llm';
+import { callLLM, ProducerUnavailableError, LLMCostLimitError } from '../llm/unified-llm';
+
+/** Fatal LLM halts must never be swallowed by a degrade-to-empty catch —
+ *  a pass that dies of producer_unavailable means the run's producer is gone
+ *  (continuing would produce a shell analysis judged as if whole); a cost-cap
+ *  refusal means the run is over budget and every later call will fail too —
+ *  degrading further only burns wall-clock. */
+function rethrowIfProducerHalt(err: unknown): void {
+  if (err instanceof ProducerUnavailableError) throw err;
+  if (err instanceof LLMCostLimitError) throw err;
+}
+
 import { parseJson } from './json-utils';
 import Sentry from '@sentry/nextjs';
 import { shouldStopEarly, createRefrainState, estimateTokenSavings, DEFAULT_REFRAIN_CONFIG } from './refrain';
@@ -1621,6 +1632,7 @@ export async function analystAgentV3(
       try {
         p2 = await dstep('analyst:p2', () => pass2StressTest(question, ctx, validatedMap.map, domainContext, options?.boundThesis, false, priorObjections));
       } catch (pass2Err) {
+        rethrowIfProducerHalt(pass2Err);
         console.warn(`[Analyst V3] PASS 2 failed, continuing with empty stress test map:`, pass2Err);
         p2 = emptyP2();
       }
@@ -1630,6 +1642,7 @@ export async function analystAgentV3(
       try {
         p2 = await dstep('analyst:p2', () => pass2StressTest(question, ctx, validatedMap.map, domainContext, options?.boundThesis, true, priorObjections));
       } catch (pass2Err) {
+        rethrowIfProducerHalt(pass2Err);
         console.warn(`[Analyst V3] PASS 2 compact failed, continuing with empty stress test map:`, pass2Err);
         p2 = emptyP2();
       }
@@ -2034,6 +2047,10 @@ export async function analystAgentV3(
       },
     };
   } catch (error: any) {
+    // The producer halt must escape: converting it into an "Analysis Failed"
+    // shell would let the pipeline continue to judgment on a non-artifact —
+    // precisely the silent degradation producer_unavailable exists to prevent.
+    rethrowIfProducerHalt(error);
     console.error(`[Analyst V3] Failed: ${error.message}`);
 
     return {

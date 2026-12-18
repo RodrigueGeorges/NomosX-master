@@ -84,3 +84,29 @@ describe('central cost meter', () => {
     endCostScope('t-overlap-2');
   });
 });
+
+describe('hard cost cap (fail-closed)', () => {
+  it('refuses calls once the cap is reached', async () => {
+    const { beginCostScope: begin, endCostScope: end, recordMeteredSpend: rec, assertCostScopesWithinCap } = await import('../../../lib/llm/unified-llm');
+    begin('t-cap', { capUsd: 0.02 });
+    rec({ provider: 'deepseek', model: 'deepseek-flash', costUsd: 0.025, tokensInput: 1, tokensOutput: 1, at: Date.now(), stream: false, burned: false });
+    expect(() => assertCostScopesWithinCap()).toThrow(/cost_cap_exceeded/);
+    end('t-cap');
+  });
+
+  it('passes while under cap', async () => {
+    const { beginCostScope: begin, endCostScope: end, recordMeteredSpend: rec, assertCostScopesWithinCap } = await import('../../../lib/llm/unified-llm');
+    begin('t-under', { capUsd: 5 });
+    rec({ provider: 'glm', model: 'glm-5.3-flash', costUsd: 0.01, tokensInput: 1, tokensOutput: 1, at: Date.now(), stream: false, burned: false });
+    expect(() => assertCostScopesWithinCap()).not.toThrow();
+    end('t-under');
+  });
+
+  it('uncapped scopes never refuse', async () => {
+    const { beginCostScope: begin, endCostScope: end, recordMeteredSpend: rec, assertCostScopesWithinCap } = await import('../../../lib/llm/unified-llm');
+    begin('t-uncapped');
+    rec({ provider: 'deepseek', model: 'deepseek-flash', costUsd: 999, tokensInput: 1, tokensOutput: 1, at: Date.now(), stream: false, burned: false });
+    expect(() => assertCostScopesWithinCap()).not.toThrow();
+    end('t-uncapped');
+  });
+});

@@ -145,7 +145,7 @@ const FAMILY_PROVIDER: Record<LLMFamily, LLMProvider> = {
 // engages once every paid provider is suspended or exhausted.
 const CROSS_FAMILY_FALLBACK: Record<LLMFamily, LLMFamily[]> = {
   deepseek: ["kimi", "glm", "anthropic", "freepool"],
-  glm: ["kimi", "deepseek", "anthropic", "freepool"],
+  glm: ["kimi", "freepool", "deepseek", "anthropic"], // diet regime: free tier before paid fallback
   openai: ["kimi", "deepseek", "glm", "freepool"],
   anthropic: ["kimi", "deepseek", "glm", "freepool"],
   kimi: ["deepseek", "glm", "anthropic", "freepool"],
@@ -248,7 +248,7 @@ const TASK_ASSIGNMENT: Record<LLMTask, TaskAssignment> = {
   // kimi-k3.1-pro primary: paired-window sim 2026-11-28 — glm-5.3 produced
   // valid selections only 2/6 (empty/truncated JSON, 12k-token thinking);
   // kimi 3/3 at $0.0275/call. glm stays the explicit retry + cascade member.
-  editor_in_chief:        { provider: "kimi", model: KIMI_PRO, timeoutMs: 360_000 },
+  editor_in_chief:        { provider: "glm", model: "glm-5.3-flash", timeoutMs: 360_000 }, // diet regime 2026-12-18: kimi reserved for final_judge only; glm-5.3-flash validated 97% parse on the mono-judge bench; nemotron-free via freepool fallback
   swarm_persona:          { provider: "glm", model: GLM_FAST, timeoutMs: 30_000 },
 
   // Extraction / verification — Claude §2: DeepSeek V4 Pro verifies text it
@@ -294,7 +294,7 @@ const TASK_ASSIGNMENT: Record<LLMTask, TaskAssignment> = {
   // model. Generation on glm-5.3, independent verification on kimi (cross-
   // family vs the generator) — measured false-reject fix, not looser standards.
   question_generate:      { provider: "glm", model: GLM_JSON, timeoutMs: 60_000 },
-  question_verify:        { provider: "kimi", model: KIMI_PRO, timeoutMs: 60_000 },
+  question_verify:        { provider: "freepool", model: "nvidia/nemotron-3-ultra-550b-a55b:free", timeoutMs: 60_000 }, // diet regime: kimi reserved for final_judge only
 
   // Primary data synthesis — GLM-5.2 writing tier.
   primary_data_synthesis: { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 },
@@ -1523,17 +1523,42 @@ interface CostScope {
   totalUsd: number;
   tokensInput: number;
   tokensOutput: number;
+  /** Hard ceiling: any call that would start past this total is refused
+   *  (fail-closed — a runaway run dies instead of burning money). */
+  capUsd?: number;
 }
 const COST_SCOPES = new Map<string, CostScope>();
 /** Scopes currently recording — every metered call appends to all of them.
  *  One pipeline run per process is the norm, but tests/worker may overlap. */
 const ACTIVE_SCOPES = new Set<string>();
 
-export function beginCostScope(scopeId: string): void {
+export function beginCostScope(scopeId: string, opts?: { capUsd?: number }): void {
   if (!COST_SCOPES.has(scopeId)) {
-    COST_SCOPES.set(scopeId, { id: scopeId, entries: [], totalUsd: 0, tokensInput: 0, tokensOutput: 0 });
+    COST_SCOPES.set(scopeId, { id: scopeId, entries: [], totalUsd: 0, tokensInput: 0, tokensOutput: 0, capUsd: opts?.capUsd });
+  } else if (opts?.capUsd !== undefined) {
+    COST_SCOPES.get(scopeId)!.capUsd = opts.capUsd;
   }
   ACTIVE_SCOPES.add(scopeId);
+}
+
+/**
+ * Fail-closed cap enforcement — invoked BEFORE any paid call starts. If any
+ * active capped scope is already past its ceiling, the call is refused with
+ * LLMCostLimitError (which the failover loop rethrows immediately — no retry,
+ * no fallback, the run halts). Unknown cost never happens here by design:
+ * every response is metered at construction, so a missing measurement means
+ * the call never happened.
+ */
+export function assertCostScopesWithinCap(): void {
+  for (const id of ACTIVE_SCOPES) {
+    const scope = COST_SCOPES.get(id);
+    if (!scope || scope.capUsd === undefined) continue;
+    if (scope.totalUsd >= scope.capUsd) {
+      throw new LLMCostLimitError(
+        `cost_cap_exceeded: scope ${id} at $${scope.totalUsd.toFixed(4)} ≥ hard cap $${scope.capUsd} — refusing further spend (fail-closed)`
+      );
+    }
+  }
 }
 export function endCostScope(scopeId: string): void {
   ACTIVE_SCOPES.delete(scopeId);
@@ -2180,6 +2205,32 @@ const SCOPED_IN_FLIGHT_LLM = new WeakMap<AbortSignal, Map<string, Promise<LLMRes
 export class LLMCostLimitError extends Error {}
 
 /**
+ * Thrown when the analyst's pinned producer cannot serve and failover is
+ * forbidden. v12 audit finding: after DeepSeek's 402 mid-run, analyst_brief
+ * silently fell back to kimi-k3 — the SAME family as the final judge
+ * (kimi-k3.1-pro) — so 13 producer passes were judged by their own family.
+ * Auto-confirmation invalidated the run's trust score. Independence is not
+ * a preference but a validation precondition: a dead producer must HALT the
+ * run as `producer_unavailable`, never degrade into self-judgment.
+ */
+export class ProducerUnavailableError extends Error {
+  readonly code = 'producer_unavailable';
+  constructor(message: string) {
+    super(message);
+    this.name = 'ProducerUnavailableError';
+  }
+}
+
+/** Tasks whose output is judged downstream by a pinned final judge. For these,
+ *  cross-provider failover is forbidden: independence constraints are defined
+ *  against the PRIMARY assignment, and any fallback can silently re-enter the
+ *  judge's family (exactly what happened in v12). */
+export const PRODUCER_PINNED_TASKS: ReadonlySet<string> = new Set([
+  'analyst_brief',
+  'strategic_analyst',
+]);
+
+/**
  * In-flight request coalescing on top of the persistent Redis cache:
  * two concurrent calls with identical (messages, params, task) bill twice on
  * a cache miss — the second caller now awaits the first's promise instead.
@@ -2245,6 +2296,8 @@ async function callLLMCore(request: LLMRequest): Promise<LLMResponse> {
 }
 
 async function callLLMProvider(request: LLMRequest): Promise<LLMResponse> {
+  // Fail-closed cost cap: refuse before spending when a capped scope is full.
+  assertCostScopesWithinCap();
   const startTime = Date.now();
   const task = normalizeTask(request.task);
   const primaryProvider = resolvePrimaryProvider(request);
@@ -2313,6 +2366,11 @@ async function callLLMProvider(request: LLMRequest): Promise<LLMResponse> {
     }
     for (const family of CROSS_FAMILY_FALLBACK[primaryFamily]) {
       const p = FAMILY_PROVIDER[family];
+      // Diet regime (directive 2026-12-18): kimi is reserved for final_judge
+      // ONLY — it must never serve any other role, including as a fallback.
+      // v12 burned the moonshot recharge on 222 editor_in_chief + fallback
+      // analyst calls; the final judge is a handful of calls per run.
+      if (p === 'kimi' && normalizeTask(request.task) !== 'final_judge') continue;
       if (!orderedProviders.includes(p) && getClientForProvider(p) && !await isCircuitOpen(p)) {
         orderedProviders.push(p);
       }
@@ -2327,6 +2385,17 @@ async function callLLMProvider(request: LLMRequest): Promise<LLMResponse> {
     }
     // If all circuits open, still try primary (half-open retry)
     if (orderedProviders.length === 0) orderedProviders.push(primaryProvider);
+  }
+
+  // PRODUCER PIN: analyst-class tasks never fail over. v12 audit — deepseek's
+  // mid-run 402 silently rerouted analyst_brief to kimi-k3, the final judge's
+  // own family, and 13 producer passes were self-judged. Independence is a
+  // validation precondition: a dead producer halts as producer_unavailable.
+  if (PRODUCER_PINNED_TASKS.has(normalizeTask(request.task))) {
+    if (orderedProviders[0] !== primaryProvider || orderedProviders.length !== 1) {
+      orderedProviders.length = 0;
+      orderedProviders.push(primaryProvider);
+    }
   }
 
   // Verification independence must survive FAILOVER, not just primary
@@ -2500,6 +2569,15 @@ async function callLLMProvider(request: LLMRequest): Promise<LLMResponse> {
     } catch (retryErr) {
       lastError = retryErr as Error;
     }
+  }
+
+  // Producer-pinned tasks surface as a typed halt, not a generic failure —
+  // the pipeline must stop as producer_unavailable rather than degrade into
+  // self-judgment (v12 audit: kimi-produced passes judged by kimi).
+  if (PRODUCER_PINNED_TASKS.has(task)) {
+    const halt = `producer_unavailable: ${primaryProvider} cannot serve ${task} — ${lastError?.message?.slice(0, 200) ?? 'unknown'}. Analyst failover is forbidden: independence is a validation precondition.`;
+    console.error(`🛑 ${halt}`);
+    throw new ProducerUnavailableError(halt);
   }
 
   const errorMsg = `All LLM providers failed for task "${task}". Last error: ${lastError?.message}`;
@@ -2702,6 +2780,7 @@ export async function streamLLM(
   request: LLMRequest,
   onChunk: (chunk: string) => void
 ): Promise<LLMResponse> {
+  assertCostScopesWithinCap();
   const task = normalizeTask(request.task);
 
   // Cassette boundary — same contract as callLLMCore: replay serves the

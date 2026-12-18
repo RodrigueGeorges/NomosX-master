@@ -429,7 +429,11 @@ export async function runPipelineInit(query: string, opts: PipelineCoreOptions) 
   // this scope, and runningCostUsd is a LIVE getter on the central total — no
   // sync point can be missed, no manual add can double-count.
   const costScopeId = opts.executionId ?? `pipeline-${Date.now()}`;
-  beginCostScope(costScopeId);
+  // Hard per-run ceiling (directive 2026-12-18): $5 default, fail-closed —
+  // once the central meter reaches it, every further LLM call is refused and
+  // the run dies rather than burning money. v12 burned $10+ invisible.
+  const hardCapUsd = Math.min(maxBudget, Number(process.env.NOMOSX_RUN_HARD_CAP_USD ?? 5));
+  beginCostScope(costScopeId, { capUsd: hardCapUsd });
   const cost = {
     get runningCostUsd() { return getCostScope(costScopeId).totalUsd; },
     budgetDegraded: false,
