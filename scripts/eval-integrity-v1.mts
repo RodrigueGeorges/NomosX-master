@@ -208,7 +208,7 @@ async function main() {
       note: 'the chain must flag these as unresolvable — they never reach the semantic bench',
     } : null,
     primary_sourceLevel_horsSujet: { caught: hsCaught, total: horsSujet.length, rate: hsCaught / Math.max(1, horsSujet.length), wilson: hsW, target: 0.95, pass: hsW.lo >= 0.95 },
-    secondary_passageLevel_nonSoutenue: { caught: nsCaught, total: nonSoutenue.length, rate: nsCaught / Math.max(1, nonSoutenue.length), wilson: nsW },
+    secondary_passageLevel_nonSoutenue: { caught: nsCaught, total: nonSoutenue.length, rate: nsCaught / Math.max(1, nonSoutenue.length), wilson: nsW, scope: 'contre résumés uniquement (SourceChunk vide) — passages derived from abstracts, not full texts' },
     falseRejectionRate: { rejected: falseReject, total: positives.length, rate: falseReject / Math.max(1, positives.length), wilson: frW },
     perComponent: {
       rerankerCaught: horsSujet.filter(s => s.rerankerRejects).length,
@@ -222,7 +222,7 @@ async function main() {
   const p = report.primary_sourceLevel_horsSujet;
   console.log(`PRIMARY (source-level hors-sujet): ${p.caught}/${p.total} = ${(p.rate * 100).toFixed(1)}% [Wilson lo ${(hsW.lo * 100).toFixed(1)}%] — target ≥95%: ${p.pass ? 'PASS' : 'FAIL'}`);
   const s = report.secondary_passageLevel_nonSoutenue;
-  console.log(`SECONDARY (passage-level non-soutenue, top-3): ${s.caught}/${s.total} = ${(s.rate * 100).toFixed(1)}%`);
+  console.log(`SECONDARY (passage-level non-soutenue, top-3 — contre résumés uniquement, SourceChunk vide): ${s.caught}/${s.total} = ${(s.rate * 100).toFixed(1)}%`);
   console.log(`false rejection on relevant: ${falseReject}/${positives.length} = ${(report.falseRejectionRate.rate * 100).toFixed(1)}%`);
   if (report.unresolvedDefects) console.log(`unresolved-source defects: ${report.unresolvedDefects.defectCount}/${report.unresolvedDefects.totalCitations} = ${(report.unresolvedDefects.defectRate * 100).toFixed(1)}% (flagged separately)`);
   console.log(`disagreement rate: ${(report.disagreementRate * 100).toFixed(1)}% (excluded from truth)`);

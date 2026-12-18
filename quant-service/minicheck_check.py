@@ -62,7 +62,17 @@ def _get_model() -> tuple[Any, Any]:
         model_id = os.environ.get("MINICHECK_MODEL", "lytang/MiniCheck-Flan-T5-Large")
         device = os.environ.get("MINICHECK_DEVICE", "cpu")
         _tokenizer = AutoTokenizer.from_pretrained(model_id)
-        _model = AutoModelForSeq2SeqLM.from_pretrained(model_id).to(device)
+        # fp32 cpu load needs ~3.1GB RSS for Flan-T5-Large — fatal on small
+        # hosts ( Railway containers, the 7.6GB validation machine where the
+        # process died OOM right after "weights loaded 100%"). fp16 halves
+        # the footprint; low_cpu_mem_usage avoids the load-time copy spike.
+        # Verified live 2026-12-18: fp16 serves correct verdicts on the probe
+        # pairs (supported→1.0); fp32 could not even load on this host.
+        dtype = torch.float16 if device == "cpu" else None
+        kwargs: dict[str, Any] = {"low_cpu_mem_usage": True}
+        if dtype is not None:
+            kwargs["torch_dtype"] = dtype
+        _model = AutoModelForSeq2SeqLM.from_pretrained(model_id, **kwargs).to(device)
         _model.eval()
         logger.info("minicheck model initialized: %s on %s", model_id, device)
         return _model, _tokenizer

@@ -96,3 +96,105 @@ export function computeCapabilityMatrix(env: NodeJS.ProcessEnv = process.env): C
     verdict,
   };
 }
+
+/**
+ * A2b — Verifier startup probes. An ENABLED verifier (reranker, NLI,
+ * MiniCheck) that does not answer its startup check hard-stops the run as
+ * `capability_insufficient` — never a silent degradation to a weaker path.
+ * The production chain's integrity measurements are only meaningful when
+ * every verifier in the chain actually serves; a dead verifier that
+ * degrades quietly turns "verified" into a lie.
+ *
+ * Probes are real checks, not pings: reranker must report ready, NLI must
+ * answer from the local model itself (the embedding fallback IS the
+ * degradation this probe exists to forbid), MiniCheck must return a verdict.
+ */
+export interface VerifierProbeResult {
+  verifier: 'reranker' | 'nli' | 'minicheck';
+  enabled: boolean;
+  ok: boolean;
+  detail?: string;
+}
+
+export interface VerifierVerdict {
+  ok: boolean;
+  probes: VerifierProbeResult[];
+  reason?: string;
+}
+
+export interface VerifierProbeDeps {
+  fetchImpl?: typeof fetch;
+  nliProbe?: () => Promise<{ source: string } | null>;
+  minicheckProbe?: () => Promise<boolean>;
+  env?: NodeJS.ProcessEnv;
+}
+
+export async function probeVerifierCapabilities(deps: VerifierProbeDeps = {}): Promise<VerifierVerdict> {
+  const env = deps.env ?? process.env;
+  const fetchImpl = deps.fetchImpl ?? fetch;
+  const probes: VerifierProbeResult[] = [];
+
+  // ── reranker — always part of the chain (hybrid search + citation bench) ──
+  {
+    const base = env.EMBED_SERVICE_URL || env.NOMOSX_EMBED_URL || 'http://127.0.0.1:8090';
+    let ok = false, detail: string | undefined;
+    try {
+      const r = await fetchImpl(`${base}/rerank-health`, { signal: AbortSignal.timeout(10_000) });
+      const j = await r.json().catch(() => ({})) as { ready?: boolean; error?: string };
+      ok = r.ok && j.ready === true && !j.error;
+      detail = ok ? undefined : `rerank-health: ready=${j.ready} error=${j.error ?? 'none'} status=${r.status}`;
+    } catch (e) {
+      detail = `unreachable: ${(e as Error).message?.slice(0, 120)}`;
+    }
+    probes.push({ verifier: 'reranker', enabled: true, ok, detail });
+  }
+
+  // ── NLI — always part of the chain; must answer from the LOCAL model.
+  // The embedding-fallback path is exactly the degradation this probe forbids ──
+  {
+    let ok = false, detail: string | undefined;
+    try {
+      const probe = deps.nliProbe ?? (async () => {
+        const { classifyNLI } = await import('./nli-engine');
+        const r = await classifyNLI('The sky is blue.', 'On a clear day the sky appears blue due to Rayleigh scattering.');
+        return { source: r.source };
+      });
+      const r = await probe();
+      ok = r?.source === 'local-nli';
+      detail = ok ? undefined : `NLI answered from '${r?.source ?? 'null'}' — local model unavailable, only the degraded embedding fallback remains`;
+    } catch (e) {
+      detail = `probe threw: ${(e as Error).message?.slice(0, 120)}`;
+    }
+    probes.push({ verifier: 'nli', enabled: true, ok, detail });
+  }
+
+  // ── MiniCheck — probed only when the operator enabled it; an enabled-but-
+  // dead optional verifier is worse than a disabled one (fail-closed) ──
+  {
+    const enabled = env.NOMOSX_MINICHECK === '1';
+    let ok = !enabled, detail: string | undefined;
+    if (enabled) {
+      try {
+        const probe = deps.minicheckProbe ?? (async () => {
+          const { minicheckCheck } = await import('../quant/minicheck-client');
+          const r = await minicheckCheck([{ claim: 'The sky is blue.', document: 'On a clear day the sky appears blue.' }]);
+          return r != null && r.results.length > 0;
+        });
+        ok = await probe();
+        detail = ok ? undefined : 'enabled but the service did not return a verdict';
+      } catch (e) {
+        detail = `probe threw: ${(e as Error).message?.slice(0, 120)}`;
+      }
+    }
+    probes.push({ verifier: 'minicheck', enabled, ok, detail: enabled ? detail : 'disabled (NOMOSX_MINICHECK≠1) — not probed' });
+  }
+
+  const failed = probes.filter(p => p.enabled && !p.ok);
+  return {
+    ok: failed.length === 0,
+    probes,
+    reason: failed.length
+      ? `capability_insufficient: enabled verifier(s) failing startup probe — ${failed.map(p => `${p.verifier} (${p.detail})`).join('; ')} — refusing to start, degradation is not an option`
+      : undefined,
+  };
+}

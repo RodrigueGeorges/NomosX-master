@@ -2335,6 +2335,22 @@ export async function runPipeline(
     if (!matrix.verdict.ok) {
       throw new Error(`capability_insufficient: ${matrix.verdict.reason}`);
     }
+
+    // A2b — enabled verifiers must answer their startup probe. A dead
+    // verifier that degrades silently turns "verified" into a lie: the
+    // chain reports NLI/reranker/MiniCheck verdicts that never happened.
+    // Fail-closed — the run refuses to start, degradation is not an option.
+    // Cassette replay is exempt: verifier outputs are frozen inputs there,
+    // a live probe would break determinism without measuring anything real.
+    const cassetteMode = process.env.NOMOSX_LLM_MODE === 'replay' || process.env.NOMOSX_LLM_MODE === 'record';
+    if (!cassetteMode) {
+      const { probeVerifierCapabilities } = await import('./capability-matrix');
+      const verifiers = await probeVerifierCapabilities();
+      console.log(`[CAPABILITY] verifiers: ${verifiers.probes.map(p => `${p.verifier}=${p.enabled ? (p.ok ? 'ok' : 'FAIL') : 'off'}`).join(' ')}`);
+      if (!verifiers.ok) {
+        throw new Error(verifiers.reason ?? 'capability_insufficient: verifier probe failed');
+      }
+    }
   }
 
   const isDossier = format === "dossier";

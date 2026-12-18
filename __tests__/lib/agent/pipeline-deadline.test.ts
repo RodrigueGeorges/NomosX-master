@@ -8,6 +8,13 @@ import { buildAnalystContext } from '@/lib/agent/pipeline-steps/analyst-context'
 import { runAnalystExecution } from '@/lib/agent/pipeline-steps/analyst-run';
 
 jest.mock('@/lib/agent/pipeline-steps/pipeline-init', () => ({ runPipelineInit: jest.fn() }));
+// A2b verifier probes: same deal as the matrix keys below — the invariant
+// itself is covered by capability-verifiers.test.ts; this suite measures
+// deadline behavior, so the probe is satisfied without live services.
+jest.mock('@/lib/agent/capability-matrix', () => {
+  const actual = jest.requireActual('@/lib/agent/capability-matrix');
+  return { ...actual, probeVerifierCapabilities: jest.fn(async () => ({ ok: true, probes: [] })) };
+});
 jest.mock('@/lib/db', () => ({ prisma: { pipelineRun: { findFirst: jest.fn(async () => null), update: jest.fn(async () => ({})) } } }));
 jest.mock('@/lib/agent/context-primer', () => ({ primeContext: jest.fn(async () => ({ knownConcepts: [], priorBriefs: [] })) }));
 jest.mock('@/lib/agent/episodic-memory', () => ({ retrieveEpisodes: jest.fn(async () => []) }));

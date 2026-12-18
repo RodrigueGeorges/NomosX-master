@@ -1276,8 +1276,31 @@ async function processSource(source: any, enablePdf: boolean, memoryBlock?: stri
     return ruleBasedExtractionV3(source, text);
   }
 
+  // Persist chunks of every full text read — the SourceChunk table was empty
+  // for months because storeSourceChunks existed but was never called: full
+  // texts were read, extracted, and the passages thrown away. Citation-level
+  // verification (integrity bench) and future semantic retrieval both depend
+  // on this table. Storage failure must not kill the read — it is logged
+  // inside storeSourceChunks — but a full text that stores ZERO chunks is a
+  // defect the run stats must surface.
+  let chunksStored = 0;
+  if (depth === "full_text" && source.id) {
+    try {
+      chunksStored = await storeSourceChunks(source.id, text);
+      if (chunksStored === 0) {
+        console.warn(`[Reader V3] DEFECT: full text read for ${source.id} (${text.length} chars) but zero chunks stored`);
+      }
+    } catch (e) {
+      console.warn(`[Reader V3] chunk storage failed for ${source.id}: ${(e as Error).message?.slice(0, 120)}`);
+    }
+  }
+
   // Deep extraction
-  return deepExtract(source, text, depth, memoryBlock, extractor);
+  const reading = await deepExtract(source, text, depth, memoryBlock, extractor);
+  if (depth === "full_text") {
+    (reading as any).chunksStored = chunksStored;
+  }
+  return reading;
 }
 
 // ============================================================================
