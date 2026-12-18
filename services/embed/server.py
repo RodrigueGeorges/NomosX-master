@@ -122,6 +122,16 @@ def _startup_selfcheck():
 
 
 def _boot():
+    # EMBED_DISABLE_MODEL=1 — memory regime (user directive 2026-12-18): the
+    # embedding model is a ~1.5GB resident that the 7.6GB host cannot afford
+    # alongside the reranker, MiniCheck and the pipeline. Embeddings then come
+    # from nemotron-3.5-embed-1b via NIM — same vector space as the corpus,
+    # bit-compatible. The reranker (separate boot below) always loads.
+    if os.environ.get('EMBED_DISABLE_MODEL') == '1':
+        _state['refusing'] = True
+        _state['refuse_reason'] = 'embedding model disabled by EMBED_DISABLE_MODEL=1 — embeddings served by NIM nemotron (same vector space); reranker unaffected'
+        _state['ready'] = True  # ready to refuse /embed, reranker boots independently
+        return
     try:
         model, tok = _load_model()
         _state['model'] = model

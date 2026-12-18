@@ -98,6 +98,10 @@ function startService(svc) {
     const child = spawn('python', svc.args, {
       cwd: svc.cwd, detached: true, stdio: ['ignore', out, out],
       windowsHide: true,
+      // memory regime (user directive 2026-12-18): the embed service must NOT
+      // load its ~1.5GB embedding model — embeddings come from NIM nemotron
+      // (same vector space as the corpus). Reranker unaffected.
+      env: { ...process.env, EMBED_DISABLE_MODEL: '1' },
     });
     child.unref();
     child.on('error', (err) => log(`${svc.name}: spawn failed — ${err.message}`));
@@ -145,6 +149,107 @@ async function scan() {
   }
 }
 
-log('services supervisor started — watching embed:8090 quant:8100 durable-worker (scan 60s)');
+// ─── v13 autolaunch (user directive 2026-12-18) ──────────────────────────
+// v13 launches ITSELF on this machine, but only when ALL gates hold:
+//   1. the integrity-v1 evaluation is complete (report exists)
+//   2. the machine was rebooted AFTER the eval finished (clean memory slate)
+//   3. no heavy work is running (eval/labeler/v13 itself) and free RAM ≥ 2GB
+//   4. v13 has not already completed
+// A quick death (<3min) means the balance pre-flight aborted — Rodrigue has
+// not recharged yet; retry every 30min. A long run is the real thing.
+const V13_STATE = path.join(ROOT, 'logs', 'v13-autolaunch-state.json');
+const EVAL_REPORT = path.join(ROOT, 'data', 'calibration', 'integrity-v1-report.json');
+
+function v13State() {
+  try { return JSON.parse(fs.readFileSync(V13_STATE, 'utf8')); } catch { return { attempts: 0 }; }
+}
+function saveV13State(st) { try { fs.writeFileSync(V13_STATE, JSON.stringify(st)); } catch {} }
+
+function bootTimeMs() {
+  try {
+    const out = execSync("powershell -NoProfile -Command \"(Get-CimInstance Win32_OperatingSystem).LastBootUpTime.ToString('o')\"", { encoding: 'utf8', timeout: 15000 });
+    return new Date(out.trim()).getTime();
+  } catch { return 0; }
+}
+
+function freeRamGB() {
+  try {
+    const out = execSync('powershell -NoProfile -Command "(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory"', { encoding: 'utf8', timeout: 15000 });
+    return parseInt(out.trim(), 10) / 1024 / 1024;
+  } catch { return 0; }
+}
+
+function heavyWorkAlive() {
+  for (const pat of ['eval-integrity-v1', 'label-integrity', 'v13-run']) {
+    if (processAlive2(pat)) return pat;
+  }
+  return null;
+}
+// positive matcher: true when a process matching the pattern exists
+function processAlive2(match) {
+  try {
+    const out = execSync(
+      `powershell -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match '${match}' } | Measure-Object | Select-Object -ExpandProperty Count"`,
+      { encoding: 'utf8', timeout: 15000 }
+    );
+    return parseInt(out.trim(), 10) > 0;
+  } catch { return true; } // unsure → assume busy, never launch into contention
+}
+
+let v13Launching = false;
+function maybeLaunchV13() {
+  if (process.env.V13_AUTOLAUNCH_DISABLE === '1') return;
+  if (v13Launching) return;
+  const st = v13State();
+  if (st.completed) return;
+  if (st.nextRetryAfter && Date.now() < st.nextRetryAfter) return;
+  if (!fs.existsSync(EVAL_REPORT)) return; // eval not done
+  const reportMtime = fs.statSync(EVAL_REPORT).mtimeMs;
+  const boot = bootTimeMs();
+  if (boot < reportMtime) return; // machine not rebooted since the eval finished
+  const heavy = heavyWorkAlive();
+  if (heavy) return; // never in parallel with heavy work
+  if (freeRamGB() < 2) return; // memory regime: refuse a contended start
+
+  v13Launching = true;
+  const ts = Math.floor(Date.now() / 1000);
+  const logPath = path.join(ROOT, `v13-run-${ts}.log`);
+  log(`v13 autolaunch: gates green (eval done, rebooted ${new Date(boot).toISOString()}, RAM free ${freeRamGB().toFixed(1)}GB) — launching, log ${logPath}`);
+  const started = Date.now();
+  try {
+    const out = fs.openSync(logPath, 'a');
+    const child = spawn('cmd', ['/c', 'npx', 'tsx', '--env-file=.env.local', 'scripts/v13-run.ts'], {
+      cwd: ROOT, detached: true, stdio: ['ignore', out, out], windowsHide: true, shell: false,
+    });
+    child.unref();
+    st.attempts = (st.attempts ?? 0) + 1;
+    st.lastLaunch = new Date().toISOString();
+    saveV13State(st);
+    child.on('exit', (code) => {
+      const mins = (Date.now() - started) / 60000;
+      const st2 = v13State();
+      if (mins < 3) {
+        // fast death — almost certainly the balance pre-flight abort; retry
+        // every 30min until Rodrigue's recharge lands
+        st2.nextRetryAfter = Date.now() + 30 * 60 * 1000;
+        log(`v13 died fast (${mins.toFixed(1)}min, exit ${code}) — balance pre-flight abort assumed; retry in 30min`);
+      } else {
+        st2.completed = true;
+        st2.completedAt = new Date().toISOString();
+        log(`v13 finished after ${mins.toFixed(0)}min (exit ${code}) — autolaunch complete, no further attempts`);
+      }
+      saveV13State(st2);
+      v13Launching = false;
+    });
+    child.on('error', (err) => { log(`v13 spawn error: ${err.message}`); v13Launching = false; });
+  } catch (err) {
+    log(`v13 launch failed: ${err.message}`);
+    v13Launching = false;
+  }
+}
+
+log('services supervisor started — watching embed:8090 quant:8100 durable-worker + v13-autolaunch gates (scan 60s)');
 scan();
 setInterval(scan, SCAN_MS);
+setInterval(maybeLaunchV13, SCAN_MS);
+setTimeout(maybeLaunchV13, 15000);

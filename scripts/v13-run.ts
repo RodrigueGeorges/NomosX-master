@@ -59,6 +59,34 @@ async function probeBalances(): Promise<{ deepseek: number | null; moonshot: num
   return out;
 }
 
+/** Free RAM in GB, Windows or Linux — v13 reports it at startup (user
+ *  directive: the memory regime is part of the validation evidence). */
+async function freeRamGB(): Promise<number | null> {
+  try {
+    const { execSync } = await import('child_process');
+    if (process.platform === 'win32') {
+      const out = execSync('powershell -NoProfile -Command "(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory"', { encoding: 'utf8', timeout: 15000 });
+      return Math.round(parseInt(out.trim(), 10) / 1024 / 1024 * 100) / 100;
+    }
+    const os = await import('os');
+    return Math.round(os.freemem() / 1024 / 1024 / 1024 * 100) / 100;
+  } catch { return null; }
+}
+
+/** Memory regime (user directive 2026-12-18): Ollama is stopped for the
+ *  duration of the run — its model server pins hundreds of MB the verifiers
+ *  need. freepool loses its local endpoints; the remote free tiers remain. */
+async function stopOllama(): Promise<string> {
+  if (process.platform !== 'win32') return 'skipped (non-windows)';
+  try {
+    const { execSync } = await import('child_process');
+    const out = execSync('powershell -NoProfile -Command "Get-Process ollama* -ErrorAction SilentlyContinue | Stop-Process -Force; (Get-Process ollama* -ErrorAction SilentlyContinue | Measure-Object).Count"', { encoding: 'utf8', timeout: 20000 });
+    return `stopped (remaining: ${out.trim()})`;
+  } catch (e) {
+    return `stop failed: ${(e as Error).message?.slice(0, 80)}`;
+  }
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const only = args.includes('--subject') ? Number(args[args.indexOf('--subject') + 1]) : null;
@@ -66,6 +94,11 @@ async function main() {
     console.error('[v13] ABORT: NOMOSX_HOLD_PUBLICATION is not 1');
     process.exit(1);
   }
+
+  // ── memory regime: Ollama off, free RAM reported as evidence ──
+  const ollama = await stopOllama();
+  const ram = await freeRamGB();
+  console.log(`[v13] memory regime: ollama ${ollama} — free RAM at startup: ${ram} GB`);
 
   // ── pre-flight balance probe — a run on a dying account is how v12 lost
   // its analyst mid-flight (402 → suspension → silent kimi contamination) ──

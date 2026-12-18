@@ -110,7 +110,7 @@ export function computeCapabilityMatrix(env: NodeJS.ProcessEnv = process.env): C
  * degradation this probe exists to forbid), MiniCheck must return a verdict.
  */
 export interface VerifierProbeResult {
-  verifier: 'reranker' | 'nli' | 'minicheck';
+  verifier: 'reranker' | 'nli' | 'minicheck' | 'embeddings';
   enabled: boolean;
   ok: boolean;
   detail?: string;
@@ -126,6 +126,7 @@ export interface VerifierProbeDeps {
   fetchImpl?: typeof fetch;
   nliProbe?: () => Promise<{ source: string } | null>;
   minicheckProbe?: () => Promise<boolean>;
+  embeddingProbe?: () => Promise<{ ok: boolean; model: string; simClose?: number; simFar?: number }>;
   env?: NodeJS.ProcessEnv;
 }
 
@@ -193,6 +194,45 @@ export async function probeVerifierCapabilities(deps: VerifierProbeDeps = {}): P
       }
     }
     probes.push({ verifier: 'minicheck', enabled, ok, detail: enabled ? detail : 'disabled (NOMOSX_MINICHECK≠1) — not probed' });
+  }
+
+  // ── embeddings — known-answer separation test on the ACTUALLY configured
+  // provider: a near pair must outscore an unrelated pair. Zero vectors,
+  // wrong-space fallbacks and dead backends all fail this — semantic search
+  // is the corpus's spine, and a degraded embedding path is exactly how
+  // v12's recall silently rotted ──
+  {
+    let ok = false, detail: string | undefined;
+    try {
+      const probe = deps.embeddingProbe ?? (async () => {
+        const { embedBatchDetailed } = await import('./semantic-engine');
+        const q = await embedBatchDetailed(['What drives lithium battery prices?'], 'search_query');
+        const d = await embedBatchDetailed([
+          'Lithium prices are driven by battery demand, mining supply and electric-vehicle adoption.',
+          'A good sourdough bread needs flour, water, salt and a patient fermentation.',
+        ], 'search_document');
+        const cos = (a: number[], b: number[]): number => {
+          let dot = 0, na = 0, nb = 0;
+          for (let i = 0; i < a.length; i++) { dot += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i]; }
+          const denom = Math.sqrt(na) * Math.sqrt(nb);
+          return denom > 0 ? dot / denom : 0;
+        };
+        if (q.model === 'none' || d.model === 'none' || !q.embeddings[0] || d.embeddings.length < 2) {
+          return { ok: false, model: q.model === 'none' ? 'none' : d.model };
+        }
+        const simClose = cos(q.embeddings[0], d.embeddings[0]);
+        const simFar = cos(q.embeddings[0], d.embeddings[1]);
+        return { ok: simClose > 0.05 && simClose > simFar, model: q.model, simClose, simFar };
+      });
+      const r = await probe();
+      ok = r.ok;
+      detail = ok
+        ? `provider '${r.model}' — close ${r.simClose?.toFixed(3)} > unrelated ${r.simFar?.toFixed(3)}`
+        : `provider '${r.model}' failed the known-answer separation test (close ${r.simClose?.toFixed(3) ?? 'n/a'} vs unrelated ${r.simFar?.toFixed(3) ?? 'n/a'}) — embeddings unusable`;
+    } catch (e) {
+      detail = `probe threw: ${(e as Error).message?.slice(0, 120)}`;
+    }
+    probes.push({ verifier: 'embeddings', enabled: true, ok, detail });
   }
 
   const failed = probes.filter(p => p.enabled && !p.ok);
