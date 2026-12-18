@@ -22,6 +22,7 @@ if (!process.env.NODE_OPTIONS?.includes('max-old-space-size') && !process.argv.i
   await new Promise(() => {});
 }
 
+import './v13-cassette-env';
 import { runAndPublishInquiry } from '../lib/agent/inquiry-orchestrator';
 import { beginCostScope, endCostScope, getCostScope, getCostScopeEntries } from '../lib/llm/unified-llm';
 
@@ -252,6 +253,21 @@ async function main() {
 
   const post = await probeBalances();
   console.log(`\n[v13] all subjects done — post-run balances: deepseek=${post.deepseek} moonshot=${post.moonshot} (compare with pre-flight for provider-side truth)`);
+
+  // Cassette offload (user directive 2026-12-18): the recording is the
+  // simulator's baseline — it must survive a disk wipe. Copied to OneDrive
+  // at end of run, best-effort (never fails the run).
+  try {
+    const { cpSync, existsSync } = await import('fs');
+    const srcDir = 'data/cassettes/v13';
+    const dstDir = 'C:/Users/DELL/OneDrive/nomosx-cassettes/v13';
+    if (existsSync(srcDir)) {
+      cpSync(srcDir, dstDir, { recursive: true });
+      console.log(`[v13] cassette copied to OneDrive: ${dstDir}`);
+    }
+  } catch (err) {
+    console.log(`[v13] cassette OneDrive copy failed (non-fatal): ${(err as Error).message?.slice(0, 120)}`);
+  }
 }
 
 main().catch(e => { console.error(e); process.exit(1); });

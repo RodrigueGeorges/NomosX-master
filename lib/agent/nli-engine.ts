@@ -28,6 +28,7 @@
 import { createHash } from 'crypto';
 import { cosineSimilarity, embedText } from './semantic-engine';
 import { captureInput } from './frozen-inputs';
+import { recordNli } from '../llm/io-cassette';
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -467,7 +468,12 @@ export async function classifyNLI(
   // under cassette modes the per-(claim, source) verdict is frozen so replay
   // never loads the model nor calls a provider. Live: retains nothing.
   const key = `nli:${createHash('md5').update(claim).update('\u0000').update(sourceContent).digest('hex')}`;
-  return captureInput(key, () => classifyNLIUncached(claim, sourceContent));
+  const ioStart = Date.now();
+  const result = await captureInput(key, () => classifyNLIUncached(claim, sourceContent));
+  // Cassette audit trail (2026-12-18 directive): every NLI in/out is recorded
+  // alongside the HTTP wires. No-op outside record mode.
+  recordNli(claim, sourceContent, result, Date.now() - ioStart);
+  return result;
 }
 
 async function classifyNLIUncached(

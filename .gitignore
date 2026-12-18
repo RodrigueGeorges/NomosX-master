@@ -141,3 +141,4 @@ monitor-status.json
 monitor.html
 __pycache__/
 *.pyc
+data/cassettes/

@@ -30,6 +30,11 @@ import { traceLLMCall, traceLLMGeneration } from '../agent/langfuse';
 import { getTraceContext } from '../agent/trace-context';
 import { filterByCapability, type LLMCapability } from '../agent/radar-innovations';
 import { getLlmCassetteMode, recordLlmCassette, replayLlmCassette } from './cassette';
+import { installIoCassette } from './io-cassette';
+
+// The IO cassette intercepts fetch for the whole process in record/replay —
+// embeddings, reranker, MiniCheck, source APIs. No-op in live mode.
+installIoCassette();
 
 // ============================================================================
 // FAMILY & PROVIDER TYPES
@@ -2292,12 +2297,13 @@ async function callLLMCore(request: LLMRequest): Promise<LLMResponse> {
   if (mode === 'replay') {
     return replayLlmCassette<LLMResponse>(request, buildCacheKey(request));
   }
+  const cassetteStart = mode === 'record' ? Date.now() : 0;
   try {
     const response = await callLLMProvider(request);
-    if (mode === 'record') recordLlmCassette(request, buildCacheKey(request), response);
+    if (mode === 'record') recordLlmCassette(request, buildCacheKey(request), response, undefined, Date.now() - cassetteStart);
     return response;
   } catch (err) {
-    if (mode === 'record') recordLlmCassette(request, buildCacheKey(request), undefined, err);
+    if (mode === 'record') recordLlmCassette(request, buildCacheKey(request), undefined, err, Date.now() - cassetteStart);
     throw err;
   }
 }

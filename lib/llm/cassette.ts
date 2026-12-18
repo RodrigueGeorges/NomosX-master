@@ -52,6 +52,9 @@ export interface CassetteEntry {
   request?: unknown;
   response?: unknown;
   error?: string;
+  /** Wall-clock latency of the live call — billing/latency forensics for the
+   * simulator's cost estimation. Absent on entries recorded before 2026-12-18. */
+  latencyMs?: number;
   recordedAt: string;
 }
 
@@ -76,6 +79,7 @@ export function recordLlmCassette(
   key: string,
   response?: unknown,
   error?: unknown,
+  latencyMs?: number,
 ): void {
   const path = cassetteFilePath();
   mkdirSync(/* turbopackIgnore: true */ dirname(path), { recursive: true });
@@ -89,6 +93,7 @@ export function recordLlmCassette(
     request,
     response,
     error: error instanceof Error ? error.message : error ? String(error) : undefined,
+    latencyMs,
     recordedAt: new Date().toISOString(),
   };
   appendFileSync(/* turbopackIgnore: true */ path, JSON.stringify(entry) + '\n', 'utf8');
