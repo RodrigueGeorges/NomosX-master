@@ -188,8 +188,13 @@ function heavyWorkAlive() {
 // positive matcher: true when a process matching the pattern exists
 function processAlive2(match) {
   try {
+    // Self-match fix (2026-12-19): the querying powershell/cmd processes carry
+    // the pattern in their OWN command lines, so an unfiltered query always
+    // matches itself — proven live: the v13 autolaunch gate was permanently
+    // closed. Heavy work is always node (tsx) or python — restrict the match
+    // to those image names.
     const out = execSync(
-      `powershell -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match '${match}' } | Measure-Object | Select-Object -ExpandProperty Count"`,
+      `powershell -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(node|python)' -and $_.CommandLine -match '${match}' } | Measure-Object | Select-Object -ExpandProperty Count"`,
       { encoding: 'utf8', timeout: 15000 }
     );
     return parseInt(out.trim(), 10) > 0;
