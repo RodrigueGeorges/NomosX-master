@@ -292,7 +292,7 @@ export async function judgeBinaryCriteria(input: {
 // producer's, and takes a per-criterion majority. A tie or a single valid
 // vote fails closed, like a missing verdict.
 
-export const DEFAULT_JURY: LLMProvider[] = ['deepseek', 'google', 'anthropic', 'glm', 'kimi', 'freepool'];
+export const DEFAULT_JURY: LLMProvider[] = ['google', 'freepool']; // v13: deepseek revoked, kimi reserved, glm=producer
 
 /** A jury seat: provider + optional freepool endpoint/model pinning. Jury
  *  independence is enforced at the MODEL family level — two seats on one
@@ -310,9 +310,9 @@ export interface JurySeat {
  *  for final_judge), NO DeepSeek (the analyst's family — self-judgment).
  *  The three NIM seats share one host but are three distinct model families. */
 export const DEFAULT_JURY_SEATS: JurySeat[] = [
-  // glm seat pinned to the calibrated slug — bare provider routing falls back
-  // to GLM_JSON (glm-5.2), not what the health check measured.
-  { provider: 'glm', forceModel: 'glm-5.3-flash', label: 'glm-5.3-flash' },
+  // v13 regime (directive 2026-12-19): GLM EXCLUDED — it is now the producer
+  // family (self-judgment). Exactly three seats, three distinct families:
+  // nemotron (OpenRouter free), qwen (NIM, thinking off), minimax (NIM).
   // NIM deconcentration (user directive 2026-12-15): nemotron rides OpenRouter,
   // leaving at most 2 seats dependent on the nvidia host. OpenRouter's :free
   // slug proxies the same Nvidia upstream but rate-limits independently.

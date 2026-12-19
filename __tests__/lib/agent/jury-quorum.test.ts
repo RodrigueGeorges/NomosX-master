@@ -125,13 +125,15 @@ describe('jury independence vs producer family', () => {
 });
 
 describe('jury seats — user directive 2026-12-15', () => {
-  it('default seats are glm + nemotron + qwen + minimax — never deepseek (analyst), never kimi (final judge)', async () => {
+  it('v13 regime: default seats are nemotron + qwen + minimax — never glm (producer), never deepseek (revoked), never kimi (final judge)', async () => {
     const { DEFAULT_JURY_SEATS, seatFamily } = await import('../../../lib/agent/binary-criteria-judge');
     const fams = DEFAULT_JURY_SEATS.map(s => seatFamily(s));
     expect(fams).not.toContain('deepseek');
     expect(fams).not.toContain('kimi');
+    expect(fams).not.toContain('glm'); // glm is the PRODUCER now — a glm seat is self-judgment
     expect(new Set(fams).size).toBe(fams.length); // all distinct model families
-    expect(fams).toEqual(expect.arrayContaining(['glm', 'nemotron', 'qwen', 'minimax']));
+    expect(fams).toEqual(expect.arrayContaining(['nemotron', 'qwen', 'minimax']));
+    expect(DEFAULT_JURY_SEATS.length).toBe(3);
   });
 
   it('seat selection skips a seat whose model family is the producer — even pinned on a shared host', async () => {
@@ -173,8 +175,8 @@ describe('final judge independence', () => {
     expect(analyst).toBeTruthy();
     expect(judge).toBeTruthy();
     expect(judge![1]).not.toBe(analyst![1]);
-    // Current explicit config: analyst deepseek-flash, final judge kimi (user directive)
-    expect(analyst![1]).toBe('deepseek');
+    // v13 explicit config: analyst glm-5.3, final judge kimi (directive 2026-12-19)
+    expect(analyst![1]).toBe('glm');
     expect(judge![1]).toBe('kimi');
   });
 });

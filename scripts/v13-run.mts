@@ -7,7 +7,7 @@
  * Launch with log rotation (evidence survives a crash):
  *   npx tsx --env-file=.env.local scripts/v13-run.ts > v13-run-$(date +%s).log 2>&1
  *
- * Pre-flight: probes DeepSeek + Moonshot balances and refuses to start
+ * Pre-flight: probes GLM (z.ai) + Moonshot balances and refuses to start
  * below the threshold — never again a run launched on a dying account.
  * Post-run: reports per-provider cost (central meter), trust, and the
  * kimi-independence audit (zero kimi calls outside final judge).
@@ -15,16 +15,25 @@
 if (!process.env.NODE_OPTIONS?.includes('max-old-space-size') && !process.argv.includes('--heap-capped')) {
   const { spawn } = await import('child_process');
   const child = spawn(process.execPath, [
-    '--max-old-space-size=3072', '--heap-capped',
+    '--max-old-space-size=3072',
+    // bare node cannot resolve the lib's extensionless TS imports — the
+    // respawn must carry the tsx loader (--import tsx), not node alone.
+    '--import', 'tsx',
+    // --heap-capped is a SCRIPT arg (prevents respawn loops) — placing it
+    // before the script path makes node reject it as an unknown node flag.
     ...process.argv.slice(1).filter(a => a !== '--heap-capped'),
+    '--heap-capped',
   ], { stdio: 'inherit', env: process.env });
   child.on('exit', (code) => process.exit(code ?? 0));
   await new Promise(() => {});
 }
 
 import './v13-cassette-env';
-import { runAndPublishInquiry } from '../lib/agent/inquiry-orchestrator';
-import { beginCostScope, endCostScope, getCostScope, getCostScopeEntries } from '../lib/llm/unified-llm';
+// lib/ is CJS-compiled (.ts without type:module) — static named imports fail
+// the interop lexer from an .mts entrypoint. Dynamic imports, same pattern
+// as eval-integrity-v1.mts.
+const { runAndPublishInquiry } = await import('../lib/agent/inquiry-orchestrator');
+const { beginCostScope, endCostScope, getCostScope, getCostScopeEntries } = await import('../lib/llm/unified-llm');
 
 const SUBJECTS = [
   {
@@ -41,15 +50,17 @@ const SUBJECTS = [
 
 const BALANCE_FLOOR_USD = 3;
 
-async function probeBalances(): Promise<{ deepseek: number | null; moonshot: number | null }> {
-  const out: { deepseek: number | null; moonshot: number | null } = { deepseek: null, moonshot: null };
+async function probeBalances(): Promise<{ glm: number | null; moonshot: number | null }> {
+  const out: { glm: number | null; moonshot: number | null } = { glm: null, moonshot: null };
   try {
-    const r = await fetch('https://api.deepseek.com/user/balance', {
-      headers: { Authorization: 'Bearer ' + process.env.DEEPSEEK_API_KEY },
+    // z.ai account report — console-internal but stable endpoint (verified
+    // live 2026-12-19): Bearer key, availableBalance in USD on the intl host.
+    const r = await fetch('https://api.z.ai/api/biz/account/query-customer-account-report', {
+      headers: { Authorization: 'Bearer ' + (process.env.GLM_API_KEY ?? ''), Accept: 'application/json' },
     });
-    const j = await r.json() as { balance_infos?: Array<{ total_balance?: string }> };
-    out.deepseek = parseFloat(j.balance_infos?.[0]?.total_balance ?? 'NaN');
-  } catch { out.deepseek = null; }
+    const j = await r.json() as { data?: { availableBalance?: number | null; balance?: number | null } };
+    out.glm = j.data?.availableBalance ?? j.data?.balance ?? null;
+  } catch { out.glm = null; }
   try {
     const r = await fetch('https://api.moonshot.ai/v1/users/me/balance', {
       headers: { Authorization: 'Bearer ' + process.env.MOONSHOT_API_KEY },
@@ -198,7 +209,8 @@ async function main() {
       // Routing-table truth: analyst-class tasks pin deepseek/deepseek-flash
       // and PRODUCER_PINNED_TASKS strips any failover — verified statically.
       const src = readFileSync('lib/llm/unified-llm.ts', 'utf8');
-      const pinned = /analyst_brief:\s*\{\s*provider:\s*"deepseek",\s*model:\s*"deepseek-flash"/.test(src)
+      const pinned = /analyst_brief:\s*\{\s*provider:\s*"glm",\s*model:\s*GLM_WRITER/.test(src)
+        && /strategic_analyst:\s*\{\s*provider:\s*"glm",\s*model:\s*GLM_WRITER/.test(src)
         && /PRODUCER_PINNED_TASKS\.has/.test(src);
       return pinned;
     } catch { return false; }
@@ -210,14 +222,80 @@ async function main() {
       return !!fj && /kimi|moonshot/.test(fj[1]);
     } catch { return false; }
   })();
+  // ── jury independence (static): the three seats must be nemotron/qwen/
+  // minimax on freepool endpoints — GLM is the producer now, a glm jury seat
+  // is self-judgment (directive 2026-12-19) ──
+  const juryGreen = (() => {
+    try {
+      const jsrc = readFileSync('lib/agent/binary-criteria-judge.ts', 'utf8');
+      const seatsBlock = jsrc.match(/DEFAULT_JURY_SEATS[\s\S]*?\];/);
+      if (!seatsBlock) return false;
+      const s = seatsBlock[0];
+      return !/provider:\s*'glm'/.test(s)
+        && s.includes('nemotron-3-ultra') && s.includes('qwen4-35b') && s.includes('minimax-m3.1');
+    } catch { return false; }
+  })();
+
+  // ── zero-cost gate first: RAM, statics, verifier probe. The 3-call JSON
+  // validation SPENDS (cents) — it must run only when everything free is
+  // already green, otherwise an abort would still have cost money and the
+  // no-relaunch-after-spend rule would freeze the run forever. ──
+  const preRam = ram != null && ram >= 2;
+  const zeroCostGreen = preRam
+    && bal.glm != null && bal.glm >= BALANCE_FLOOR_USD && bal.moonshot != null && bal.moonshot >= 1
+    && analystPinGreen && kimiReserved && juryGreen && probeGreen
+    && (process.env.NOMOSX_LLM_MODE === 'record');
+  if (!zeroCostGreen) {
+    console.error('[v13] ABORT before the paid probe — a zero-cost line is red:');
+    console.error(`[v13]   ram=${ram}GB glm=$${bal.glm} moonshot=$${bal.moonshot} pin=${analystPinGreen} kimi=${kimiReserved} jury=${juryGreen} verifiers=${probeGreen} cassette=${process.env.NOMOSX_LLM_MODE}`);
+    console.error('[v13] no spend occurred — fix the red line and relaunch');
+    process.exit(1);
+  }
+
+  // ── 3-call JSON validation on glm-5.3 (brief §2): jsonMode output must be
+  // valid JSON with the reasoning burn controlled — measured, not assumed ──
+  let jsonProbeGreen = false;
+  let jsonProbeDetail = 'not run';
+  try {
+    const { callLLM } = await import('../lib/llm/unified-llm');
+    let ok = 0;
+    const notes: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      try {
+        const r = await callLLM({
+          task: 'analyst_brief',
+          jsonMode: true,
+          maxTokens: 1500,
+          temperature: 0.1,
+          messages: [
+            { role: 'system', content: 'Reply ONLY valid JSON: {"mechanisms":["..."],"confidence":0.0}' },
+            { role: 'user', content: `Probe ${i + 1}: name one mechanism linking naval asymmetry to regional power projection. JSON only.` },
+          ],
+        });
+        const parsed = JSON.parse(r.content);
+        if (parsed && typeof parsed === 'object') { ok++; notes.push(`#${i + 1} ok (${r.tokensOutput}tok)`); }
+        else notes.push(`#${i + 1} non-object`);
+      } catch (e) { notes.push(`#${i + 1} FAIL ${(e as Error).message.slice(0, 60)}`); }
+    }
+    jsonProbeGreen = ok === 3;
+    jsonProbeDetail = notes.join(' | ');
+  } catch (e) { jsonProbeDetail = 'probe error: ' + (e as Error).message.slice(0, 80); }
+
+  // ── cassette active: record mode + io-cassette wired (v13-cassette-env) ──
+  const cassetteGreen = process.env.NOMOSX_LLM_MODE === 'record';
+  const cassetteDetail = `mode=${process.env.NOMOSX_LLM_MODE ?? 'off'} (llm+io+NLI, même canal) cassette=${process.env.NOMOSX_LLM_CASSETTE ?? 'default'}`;
+
   const ramOk = ram != null && ram >= 2;
   const capOk = Number(process.env.NOMOSX_RUN_HARD_CAP_USD ?? 5) <= 5;
 
   const checklist: Array<[string, boolean | null, string]> = [
-    ['soldes DeepSeek et Moonshot', bal.deepseek != null && bal.deepseek >= BALANCE_FLOOR_USD && (bal.moonshot == null || bal.moonshot >= 0), `deepseek=$${bal.deepseek} moonshot=$${bal.moonshot}`],
+    ['solde GLM ≥ 3$ et Moonshot ≥ 1$', bal.glm != null && bal.glm >= BALANCE_FLOOR_USD && bal.moonshot != null && bal.moonshot >= 1, `glm=$${bal.glm} moonshot=$${bal.moonshot}`],
     ['plafond dur ≤5$/run actif', capOk, `cap=$${Math.min(Number(process.env.NOMOSX_RUN_HARD_CAP_USD ?? 5), Number(process.env.NOMOSX_STRATEGIC_BUDGET_USD ?? 4))}/run (pipeline-init, fail-closed)`],
     ['NOMOSX_HOLD_PUBLICATION=1', true, 'vérifié à l\'entrée'],
-    ['analyste épinglé deepseek-flash sans repli', analystPinGreen, 'table de routage + PRODUCER_PIN'],
+    ['analyste épinglé glm-5.3 sans repli', analystPinGreen, 'table de routage + PRODUCER_PIN'],
+    ['jury sans GLM (nemotron/qwen4/minimax)', juryGreen, 'DEFAULT_JURY_SEATS statique'],
+    ['3 appels JSON glm-5.3 valides', jsonProbeGreen, jsonProbeDetail],
+    ['cassette complète activée', cassetteGreen, cassetteDetail],
     ['kimi réservé au final_judge', kimiReserved, 'table de routage'],
     ['contrôle des vérificateurs au vert', probeGreen, (probe.probes ?? []).map(p => `${p.verifier}:${p.ok ? 'ok' : 'FAIL'}`).join(' ') + (probe.reason ? ` — ${probe.reason}` : '')],
     ['RAM libre ≥ 2 Go', ramOk, `${ram} Go`],
@@ -278,6 +356,12 @@ async function main() {
           violationTasks: [...new Set(kimiOutsideJudge.map(e => e.task ?? 'untagged'))],
           verdict: kimiOutsideJudge.length === 0 ? 'CLEAN — kimi served only final_judge' : 'VIOLATION',
         },
+        glmJuryAudit: (() => {
+          // jury seats are freepool-pinned — the meter must show ZERO glm
+          // calls tagged as jury/judge tasks (self-judgment contamination)
+          const glmJury = entries.filter(e => e.provider === 'glm' && /jury|judge|council/i.test(e.task ?? ''));
+          return { glmJuryCalls: glmJury.length, verdict: glmJury.length === 0 ? 'CLEAN — no glm at jury' : 'VIOLATION: ' + glmJury.map(e => e.task).join(',') };
+        })(),
         juryKeys: Object.keys(stats).filter(k => /jury|binaryJudge|finalJudge/i.test(k)),
         delphi: stats.delphiMeta ? 'present' : 'ABSENT',
       };

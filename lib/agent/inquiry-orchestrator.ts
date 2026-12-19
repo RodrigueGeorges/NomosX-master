@@ -909,7 +909,7 @@ Return JSON: {"publishable": true|false, "reason": "<one sentence>", "fatalIssue
         // is discarded as unavailable (advisory, never blocking, same as an
         // unavailable judge).
         const judgeFam = ((verdict as { effectiveFamily?: string }).effectiveFamily ?? verdict.family) as string | undefined;
-        const analystFam = 'deepseek'; // TASK_ASSIGNMENT.analyst_brief provider — single source of truth is the routing table; pinned here for the enforcement path
+        const analystFam = 'glm'; // TASK_ASSIGNMENT.analyst_brief provider (v13 regime) — single source of truth is the routing table; pinned here for the enforcement path — single source of truth is the routing table; pinned here for the enforcement path
         if (judgeFam && judgeFam === analystFam) {
           console.warn(`[InquiryOrchestrator] FINAL JUDGE independence violation — verdict landed on producer family ${judgeFam}, discarded (advisory)`);
           (pipeline.stats as Record<string, unknown>).finalJudge = {

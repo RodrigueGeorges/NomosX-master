@@ -193,7 +193,7 @@ export async function runAgenticForecasters(input: {
     const suspended = await getSuspendedProviders();
     alive = getAvailableProviders().filter(p => !suspended.includes(p));
   } catch { /* fall through to defaults */ }
-  const preferred: LLMProvider[] = ['glm', 'kimi', 'google', 'deepseek', 'freepool'];
+  const preferred: LLMProvider[] = ['glm', 'google', 'freepool']; // v13: kimi reserved (final_judge only), deepseek revoked
   const pool = [...preferred.filter(p => alive.includes(p)), ...alive.filter(p => !preferred.includes(p)), ...preferred];
   const chosen: LLMProvider[] = [];
   const usedFamilies = new Set<string>();

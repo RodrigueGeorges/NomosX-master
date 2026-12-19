@@ -50,7 +50,7 @@ const glmSlotName = glmSlot.provider === 'glm' ? 'glm' : glmSlot.provider;
 const MEMBERS: Array<{ name: string; provider: string; model?: string }> = [
   { name: 'sonnet', provider: 'anthropic', model: 'claude-sonnet-5-5' },
   { name: kimiSlotName, provider: kimiSlot.provider, model: kimiSlot.model },
-  { name: 'deepseek', provider: 'deepseek', model: 'deepseek-v4-pro' },
+  { name: 'gemini', provider: 'google', model: 'gemini-3.8-flash' }, // v13: deepseek revoked
   { name: glmSlotName, provider: glmSlot.provider, model: glmSlot.model },
   fifth,
 ];

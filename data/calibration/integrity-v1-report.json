@@ -1,0 +1,61 @@
+{
+  "generatedAt": "2026-12-18T20:21:17.303Z",
+  "sample": 599,
+  "labeled": 584,
+  "agreements": 444,
+  "disagreements": 140,
+  "disagreementRate": 0.23972602739726026,
+  "secondLabeler": "minimaxai/minimax-m3.1-flash (NIM) — nemotron upstream-saturated, pre-authorized fallback",
+  "truthDistribution": {
+    "pertinente": 143,
+    "horsSujet": 102,
+    "nonSoutenue": 199
+  },
+  "unresolvedDefects": {
+    "totalCitations": 2400,
+    "noBiblioRef": 45,
+    "noSourceMatch": 41,
+    "defectCount": 86,
+    "defectRate": 0.035833333333333335,
+    "note": "the chain must flag these as unresolvable — they never reach the semantic bench"
+  },
+  "primary_sourceLevel_horsSujet": {
+    "caught": 102,
+    "total": 102,
+    "rate": 1,
+    "wilson": {
+      "center": 0.9818521261961272,
+      "lo": 0.9637042523922542,
+      "hi": 1
+    },
+    "target": 0.95,
+    "pass": true
+  },
+  "secondary_passageLevel_nonSoutenue": {
+    "caught": 196,
+    "total": 199,
+    "rate": 0.9849246231155779,
+    "wilson": {
+      "center": 0.9757406764687323,
+      "lo": 0.9566212627653777,
+      "hi": 0.9948600901720869
+    },
+    "scope": "contre résumés uniquement (SourceChunk vide) — passages derived from abstracts, not full texts"
+  },
+  "falseRejectionRate": {
+    "rejected": 113,
+    "total": 143,
+    "rate": 0.7902097902097902,
+    "wilson": {
+      "center": 0.782617459902371,
+      "lo": 0.7163252595975614,
+      "hi": 0.8489096602071805
+    }
+  },
+  "perComponent": {
+    "rerankerCaught": 84,
+    "nliCaught": 0,
+    "minicheckCaught": 195,
+    "minicheckCoverage": 440
+  }
+}

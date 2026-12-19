@@ -20,13 +20,11 @@ describe('§3.1 judge ≠ producer', () => {
     }
   });
 
-  it('contre-analyse judges land off the producer family (credit-constrained rewiring 2026-12-13)', () => {
-    // deepseek/anthropic are credit-dead (measured 402/400 in production) — judges
-    // temporarily route to glm with anthropic opus as the documented preference
-    // when credits return. The architectural invariant (judge ≠ producer) is
-    // enforced at runtime by applyJudgeIndependence, tested below.
+  it('contre-analyse judges land off the producer family (v13 regime 2026-12-19)', () => {
+    // glm is the PRODUCER now — elenchus/stress_test sit on google, never glm.
     for (const t of ['elenchus', 'stress_test', 'critique'] as LLMTask[]) {
       expect(getProviderForTask(t)).not.toBe(getProviderForTask('analyst_brief'));
+      expect(getProviderForTask(t)).not.toBe('glm');
     }
   });
 });
@@ -37,21 +35,25 @@ describe('§3.2 glm-5.3 off JSON tasks', () => {
     'strategic_analyst', 'harvard_council', 'primary_data_synthesis',
   ];
 
-  it('no JSON-producing task resolves to glm-5.3', () => {
-    for (const t of jsonTasks) {
+  it('non-analyst JSON tasks never resolve to glm-5.3 (thinking not disableable there)', () => {
+    const nonAnalyst = jsonTasks.filter(t => t !== 'strategic_analyst');
+    for (const t of nonAnalyst) {
       expect(getModelForTask(t)).not.toMatch(/glm-5\.3/);
     }
   });
 
-  it('JSON tasks on the glm tier resolve to glm-5.2 (thinking disableable)', () => {
-    // strategic_analyst left the glm tier: the analyst is deepseek-flash
-    // (user directive 2026-12-15, reloaded account probed live).
+  it('v13: analyst tasks ARE glm-5.3 by directive — jsonMode mitigated by reasoning_effort=low + 12k floor (3/3 probe-validated)', () => {
+    // directive 2026-12-19: the analyst is glm-5.3 pinned. The jsonMode thinking
+    // burn is controlled at the provider layer (glmAlwaysThinks branch), verified
+    // live on 3/3 valid JSON outputs before the run — scripts/glm-json-probe.mts.
+    expect(getModelForTask('strategic_analyst')).toBe('glm-5.3');
+    expect(getProviderForTask('strategic_analyst')).toBe('glm');
+    expect(getModelForTask('analyst_brief')).toBe('glm-5.3');
+    // the rest of the glm JSON tier stays on 5.2 (thinking fully disableable)
     const glmJsonTasks = jsonTasks.filter(t => t !== 'strategic_analyst');
     for (const t of glmJsonTasks) {
       expect(getModelForTask(t)).toBe('glm-5.2');
     }
-    expect(getModelForTask('strategic_analyst')).toBe('deepseek-flash');
-    expect(getProviderForTask('strategic_analyst')).toBe('deepseek');
   });
 });
 
@@ -69,18 +71,17 @@ describe('judge independence on the EFFECTIVE chain (prod 2026-11-30: deepseek s
   const { applyJudgeIndependence, JUDGE_TASKS } = require('@/lib/llm/unified-llm');
 
   it('strips the producer provider from every judge chain when the assigned judge is down', () => {
-    // analyst is deepseek (user directive 2026-12-15) → deepseek is stripped,
-    // kimi survives (it is the final judge now, independent of the producer).
+    // analyst is glm (v13 directive) → glm is stripped from judge chains.
     for (const t of ['elenchus', 'stress_test', 'fact_check', 'citation_verification'] as LLMTask[]) {
       expect(JUDGE_TASKS.has(t)).toBe(true);
-      expect(applyJudgeIndependence(t, undefined, ['deepseek', 'glm', 'freepool'])).toEqual(['glm', 'freepool']);
-      expect(applyJudgeIndependence(t, undefined, ['kimi', 'deepseek', 'glm'])).toEqual(['kimi', 'glm']);
+      expect(applyJudgeIndependence(t, undefined, ['deepseek', 'glm', 'freepool'])).toEqual(['deepseek', 'freepool']);
+      expect(applyJudgeIndependence(t, undefined, ['kimi', 'glm', 'freepool'])).toEqual(['kimi', 'freepool']);
     }
   });
 
   it('final judge never lands on the producer family through failover', () => {
-    // producer is deepseek — a chain containing it must see it stripped.
-    expect(applyJudgeIndependence('final_judge', undefined, ['kimi', 'deepseek', 'glm'])).not.toContain('deepseek');
+    // producer is glm — a chain containing it must see it stripped.
+    expect(applyJudgeIndependence('final_judge', undefined, ['kimi', 'deepseek', 'glm'])).not.toContain('glm');
     expect(applyJudgeIndependence('final_judge', undefined, ['kimi', 'deepseek', 'glm'])[0]).toBe('kimi');
   });
 

@@ -204,8 +204,13 @@ function processAlive2(match) {
 let v13Launching = false;
 const V13_MEMORY_ABORT = path.join(ROOT, 'logs', 'v13-memory-abort.json');
 
+const V13_MANUAL_MARKER = path.join(ROOT, 'logs', 'v13-manual-launch');
+
 function maybeLaunchV13() {
   if (process.env.V13_AUTOLAUNCH_DISABLE === '1') return;
+  // manual-launch regime (directive 2026-12-19): ONE launch, operator-driven,
+  // never auto-relaunched after a spend. The marker file is terminal.
+  if (fs.existsSync(V13_MANUAL_MARKER)) return;
   if (v13Launching) return;
   // memory abort is TERMINAL for autolaunch (user directive 2026-12-18):
   // no retry loop — the operator decides whether MiniCheck moves off-machine

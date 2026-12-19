@@ -149,14 +149,16 @@ const FAMILY_PROVIDER: Record<LLMFamily, LLMProvider> = {
 // "freepool" is appended LAST in every chain: the free-tier safety net only
 // engages once every paid provider is suspended or exhausted.
 const CROSS_FAMILY_FALLBACK: Record<LLMFamily, LLMFamily[]> = {
-  deepseek: ["kimi", "glm", "anthropic", "freepool"],
-  glm: ["kimi", "freepool", "deepseek", "anthropic"], // diet regime: free tier before paid fallback
-  openai: ["kimi", "deepseek", "glm", "freepool"],
-  anthropic: ["kimi", "deepseek", "glm", "freepool"],
-  kimi: ["deepseek", "glm", "anthropic", "freepool"],
-  // google: removed — no GOOGLE_API_KEY configured; entry kept for type completeness
-  google: ["kimi", "glm", "freepool"],
-  freepool: ["kimi", "glm", "anthropic"],
+  // v13 regime (directive 2026-12-19): deepseek removed from every chain —
+  // the key is revoked. Kimi stays filtered out at chain-build time for any
+  // task != final_judge (diet regime), so its presence here is inert.
+  deepseek: ["glm", "freepool"],
+  glm: ["freepool", "google"], // diet regime: free tier first; never deepseek, never anthropic-openai (pre-suspended)
+  openai: ["glm", "freepool"],
+  anthropic: ["glm", "freepool"],
+  kimi: ["glm", "freepool"],
+  google: ["glm", "freepool"],
+  freepool: ["glm"],
 };
 
 /** Opposite family for the fact_check / citation_verification independence rule. */
@@ -169,17 +171,18 @@ const CROSS_FAMILY_FALLBACK: Record<LLMFamily, LLMFamily[]> = {
 // kimi→glm, which must stay GLM-first so kimi-produced text never verifies
 // itself when the chain's first live provider is kimi.
 const OPPOSITE_FAMILY: Record<LLMFamily, LLMFamily> = {
-  // Claude §2: verification runs on DeepSeek V4 Pro whenever the producer is
-  // GLM/Kimi/OpenAI/Anthropic/Google — a family that never wrote the text.
-  // DeepSeek-produced text is verified by Kimi (the other funded frontier
-  // family) so self-verification stays impossible.
-  deepseek: "kimi",
-  glm: "deepseek",
-  openai: "deepseek",
-  anthropic: "deepseek",
-  kimi: "deepseek",
-  google: "deepseek",
-  freepool: "deepseek",
+  // v13 regime (directive 2026-12-19): deepseek revoked, kimi reserved for
+  // final_judge only — neither may appear in a verification chain. GLM is
+  // now the producer family, so glm-produced text verifies on google
+  // (Gemini flash tier — different family, live key). Non-glm production
+  // verifies on glm, the funded writer-family.
+  deepseek: "glm",
+  glm: "google",
+  openai: "glm",
+  anthropic: "glm",
+  kimi: "glm",
+  google: "glm",
+  freepool: "glm",
 };
 
 // ============================================================================
@@ -267,21 +270,22 @@ const TASK_ASSIGNMENT: Record<LLMTask, TaskAssignment> = {
   // cross-family chain falls back to Kimi K3.1 Pro while OpenAI/others
   // are suspended. reader_v3 stays on the volume tier (glm-4.5-air).
   reader_v3:              { provider: "glm", model: GLM_FAST, timeoutMs: 300_000 },
-  strategic_analyst:      { provider: "deepseek", model: "deepseek-flash", timeoutMs: 600_000 },
+  strategic_analyst:      { provider: "glm", model: GLM_WRITER, timeoutMs: 600_000 }, // v13 regime: glm-5.3 paid z.ai, pinned, NO fallback (PRODUCER_PINNED)
   harvard_council:        { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 },
   // Contre-analyse — plan §3.1 juge ≠ producteur: analyst_brief produit sur
   // Kimi K3.1 Pro, donc elenchus juge sur DeepSeek V4 Pro (autre famille).
-  elenchus:               { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 }, // anthropic opus preferred when credits return
+  elenchus:               { provider: "google", model: "gemini-3.8-flash", timeoutMs: 600_000 }, // v13: glm is the producer — a judge never sits in the producer family
 
   // Heavy structured-JSON OUTPUT — GLM-5.2 (128K-class output headroom,
   // reasoning_effort=high on reasoning tasks).
   // glm-5.3 burns the full output budget on thinking inside jsonMode and
   // returns finish=length with empty JSON (measured twice, canary-4) —
   // kimi rescued both passes via fallback, so it is now the primary.
-  // Analyst: deepseek-flash direct (user directive 2026-12-15 — reloaded
-  // account, probed live). Hard-stop if the key/balance dies: the capability
-  // matrix catches absence at t=0, the breaker catches death mid-run.
-  analyst_brief:          { provider: "deepseek", model: "deepseek-flash", timeoutMs: 600_000 },
+  // Analyst: glm-5.3 paid z.ai direct (v13 regime, directive 2026-12-19 —
+  // deepseek revoked). Pinned, NO fallback: hard-stop as producer_unavailable
+  // if glm dies — independence is a validation precondition. jsonMode passes
+  // get reasoning_effort=low + the 12k output floor (glmAlwaysThinks branch).
+  analyst_brief:          { provider: "glm", model: GLM_WRITER, timeoutMs: 600_000 },
   auto_revision:          { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 },
   editorial_arbiter:      { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 },
 
@@ -305,7 +309,7 @@ const TASK_ASSIGNMENT: Record<LLMTask, TaskAssignment> = {
   primary_data_synthesis: { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 },
   // Policy stress test — contre-analyse: DeepSeek V4 Pro (plan §3.1,
   // family ≠ producer Kimi).
-  stress_test: { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 }, // anthropic opus preferred when credits return
+  stress_test: { provider: "google", model: "gemini-3.8-flash", timeoutMs: 600_000 }, // v13: off the producer family — never self-judged
   // Final judge — plan §3.3: Claude Sonnet 5.5, once per publication
   // candidate at the publication control.
   final_judge: { provider: "kimi", model: KIMI_PRO, timeoutMs: 300_000 }, // explicit config (user directive 2026-12-15): Kimi K3.1 Pro — NOT a fallback; anthropic never preferred
@@ -481,6 +485,32 @@ function getRetryDelay(attempt: number): number {
   );
   // Add jitter (±25%)
   return delay * (0.75 + Math.random() * 0.5);
+}
+
+// ── GLM debit control (v13 regime, directive 2026-12-19): glm is now the
+// pinned producer — a 429 storm kills the run as producer_unavailable, so
+// prevention is a hard requirement: cap concurrency and space call starts.
+// A PERSISTENT 429 still surfaces through withRetry → chain exhausted →
+// ProducerUnavailableError (pinned tasks never fall back, by design).
+const GLM_MAX_CONCURRENT = Math.max(1, Number(process.env.NOMOSX_GLM_MAX_CONCURRENT ?? 2));
+const GLM_MIN_SPACING_MS = Math.max(0, Number(process.env.NOMOSX_GLM_MIN_SPACING_MS ?? 800));
+let glmInFlight = 0;
+let glmGateChain: Promise<unknown> = Promise.resolve();
+let glmLastStartMs = 0;
+
+async function glmRateGate<T>(fn: () => Promise<T>): Promise<T> {
+  const admit = glmGateChain.then(async () => {
+    while (glmInFlight >= GLM_MAX_CONCURRENT) {
+      await new Promise(r => setTimeout(r, 150));
+    }
+    const wait = glmLastStartMs + GLM_MIN_SPACING_MS - Date.now();
+    if (wait > 0) await new Promise(r => setTimeout(r, wait));
+    glmInFlight++;
+    glmLastStartMs = Date.now();
+  });
+  glmGateChain = admit.catch(() => {});
+  await admit;
+  try { return await fn(); } finally { glmInFlight--; }
 }
 
 async function withRetry<T>(fn: () => Promise<T>, label: string): Promise<T> {
@@ -1758,23 +1788,25 @@ async function callOpenAICompatible(
   // gpt-4o and earlier, plus all other providers, still use max_tokens.
   const needsCompletionTokens = provider === "openai" && (effectiveModel.startsWith("gpt-5") || effectiveModel.startsWith("gpt-6"));
 
-  const completion = await withRetry(
-    () => client.chat.completions.create({
-      model: effectiveModel,
-      messages: request.messages as any,
-      ...(shouldSendTemperature ? { temperature: effectiveTemperature } : {}),
-      ...(needsCompletionTokens
-        ? { max_completion_tokens: effectiveMaxTokens }
-        : { max_tokens: effectiveMaxTokens }),
-      response_format: request.jsonMode ? { type: "json_object" } as any : undefined,
-      ...(provider === "glm" ? glmExtraBody : {}),
-      ...(provider === "kimi" ? kimiExtraBody : {}),
-      ...(provider === "deepseek" ? deepseekExtraBody : {}),
-      ...(provider === "google" ? googleExtraBody : {}),
-      ...(toolsParam ? { tools: toolsParam } : {}),
-      ...(toolChoiceParam ? { tool_choice: toolChoiceParam } : {}),
-    } as any, signal ? { signal } : undefined),
-    `${provider}/${effectiveModel}`,
+  const completion = await (provider === "glm" ? glmRateGate : <T,>(fn: () => Promise<T>) => fn())(
+    () => withRetry(
+      () => client.chat.completions.create({
+        model: effectiveModel,
+        messages: request.messages as any,
+        ...(shouldSendTemperature ? { temperature: effectiveTemperature } : {}),
+        ...(needsCompletionTokens
+          ? { max_completion_tokens: effectiveMaxTokens }
+          : { max_tokens: effectiveMaxTokens }),
+        response_format: request.jsonMode ? { type: "json_object" } as any : undefined,
+        ...(provider === "glm" ? glmExtraBody : {}),
+        ...(provider === "kimi" ? kimiExtraBody : {}),
+        ...(provider === "deepseek" ? deepseekExtraBody : {}),
+        ...(provider === "google" ? googleExtraBody : {}),
+        ...(toolsParam ? { tools: toolsParam } : {}),
+        ...(toolChoiceParam ? { tool_choice: toolChoiceParam } : {}),
+      } as any, signal ? { signal } : undefined),
+      `${provider}/${effectiveModel}`,
+    ),
   );
 
   const choice = (completion as any).choices?.[0];

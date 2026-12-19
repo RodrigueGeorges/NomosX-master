@@ -19,7 +19,7 @@ export interface QuestionVerdict {
 export async function verifyQuestion(question: string): Promise<QuestionVerdict> {
   try {
     const r = await callLLM({
-      provider: 'deepseek', model: 'deepseek-v4-pro',
+      provider: 'glm', model: 'glm-4.5-air', // v13: deepseek revoked
       jsonMode: true, maxTokens: 600, temperature: 0.2,
       messages: [
         { role: 'system', content: 'You validate forecast questions. A question is OK iff it is (a) resolvable — a public source could settle it yes/no or numerically, (b) has an explicit or inferable dated horizon, (c) refers to real-world entities, not hypotheticals. If it only needs tightening (vague horizon, ambiguous term), propose a refined version instead of rejecting. Reply ONLY JSON {"ok":true|false,"reasons":["..."],"refined":"rephrased question or null"}.' },

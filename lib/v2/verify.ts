@@ -32,7 +32,7 @@ export async function verifyNote(question: string, note: V2Note, dossier: Dossie
 
   // 2. Counter-analysis — strongest objection; ONE targeted repair allowed.
   const ca = await callLLM({
-    provider: 'deepseek', model: 'deepseek-v4-pro',
+    provider: 'google', model: 'gemini-3.8-flash', // v13: deepseek revoked — judge-class stays off the glm producer family
     jsonMode: true, maxTokens: 1200, temperature: 0.3,
     messages: [
       { role: 'system', content: 'You are the counter-analyst. Give the SINGLE strongest objection to this forecast note — factual, probabilistic, or framing. Reply ONLY JSON {"severity":"minor|major|fatal","objection":"...","fixable":true|false}.' },

@@ -50,11 +50,11 @@ export interface ConsensusResult {
  * is what matters — not just different model sizes.
  */
 const CONSENSUS_PROVIDERS: Array<{ provider: LLMProvider; label: string }> = [
-  // OpenAI is out of credits — Kimi K3.1 Pro is the third funded family,
-  // keeping deepseek/glm/kimi decorrelation (2026-11-27 provider audit).
-  { provider: 'kimi', label: 'kimi/kimi-k3.1-pro' },
-  { provider: 'deepseek', label: 'deepseek/deepseek-v4-flash' },
-  { provider: 'glm', label: 'glm/glm-5.3-flash' },
+  // v13 regime: deepseek revoked, kimi reserved for final_judge, glm is the
+  // PRODUCER family (never its own fact-checker). Two independent non-producer
+  // families remain — a split vote is honestly contested, never self-confirmed.
+  { provider: 'google', label: 'google/gemini-flash' },
+  { provider: 'freepool', label: 'freepool/nemotron-or-qwen' },
 ];
 
 const CONSENSUS_PROMPT = `You are a fact-checker. Verify this claim against the provided evidence.

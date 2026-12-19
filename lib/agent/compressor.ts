@@ -358,8 +358,8 @@ export async function compressForLength(html: string, opts?: { targetWords?: num
   try {
     res = await callLLM({
       task: 'auto_revision',
-      provider: 'deepseek',
-      model: 'deepseek-flash',
+      // v13 regime: deepseek revoked — task assignment governs (glm JSON tier)
+
       jsonMode: true,
       temperature: 0.1,
       // Section-wise compression spends output tokens only on replacement
