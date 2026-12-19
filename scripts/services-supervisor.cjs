@@ -43,7 +43,7 @@ function processAlive(match) {
   try {
     const out = execSync(
       `powershell -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match '${match}' -and $_.Name -match 'node|tsx' } | Measure-Object | Select-Object -ExpandProperty Count"`,
-      { encoding: 'utf8', timeout: 15000 }
+      { windowsHide: true, encoding: 'utf8', timeout: 15000 }
     );
     return parseInt(out.trim(), 10) > 0;
   } catch {
@@ -167,14 +167,14 @@ function saveV13State(st) { try { fs.writeFileSync(V13_STATE, JSON.stringify(st)
 
 function bootTimeMs() {
   try {
-    const out = execSync("powershell -NoProfile -Command \"(Get-CimInstance Win32_OperatingSystem).LastBootUpTime.ToString('o')\"", { encoding: 'utf8', timeout: 15000 });
+    const out = execSync("powershell -NoProfile -Command \"(Get-CimInstance Win32_OperatingSystem).LastBootUpTime.ToString('o')\"", { windowsHide: true, encoding: 'utf8', timeout: 15000 });
     return new Date(out.trim()).getTime();
   } catch { return 0; }
 }
 
 function freeRamGB() {
   try {
-    const out = execSync('powershell -NoProfile -Command "(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory"', { encoding: 'utf8', timeout: 15000 });
+    const out = execSync('powershell -NoProfile -Command "(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory"', { windowsHide: true, encoding: 'utf8', timeout: 15000 });
     return parseInt(out.trim(), 10) / 1024 / 1024;
   } catch { return 0; }
 }
@@ -195,7 +195,7 @@ function processAlive2(match) {
     // to those image names.
     const out = execSync(
       `powershell -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(node|python)' -and $_.CommandLine -match '${match}' } | Measure-Object | Select-Object -ExpandProperty Count"`,
-      { encoding: 'utf8', timeout: 15000 }
+      { windowsHide: true, encoding: 'utf8', timeout: 15000 }
     );
     return parseInt(out.trim(), 10) > 0;
   } catch { return true; } // unsure → assume busy, never launch into contention
@@ -228,8 +228,9 @@ function maybeLaunchV13() {
   const started = Date.now();
   try {
     const out = fs.openSync(logPath, 'a');
-    const child = spawn('cmd', ['/c', 'npx', 'tsx', '--env-file=.env.local', 'scripts/v13-run.ts'], {
+    const child = spawn('cmd', ['/c', 'npx', 'tsx', '--env-file=.env.local', 'scripts/v13-run.mts'], {
       cwd: ROOT, detached: true, stdio: ['ignore', out, out], windowsHide: true, shell: false,
+      env: { ...process.env, NODE_OPTIONS: '--max-old-space-size=3072' },
     });
     child.unref();
     st.attempts = (st.attempts ?? 0) + 1;
