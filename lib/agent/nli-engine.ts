@@ -86,14 +86,27 @@ async function getNLIPipeline(): Promise<any | null> {
 
     for (const model of models) {
       try {
-        const { pipeline } = await import('@huggingface/transformers');
+        // v13 FIX (audit 2026-12-19): the text-classification PIPELINE silently
+        // ignores `text_pair` in this library version — the model never saw the
+        // hypothesis and returned a constant entailment@0.8932 for 1287/1287
+        // pairs of the integrity bench, including obvious contradictions (proven
+        // live: "the moon is made of cheese" → entailment). Load the tokenizer
+        // + model directly: the pair encoding is correct and logits expose all
+        // three class scores.
+        const { AutoTokenizer, AutoModelForSequenceClassification } = await import('@huggingface/transformers');
         // P2: Add 15s timeout — if HuggingFace is inaccessible, fail fast and fall back.
         // The timer must be cleared once the race settles: an uncleared
         // setTimeout keeps the Jest worker alive ~15s per model attempt.
         let loadTimer: ReturnType<typeof setTimeout> | undefined;
         try {
           _pipeline = await Promise.race([
-            pipeline('text-classification', model.id, { dtype: model.dtype }),
+            (async () => {
+              const [tokenizer, m] = await Promise.all([
+                AutoTokenizer.from_pretrained(model.id),
+                AutoModelForSequenceClassification.from_pretrained(model.id, { dtype: model.dtype }),
+              ]);
+              return { tokenizer, model: m, id2label: (m.config as any).id2label ?? { 0: 'contradiction', 1: 'entailment', 2: 'neutral' } };
+            })(),
             new Promise<never>((_, reject) => {
               loadTimer = setTimeout(() => reject(new Error('NLI model load timeout (15s)')), 15_000);
             }),
@@ -138,34 +151,21 @@ async function classifyLocalNLI(
   const hypothesis = claim.slice(0, 800);
 
   try {
-    // NLI text-classification pipeline: input = premise + [SEP] + hypothesis
-    // The model expects the format: "premise</s></s>hypothesis"
-    // topk:null → all 3 label scores (real confidence margins, not just argmax)
-    const result = await pipe(
-      { text: premise, text_pair: hypothesis },
-      { topk: null as any },
-    );
-
-    // Result is an array of scores for each label
-    // Labels order: entailment, neutral, contradiction (model-dependent)
-    // cross-encoder/nli-deberta-v3-base outputs: [{label: 'entailment', score: ...}, {label: 'neutral', ...}, {label: 'contradiction', ...}]
-    let scores = { entailment: 0, neutral: 0, contradiction: 0 };
-
-    if (Array.isArray(result)) {
-      for (const r of result) {
-        if (r.label && typeof r.score === 'number') {
-          const label = r.label.toLowerCase();
-          if (label in scores) {
-            scores[label as keyof typeof scores] = r.score;
-          }
-        }
-      }
-    } else if (result && result.label) {
-      // Single result — some pipelines return the top label only
-      const label = result.label.toLowerCase();
-      if (label in scores) {
-        scores[label as keyof typeof scores] = result.score;
-      }
+    // Correct pair encoding through the tokenizer directly — the pipeline's
+    // {text, text_pair} shape is silently ignored in this library version
+    // (constant-output bug, proven on the integrity bench 2026-12-19).
+    const enc = await pipe.tokenizer(premise, { text_pair: hypothesis });
+    const out = await pipe.model(enc);
+    const logits = Array.from(out.logits.data as Float32Array);
+    // softmax over the real 3-way logits → genuine confidence margins
+    const lmax = Math.max(...logits);
+    const exps = logits.map(x => Math.exp(x - lmax));
+    const sum = exps.reduce((a, b) => a + b, 0);
+    const id2label: Record<string, string> = pipe.id2label;
+    const scores = { entailment: 0, neutral: 0, contradiction: 0 };
+    for (let i = 0; i < logits.length; i++) {
+      const label = String(id2label[String(i)] ?? '').toLowerCase();
+      if (label in scores) scores[label as keyof typeof scores] = exps[i] / sum;
     }
 
     // Determine verdict: highest score wins
