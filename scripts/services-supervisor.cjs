@@ -228,7 +228,11 @@ function maybeLaunchV13() {
   const started = Date.now();
   try {
     const out = fs.openSync(logPath, 'a');
-    const child = spawn('cmd', ['/c', 'npx', 'tsx', '--env-file=.env.local', 'scripts/v13-run.mts'], {
+    // direct node + tsx loader — the cmd/npx chain dies silently in the
+    // task-scheduler environment (proven: empty logs, exit 1 in 30s). The
+    // direct spawn is canary-proven: full checklist output.
+    const nodeExe = process.execPath;
+    const child = spawn(nodeExe, ['--import', 'tsx', '--env-file=.env.local', 'scripts/v13-run.mts'], {
       cwd: ROOT, detached: true, stdio: ['ignore', out, out], windowsHide: true, shell: false,
       env: { ...process.env, NODE_OPTIONS: '--max-old-space-size=3072' },
     });
