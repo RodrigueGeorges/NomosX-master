@@ -91,14 +91,14 @@ function killEmbedService() {
   } catch { return false; }
 }
 
-function fire(ram, via) {
+function fire(ram, via, backend) {
   const ts = Math.floor(Date.now() / 1000);
   const logPath = path.join(ROOT, `v13-run-${ts}.log`);
   log(`GREEN via ${via}: RAM ${ram.toFixed(2)}GB — FIRING the single v13 launch, log ${logPath}`);
   const out = fs.openSync(logPath, 'a');
   const child = spawn(process.execPath, ['--import', 'tsx', '--env-file=.env.local', 'scripts/v13-run.mts'], {
     cwd: ROOT, detached: true, stdio: ['ignore', out, out], windowsHide: true, shell: false,
-    env: { ...process.env, NODE_OPTIONS: '--max-old-space-size=3072' },
+    env: { ...process.env, NODE_OPTIONS: '--max-old-space-size=3072', EMBEDDING_PROVIDER_PIN: backend || '' },
   });
   child.unref();
   fs.writeFileSync(FIRED, JSON.stringify({ firedAt: new Date().toISOString(), pid: child.pid, logPath, ram, via }, null, 1));
@@ -108,6 +108,21 @@ function fire(ram, via) {
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
+const { execFileSync } = require('child_process');
+const VALIDATED_FLAG = path.join(ROOT, 'logs', 'embedding-v2-validated.json');
+
+/** Corpus compat gate (directive 2026-12-20): 10 random v2 rows re-embedded
+ *  through the candidate provider, all cosine >= 0.99 required. Runs the
+ *  tsx script as a child process; exit 0 = compatible. */
+function corpusCompatGreen(backend) {
+  try {
+    execFileSync(process.execPath, ['--import', 'tsx', '--env-file=.env.local', 'scripts/embed-corpus-compat.mts', backend], {
+      cwd: ROOT, stdio: ['ignore', fs.openSync(WATCHER_LOG, 'a'), fs.openSync(WATCHER_LOG, 'a')], windowsHide: true, timeout: 300000,
+    });
+    return true;
+  } catch { return false; }
+}
+
 async function tick() {
   if (fs.existsSync(FIRED)) { log('already fired — exiting'); process.exit(0); }
   if (fs.existsSync(MEMORY_ABORT)) { log('memory abort marker present — terminal, exiting'); process.exit(0); }
@@ -115,19 +130,34 @@ async function tick() {
 
   const ram = freeRamGB();
 
-  // Path A0: local service already serving embeddings (model already loaded)
-  if (ram >= 2 && await probeLocalEmbed()) fire(ram, 'local-embed-service');
+  // v2 corpus gate (directive 2026-12-20): no launch until the re-embedded
+  // corpus is validated — firing on the corrupt legacy corpus is worse than
+  // not firing at all
+  if (!fs.existsSync(VALIDATED_FLAG)) {
+    log(`waiting — embedding_v2 not validated yet (re-embedding in progress), RAM ${ram.toFixed(2)}GB`);
+    return;
+  }
+  if (ram < 2) { log(`waiting — RAM ${ram.toFixed(2)}GB < 2`); return; }
 
-  // Path A: NIM recovered — cheap, no local model RAM needed
-  if (ram >= 2 && await probeNimEmbed()) fire(ram, 'nim-embeddings');
+  // probe, compat-gate, fire — per provider. The pin follows the provider
+  // that PASSED the corpus compat test; mid-run failover is forbidden.
+  if (await probeNimEmbed()) {
+    log('NIM alive — running corpus compat gate (10 docs, pinned nvidia)');
+    if (corpusCompatGreen('nvidia')) fire(ram, 'nim-embeddings', 'nvidia');
+    log('NIM corpus compat FAILED — not firing on nvidia');
+  }
+  if (await probeDeepinfraEmbed()) {
+    log('deepinfra alive — running corpus compat gate (10 docs, pinned deepinfra)');
+    if (corpusCompatGreen('deepinfra')) fire(ram, 'deepinfra-embeddings', 'deepinfra');
+    log('deepinfra corpus compat FAILED — not firing');
+  }
+  if (await probeLocalEmbed()) {
+    log('local service alive — running corpus compat gate (pinned nemotronlocal)');
+    if (corpusCompatGreen('nemotronlocal')) fire(ram, 'local-embed-service', 'nemotronlocal');
+    log('local corpus compat FAILED — not firing');
+  }
 
-  // Path B: DeepInfra — the exact corpus model hosted at $0.015/1Mtok, zero
-  // local RAM. This is the realistic path on this 7.6GB machine: the local
-  // model is measured NON-VIABLE (0.2-0.9GB free post-load, 2026-12-20) —
-  // the enable-local path was removed, it crushed the machine for nothing.
-  if (ram >= 2 && await probeDeepinfraEmbed()) fire(ram, 'deepinfra-embeddings');
-
-  log(`waiting — RAM ${ram.toFixed(2)}GB, NIM dead, no deepinfra key/quota`);
+  log(`waiting — RAM ${ram.toFixed(2)}GB, no provider fully green (probe+compat)`);
 }
 
 log('v13 green-watcher started — NIM probe + local-model fallback, single-fire');

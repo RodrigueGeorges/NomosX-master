@@ -194,6 +194,43 @@ async function main() {
   await startMemoryWatchdog();
   console.log(`[v13] memory watchdog armed — abort floor ${FREE_FLOOR_MB}MB free (sustained), report → ${MEMORY_ABORT_PATH}`);
 
+  // embedding pin enforcement (directive 2026-12-20): the provider that passed
+  // the corpus compat gate at startup is pinned for the whole run. If it falls
+  // mid-run the semantic engine throws capability_insufficient — NO failover,
+  // NO degraded recall: clean stop with a written report.
+  const capStop = (err: unknown) => {
+    const msg = String((err as Error)?.message || err);
+    if (!/capability_insufficient/.test(msg)) return false;
+    const { writeFileSync } = require('fs');
+    writeFileSync('logs/v13-capability-abort.json', JSON.stringify({
+      at: new Date().toISOString(),
+      reason: 'capability_insufficient',
+      detail: msg.slice(0, 300),
+      pin: process.env.EMBEDDING_PROVIDER_PIN ?? null,
+    }, null, 1));
+    console.error(`[v13] CAPABILITY_INSUFFICIENT — pinned embedding provider fell mid-run, clean stop. Report → logs/v13-capability-abort.json`);
+    process.exit(1);
+  };
+  process.on('uncaughtException', (e) => { if (!capStop(e)) throw e; });
+  process.on('unhandledRejection', (e) => { if (!capStop(e)) throw e; });
+
+  // sustained-failure detector: pin-throws can be swallowed by pipeline-internal
+  // error handling — this probe is the backstop. Two consecutive failures of the
+  // PINNED provider (5min apart) = capability_insufficient, clean stop.
+  if (process.env.EMBEDDING_PROVIDER_PIN) {
+    let strikes = 0;
+    setInterval(async () => {
+      try {
+        const { embedBatchDetailed } = await import('../lib/agent/semantic-engine');
+        const r = await embedBatchDetailed(['capability probe'], 'search_query');
+        if (!r.embeddings[0] || r.embeddings[0].every((x: number) => x === 0) || r.model === 'none') {
+          strikes++;
+        } else strikes = 0;
+      } catch { strikes++; }
+      if (strikes >= 2) capStop(new Error(`capability_insufficient: pinned provider '${process.env.EMBEDDING_PROVIDER_PIN}' failed 2 consecutive in-run probes`));
+    }, 5 * 60 * 1000).unref();
+  }
+
   // ── pre-flight balance probe — a run on a dying account is how v12 lost
   // its analyst mid-flight (402 → suspension → silent kimi contamination) ──
   const bal = await probeBalances();

@@ -169,6 +169,14 @@ const NVIDIA_EMBED_API_ID = process.env.NVIDIA_EMBED_MODEL_ID || 'nvidia/nemotro
 const NVIDIA_BATCH_MAX = 50;
 let nvidiaEmbeddingDead = false;
 
+/** embedding_v2 switch (directive 2026-12-20): after mass re-embedding and
+ *  validation, EMBEDDING_STORE_COLUMN=embedding_v2 flips retrieval AND writes
+ *  to the validated nemotron-space column. Legacy stays frozen history until
+ *  Rodrigue orders the drop post-v13. Default: legacy behaviour, untouched. */
+export function embeddingStoreColumn(): 'embedding' | 'embedding_v2' {
+  return process.env.EMBEDDING_STORE_COLUMN === 'embedding_v2' ? 'embedding_v2' : 'embedding';
+}
+
 async function nvidiaEmbed(texts: string[], inputType: "search_document" | "search_query"): Promise<number[][] | null> {
   const key = process.env.NVIDIA_API_KEY;
   if (!key || key.length < 10 || nvidiaEmbeddingDead) return null;
@@ -370,7 +378,17 @@ type EmbedBackend = 'nemotronlocal' | 'openai' | 'google' | 'nvidia' | 'deepinfr
  *  backend; "google" pins gemini-embedding-001 — the recommended setting
  *  when no paid embedding account is funded but a Google key exists: one
  *  model for the whole store, native 1536 dims, no mixed spaces. */
+/** v13 pin (directive 2026-12-20): when set, ONLY the pinned backend may
+ *  serve — no mid-run failover. A dead pinned backend is capability_insufficient,
+ *  never silent wrong-space or cross-provider degradation. */
+export function embeddingProviderPin(): EmbedBackend | null {
+  const p = (process.env.EMBEDDING_PROVIDER_PIN || '').toLowerCase().trim();
+  return p ? (p as EmbedBackend) : null;
+}
+
 export function embeddingBackendOrder(): EmbedBackend[] {
+  const pin = embeddingProviderPin();
+  if (pin) return [pin];
   switch ((process.env.EMBEDDING_BACKEND || 'auto').toLowerCase()) {
     case 'local': return ['local'];
     case 'google': return ['google']; // pinned: once the store is gemini-embedded, a fallback vector only matches the wrong space — explicit degradation beats silent wrong-space recall
@@ -544,6 +562,9 @@ export async function embedTextDetailed(
     if (v?.[0]?.length === EMBEDDING_DIMS) return { embedding: v[0], model: MODEL_OF[backend] };
   }
 
+  if (embeddingProviderPin()) {
+    throw new Error(`capability_insufficient: pinned embedding provider '${embeddingProviderPin()}' failed — mid-run failover forbidden (v13 directive)`);
+  }
   if (embeddingHealth.zeroVectors === 0) {
     console.warn('[SemanticEngine] No embedding backend available — returning zero vector. Semantic search will be degraded (counted in stats.embeddingHealth).');
   }
@@ -599,6 +620,11 @@ export async function embedBatchDetailed(
       if (result.status === 'fulfilled') {
         allResults.push(result.value);
       } else {
+        // v13 pin (directive 2026-12-20): a failed PINNED backend is
+        // capability_insufficient — propagate, never zero-fill, never fail over.
+        if (embeddingProviderPin()) {
+          throw new Error(`capability_insufficient: pinned embedding provider '${embeddingProviderPin()}' failed mid-run — ${String(result.reason?.message || result.reason).slice(0, 120)}`);
+        }
         // Fill failed batch with zero vectors
         const failedBatch = wave[j];
         console.error(`[SemanticEngine] Batch embed failed (batch at offset ${failedBatch.index}): ${result.reason?.message || result.reason}`);
@@ -688,7 +714,7 @@ export async function embedSource(sourceId: string): Promise<void> {
   // F-B16: Also write to native pgvector column (best-effort, non-blocking)
   const vectorLiteral = `[${embedding.join(",")}]`;
   prisma.$executeRawUnsafe(
-    `UPDATE "Source" SET embedding = '${vectorLiteral}'::vector WHERE id = '${sourceId.replace(/'/g, "''")}'`
+    `UPDATE "Source" SET ${embeddingStoreColumn()} = '${vectorLiteral}'::vector WHERE id = '${sourceId.replace(/'/g, "''")}'`
   ).catch((err: unknown) => {
     console.warn(`[SemanticEngine] pgvector write failed for ${sourceId}:`, err instanceof Error ? err.message : String(err));
   });
@@ -785,7 +811,7 @@ export async function embedSourcesBatch(sourceIds: string[]): Promise<{ embedded
       const vectorLiteral = `[${embedding.join(",")}]`;
       pgvectorPromises.push(
         prisma.$executeRawUnsafe(
-          `UPDATE "Source" SET embedding = '${vectorLiteral}'::vector WHERE id = '${source.id.replace(/'/g, "''")}'`
+          `UPDATE "Source" SET ${embeddingStoreColumn()} = '${vectorLiteral}'::vector WHERE id = '${source.id.replace(/'/g, "''")}'`
         ).then(() => {}).catch((err: unknown) => {
           // pgvector write failure is non-blocking — embeddings[] fallback still works
         }),
@@ -849,12 +875,17 @@ export async function semanticSearch(
     }
     const filterClause = extraFilters.length > 0 ? `WHERE ${extraFilters.join(" AND ")}` : "";
 
+    const storeCol = embeddingStoreColumn();
+    const notNullFilter = `s.${storeCol} IS NOT NULL`;
+    const fullFilter = filterClause
+      ? filterClause.replace('WHERE ', `WHERE ${notNullFilter} AND `)
+      : `WHERE ${notNullFilter}`;
     const rows = await prisma.$queryRawUnsafe<VecRow[]>(`
       SELECT s.id, s.title,
-             1 - (s.embedding <=> '${vectorLiteral}'::vector) AS similarity
+             1 - (s.${storeCol} <=> '${vectorLiteral}'::vector) AS similarity
       FROM "Source" s
-      ${filterClause}
-      ORDER BY s.embedding <=> '${vectorLiteral}'::vector
+      ${fullFilter}
+      ORDER BY s.${storeCol} <=> '${vectorLiteral}'::vector
       LIMIT ${limit * 2}
     `);
 
@@ -872,7 +903,13 @@ export async function semanticSearch(
     console.warn(`[SemanticEngine] pgvector search failed, falling back to in-memory:`, err instanceof Error ? err.message : String(err));
   }
 
-  // In-memory fallback (Float[] JSON column) — same-model vectors only
+  // In-memory fallback (Float[] JSON column) — same-model vectors only.
+  // v2 mode: no legacy-array fallback — embedding_v2 is the single validated
+  // space; a pgvector failure surfaces instead of silently degrading recall.
+  if (embeddingStoreColumn() === 'embedding_v2') {
+    console.warn('[SemanticEngine] embedding_v2 mode: pgvector search yielded nothing — no legacy-array fallback by design');
+    return [];
+  }
   const where: any = { embeddings: { isEmpty: false }, embeddingModel: queryModel };
   if (sourceIds) where.id = { in: sourceIds };
   if (minQuality) where.qualityScore = { gte: minQuality };
