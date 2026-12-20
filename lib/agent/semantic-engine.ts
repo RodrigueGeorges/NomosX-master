@@ -329,6 +329,11 @@ export function embeddingBackendOrder(): EmbedBackend[] {
     case 'local': return ['local'];
     case 'google': return ['google']; // pinned: once the store is gemini-embedded, a fallback vector only matches the wrong space — explicit degradation beats silent wrong-space recall
     case 'nvidia': return ['nvidia']; // pinned for the same reason
+    // nemotron (2026-12-20): same-space-only chain for the NIM-outage regime —
+    // local service first (free, no rate limit), NIM as the RAM-saving
+    // alternative. Wrong-space backends stay unreachable BY DESIGN: a dead
+    // chain must fail the startup probe, never silently degrade recall.
+    case 'nemotron': return ['nemotronlocal', 'nvidia'];
     case 'cohere': return ['nemotronlocal', 'nvidia', 'cohere', 'google', 'local'];
     case 'openai': return ['nemotronlocal', 'nvidia', 'openai', 'google', 'cohere', 'local'];
     // nemotronlocal first (2026-12-13): 99.9% of the corpus is embedded with

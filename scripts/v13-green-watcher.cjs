@@ -1,0 +1,137 @@
+/**
+ * v13 green-watcher — ONE launch, ever. Two embedding recovery paths:
+ *
+ *  A) NIM path — the hosted nemotron endpoint recovers: fire if RAM >= 2GB.
+ *  B) Local path — NIM stays dead but RAM >= 3.3GB free: enable the embed
+ *     service's local nemotron model (same vector space, ~1.5GB RAM) via the
+ *     flag file the supervisor honors, wait for it to load, fire if the
+ *     service then serves embeddings and RAM is still >= 2GB.
+ *
+ * Fires once and writes logs/v13-watcher-fired.json — terminal. Never
+ * relaunches after any spend (brief 2026-12-19).
+ */
+const { spawn, execSync } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const FIRED = path.join(ROOT, 'logs', 'v13-watcher-fired.json');
+const WATCHER_LOG = path.join(ROOT, 'logs', 'v13-watcher.log');
+const MEMORY_ABORT = path.join(ROOT, 'logs', 'v13-memory-abort.json');
+const ENABLE_FLAG = path.join(ROOT, 'logs', 'enable-local-embed.flag');
+const LOCAL_BASE = 'http://127.0.0.1:8090';
+
+function log(msg) {
+  const line = `[${new Date().toISOString()}] ${msg}\n`;
+  fs.appendFileSync(WATCHER_LOG, line);
+  console.log(line.trim());
+}
+
+function freeRamGB() {
+  try {
+    const out = execSync('powershell -NoProfile -Command "(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory"', { windowsHide: true }).toString();
+    return parseInt(out.trim(), 10) / 1048576;
+  } catch { return 0; }
+}
+
+function v13Alive() {
+  try {
+    const out = execSync('powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \\"Name=\'node.exe\'\\" | Where-Object { $_.CommandLine -match \'v13-run\' } | Measure-Object | Select-Object -ExpandProperty Count"', { windowsHide: true }).toString();
+    return parseInt(out.trim(), 10) > 0;
+  } catch { return false; }
+}
+
+async function probeLocalEmbed() {
+  try {
+    const r = await fetch(`${LOCAL_BASE}/embed`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ texts: ['probe'], input_type: 'search_query' }),
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!r.ok) return false;
+    const j = await r.json();
+    return Array.isArray(j.embeddings) && j.embeddings.length === 1 && Array.isArray(j.embeddings[0]);
+  } catch { return false; }
+}
+
+async function probeNimEmbed() {
+  try {
+    const key = fs.readFileSync(path.join(ROOT, '.env.local'), 'utf8').match(/^NVIDIA_API_KEY=(.+)$/m)?.[1]?.trim();
+    if (!key) return false;
+    const r = await fetch('https://integrate.api.nvidia.com/v1/embeddings', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'nvidia/nemotron-3.5-embed-1b', input: ['probe'], input_type: 'query' }),
+      signal: AbortSignal.timeout(20000),
+    });
+    return r.ok;
+  } catch { return false; }
+}
+
+function killEmbedService() {
+  try {
+    execSync('powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \\"Name=\'python.exe\'\\" | Where-Object { $_.CommandLine -match \'8090\' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"', { windowsHide: true });
+    return true;
+  } catch { return false; }
+}
+
+function fire(ram, via) {
+  const ts = Math.floor(Date.now() / 1000);
+  const logPath = path.join(ROOT, `v13-run-${ts}.log`);
+  log(`GREEN via ${via}: RAM ${ram.toFixed(2)}GB — FIRING the single v13 launch, log ${logPath}`);
+  const out = fs.openSync(logPath, 'a');
+  const child = spawn(process.execPath, ['--import', 'tsx', '--env-file=.env.local', 'scripts/v13-run.mts'], {
+    cwd: ROOT, detached: true, stdio: ['ignore', out, out], windowsHide: true, shell: false,
+    env: { ...process.env, NODE_OPTIONS: '--max-old-space-size=3072' },
+  });
+  child.unref();
+  fs.writeFileSync(FIRED, JSON.stringify({ firedAt: new Date().toISOString(), pid: child.pid, logPath, ram, via }, null, 1));
+  log(`fired — pid ${child.pid}. Watcher disarmed permanently.`);
+  process.exit(0);
+}
+
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+async function tick() {
+  if (fs.existsSync(FIRED)) { log('already fired — exiting'); process.exit(0); }
+  if (fs.existsSync(MEMORY_ABORT)) { log('memory abort marker present — terminal, exiting'); process.exit(0); }
+  if (v13Alive()) { log('v13 already running — nothing to do, exiting'); process.exit(0); }
+
+  const ram = freeRamGB();
+
+  // Path A0: local service already serving embeddings (model already loaded)
+  if (ram >= 2 && await probeLocalEmbed()) fire(ram, 'local-embed-service');
+
+  // Path A: NIM recovered — cheap, no local model RAM needed
+  if (ram >= 2 && await probeNimEmbed()) fire(ram, 'nim-embeddings');
+
+  // Path B: NIM dead — if RAM allows, enable the local model (one-way, ~1.5GB)
+  if (ram >= 3.8 && !fs.existsSync(ENABLE_FLAG)) {
+    log(`NIM dead, RAM ${ram.toFixed(2)}GB >= 3.8 — enabling the local nemotron model`);
+    fs.writeFileSync(ENABLE_FLAG, new Date().toISOString());
+    killEmbedService(); // supervisor restarts it within 60s with the model enabled
+  }
+
+  // If the flag is set, wait for the service to come up loaded, then fire
+  if (fs.existsSync(ENABLE_FLAG)) {
+    log('waiting for the local embed model to load (up to 4min)...');
+    for (let i = 0; i < 24; i++) {
+      await sleep(10000);
+      if (await probeLocalEmbed()) {
+        const ramNow = freeRamGB();
+        if (ramNow >= 2) fire(ramNow, 'local-embed-service-enabled');
+        log(`local model up but RAM ${ramNow.toFixed(2)}GB < 2 — waiting`);
+        return;
+      }
+    }
+    log('local model still loading or failed — retrying next tick');
+    return;
+  }
+
+  log(`waiting — RAM ${ram.toFixed(2)}GB, NIM dead, local model disabled`);
+}
+
+log('v13 green-watcher started — NIM probe + local-model fallback, single-fire');
+tick();
+setInterval(tick, 5 * 60 * 1000);

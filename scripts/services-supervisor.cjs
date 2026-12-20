@@ -101,7 +101,12 @@ function startService(svc) {
       // memory regime (user directive 2026-12-18): the embed service must NOT
       // load its ~1.5GB embedding model — embeddings come from NIM nemotron
       // (same vector space as the corpus). Reranker unaffected.
-      env: { ...process.env, EMBED_DISABLE_MODEL: '1' },
+      env: (svc.name === 'embed' && fs.existsSync(path.join(ROOT, 'logs', 'enable-local-embed.flag')))
+        // v13 green-watcher escape hatch (2026-12-20): when NIM is degraded and
+        // RAM allows it, the watcher writes the flag — the embed service then
+        // loads its local nemotron model (same vector space, ~1.5GB RAM).
+        ? { ...process.env, EMBED_DISABLE_MODEL: '0' }
+        : { ...process.env, EMBED_DISABLE_MODEL: '1' },
     });
     child.unref();
     child.on('error', (err) => log(`${svc.name}: spawn failed — ${err.message}`));
