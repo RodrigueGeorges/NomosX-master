@@ -205,6 +205,52 @@ async function nvidiaEmbed(texts: string[], inputType: "search_document" | "sear
   return out;
 }
 
+// ── DeepInfra embedding backend (2026-12-20) ─────────────────────────────
+// Hosts nvidia/Nemotron-3.5-Embed-1B-BF16 — the EXACT corpus model — at
+// $0.015/1M tokens (cents per run). This is the NIM-outage backstop: same
+// vector space, zero local RAM on a 7.6GB machine where the local model is
+// measured non-viable (0.2-0.9GB free post-load). Native 2048 dims truncated
+// to EMBEDDING_DIMS exactly like the NIM path; L2-normalization differences
+// are invisible to cosine retrieval.
+const DEEPINFRA_EMBED_API_ID = process.env.DEEPINFRA_EMBED_MODEL_ID || 'nvidia/Nemotron-3.5-Embed-1B-BF16';
+let deepinfraEmbeddingDead = false;
+
+async function deepinfraEmbed(texts: string[], inputType: "search_document" | "search_query"): Promise<number[][] | null> {
+  const key = process.env.DEEPINFRA_API_KEY || process.env.DEEPINFRA_TOKEN;
+  if (!key || key.length < 10 || deepinfraEmbeddingDead) return null;
+  assertExecutionActive();
+  const parent = getExecutionSignal();
+  const out: number[][] = [];
+  for (let i = 0; i < texts.length; i += NVIDIA_BATCH_MAX) {
+    const chunk = texts.slice(i, i + NVIDIA_BATCH_MAX);
+    const timeout = AbortSignal.timeout(60000);
+    const res = await fetch('https://api.deepinfra.com/v1/openai/embeddings', {
+      method: 'POST',
+      signal: parent ? AbortSignal.any([parent, timeout]) : timeout,
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: DEEPINFRA_EMBED_API_ID,
+        input: chunk.map(t => t.slice(0, 8000)),
+        task: inputType === 'search_query' ? 'search_query' : 'document',
+        encoding_format: 'float',
+      }),
+    });
+    if (!res.ok) {
+      const body = (await res.text()).slice(0, 200);
+      if ([401, 402, 403].includes(res.status)) {
+        if (!deepinfraEmbeddingDead) console.warn(`[SemanticEngine] DeepInfra embeddings disabled for this process (HTTP ${res.status} — auth/billing).`);
+        deepinfraEmbeddingDead = true;
+      }
+      throw new Error(`DeepInfra embed HTTP ${res.status}: ${body}`);
+    }
+    const j = await res.json();
+    const vecs: number[][] = (j?.data ?? []).sort((a: any, b: any) => a.index - b.index).map((d: any) => d?.embedding);
+    if (!Array.isArray(vecs) || vecs.length !== chunk.length || vecs.some(v => !Array.isArray(v))) return null;
+    out.push(...vecs.map(v => v.length >= EMBEDDING_DIMS ? v.slice(0, EMBEDDING_DIMS) : padToDims(v)));
+  }
+  return out;
+}
+
 // ── Google Gemini embedding backend ────────────────────────────────────────
 // gemini-embedding-001: #1 on MTEB multilingual at release — important for
 // the French/EU corpus — and natively emits up to 3072 dims with a
@@ -317,7 +363,7 @@ async function localEmbed(texts: string[], inputType: "search_document" | "searc
   return out;
 }
 
-type EmbedBackend = 'nemotronlocal' | 'openai' | 'google' | 'nvidia' | 'cohere' | 'local';
+type EmbedBackend = 'nemotronlocal' | 'openai' | 'google' | 'nvidia' | 'deepinfra' | 'cohere' | 'local';
 
 /** EMBEDDING_BACKEND=local|openai|google|cohere|auto (default auto: OpenAI →
  *  Google → Cohere → local). "local" pins EmbeddingGemma as the single
@@ -333,7 +379,7 @@ export function embeddingBackendOrder(): EmbedBackend[] {
     // local service first (free, no rate limit), NIM as the RAM-saving
     // alternative. Wrong-space backends stay unreachable BY DESIGN: a dead
     // chain must fail the startup probe, never silently degrade recall.
-    case 'nemotron': return ['nemotronlocal', 'nvidia'];
+    case 'nemotron': return ['nvidia', 'deepinfra', 'nemotronlocal'];
     case 'cohere': return ['nemotronlocal', 'nvidia', 'cohere', 'google', 'local'];
     case 'openai': return ['nemotronlocal', 'nvidia', 'openai', 'google', 'cohere', 'local'];
     // nemotronlocal first (2026-12-13): 99.9% of the corpus is embedded with
@@ -345,7 +391,7 @@ export function embeddingBackendOrder(): EmbedBackend[] {
   }
 }
 
-const MODEL_OF: Record<EmbedBackend, string> = { nemotronlocal: 'nemotron-3.5-embed-1b', openai: EMBEDDING_MODEL, google: GOOGLE_EMBED_MODEL, nvidia: NVIDIA_EMBED_MODEL, cohere: COHERE_EMBED_MODEL, local: LOCAL_EMBED_MODEL };
+const MODEL_OF: Record<EmbedBackend, string> = { nemotronlocal: 'nemotron-3.5-embed-1b', openai: EMBEDDING_MODEL, google: GOOGLE_EMBED_MODEL, nvidia: NVIDIA_EMBED_MODEL, deepinfra: 'nemotron-3.5-embed-1b-deepinfra', cohere: COHERE_EMBED_MODEL, local: LOCAL_EMBED_MODEL };
 
 /** The model new vectors would be produced with right now. */
 export function activeEmbeddingModel(): string {
@@ -353,6 +399,7 @@ export function activeEmbeddingModel(): string {
     if (b === 'openai' && getClient()) return MODEL_OF.openai;
     if (b === 'google' && (process.env.GOOGLE_API_KEY ?? '').length >= 10 && !googleEmbeddingDead) return MODEL_OF.google;
     if (b === 'nvidia' && (process.env.NVIDIA_API_KEY ?? '').length >= 10 && !nvidiaEmbeddingDead) return MODEL_OF.nvidia;
+    if (b === 'deepinfra' && ((process.env.DEEPINFRA_API_KEY ?? process.env.DEEPINFRA_TOKEN ?? '').length >= 10) && !deepinfraEmbeddingDead) return MODEL_OF.deepinfra;
     if (b === 'cohere' && (process.env.COHERE_API_KEY ?? '').length >= 10 && !cohereEmbeddingDead) return MODEL_OF.cohere;
     if (b === 'local' && !localEmbeddingDead) return MODEL_OF.local;
   }
@@ -408,6 +455,15 @@ async function embedWith(backend: EmbedBackend, texts: string[], inputType: "sea
   if (backend === 'cohere') {
     try {
       const v = await cohereEmbed(texts, inputType);
+      return v && v.length === texts.length ? v : null;
+    } catch (err) {
+      embeddingHealth.lastError = String(err instanceof Error ? err.message : err).slice(0, 160);
+      return null;
+    }
+  }
+  if (backend === 'deepinfra') {
+    try {
+      const v = await deepinfraEmbed(texts, inputType);
       return v && v.length === texts.length ? v : null;
     } catch (err) {
       embeddingHealth.lastError = String(err instanceof Error ? err.message : err).slice(0, 160);

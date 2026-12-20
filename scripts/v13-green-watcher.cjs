@@ -69,6 +69,21 @@ async function probeNimEmbed() {
   } catch { return false; }
 }
 
+async function probeDeepinfraEmbed() {
+  try {
+    const env = fs.readFileSync(path.join(ROOT, '.env.local'), 'utf8');
+    const key = env.match(/^DEEPINFRA_API_KEY=(.+)$/m)?.[1]?.trim() || env.match(/^DEEPINFRA_TOKEN=(.+)$/m)?.[1]?.trim();
+    if (!key) return false;
+    const r = await fetch('https://api.deepinfra.com/v1/openai/embeddings', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'nvidia/Nemotron-3.5-Embed-1B-BF16', input: ['probe'], task: 'search_query' }),
+      signal: AbortSignal.timeout(20000),
+    });
+    return r.ok;
+  } catch { return false; }
+}
+
 function killEmbedService() {
   try {
     execSync('powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \\"Name=\'python.exe\'\\" | Where-Object { $_.CommandLine -match \'8090\' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"', { windowsHide: true });
@@ -106,30 +121,13 @@ async function tick() {
   // Path A: NIM recovered — cheap, no local model RAM needed
   if (ram >= 2 && await probeNimEmbed()) fire(ram, 'nim-embeddings');
 
-  // Path B: NIM dead — if RAM allows, enable the local model (one-way, ~1.5GB)
-  if (ram >= 3.8 && !fs.existsSync(ENABLE_FLAG)) {
-    log(`NIM dead, RAM ${ram.toFixed(2)}GB >= 3.8 — enabling the local nemotron model`);
-    fs.writeFileSync(ENABLE_FLAG, new Date().toISOString());
-    killEmbedService(); // supervisor restarts it within 60s with the model enabled
-  }
+  // Path B: DeepInfra — the exact corpus model hosted at $0.015/1Mtok, zero
+  // local RAM. This is the realistic path on this 7.6GB machine: the local
+  // model is measured NON-VIABLE (0.2-0.9GB free post-load, 2026-12-20) —
+  // the enable-local path was removed, it crushed the machine for nothing.
+  if (ram >= 2 && await probeDeepinfraEmbed()) fire(ram, 'deepinfra-embeddings');
 
-  // If the flag is set, wait for the service to come up loaded, then fire
-  if (fs.existsSync(ENABLE_FLAG)) {
-    log('waiting for the local embed model to load (up to 4min)...');
-    for (let i = 0; i < 24; i++) {
-      await sleep(10000);
-      if (await probeLocalEmbed()) {
-        const ramNow = freeRamGB();
-        if (ramNow >= 2) fire(ramNow, 'local-embed-service-enabled');
-        log(`local model up but RAM ${ramNow.toFixed(2)}GB < 2 — waiting`);
-        return;
-      }
-    }
-    log('local model still loading or failed — retrying next tick');
-    return;
-  }
-
-  log(`waiting — RAM ${ram.toFixed(2)}GB, NIM dead, local model disabled`);
+  log(`waiting — RAM ${ram.toFixed(2)}GB, NIM dead, no deepinfra key/quota`);
 }
 
 log('v13 green-watcher started — NIM probe + local-model fallback, single-fire');
