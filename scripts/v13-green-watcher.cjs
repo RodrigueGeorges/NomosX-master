@@ -134,4 +134,4 @@ async function tick() {
 
 log('v13 green-watcher started — NIM probe + local-model fallback, single-fire');
 tick();
-setInterval(tick, 5 * 60 * 1000);
+setInterval(tick, 60 * 1000);
