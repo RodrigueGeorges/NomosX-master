@@ -231,7 +231,7 @@ async function deepinfraEmbed(texts: string[], inputType: "search_document" | "s
       body: JSON.stringify({
         model: DEEPINFRA_EMBED_API_ID,
         input: chunk.map(t => t.slice(0, 8000)),
-        task: inputType === 'search_query' ? 'search_query' : 'document',
+        input_type: inputType === 'search_query' ? 'query' : 'passage',
         encoding_format: 'float',
       }),
     });

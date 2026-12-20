@@ -77,7 +77,7 @@ async function probeDeepinfraEmbed() {
     const r = await fetch('https://api.deepinfra.com/v1/openai/embeddings', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'nvidia/Nemotron-3.5-Embed-1B-BF16', input: ['probe'], task: 'search_query' }),
+      body: JSON.stringify({ model: 'nvidia/Nemotron-3.5-Embed-1B-BF16', input: ['probe'], input_type: 'query' }),
       signal: AbortSignal.timeout(20000),
     });
     return r.ok;
