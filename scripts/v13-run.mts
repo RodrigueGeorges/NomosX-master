@@ -206,8 +206,8 @@ async function main() {
   const { readFileSync } = await import('fs');
   const analystPinGreen = (() => {
     try {
-      // Routing-table truth: analyst-class tasks pin deepseek/deepseek-flash
-      // and PRODUCER_PINNED_TASKS strips any failover — verified statically.
+      // Routing-table truth: analyst-class tasks pin glm/GLM_WRITER (glm-5.3,
+      // v13 regime) and PRODUCER_PINNED_TASKS strips any failover — verified statically.
       const src = readFileSync('lib/llm/unified-llm.ts', 'utf8');
       const pinned = /analyst_brief:\s*\{\s*provider:\s*"glm",\s*model:\s*GLM_WRITER/.test(src)
         && /strategic_analyst:\s*\{\s*provider:\s*"glm",\s*model:\s*GLM_WRITER/.test(src)
@@ -375,7 +375,7 @@ async function main() {
   }
 
   const post = await probeBalances();
-  console.log(`\n[v13] all subjects done — post-run balances: deepseek=${post.deepseek} moonshot=${post.moonshot} (compare with pre-flight for provider-side truth)`);
+  console.log(`\n[v13] all subjects done — post-run balances: glm=$${post.glm} moonshot=$${post.moonshot} (compare with pre-flight for provider-side truth)`);
 
   // Cassette offload (user directive 2026-12-18): the recording is the
   // simulator's baseline — it must survive a disk wipe. Copied to OneDrive
