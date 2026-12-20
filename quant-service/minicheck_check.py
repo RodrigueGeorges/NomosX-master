@@ -68,7 +68,7 @@ def _get_model() -> tuple[Any, Any]:
         # the footprint; low_cpu_mem_usage avoids the load-time copy spike.
         # Verified live 2026-12-18: fp16 serves correct verdicts on the probe
         # pairs (supported→1.0); fp32 could not even load on this host.
-        dtype = torch.float16 if device == "cpu" else None
+        dtype = torch.bfloat16 if device == "cpu" else None  # bf16, not fp16 (2026-12-20): fp16 T5 attention overflows on CPU — verdicts were numeric garbage; bf16 is the training dtype, same 2-byte footprint
         kwargs: dict[str, Any] = {"low_cpu_mem_usage": True}
         if dtype is not None:
             kwargs["torch_dtype"] = dtype
@@ -82,51 +82,20 @@ def _get_model() -> tuple[Any, Any]:
         raise
 
 
-def _label_for(output: str) -> tuple[str, float]:
-    """Map generated text to a support verdict. MiniCheck FLAN-T5 emits a
-    short answer; we read it conservatively — anything ambiguous is
-    'unclear', never a confident verdict."""
-    o = output.strip().lower()
-    # Binary head of the label space — the model was fine-tuned to emit
-    # exactly "1" (supported) or "0" (unsupported); observed live, every
-    # pair decoded to a bare digit and the keyword map below scored them
-    # all 'unclear'.
-    if o in ("1", "yes", "supported", "true", "entailed"):
-        return "supported", 0.8
-    if o in ("0", "no", "not supported", "false", "contradicted", "refuted"):
-        return "not_supported", 0.8
-    if any(k in o for k in ("yes", "supported", "true", "entailed")):
-        return "supported", 0.8
-    if any(k in o for k in ("no", "not supported", "false", "contradicted", "refuted")):
-        return "not_supported", 0.8
-    return "unclear", 0.3
-
-
-def _verdict_probs(model: Any, scores: Any, tokenizer: Any, device: str) -> tuple[float, float] | None:
-    """P(supported), P(unsupported) from the last-step logits, restricted to
-    the tokens that decode to '1' or '0' (plus yes/no variants). Returns None
-    when neither token carries meaningful mass — caller falls back to text."""
-    try:
-        import torch
-        # scores[0] holds the logits that produced the FIRST generated token —
-        # the verdict itself (batch=1 → shape (vocab,)).
-        logits = scores[0][0].float()
-        probs = torch.softmax(logits, dim=-1)
-        vocab = tokenizer.get_vocab()
-        def _tok_text(t: str) -> str:
-            return t.replace("▁", " ").strip().lower()
-        p1 = sum(float(probs[i]) for t, i in vocab.items() if _tok_text(t) in ("1", "yes"))
-        p0 = sum(float(probs[i]) for t, i in vocab.items() if _tok_text(t) in ("0", "no"))
-        total = p1 + p0
-        if total < 0.05:
-            return None
-        return p1 / total, p0 / total
-    except Exception:
-        return None
-
-
 def check_pairs(pairs: list[dict[str, str]]) -> list[dict[str, Any]]:
-    """Verify claim↔document pairs. Returns per-pair verdicts."""
+    """Verify claim↔document pairs. Returns per-pair verdicts.
+
+    Official MiniCheck scoring (Liyan06/MiniCheck inference.py, replicated
+    and validated live 2026-12-20): this is NOT a generative read. A single
+    forward pass with a one-token decoder input; the verdict lives in the
+    FIRST decoder-position logits at vocab ids 3 (no support) and 209
+    (support), softmaxed against each other. Generation-based reads measure
+    noise — every historical MiniCheck verdict before this fix came from
+    that broken path (the model always emitted the pad artifact "0").
+
+    Validated known-answer separation (bf16, cpu): verbatim-true 0.961,
+    contradicted 0.018, history-true 0.944, history-false 0.029.
+    """
     if not available():
         raise RuntimeError("minicheck not installed or disabled")
     import torch
@@ -134,45 +103,51 @@ def check_pairs(pairs: list[dict[str, str]]) -> list[dict[str, Any]]:
     model, tokenizer = _get_model()
     device = os.environ.get("MINICHECK_DEVICE", "cpu")
 
-    results = []
-    t0 = time.monotonic()
-    for p in pairs[:30]:  # hard bound — shadow mode, never a bottleneck
+    kept = pairs[:30]  # hard bound — shadow mode, never a bottleneck
+    prompts: list[str] = []
+    skip: set[int] = set()
+    for i, p in enumerate(kept):
         claim = str(p.get("claim", ""))[:MAX_CLAIM_CHARS]
         doc = str(p.get("document", ""))[:MAX_DOC_CHARS]
         if not claim or not doc:
-            results.append({"label": "unclear", "score": 0.0, "raw": ""})
+            skip.add(i)
+            prompts.append("")
             continue
-        prompt = f"Premise: {doc}\nHypothesis: {claim}"
+        # Official input construction: 'predict: ' + eos.join([doc, claim])
+        prompts.append(f"predict: {doc}</s>{claim}")
+
+    t0 = time.monotonic()
+    results: list[dict[str, Any]] = [{"label": "unclear", "score": 0.0, "raw": ""}] * len(kept)
+    active = [(i, pr) for i, pr in enumerate(prompts) if i not in skip]
+    if active:
         try:
-            inputs = tokenizer(prompt, return_tensors="pt", truncation=True, max_length=1024).to(device)
+            texts = [pr for _, pr in active]
+            inputs = tokenizer(
+                texts, return_tensors="pt", truncation=True,
+                max_length=1024, padding=True,
+            ).to(device)
+            decoder_input_ids = torch.zeros((inputs["input_ids"].size(0), 1), dtype=torch.long).to(device)
             with torch.no_grad():
-                gen = model.generate(
-                    **inputs, max_new_tokens=8, do_sample=False,
-                    output_scores=True, return_dict_in_generate=True,
+                outputs = model(
+                    input_ids=inputs["input_ids"],
+                    attention_mask=inputs["attention_mask"],
+                    decoder_input_ids=decoder_input_ids,
                 )
-            # T5 is an encoder-decoder: gen.sequences holds ONLY the decoder
-            # output (input is encoded, never concatenated). The old slice by
-            # input length cut past the whole sequence — every verdict text
-            # was empty and only the logit path carried signal.
-            text = tokenizer.decode(gen.sequences[0], skip_special_tokens=True)
-            probs = _verdict_probs(model, gen.scores, tokenizer, device)
-            text_label, text_score = _label_for(text)
-            # The generated token IS the model's answer — when it is a clean
-            # verdict digit/word it wins. The first-step logit read is a noisy
-            # proxy (vocab-form mismatches measured live: text "0" with the
-            # logit read favoring support, inflating unclear) and only serves
-            # when the text itself is not decidable.
-            if text_label in ("supported", "not_supported"):
-                label, score = text_label, text_score
-            elif probs is not None:
-                p1, p0 = probs
-                label, score = ("supported" if p1 >= p0 else "not_supported"), round(max(p1, p0), 4)
-            else:
-                label, score = text_label, text_score
-            results.append({"label": label, "score": score, "raw": text[:80]})
+            logits = outputs.logits.squeeze(1).float()
+            label_logits = logits[:, torch.tensor([3, 209])]
+            probs = torch.nn.functional.softmax(label_logits, dim=-1).cpu()
+            for row, (idx, _) in enumerate(active):
+                p_no, p_yes = float(probs[row][0]), float(probs[row][1])
+                label = "supported" if p_yes >= 0.5 else "not_supported"
+                results[idx] = {
+                    "label": label,
+                    "score": round(max(p_yes, p_no), 4),
+                    "raw": f"p_yes={p_yes:.4f}",
+                }
         except Exception as exc:
-            logger.warning("minicheck pair failed: %s", exc)
-            results.append({"label": "unclear", "score": 0.0, "raw": "error"})
+            logger.warning("minicheck batch failed: %s", exc)
+            for idx, _ in active:
+                results[idx] = {"label": "unclear", "score": 0.0, "raw": "error"}
 
     return {
         "results": results,

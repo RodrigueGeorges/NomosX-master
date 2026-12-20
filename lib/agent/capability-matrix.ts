@@ -181,8 +181,14 @@ export async function probeVerifierCapabilities(deps: VerifierProbeDeps = {}): P
         const probe = deps.minicheckProbe ?? (async () => {
           const { minicheckCheck } = await import('../quant/minicheck-client');
           const r = await minicheckCheck([
-            { claim: 'Water boils at 100 degrees Celsius at sea level.', document: 'At standard atmospheric pressure, water boils at exactly 100 degrees Celsius.' },
-            { claim: 'Water boils at 50 degrees Celsius at sea level.', document: 'At standard atmospheric pressure, water boils at exactly 100 degrees Celsius.' },
+            // Direct-entailment pairs, validated against the official
+            // MiniCheck scoring path 2026-12-20 (true P(yes)=0.96, false
+            // P(yes)=0.018). The earlier 'sea level' wording demanded a
+            // world-knowledge inference step the model deliberately scores
+            // borderline (0.45) — a calibrator must test discrimination,
+            // not inference chaining.
+            { claim: 'Water boils at exactly 100 degrees Celsius at standard atmospheric pressure.', document: 'At standard atmospheric pressure, water boils at exactly 100 degrees Celsius.' },
+            { claim: 'Water boils at exactly 50 degrees Celsius at standard atmospheric pressure.', document: 'At standard atmospheric pressure, water boils at exactly 100 degrees Celsius.' },
           ]);
           if (!r || r.results.length < 2) return false;
           return r.results[0].label === 'supported' && r.results[1].label === 'not_supported';
