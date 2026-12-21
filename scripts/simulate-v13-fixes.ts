@@ -263,15 +263,17 @@ async function demo5MinicheckSeparateStep() {
     // (b) run the REAL detached driver against a synthetic held draft.
     const srcs = await prisma.source.findMany({
       where: { abstract: { not: '' } },
-      take: 2,
-      select: { id: true, abstract: true, fullText: true, title: true },
+      take: 200,
+      select: { id: true, abstract: true, title: true },
     });
+    const usable = srcs.filter((s: any) => String(s.abstract ?? '').length >= 400).slice(0, 2);
+    if (usable.length >= 2) { srcs.length = 0; srcs.push(...usable); }
     if (srcs.length < 2) {
       report('D5 MiniCheck separate step', false, 'not enough corpus sources with text to build the demonstration');
       return;
     }
     const claimOf = (s: any) => {
-      const txt = String(s.fullText || s.abstract || '');
+      const txt = String(s.abstract || '');
       const first = txt.split(/(?<=[.!?])\s+/).find((t: string) => t.trim().length > 80 && t.trim().length < 400) ?? txt.slice(0, 300);
       return first.trim().replace(/<[^>]+>/g, '');
     };
