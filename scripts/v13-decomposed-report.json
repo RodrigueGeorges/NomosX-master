@@ -1,0 +1,29 @@
+{
+ "citedSentences": 249,
+ "atomicFacts": 463,
+ "inflationRatio": 1.86,
+ "decompositionMinutes": 3.2,
+ "pairsBuilt": 435,
+ "measured": 427,
+ "batchesFailed": 2,
+ "tally": {
+  "supported": 225,
+  "not_supported": 202,
+  "unclear": 0
+ },
+ "supportedRate": 52.7,
+ "perPairSeconds": 14.2,
+ "totalMinicheckMinutes": 100.8,
+ "sampleFacts": [
+  "The UAE normalized relations with Israel in 2020 [SRC-3]",
+  "Bahrain normalized relations with Israel in 2020 [SRC-3]",
+  "Sudan normalized relations with Israel after the UAE and Bahrain did [SRC-3]",
+  "Morocco normalized relations with Israel after the UAE and Bahrain did [SRC-3]",
+  "Regional powers normalized relations with Israel without prior resolution of the Palestinian conflict [SRC-4]",
+  "Ramallah effectively held a veto over regional diplomacy [SRC-4]"
+ ],
+ "comparisonBaseline": {
+  "supportedRate": 32.5,
+  "citedCount": 249
+ }
+}
