@@ -1806,6 +1806,25 @@ ${rebuilt.ctx}` : rebuilt.ctx;
     // This is deterministic — no LLM in the loop.
     const sanitizedAnalysis = sanitizeAnalysisCitations(p3.analysis, sources.length, groundedIndices);
 
+    // ── ATOMIC-FACT DECOMPOSITION (directive 2026-12-21) — the measured
+    // reality of the v13 live replay: the atomic-fact INSTRUCTION alone held
+    // at 32.5% MiniCheck-supported; 21% of cited sentences still bundled
+    // multiple facts. This pass rewrites every cited sentence into atomic
+    // facts — one proposition per citation, no added information — before
+    // any downstream verification measures the artifact. Producer-family
+    // editorial work, bounded spend, non-blocking on failure. Skipped in
+    // replay: the cassette already carries the decomposed text.
+    if (process.env.NOMOSX_ATOMIC_DECOMPOSITION !== '0' && process.env.NOMOSX_LLM_MODE !== 'replay') {
+      try {
+        const { applyAtomicDecomposition } = await import('./atomic-decomposition');
+        const decStats = await applyAtomicDecomposition(sanitizedAnalysis, { label: '[Analyst V3]' });
+        (sanitizedAnalysis as any)._atomicDecomposition = decStats;
+        console.log(`[Analyst V3] ATOMIC DECOMPOSITION: ${decStats.citedSentences} cited sentences → ${decStats.atomicFacts} atomic facts${decStats.failed ? ' (FAILED — originals kept)' : ''}`);
+      } catch (decErr) {
+        console.warn('[Analyst V3] ATOMIC DECOMPOSITION failed (non-blocking):', String(decErr).slice(0, 150));
+      }
+    }
+
     // CITATION COVERAGE AUDIT: log how many distinct sources were cited.
     // V3.2: Lowered target from 50% to 35% — DeepSeek-v4-flash realistically cites
     // 30-40% of sources. The rest is handled by deterministic citation injection
