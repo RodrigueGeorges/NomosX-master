@@ -142,3 +142,5 @@ monitor.html
 __pycache__/
 *.pyc
 data/cassettes/
+scripts/v13-frozen-context.json
+scripts/v13-src-titles.json
