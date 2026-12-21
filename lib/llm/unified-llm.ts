@@ -271,7 +271,7 @@ const TASK_ASSIGNMENT: Record<LLMTask, TaskAssignment> = {
   // are suspended. reader_v3 stays on the volume tier (glm-4.5-air).
   reader_v3:              { provider: "glm", model: GLM_FAST, timeoutMs: 300_000 },
   strategic_analyst:      { provider: "glm", model: GLM_WRITER, timeoutMs: 180_000 }, // v13 regime: glm-5.3 paid z.ai, pinned, NO fallback (PRODUCER_PINNED)
-  harvard_council:        { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 },
+  harvard_council:        { provider: "google", model: "gemini-3.8-flash", timeoutMs: 180_000 }, // v13 post-mortem: was glm — the producer family in a council seat is self-judgment, forbidden by the run contract
   // Contre-analyse — plan §3.1 juge ≠ producteur: analyst_brief produit sur
   // Kimi K3.1 Pro, donc elenchus juge sur DeepSeek V4 Pro (autre famille).
   elenchus:               { provider: "google", model: "gemini-3.8-flash", timeoutMs: 600_000 }, // v13: glm is the producer — a judge never sits in the producer family
@@ -1352,7 +1352,62 @@ export function applyJudgeIndependence<P extends string>(
   if (!JUDGE_TASKS.has(task)) return [...chain];
   const banned: string = producerFamily ? FAMILY_PROVIDER[producerFamily] : TASK_ASSIGNMENT.analyst_brief.provider;
   const filtered = chain.filter(p => p !== banned);
-  return filtered.length > 0 ? filtered : [...chain];
+  // v13 post-mortem: the old fallback restored the BANNED provider when the
+  // filter emptied the chain ("a degraded judge beats none") — that is
+  // self-judgment by design, exactly what the run contract forbids. Empty
+  // stays empty: the caller surfaces judge_unavailable instead.
+  return filtered;
+}
+
+/** Terminal error: a call that would breach the run independence contract
+ *  is never even attempted — no retry, no fallback, no network spend. */
+export class LLMContractViolationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'LLMContractViolationError';
+  }
+}
+
+/** Judge-side roles where the producer family must never sit — jury, council,
+ *  final judge, and every verification task (directive 2026-12-21). */
+export const CONTRACT_JUDGE_TASKS: ReadonlySet<LLMTask> = new Set<LLMTask>([
+  'fact_check', 'citation_verification', 'elenchus', 'stress_test', 'final_judge', 'harvard_council',
+]);
+
+/** The run independence contract, enforced inside callLLM on EVERY provider
+ *  attempt — primary, fallback, or caller-explicit override. v13 post-mortem:
+ *  chain-build-time filters were bypassed by callers passing an explicit
+ *  provider (critic severe-pair confirmer picked kimi for reader_v3) and by
+ *  routing-table entries violating the contract themselves (harvard_council
+ *  on glm). A violation here is a configuration bug — it must surface as an
+ *  error, never as a silently self-judged publication. */
+export function assertLlmRunContract(task: LLMTask, provider: LLMProvider, model?: string | null): void {
+  const t = normalizeTask(task);
+  // 1. Kimi is reserved for final_judge ONLY — no other role, ever.
+  if (provider === 'kimi' && t !== 'final_judge') {
+    throw new LLMContractViolationError(
+      `run-contract violation: kimi must serve final_judge only — refusing ${t} on kimi (no call attempted)`,
+    );
+  }
+  // 2. The producer family never judges: jury, council, final judge,
+  //    verification tasks. Producer = the analyst provider (glm in the v13
+  //    regime) — resolved live so a future re-pin updates the contract.
+  const producerProvider = TASK_ASSIGNMENT.analyst_brief.provider as LLMProvider;
+  if (CONTRACT_JUDGE_TASKS.has(t) && provider === producerProvider) {
+    throw new LLMContractViolationError(
+      `run-contract violation: producer family '${producerProvider}' cannot sit in judge role '${t}' — refusing (no call attempted)`,
+    );
+  }
+  // 3. Pinned freepool models (jury seats): the family hides in the model id
+  //    — a glm-flavored seat would be the producer judging itself.
+  if (provider === 'freepool' && model && CONTRACT_JUDGE_TASKS.has(t)) {
+    const m = model.toLowerCase();
+    if (m.includes('glm') || m.includes(producerProvider)) {
+      throw new LLMContractViolationError(
+        `run-contract violation: pinned jury model '${model}' is the producer family — refusing ${t} (no call attempted)`,
+      );
+    }
+  }
 }
 
 /**
@@ -2490,6 +2545,11 @@ async function callLLMProvider(request: LLMRequest): Promise<LLMResponse> {
     const fallbackModel = (provider === primaryProvider && request.provider && request.model)
       ? request.model
       : resolveModelForTask(provider, task);
+    // Run-contract enforcement (directive 2026-12-21): EVERY provider attempt —
+    // primary, fallback, caller-explicit — is checked before the network. A
+    // violation throws LLMContractViolationError, terminal by construction
+    // (it is a configuration bug, never a transient failure).
+    assertLlmRunContract(task, provider, fallbackModel);
     const timeoutMs = getCallTimeout(provider, task, request.timeoutMs);
 
     try {

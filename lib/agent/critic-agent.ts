@@ -701,7 +701,12 @@ async function confirmSevereContradictions(
     const alive = getAvailableProviders().filter(p => !suspended.includes(p));
     // Detection ran on 'reader_v3' → glm family; the confirmer must be a
     // different family or the check is self-grading.
-    const confirmer = alive.find(p => PROVIDER_FAMILY[p] !== 'glm') ?? alive[0];
+    // v13 post-mortem: kimi is EXCLUDED — it is reserved for final_judge by
+    // the run contract, and this picker was the exact hole that served one
+    // reader_v3 call on kimi in the v13 run (contract violation measured by
+    // the run audit). callLLM now hard-refuses kimi≠final_judge anyway; pick
+    // cleanly rather than relying on the error.
+    const confirmer = alive.find(p => PROVIDER_FAMILY[p] !== 'glm' && PROVIDER_FAMILY[p] !== 'kimi');
     if (!confirmer) return { contradictions: pairs, costUsd: 0, confirmed: severe.length, downgraded: 0 };
     const payload = severe.slice(0, 8).map((p, i) => ({
       i,
