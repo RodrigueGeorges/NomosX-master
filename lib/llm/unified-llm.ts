@@ -29,7 +29,7 @@ import Sentry from '@sentry/nextjs';
 import { traceLLMCall, traceLLMGeneration } from '../agent/langfuse';
 import { getTraceContext } from '../agent/trace-context';
 import { filterByCapability, type LLMCapability } from '../agent/radar-innovations';
-import { getLlmCassetteMode, recordLlmCassette, replayLlmCassette } from './cassette';
+import { getLlmCassetteMode, isCassetteLiveTask, recordLlmCassette, replayLlmCassette } from './cassette';
 import { installIoCassette } from './io-cassette';
 
 // The IO cassette intercepts fetch for the whole process in record/replay —
@@ -2320,6 +2320,20 @@ export class ProducerUnavailableError extends Error {
   }
 }
 
+/** The pinned producer's content filter refused the generation even after
+ *  the single trimmed-corpus retry (directive 2026-12-21). Fatal for the
+ *  run — never a producer swap, independence is not negotiable. Carries the
+ *  sources removed for the retry so the report can list them. */
+export class ProducerRefusedError extends Error {
+  readonly code = 'producer_refused';
+  readonly removedSources: Array<{ id?: string; title?: string }>;
+  constructor(message: string, removedSources: Array<{ id?: string; title?: string }> = []) {
+    super(message);
+    this.name = 'ProducerRefusedError';
+    this.removedSources = removedSources;
+  }
+}
+
 /** Tasks whose output is judged downstream by a pinned final judge. For these,
  *  cross-provider failover is forbidden: independence constraints are defined
  *  against the PRIMARY assignment, and any fallback can silently re-enter the
@@ -2381,7 +2395,7 @@ export async function callLLM(request: LLMRequest): Promise<LLMResponse> {
  */
 async function callLLMCore(request: LLMRequest): Promise<LLMResponse> {
   const mode = getLlmCassetteMode();
-  if (mode === 'replay') {
+  if (mode === 'replay' && !isCassetteLiveTask(request.task)) {
     return replayLlmCassette<LLMResponse>(request, buildCacheKey(request));
   }
   const cassetteStart = mode === 'record' ? Date.now() : 0;
@@ -2895,7 +2909,7 @@ export async function streamLLM(
   // same request share the cache key — the semantic response is identical.
   const cassetteMode = getLlmCassetteMode();
   const cassetteKey = cassetteMode !== 'live' ? buildCacheKey(request) : '';
-  if (cassetteMode === 'replay') {
+  if (cassetteMode === 'replay' && !isCassetteLiveTask(request.task)) {
     const response = replayLlmCassette<LLMResponse>(request, cassetteKey);
     onChunk(response.content);
     return response;

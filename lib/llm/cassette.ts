@@ -65,6 +65,16 @@ let missCount = 0;
  * replay silently ran a different path than the recording). */
 export function getCassetteMissCount(): number { return missCount; }
 
+/** Partial-cut replay (directive 2026-12-21): tasks listed in
+ *  NOMOSX_CASSETTE_LIVE_TASKS (comma-separated, exact task names) execute
+ *  LIVE even in replay mode — everything else serves from the cassette.
+ *  Used to re-run one pipeline stage (e.g. the analyst with a new prompt
+ *  contract) against the frozen recording of everything else. */
+export function isCassetteLiveTask(task?: string): boolean {
+  const list = (process.env.NOMOSX_CASSETTE_LIVE_TASKS ?? '').split(',').map(s => s.trim()).filter(Boolean);
+  return !!task && list.includes(task);
+}
+
 export function getLlmCassetteMode(): LlmCassetteMode {
   const m = (process.env.NOMOSX_LLM_MODE ?? 'live').toLowerCase();
   return m === 'record' || m === 'replay' ? m : 'live';

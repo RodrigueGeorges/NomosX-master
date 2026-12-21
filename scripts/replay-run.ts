@@ -40,6 +40,7 @@ interface ReplayArgs {
   tolerance: number; // absolute points of trust-score drift tolerated
   allowMisses: number; // replay-mode cassette misses tolerated (default 0)
   timeoutMin?: number; // pipeline wall-clock cap — record needs the tail to finish
+  liveTasks?: string;  // --live task1,task2 — partial cut: these tasks execute live in replay mode
 }
 
 const DEPTHS = new Set(['surface', 'standard', 'deep', 'strategic']);
@@ -62,6 +63,7 @@ function parseArgs(argv: string[]): ReplayArgs {
     else if (a === '--record') args.record = true;
     else if (a === '--tolerance') args.tolerance = Number(next());
     else if (a === '--allow-misses') args.allowMisses = Number(next());
+    else if (a === '--live') args.liveTasks = next();
     else if (a === '--timeout-min') args.timeoutMin = Number(next());
     else if (a === '--help' || a === '-h') {
       console.log('usage: replay-run --publication <id> | --pipeline-run <id> [--cassette path] [--depth surface|standard|deep|strategic] [--tolerance N]');
@@ -118,6 +120,16 @@ async function main() {
 
   // Force the mode BEFORE any LLM call — cassette path optional (default file).
   process.env.NOMOSX_LLM_MODE = args.record ? 'record' : 'replay';
+  // Partial cut (directive 2026-12-21): --live analyst_tasks re-executes the
+  // named tasks against the frozen recording of everything else. The IO
+  // passthrough covers the provider APIs those live calls need plus the
+  // localhost quant-service (MiniCheck measurements are usually the point).
+  if (args.liveTasks) {
+    process.env.NOMOSX_CASSETTE_LIVE_TASKS = args.liveTasks;
+    process.env.NOMOSX_IO_LIVE_HOSTS = process.env.NOMOSX_IO_LIVE_HOSTS
+      ?? 'api.z.ai,open.bigmodel.cn,api.moonshot.ai,api.moonshot.cn,integrate.api.nvidia.com,api.openrouter.ai,127.0.0.1:8100,localhost:8100';
+    console.log(`replay-run: partial cut — live tasks: ${args.liveTasks}`);
+  }
   if (args.cassette) process.env.NOMOSX_LLM_CASSETTE = args.cassette;
 
   // Deterministic RNG: bootstrapCI (foresight-delphi, simulation-agent),

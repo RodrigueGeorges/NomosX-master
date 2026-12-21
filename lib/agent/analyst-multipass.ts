@@ -12,7 +12,8 @@
  * PASS 3 — PROSPECTIVE SYNTHESIS: Build the causal chain argument with warrants, take position
  */
 
-import { callLLM, ProducerUnavailableError, LLMCostLimitError } from '../llm/unified-llm';
+import { callLLM, ProducerUnavailableError, ProducerRefusedError, LLMCostLimitError } from '../llm/unified-llm';
+import { isContentFilterRefusal } from '../llm/producer-sensitivity';
 
 /** Fatal LLM halts must never be swallowed by a degrade-to-empty catch —
  *  a pass that dies of producer_unavailable means the run's producer is gone
@@ -555,7 +556,13 @@ CITATION RULES (NON-NEGOTIABLE):
 - Do NOT extract numbers you cannot trace to a specific source's extracted text.
 - If a source mentions a number, extract it WITH the [SRC-N] tag.
 - CITATION SPREAD: Extract dataPoints from as many different GROUNDED sources as possible. You MUST cite at least ${Math.max(3, Math.ceil(groundedCount * 0.7))} distinct sources across all mechanisms. Do not over-rely on 3-4 sources — each grounded source was extracted for a reason. Go through them systematically and extract at least one dataPoint from each relevant one. Claims without [SRC-N] citations WILL BE DELETED from the final report.
-- CITATION QUALITY: Each source shows its Quality score. When several GROUNDED sources support the same claim, anchor the citation to the HIGHEST-Quality one — load-bearing claims must rest on your strongest evidence, not the weakest source that happens to mention it. Reserve low-Quality sources (<40/100) for context or corroboration, never as sole support for a key mechanism.${boundThesis && process.env.NOMOSX_THESIS_PROMPT_CONTRACT !== '0' ? `
+- CITATION QUALITY: Each source shows its Quality score. When several GROUNDED sources support the same claim, anchor the citation to the HIGHEST-Quality one — load-bearing claims must rest on your strongest evidence, not the weakest source that happens to mention it. Reserve low-Quality sources (<40/100) for context or corroboration, never as sole support for a key mechanism.
+- ATOMIC-FACT RULE (directive 2026-12-21, non-negotiable): ONE citation = ONE atomic verifiable fact.
+  * Every sentence carrying [SRC-N] must state exactly ONE fact that a checker could verify against the passage: one number, one date, one event, one attribution, one documented mechanism — nothing more. Never attach a citation to a sentence that bundles several facts, a causal interpretation, or an evaluative judgment: the verifier reads the passage literally and strict-implication fails on synthesis.
+  * Your ANALYSIS — causal reasoning, interpretation, comparison, significance, what a fact implies — goes in SEPARATE sentences carrying NO citation, and must be framed as NomosX's analysis ("The evidence indicates…", "This suggests…"), never presented as source content.
+  * Bad: "The Abraham Accords structurally separated normalization from Palestinian statehood, dissolving the linkage that governed Arab-Israeli diplomacy for half a century [SRC-4]." (interpretation + synthesis — unverifiable as stated)
+  * Good: "The Abraham Accords were signed in September 2020 [SRC-4]. The Accords established diplomatic relations between Israel and the UAE without a prior Israeli-Palestinian settlement [SRC-4]. NomosX analysis: this sequence weakens the collective-veto linkage described in the literature — the evidence indicates leverage shifted toward bilateral bargaining."
+  * If a fact cannot be stated atomically, it is not a fact — move it to analysis.${boundThesis && process.env.NOMOSX_THESIS_PROMPT_CONTRACT !== '0' ? `
 
 EVIDENCE-BOUND THESIS SCOPE (mandatory):
 A thesis has been bound to this corpus as the central claim: "${boundThesis}"
@@ -1496,8 +1503,45 @@ export async function analystAgentV3(
     const dstep = <T>(name: string, fn: () => Promise<T>): Promise<T> =>
       options?.durableStep ? options.durableStep(name, fn) : fn();
 
-    // PASS 1: Friction Mapping
-    const p1 = await dstep('analyst:p1', () => pass1FrictionMapping(question, ctx, sources.length, groundedCount, domainContext, depth, options?.boundThesis));
+    // PASS 1: Friction Mapping — with the producer-refusal contract
+    // (directive 2026-12-21): on a content-filter refusal, drop the lower-
+    // quality half of the batch (the retrieved content, not the question,
+    // is what trips the filter — measured on the v13 naval subject), rebuild
+    // the corpus context, retry ONCE. A second refusal is fatal:
+    // ProducerRefusedError, run stops as producer_refused. NEVER a producer
+    // swap — independence is a validation precondition.
+    let activeSources = sources;
+    const removedSources: Array<{ id?: string; title?: string }> = [];
+    const runPass1 = (srcs: any[], serializedCtx: string) =>
+      pass1FrictionMapping(question, serializedCtx, srcs.length, groundedCount, domainContext, depth, options?.boundThesis);
+    let p1: Awaited<ReturnType<typeof runPass1>>;
+    try {
+      p1 = await dstep('analyst:p1', () => runPass1(activeSources, ctx));
+    } catch (firstErr) {
+      if (!isContentFilterRefusal(firstErr)) throw firstErr;
+      const sorted = [...activeSources].sort((a, b) => (a.qualityScore ?? 0) - (b.qualityScore ?? 0));
+      const dropCount = Math.max(1, Math.floor(sorted.length / 2));
+      const dropped = sorted.slice(0, dropCount);
+      removedSources.push(...dropped.map(s => ({ id: s.id, title: s.title })));
+      const kept = sorted.slice(dropCount);
+      console.warn(`[Analyst V3] PRODUCER REFUSED (content filter) — removing ${dropped.length}/${activeSources.length} batch sources (lowest quality first) and retrying once: ${dropped.map(s => (s.title ?? s.id ?? '?').slice(0, 60)).join(' | ')}`);
+      const rebuilt = buildSourceContext(kept, readings, options?.depth);
+      ctx = options?.contextBlock ? `${options.contextBlock}
+
+${rebuilt.ctx}` : rebuilt.ctx;
+      activeSources = kept;
+      try {
+        p1 = await dstep('analyst:p1:retry-trimmed', () => runPass1(activeSources, ctx));
+      } catch (secondErr) {
+        if (isContentFilterRefusal(secondErr)) {
+          throw new ProducerRefusedError(
+            `producer content-filter refused pass 1 twice (trimmed corpus included) — run stops, producer swap forbidden. Removed sources: ${removedSources.map(s => s.title ?? s.id).join(' | ')}`,
+            removedSources,
+          );
+        }
+        throw secondErr;
+      }
+    }
 
     // INTER-PASS VALIDATION: Ground-truth check on Pass 1 output
     const validatedMap = validateFrictionMap(p1.map, sources.length, groundedIndices);

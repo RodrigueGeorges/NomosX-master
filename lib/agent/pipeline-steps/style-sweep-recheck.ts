@@ -115,6 +115,27 @@ export async function runStyleSweepRecheck(ctx: TailStepContext): Promise<void> 
       console.log(`${label} NUMERICAL GATE: ${numViolations} unsourced numbers remain after sanitize (first 5: ${(stats.numericalGate as any)?.details?.slice(0, 5).map((d: any) => d.match).join(', ') ?? ''})`);
       stats.numericalGate = { ...(stats.numericalGate as object), violations: numViolations, passed: false };
     }
+
+    // ATOMIC-FACT GATE (directive 2026-12-21): sentence-level — any sentence
+    // carrying a number/date/attribution/study-reference without a citation
+    // is an unsourced empirical claim. No sanitizer exists (citations cannot
+    // be invented deterministically): violations flow to the publication
+    // gate as a hard check.
+    try {
+      const { runAtomicFactGate } = await import('../atomic-fact-gate');
+      const af = runAtomicFactGate(ctx.html);
+      stats.atomicFactGate = {
+        violations: af.violations.length,
+        passed: af.passed,
+        details: af.violations.slice(0, 10).map(v => ({ match: v.match, triggers: v.pattern })),
+      };
+      if (!af.passed) {
+        console.log(`${label} ATOMIC-FACT GATE: ${af.violations.length} uncited empirical sentence(s) — hard gate input (first 3: ${af.violations.slice(0, 3).map(v => v.match.slice(0, 60)).join(' | ')})`);
+      }
+    } catch (afErr) {
+      console.warn(`${label} ATOMIC-FACT GATE failed (non-blocking):`, afErr);
+      recordDegradedStep(stats, 'ATOMIC_FACT_GATE', afErr);
+    }
   } catch (err) {
     console.warn(`${label} STYLE GATES: failed (non-blocking):`, err);
     recordDegradedStep(stats, 'STYLE_GATES', err);

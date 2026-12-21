@@ -224,3 +224,4 @@ export function runNumericalGate(html: string, sourceCount: number): { violation
     passed: violations.length === 0,
   };
 }
+

@@ -429,6 +429,17 @@ export async function runAndPublishInquiry(
       console.log(`[InquiryOrchestrator] DUPLICATE: ${message.slice(0, 140)}`);
       return { ...failResult(started, message), status: 'skipped_duplicate' as const };
     }
+    // Producer content-filter refusal (directive 2026-12-21): the pinned
+    // producer refused even the trimmed-corpus retry. Distinct terminal
+    // status, never a retry-on-same-corpus — and the removed sources are
+    // reported, since they are the measurable cause.
+    if ((err as Error)?.name === 'ProducerRefusedError') {
+      const removed = ((err as { removedSources?: Array<{ id?: string; title?: string }> }).removedSources ?? [])
+        .map(s => s.title ?? s.id ?? '?');
+      console.error(`[InquiryOrchestrator] PRODUCER_REFUSED: content filter held after trim-retry — removed sources: ${removed.join(' | ').slice(0, 400)}`);
+      const fr = failResult(started, `producer_refused: ${message.slice(0, 300)}`);
+      return { ...fr, failureClass: 'producer_refused', removedSources: removed } as typeof fr & { failureClass: string; removedSources: string[] };
+    }
     // Timeout-after-publish salvage: the per-format cap can fire while the
     // non-critical tail (knowledge graph, learning loop, hero image) still
     // runs — but the brief + full evaluator stats may already be persisted.
@@ -600,6 +611,9 @@ export async function runAndPublishInquiry(
       // sanitize pass — published notes must carry 0 (hard gate check).
       unsourcedNumberCount: typeof (p.stats.numericalGate as { violations?: number } | undefined)?.violations === 'number'
         ? (p.stats.numericalGate as { violations: number }).violations
+        : undefined,
+      atomicFactViolations: typeof (p.stats.atomicFactGate as { violations?: number } | undefined)?.violations === 'number'
+        ? (p.stats.atomicFactGate as { violations: number }).violations
         : undefined,
       // Claude §1.6 step contracts — present iff a verified forecastQuestion
       // reached the run. Each violated contract is a hard-fail motif.

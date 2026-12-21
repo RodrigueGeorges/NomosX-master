@@ -179,6 +179,17 @@ export function installIoCassette(): void {
     try { bodyText = await serializeRequestBody(init?.body ?? (input instanceof Request ? await input.clone().text() : '')); } catch { bodyText = '[unreadable]'; }
     const key = httpKey(method, url, bodyText);
 
+    // Partial-cut replay passthrough (directive 2026-12-21): hosts listed in
+    // NOMOSX_IO_LIVE_HOSTS (comma-separated substrings — e.g. the LLM
+    // provider APIs a live-cut task calls, or the localhost quant-service
+    // whose measurements are the point of the cut) always execute live.
+    // Without this the zero-network replay contract would refuse the very
+    // calls the live cut exists to make.
+    const liveHosts = (process.env.NOMOSX_IO_LIVE_HOSTS ?? '').split(',').map(s => s.trim()).filter(Boolean);
+    if (liveHosts.length && liveHosts.some(h => url.includes(h))) {
+      return realFetch(input, init);
+    }
+
     if (mode === 'replay') {
       const entry = serveEntry(key, `${method} ${url.slice(0, 120)}`);
       const body = entry.elided ? '' : (entry.responseBody ?? '');

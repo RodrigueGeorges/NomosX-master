@@ -95,6 +95,7 @@ export interface PublicationGateInput {
    *  Published notes must carry 0 — hard fail when > 0. Undefined when the
    *  numerical gate never ran → check skipped (fail-open). */
   unsourcedNumberCount?: number;
+  atomicFactViolations?: number;
   /** Claude §1.6 step contracts — deterministic pre-publication checks for
    *  forecast notes. Present whenever a verified forecastQuestion reached
    *  the run; every failed contract is a hard-fail motif recorded in
@@ -524,6 +525,19 @@ export function evaluatePublicationGate(input: PublicationGateInput): Publicatio
         : `${input.unsourcedNumberCount} unsourced statistical number(s) remain in the published artifact`,
     });
   }
+  // Atomic-fact rule (directive 2026-12-21): one citation = one atomic fact.
+  // Any sentence carrying empirical markers (number, date, attribution,
+  // study reference) without a citation is an unsourced empirical claim —
+  // hard fail, no rewrite-on-same-corpus can be trusted to invent citations.
+  if (typeof input.atomicFactViolations === 'number') {
+    checks.push({
+      checkType: 'atomic_facts',
+      passed: input.atomicFactViolations === 0,
+      details: input.atomicFactViolations === 0
+        ? 'every empirical sentence carries a citation'
+        : `${input.atomicFactViolations} sentence(s) carry empirical markers (number/date/attribution/study) without a citation`,
+    });
+  }
   // Claude §1.6 — forecast step contracts. A contract failure is a hold
   // with a named motif, never a publication: the note must BE the forecast
   // (origin 'forecast' + probability), the horizon must be a parseable
@@ -595,7 +609,7 @@ export function evaluatePublicationGate(input: PublicationGateInput): Publicatio
   // quality_score is advisory when trust_score passes AND quality ≥ 40 — don't treat as hard failure
   // But quality < 40 is always a hard failure (prevents publishing garbage with good trust)
   const hardFailures = failedChecks.filter((check) =>
-    ["source_depth", "trust_score", "word_count", "researcher_signoff", "citation_coverage", "central_scenario", "evaluation_freshness", "evaluation_availability", "thesis_adherence", "corpus_core_evidence", "question_answered", "quant_series", "unsourced_numbers", "forecast_contract", "structural_integrity", "minicheck_support"].includes(check.checkType)
+    ["source_depth", "trust_score", "word_count", "researcher_signoff", "citation_coverage", "central_scenario", "evaluation_freshness", "evaluation_availability", "thesis_adherence", "corpus_core_evidence", "question_answered", "quant_series", "unsourced_numbers", "atomic_facts", "forecast_contract", "structural_integrity", "minicheck_support"].includes(check.checkType)
     || (check.checkType === "quality_score" && typeof check.score === "number" && check.score < 40)
   );
   let decision: PublicationGateDecision = failedChecks.length === 0
