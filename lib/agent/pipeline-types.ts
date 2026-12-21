@@ -704,6 +704,16 @@ export interface PipelineStats {
   };
 
   // Step 13: Devil's Advocate
+  /** MiniCheck separate-step launch record (directive 2026-12-21) — the
+   *  verification itself writes minicheckPublished onto the pipelineRun
+   *  steps JSON directly (post-process, outside this type's lifecycle). */
+  minicheckVerification?: {
+    launched: boolean;
+    pid?: number;
+    at?: string;
+    budgetMinutes?: number;
+    error?: string;
+  };
   devilsAdvocate?: {
     evaluationComplete?: boolean;
     verdict?: string;

@@ -2338,6 +2338,13 @@ export class ProducerRefusedError extends Error {
  *  cross-provider failover is forbidden: independence constraints are defined
  *  against the PRIMARY assignment, and any fallback can silently re-enter the
  *  judge's family (exactly what happened in v12). */
+/** Google-pinned verifier tasks (directive 2026-12-21) — no failover, ever:
+ *  google's fallback chain leads to the producer family or the empty-content
+ *  freepool; a dead google stops these tasks cleanly instead. */
+export const GOOGLE_PINNED_TASKS: ReadonlySet<string> = new Set([
+  'fact_check', 'elenchus', 'harvard_council',
+]);
+
 export const PRODUCER_PINNED_TASKS: ReadonlySet<string> = new Set([
   'analyst_brief',
   'strategic_analyst',
@@ -2509,6 +2516,19 @@ async function callLLMProvider(request: LLMRequest): Promise<LLMResponse> {
     if (orderedProviders[0] !== primaryProvider || orderedProviders.length !== 1) {
       orderedProviders.length = 0;
       orderedProviders.push(primaryProvider);
+    }
+  }
+
+  // GOOGLE-ONLY PIN (directive 2026-12-21): fact_check, elenchus and
+  // harvard_council verify the producer's output. google's chain falls to
+  // glm — the PRODUCER family, i.e. self-judgment — or freepool, which the
+  // v8 evidence showed empty-contenting every verdict. If google dies
+  // mid-run these tasks stop cleanly (the verification gates fail closed on
+  // the missing verdicts downstream); they never fail over.
+  if (GOOGLE_PINNED_TASKS.has(normalizeTask(request.task)) && primaryProvider === 'google') {
+    if (orderedProviders.length !== 1 || orderedProviders[0] !== 'google') {
+      orderedProviders.length = 0;
+      orderedProviders.push('google');
     }
   }
 

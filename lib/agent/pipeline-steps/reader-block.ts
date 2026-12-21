@@ -287,60 +287,12 @@ export async function runReaderBlock(deps: ReaderBlockDeps): Promise<ReaderBlock
       new Error(`${extractionErrors.length}/${readings.length} sources fell back to rule_based — ${sample}`));
   }
 
-  // MINICHECK SHADOW (optional): cheap claim↔document verdicts recorded for
-  // calibration against the LLM fact-checker. Never gates — the point is to
-  // measure whether a 400×-cheaper model agrees before trusting it upstream.
-  if (!deps.frozenQuant && process.env.NOMOSX_MINICHECK === '1') {
-    try {
-      const { minicheckCheck } = await import('../../quant/minicheck-client');
-      const { bestPassage } = await import('../devils-advocate');
-      const srcById = new Map((topSources as any[]).map((s: any) => [s.id, s]));
-      const pairs: Array<{ claim: string; document: string }> = [];
-      for (const r of readings as any[]) {
-        if (pairs.length >= 20) break;
-        const doc = String(r.extractedText || srcById.get(r.sourceId)?.abstract || '').slice(0, 12000);
-        if (doc.length < 200) continue;
-        for (const c of (r.claims ?? []).slice(0, 2)) {
-          if (pairs.length >= 20) break;
-          const claim = String(c).trim();
-          // Passage extraction, not the full document — measured cost on
-          // CPU is linear in doc length (7s/pair at 500 chars, 44s at
-          // 3000): the v13 single 20-pair x 12000-char call needed ~15
-          // minutes against a 120s timeout, which is why the shadow never
-          // measured anything. 700-char passages batch 6-per-call inside
-          // the timeout (see citation-grounding for the same arithmetic).
-          if (claim.length >= 20) pairs.push({ claim: claim.slice(0, 1000), document: bestPassage(doc, claim, 700) });
-        }
-      }
-      const MC_BATCH = 4;
-      const allResults: Array<{ label: 'supported' | 'not_supported' | 'unclear'; score: number; raw?: string }> = [];
-      let durationMs = 0;
-      for (let i = 0; i < pairs.length; i += MC_BATCH) {
-        const batch = await minicheckCheck(pairs.slice(i, i + MC_BATCH));
-        if (batch) { allResults.push(...batch.results); durationMs += batch.durationMs; }
-      }
-      const mc = allResults.length > 0 ? { results: allResults, checked: allResults.length, durationMs } : null;
-      if (mc) {
-        const tally = { supported: 0, not_supported: 0, unclear: 0 };
-        for (const v of mc.results) tally[v.label] = (tally[v.label] ?? 0) + 1;
-        stats.minicheckShadow = {
-          checked: mc.checked,
-          ...tally,
-          durationMs: mc.durationMs,
-          // Store a bounded sample for later agreement analysis vs factChecker.
-          samples: mc.results.slice(0, 10).map((v, i) => ({
-            claim: pairs[i]?.claim.slice(0, 160),
-            label: v.label,
-            raw: v.raw,
-          })),
-        };
-        console.log(`${label} MINICHECK shadow: ${mc.checked} pairs — ${tally.supported} supported / ${tally.not_supported} not / ${tally.unclear} unclear (${mc.durationMs}ms)`);
-      }
-    } catch (err) {
-      console.warn(`${label} MINICHECK shadow failed (non-blocking):`, err);
-      recordDegradedStep(stats, 'MINICHECK_SHADOW', err);
-    }
-  }
+  // MINICHECK OUT OF PIPELINE (directive 2026-12-21): the reader-time shadow
+  // is removed with the rest of the in-pipeline verifier — MiniCheck is now
+  // exclusively the separate post-draft step (minicheck-verification.ts)
+  // with its own 2h budget. Calibration against the fact-checker reads the
+  // post-draft measurement, not a reader-time sample.
+
   ctx.setReaderExtracts(readings);
   ctx.recordAgentTiming('READER', Date.now() - pipelineStart);
 

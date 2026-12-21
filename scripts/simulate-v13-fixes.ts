@@ -12,6 +12,8 @@
  *   D3. No deadlock: concurrent novelty-batch writes with overlapping id
  *       sets against the real database must complete without 40P01.
  *   D4. Draft persisted before prose cleanup: a recovery-snapshot brief
+ *   D5. MiniCheck separate step: out of pipeline, detached driver writes a
+ *       complete record, gate holds until complete (directive 2026-12-21)
  *       written exactly as pipeline-v2 writes it must be recovered by the
  *       salvage path immediately (no polling stall) with held semantics.
  *
@@ -236,6 +238,121 @@ async function demo4RecoverySnapshot() {
   }
 }
 
+
+/** D5 — MiniCheck is a separate post-draft step (directive 2026-12-21):
+ *  (a) nothing in the pipeline path invokes it anymore (static proof),
+ *  (b) the detached driver run against a held draft produces a complete
+ *      minicheckPublished record on the pipelineRun row,
+ *  (c) the publication gate holds (never publishes) while the record is
+ *      absent or incomplete. */
+async function demo5MinicheckSeparateStep() {
+  console.log('\n── D5: MiniCheck separate post-draft step — out of pipeline, gate holds until complete ──');
+  const { prisma } = await import('../lib/db');
+  const { readFileSync: rd } = await import('fs');
+  const question = `simulator-minicheck-${Date.now()}`;
+  let runId: string | null = null;
+  let briefId: string | null = null;
+  try {
+    // (a) static: no in-pipeline invocation remains
+    const cg = rd('lib/agent/pipeline-steps/citation-grounding.ts', 'utf-8');
+    const rb = rd('lib/agent/pipeline-steps/reader-block.ts', 'utf-8');
+    const invokeRe = /minicheckCheck\(/;
+    const inPipelineGone = !invokeRe.test(cg) && !invokeRe.test(rb);
+    console.log(`   (a) in-pipeline invocations removed: citation-grounding=${!invokeRe.test(cg)}, reader-block=${!invokeRe.test(rb)}`);
+
+    // (b) run the REAL detached driver against a synthetic held draft.
+    const srcs = await prisma.source.findMany({
+      where: { abstract: { not: '' } },
+      take: 2,
+      select: { id: true, abstract: true, fullText: true, title: true },
+    });
+    if (srcs.length < 2) {
+      report('D5 MiniCheck separate step', false, 'not enough corpus sources with text to build the demonstration');
+      return;
+    }
+    const claimOf = (s: any) => {
+      const txt = String(s.fullText || s.abstract || '');
+      const first = txt.split(/(?<=[.!?])\s+/).find((t: string) => t.trim().length > 80 && t.trim().length < 400) ?? txt.slice(0, 300);
+      return first.trim().replace(/<[^>]+>/g, '');
+    };
+    const claims = srcs.map(claimOf);
+    const html = `<h1>Simulator held draft</h1><p>${claims[0]} [SRC-1]</p><p>${claims[1]} [SRC-2]</p><p>This interpretive synthesis is NomosX analysis and carries no citation.</p>`;
+
+    const run = await prisma.pipelineRun.create({
+      data: { question, format: 'strategic', status: 'RUNNING', steps: {} as any },
+    });
+    runId = run.id;
+    const brief = await prisma.brief.create({
+      data: {
+        kind: 'strategic', question, html,
+        sources: srcs.map((s: any) => s.id),
+        pipelineRunId: run.id,
+        lineage: { recoverySnapshot: { phase: 'pre-prose-cleanup', at: new Date().toISOString(), recoverable: true } } as any,
+        publicId: null, trustScore: 0.7,
+      } as any,
+    });
+    briefId = brief.id;
+
+    const { spawn } = await import('child_process');
+    const t0 = Date.now();
+    const exitCode = await new Promise<number>((resolve) => {
+      const child = spawn(process.execPath, ['--import', 'tsx', 'scripts/minicheck-verify.ts', '--pipeline-run', run.id], {
+        env: { ...process.env, NOMOSX_MINICHECK: '1' },
+        cwd: process.cwd(),
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+      let out = '';
+      child.stdout.on('data', d => { out += d; });
+      child.stderr.on('data', d => { out += d; });
+      child.on('exit', code => {
+        const lines = out.split('\n').filter(l => /minicheck-verify/.test(l)).slice(-3);
+        for (const l of lines) console.log(`   driver: ${l.slice(0, 160)}`);
+        resolve(code ?? 1);
+      });
+    });
+    const wall = ((Date.now() - t0) / 1000).toFixed(0);
+
+    const after = await prisma.pipelineRun.findUnique({ where: { id: run.id } });
+    const mc = ((after?.steps ?? {}) as any).minicheckPublished;
+    const recordWritten = !!mc && typeof mc.checked === 'number';
+    console.log(`   (b) driver exit ${exitCode} in ${wall}s — minicheckPublished: ${recordWritten ? mc.checked + '/' + mc.pairsOffered + ' pairs, coverage ' + (mc.coverageComplete ? 'COMPLETE' : 'incomplete') : 'ABSENT'}`);
+
+    // (c) gate behaviour on the three shapes — the real publication gate.
+    const { evaluatePublicationGate } = await import('../lib/agent/publication-gate');
+    const baseInput: any = {
+      question, html, trustScore: 70, sourceCount: 2, coreSourceCount: 2,
+      citations: { total: 2, verified: 2 },
+      factChecker: { supported: 2, partial: 0, unsupported: 0, misattributed: 0 },
+    };
+    const prevEnv = process.env.NOMOSX_MINICHECK;
+    process.env.NOMOSX_MINICHECK = '1';
+    const gateAbsent = evaluatePublicationGate({ ...baseInput });
+    const mcCheckAbsent = gateAbsent.checks.find(c => c.checkType === 'minicheck_support');
+    const gateIncomplete = evaluatePublicationGate({ ...baseInput, minicheckPublished: { ...mc, coverageComplete: false } });
+    const mcCheckIncomplete = gateIncomplete.checks.find(c => c.checkType === 'minicheck_support');
+    const gateComplete = evaluatePublicationGate({ ...baseInput, minicheckPublished: mc });
+    const mcCheckComplete = gateComplete.checks.find(c => c.checkType === 'minicheck_support');
+    if (prevEnv == null) delete process.env.NOMOSX_MINICHECK; else process.env.NOMOSX_MINICHECK = prevEnv;
+    console.log(`   (c) gate — absent: passed=${mcCheckAbsent?.passed} (decision ${gateAbsent.decision}) / incomplete: passed=${mcCheckIncomplete?.passed} / complete: passed=${mcCheckComplete?.passed}`);
+
+    const pass = inPipelineGone
+      && exitCode === 0 && recordWritten
+      && mcCheckAbsent && mcCheckAbsent.passed === false && gateAbsent.decision !== 'publish'
+      && mcCheckIncomplete && mcCheckIncomplete.passed === false
+      && mcCheckComplete && mcCheckComplete.passed === true;
+    report(
+      'D5 MiniCheck separate step',
+      pass,
+      'in-pipeline gone: ' + inPipelineGone + ' | driver wrote record: ' + recordWritten + ' (exit ' + exitCode + ', ' + wall + 's, ' + (mc?.checked ?? 0) + ' pairs) | gate absent-decision=' + gateAbsent.decision + ', incomplete-passed=' + mcCheckIncomplete?.passed + ', complete-passed=' + mcCheckComplete?.passed,
+    );
+  } catch (err) {
+    report('D5 MiniCheck separate step', false, 'simulation error: ' + ((err as Error)?.message ?? err));
+  } finally {
+    if (briefId) await prisma.brief.delete({ where: { id: briefId } }).catch(() => {});
+    if (runId) await prisma.pipelineRun.delete({ where: { id: runId } }).catch(() => {});
+  }
+}
+
 async function main() {
   console.log('══ v13 FIXES SIMULATOR — cassette-derived demonstrations ══');
   const inputs: SimInputs = JSON.parse(readFileSync('scripts/v13-sim-inputs.json', 'utf-8'));
@@ -246,8 +363,9 @@ async function main() {
   if (!SKIP_DB) {
     await demo3NoDeadlock();
     await demo4RecoverySnapshot();
+    await demo5MinicheckSeparateStep();
   } else {
-    console.log('\n(--skip-db: D3/D4 skipped)');
+    console.log('\n(--skip-db: D3/D4/D5 skipped)');
   }
 
   console.log('\n══ SIMULATOR VERDICT ══');

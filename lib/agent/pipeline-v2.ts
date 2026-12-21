@@ -1963,6 +1963,39 @@ Return JSON: {"queries": ["...", "..."]} — one query per gap, same order.`,
       });
       recoveryBriefId = snap.id;
       console.log(`${label} RECOVERY SNAPSHOT: artifact persisted pre-cleanup (brief ${snap.id}) — a later timeout leaves it recoverable`);
+
+      // ── MINICHECK SEPARATE STEP (directive 2026-12-21): launched right
+      // after the draft is registered, as a DETACHED process with its own
+      // 2h budget. In-pipeline measurement is mathematically impossible
+      // (60-90min of CPU verifier time vs a 90min pipeline budget). The
+      // detached process survives even a pipeline timeout/crash, writes
+      // stats.minicheckPublished when done, and the publication gate fails
+      // closed until that record is complete — the artifact is held
+      // pending verification, never published without it. Never fatal. ──
+      if (process.env.NOMOSX_MINICHECK === '1' && process.env.NOMOSX_LLM_MODE !== 'replay') {
+        try {
+          const { spawn } = await import('child_process');
+          const { mkdirSync, openSync } = await import('fs');
+          mkdirSync('logs', { recursive: true });
+          const logFd = openSync(`logs/minicheck-verify-${pipelineRun.id}.log`, 'a');
+          const child = spawn(process.execPath, [
+            '--import', 'tsx',
+            'scripts/minicheck-verify.ts',
+            '--pipeline-run', pipelineRun.id,
+          ], {
+            detached: true,
+            stdio: ['ignore', logFd, logFd],
+            env: { ...process.env, NOMOSX_MINICHECK: '1' },
+            cwd: process.cwd(),
+          });
+          child.unref();
+          stats.minicheckVerification = { launched: true, pid: child.pid, at: new Date().toISOString(), budgetMinutes: 120 };
+          console.log(`${label} MINICHECK separate step launched (pid ${child.pid}, 2h budget) — verification runs post-draft, gate holds until complete`);
+        } catch (launchErr) {
+          console.warn(`${label} MINICHECK launch failed (non-blocking — gate fails closed):`, launchErr);
+          stats.minicheckVerification = { launched: false, error: String(launchErr).slice(0, 200) };
+        }
+      }
     } catch (snapErr) {
       console.warn(`${label} RECOVERY SNAPSHOT failed (non-blocking):`, snapErr);
     }

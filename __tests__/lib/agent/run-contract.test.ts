@@ -88,3 +88,30 @@ describe('routing-table sweep — no static contract violation may exist', () =>
     expect(offenders).toEqual([]);
   });
 });
+
+describe('google-pinned verifier tasks (directive 2026-12-21)', () => {
+  it('GOOGLE_PINNED_TASKS covers fact_check, elenchus, harvard_council', () => {
+    const src = fs.readFileSync(path.join(__dirname, '../../../lib/llm/unified-llm.ts'), 'utf8');
+    const setBlock = src.match(/GOOGLE_PINNED_TASKS[^=]*= new Set\(\[([\s\S]*?)\]\)/);
+    expect(setBlock).not.toBeNull();
+    for (const t of ['fact_check', 'elenchus', 'harvard_council']) {
+      expect(setBlock![1]).toContain(`'${t}'`);
+    }
+  });
+
+  it('the pin strips failover: google chain reduced to google alone', () => {
+    const src = fs.readFileSync(path.join(__dirname, '../../../lib/llm/unified-llm.ts'), 'utf8');
+    // the enforcement must exist and run for google-primary pinned tasks
+    expect(src).toMatch(/GOOGLE_PINNED_TASKS\.has\(normalizeTask\(request\.task\)\)/);
+    expect(src).toMatch(/orderedProviders\.push\('google'\)/);
+  });
+
+  it('google cross-family fallback may never serve a pinned verifier — chain statically contains glm (the producer family)', () => {
+    // documents WHY the pin exists: google: [glm, freepool] would be
+    // self-judgment or empty-content verdicts. If the chain is ever fixed
+    // this test still requires the pin — independence outranks availability.
+    const src = fs.readFileSync(path.join(__dirname, '../../../lib/llm/unified-llm.ts'), 'utf8');
+    expect(src).toMatch(/google:\s*\["glm",\s*"freepool"\]/);
+    expect(src).toMatch(/GOOGLE_PINNED_TASKS/);
+  });
+});
