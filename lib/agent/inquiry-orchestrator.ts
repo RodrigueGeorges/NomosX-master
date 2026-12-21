@@ -572,8 +572,11 @@ export async function runAndPublishInquiry(
         ? (p.stats.relevanceScreen as { coreCount: number }).coreCount
         : undefined,
       minCoreSources: Number(process.env.NOMOSX_CORE_EVIDENCE_MIN ?? 8),
-      // P0-4: MiniCheck verdicts on the published claims (present only when
-      // NOMOSX_MINICHECK=1 ran the post-render pass; unavailable fails closed).
+      // P0-4: MiniCheck verdicts on the published claims. Post-2026-12-21 the
+      // verifier is a SEPARATE post-draft step (2h budget) that persists the
+      // record onto the pipelineRun AFTER the pipeline ends — in-pipeline this
+      // input is therefore absent by construction and the gate fails closed:
+      // held pending verification, never published without the complete record.
       minicheckPublished: (p.stats.minicheckPublished as PublicationGateInput['minicheckPublished'] | undefined),
       centralScenario: p.stats.centralScenario as import('./editorial-types').CentralScenarioDecision | undefined,
       requireCentralScenario: p.stats.centralScenarioRequired === true || p.stats.editorialV2 === true,
