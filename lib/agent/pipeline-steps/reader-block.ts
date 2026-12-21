@@ -293,6 +293,7 @@ export async function runReaderBlock(deps: ReaderBlockDeps): Promise<ReaderBlock
   if (!deps.frozenQuant && process.env.NOMOSX_MINICHECK === '1') {
     try {
       const { minicheckCheck } = await import('../../quant/minicheck-client');
+      const { bestPassage } = await import('../devils-advocate');
       const srcById = new Map((topSources as any[]).map((s: any) => [s.id, s]));
       const pairs: Array<{ claim: string; document: string }> = [];
       for (const r of readings as any[]) {
@@ -302,10 +303,23 @@ export async function runReaderBlock(deps: ReaderBlockDeps): Promise<ReaderBlock
         for (const c of (r.claims ?? []).slice(0, 2)) {
           if (pairs.length >= 20) break;
           const claim = String(c).trim();
-          if (claim.length >= 20) pairs.push({ claim: claim.slice(0, 1000), document: doc });
+          // Passage extraction, not the full document — measured cost on
+          // CPU is linear in doc length (7s/pair at 500 chars, 44s at
+          // 3000): the v13 single 20-pair x 12000-char call needed ~15
+          // minutes against a 120s timeout, which is why the shadow never
+          // measured anything. 700-char passages batch 6-per-call inside
+          // the timeout (see citation-grounding for the same arithmetic).
+          if (claim.length >= 20) pairs.push({ claim: claim.slice(0, 1000), document: bestPassage(doc, claim, 700) });
         }
       }
-      const mc = await minicheckCheck(pairs);
+      const MC_BATCH = 6;
+      const allResults: Array<{ label: 'supported' | 'not_supported' | 'unclear'; score: number; raw?: string }> = [];
+      let durationMs = 0;
+      for (let i = 0; i < pairs.length; i += MC_BATCH) {
+        const batch = await minicheckCheck(pairs.slice(i, i + MC_BATCH));
+        if (batch) { allResults.push(...batch.results); durationMs += batch.durationMs; }
+      }
+      const mc = allResults.length > 0 ? { results: allResults, checked: allResults.length, durationMs } : null;
       if (mc) {
         const tally = { supported: 0, not_supported: 0, unclear: 0 };
         for (const v of mc.results) tally[v.label] = (tally[v.label] ?? 0) + 1;

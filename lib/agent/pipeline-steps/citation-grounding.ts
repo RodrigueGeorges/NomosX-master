@@ -256,6 +256,7 @@ export async function runPostRenderCitationAndGrounding(deps: CitationGroundingD
         // denominator. A cited claim whose source carried no readable text
         // is exactly the material this verifier exists to catch.
         let unverifiableNoDoc = 0;
+        const { bestPassage } = await import('../devils-advocate');
         for (const c of published) {
           const ref = c.sourceRef!;
           if (ref < 1 || ref > topSources.length) { unverifiableNoDoc++; continue; }
@@ -263,14 +264,22 @@ export async function runPostRenderCitationAndGrounding(deps: CitationGroundingD
           const doc = String(
             (readings as any[]).find(r => r.sourceId === src.id)?.extractedText
             ?? src.fullText ?? src.abstract ?? ''
-          ).slice(0, 8000);
+          ).slice(0, 12000);
           if (doc.length < 200) { unverifiableNoDoc++; continue; }
           const claim = String(c.text ?? '').replace(/\[SRC-\d+\]/g, '').trim();
-          if (claim.length >= 20) pairs.push({ claim: claim.slice(0, 1000), document: doc });
+          // MiniCheck is a passage verifier — and on CPU its cost is linear
+          // in document length, MEASURED 2026-12-20: 6.9s/pair at 500 chars,
+          // 11.8s at 800, 15.5s at 1000, 44s at 3000. Full documents (the
+          // v13 behaviour) made every batch mathematically unfinishable
+          // inside the 120s client timeout — the verifier never measured
+          // anything in-run. The claim-relevant passage at 700 chars is both
+          // the methodologically correct input AND ~4x cheaper.
+          if (claim.length >= 20) pairs.push({ claim: claim.slice(0, 1000), document: bestPassage(doc, claim, 700) });
         }
-        // batched over ALL pairs — 6 per call stays inside the client
-        // timeout; one batch failure does not void the others, but a batch
-        // that returns nothing is recorded as unverified coverage
+        // Batch sizing from the same measurement: 6 pairs x ~10-12s/pair at
+        // 700 chars = 60-72s worst case, inside the 120s client timeout with
+        // margin. One batch failure does not void the others, but a batch
+        // that returns nothing is recorded as unverified coverage.
         const MC_BATCH = 6;
         const allResults: Array<{ label: 'supported' | 'not_supported' | 'unclear'; score: number }> = [];
         let batchesFailed = 0, unverified = 0, durationMs = 0;
