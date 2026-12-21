@@ -445,6 +445,34 @@ Return JSON: { "selections": [{ "topicId": <integer index>, "action": "publish_s
       selections = await attempt('glm');
     }
     if (!selections.length) console.log('[EDITOR-IN-CHIEF] No publish action in triage decisions');
+
+    // PRODUCER-SENSITIVITY SCREEN (v13 post-mortem, directive 2026-12-21):
+    // with the producer pinned, a z.ai content-filter refusal mid-run kills
+    // the whole chain at the source — subject 1 of the v13 hit exactly this
+    // (naval warfare question, 400 sensitive-content on meta_analysis). The
+    // only cheap moment to learn it is NOW: one tiny probe per selected
+    // question on the same producer family. A flagged subject is dropped
+    // from the selection and reported loudly — never discovered 40 minutes
+    // into a paid run.
+    if (selections.length) {
+      const { probeProducerSensitivity } = await import('../llm/producer-sensitivity');
+      const kept: TriageSelection[] = [];
+      for (const sel of selections) {
+        const question = sel.researchQuestion ?? '';
+        if (!question) { kept.push(sel); continue; }
+        const verdict = await probeProducerSensitivity(question);
+        triageCost += verdict.costUsd;
+        if (verdict.sensitive) {
+          console.warn(`[EDITOR-IN-CHIEF] PRODUCER-SENSITIVE subject dropped at selection: "${question.slice(0, 90)}" — pinned producer would refuse mid-run (${verdict.reason?.slice(0, 120)})`);
+        } else {
+          kept.push(sel);
+        }
+      }
+      if (kept.length < selections.length) {
+        console.warn(`[EDITOR-IN-CHIEF] sensitivity screen: ${selections.length - kept.length}/${selections.length} selections dropped — flagged at selection time, not in-run`);
+      }
+      selections = kept;
+    }
     return { selected: selections, costUsd: triageCost };
   } catch (err) {
     console.warn('[EDITOR-IN-CHIEF] LLM triage failed, falling back to source-type-based selection:', err);

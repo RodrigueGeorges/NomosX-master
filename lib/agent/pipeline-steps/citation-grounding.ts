@@ -276,11 +276,14 @@ export async function runPostRenderCitationAndGrounding(deps: CitationGroundingD
           // the methodologically correct input AND ~4x cheaper.
           if (claim.length >= 20) pairs.push({ claim: claim.slice(0, 1000), document: bestPassage(doc, claim, 700) });
         }
-        // Batch sizing from the same measurement: 6 pairs x ~10-12s/pair at
-        // 700 chars = 60-72s worst case, inside the 120s client timeout with
-        // margin. One batch failure does not void the others, but a batch
-        // that returns nothing is recorded as unverified coverage.
-        const MC_BATCH = 6;
+        // Batch sizing — MEASURED on real v13 text via the simulator
+        // (2026-12-21): 17.7s/pair worst case at 700 chars (real prose is
+        // slower than synthetic probe text), so 4 pairs = ~71s inside the
+        // 120s client timeout with 40% margin; 6 pairs measured 106s — no
+        // margin, and 2/3 batches timed out under machine load. One batch
+        // failure does not void the others, but a batch that returns
+        // nothing is recorded as unverified coverage.
+        const MC_BATCH = 4;
         const allResults: Array<{ label: 'supported' | 'not_supported' | 'unclear'; score: number }> = [];
         let batchesFailed = 0, unverified = 0, durationMs = 0;
         for (let i = 0; i < pairs.length; i += MC_BATCH) {

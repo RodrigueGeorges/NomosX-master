@@ -312,7 +312,7 @@ export async function runReaderBlock(deps: ReaderBlockDeps): Promise<ReaderBlock
           if (claim.length >= 20) pairs.push({ claim: claim.slice(0, 1000), document: bestPassage(doc, claim, 700) });
         }
       }
-      const MC_BATCH = 6;
+      const MC_BATCH = 4;
       const allResults: Array<{ label: 'supported' | 'not_supported' | 'unclear'; score: number; raw?: string }> = [];
       let durationMs = 0;
       for (let i = 0; i < pairs.length; i += MC_BATCH) {

@@ -220,7 +220,7 @@ function failResult(
  * evaluator stats in PipelineRun.steps. Poll briefly for that artifact;
  * refuse to salvage if no verdict-bearing evaluator ran (nothing to trust).
  */
-async function salvageTimedOutPipeline(
+export async function salvageTimedOutPipeline(
   question: string,
   started: number,
   depth: InquiryDepth,
@@ -312,8 +312,9 @@ async function salvageTimedOutPipeline(
           };
         }
       }
-    } catch {
+    } catch (salvageErr) {
       // transient DB error — keep polling until deadline
+      console.warn('[InquiryOrchestrator] SALVAGE poll error (debug):', (salvageErr as Error)?.message ?? salvageErr);
     }
     await new Promise((r) => setTimeout(r, 7500));
   }
