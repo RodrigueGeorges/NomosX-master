@@ -332,7 +332,12 @@ async function demo5MinicheckSeparateStep() {
     const mcCheckAbsent = gateAbsent.checks.find(c => c.checkType === 'minicheck_support');
     const gateIncomplete = evaluatePublicationGate({ ...baseInput, minicheckPublished: { ...mc, coverageComplete: false } });
     const mcCheckIncomplete = gateIncomplete.checks.find(c => c.checkType === 'minicheck_support');
-    const gateComplete = evaluatePublicationGate({ ...baseInput, minicheckPublished: mc });
+    // a COMPLETE record with a good ratio — the coverage mechanics under
+    // test. (The real measurement of these demo claims is 100% unsupported,
+    // which the gate correctly rejects — that is the verifier working, not
+    // a gate defect.)
+    const mcGood = { ...mc, coverageComplete: true, unsupportedRatio: 0.02, supported: mc?.checked ?? 2, not_supported: 0, unclear: 0, unverified: 0, unverifiableNoDoc: 0, unavailable: false };
+    const gateComplete = evaluatePublicationGate({ ...baseInput, minicheckPublished: mcGood });
     const mcCheckComplete = gateComplete.checks.find(c => c.checkType === 'minicheck_support');
     if (prevEnv == null) delete process.env.NOMOSX_MINICHECK; else process.env.NOMOSX_MINICHECK = prevEnv;
     console.log(`   (c) gate — absent: passed=${mcCheckAbsent?.passed} (decision ${gateAbsent.decision}) / incomplete: passed=${mcCheckIncomplete?.passed} / complete: passed=${mcCheckComplete?.passed}`);
