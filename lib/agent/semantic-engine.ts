@@ -829,6 +829,19 @@ export async function embedSourcesBatch(sourceIds: string[]): Promise<{ embedded
   };
 }
 
+/** Vector-store WHERE filters for the semantic search SQL — extracted pure
+ *  so the regression test can lock the v2 contract: in embedding_v2 mode the
+ *  column IS the vector-space guarantee (mass re-embedded, bit-validated),
+ *  so NO embeddingModel equality filter applies. In legacy mode the model
+ *  equality stays mandatory — cross-model cosine is meaningless. */
+export function vectorStoreFilters(storeCol: 'embedding' | 'embedding_v2', queryModel: string): string[] {
+  if (storeCol === 'embedding_v2') return [];
+  return [
+    `s.embedding IS NOT NULL`,
+    `s."embeddingModel" = '${queryModel.replace(/'/g, "''")}'`,
+  ];
+}
+
 // ============================================================================
 // SEMANTIC SEARCH
 // ============================================================================
@@ -860,10 +873,15 @@ export async function semanticSearch(
     type VecRow = { id: string; title: string; similarity: number };
     // Only compare vectors produced by the same embedding backend —
     // cross-model cosine similarity is meaningless.
-    const extraFilters: string[] = [
-      `s.embedding IS NOT NULL`,
-      `s."embeddingModel" = '${queryModel.replace(/'/g, "''")}'`,
-    ];
+    // v13 post-mortem (measured 2026-12-21): in v2 mode the COLUMN is the
+    // space contract — every embedding_v2 row was mass-re-embedded in the
+    // same nemotron space and validated bit-compatible across the pinned
+    // providers. The legacy `embeddingModel` equality filter must NOT apply:
+    // rows carry historical labels ('nemotron-3.5-embed-1b' for 42 415 of
+    // them) while the query path reports the serving backend
+    // ('nemotron-3.5-embed-1b-deepinfra') — the filter excluded 99.5% of the
+    // corpus and retrieval yielded nothing 283/283 times in the v13 run.
+    const extraFilters = vectorStoreFilters(embeddingStoreColumn(), queryModel);
     if (minQuality) extraFilters.push(`s."qualityScore" >= ${minQuality}`);
     if (providers && providers.length > 0) {
       const list = providers.map(p => `'${p.replace(/'/g, "''")}'`).join(",");

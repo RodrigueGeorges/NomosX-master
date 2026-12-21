@@ -256,21 +256,21 @@ const TASK_ASSIGNMENT: Record<LLMTask, TaskAssignment> = {
   // kimi-k3.1-pro primary: paired-window sim 2026-11-28 — glm-5.3 produced
   // valid selections only 2/6 (empty/truncated JSON, 12k-token thinking);
   // kimi 3/3 at $0.0275/call. glm stays the explicit retry + cascade member.
-  editor_in_chief:        { provider: "glm", model: "glm-5.3-flash", timeoutMs: 360_000 }, // diet regime 2026-12-18: kimi reserved for final_judge only; glm-5.3-flash validated 97% parse on the mono-judge bench; nemotron-free via freepool fallback
+  editor_in_chief:        { provider: "glm", model: "glm-5.3-flash", timeoutMs: 60_000 }, // diet regime 2026-12-18: kimi reserved for final_judge only; glm-5.3-flash validated 97% parse on the mono-judge bench; nemotron-free via freepool fallback
   swarm_persona:          { provider: "glm", model: GLM_FAST, timeoutMs: 30_000 },
 
   // Extraction / verification — Claude §2: DeepSeek V4 Pro verifies text it
   // did not produce (OPPOSITE_FAMILY routes producer-family → deepseek).
   // Gemini 3.8 Flash remains the preferred verifier IF a Google key is
   // funded — swap provider back to "google" then.
-  fact_check:             { provider: "google", model: "gemini-3.8-flash", timeoutMs: 120_000 }, // anthropic preferred when credits return
-  citation_verification:  { provider: "google", model: "gemini-3.8-flash", timeoutMs: 120_000 }, // anthropic preferred when credits return
+  fact_check:             { provider: "google", model: "gemini-3.8-flash", timeoutMs: 60_000 }, // anthropic preferred when credits return
+  citation_verification:  { provider: "google", model: "gemini-3.8-flash", timeoutMs: 60_000 }, // anthropic preferred when credits return
 
   // Heavy INPUT + OUTPUT — Claude §2 "Rédaction": GLM-5.2 writes; the
   // cross-family chain falls back to Kimi K3.1 Pro while OpenAI/others
   // are suspended. reader_v3 stays on the volume tier (glm-4.5-air).
   reader_v3:              { provider: "glm", model: GLM_FAST, timeoutMs: 300_000 },
-  strategic_analyst:      { provider: "glm", model: GLM_WRITER, timeoutMs: 600_000 }, // v13 regime: glm-5.3 paid z.ai, pinned, NO fallback (PRODUCER_PINNED)
+  strategic_analyst:      { provider: "glm", model: GLM_WRITER, timeoutMs: 180_000 }, // v13 regime: glm-5.3 paid z.ai, pinned, NO fallback (PRODUCER_PINNED)
   harvard_council:        { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 },
   // Contre-analyse — plan §3.1 juge ≠ producteur: analyst_brief produit sur
   // Kimi K3.1 Pro, donc elenchus juge sur DeepSeek V4 Pro (autre famille).
@@ -285,7 +285,7 @@ const TASK_ASSIGNMENT: Record<LLMTask, TaskAssignment> = {
   // deepseek revoked). Pinned, NO fallback: hard-stop as producer_unavailable
   // if glm dies — independence is a validation precondition. jsonMode passes
   // get reasoning_effort=low + the 12k output floor (glmAlwaysThinks branch).
-  analyst_brief:          { provider: "glm", model: GLM_WRITER, timeoutMs: 600_000 },
+  analyst_brief:          { provider: "glm", model: GLM_WRITER, timeoutMs: 180_000 },
   auto_revision:          { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 },
   editorial_arbiter:      { provider: "glm", model: GLM_JSON, timeoutMs: 600_000 },
 
@@ -492,8 +492,8 @@ function getRetryDelay(attempt: number): number {
 // prevention is a hard requirement: cap concurrency and space call starts.
 // A PERSISTENT 429 still surfaces through withRetry → chain exhausted →
 // ProducerUnavailableError (pinned tasks never fall back, by design).
-const GLM_MAX_CONCURRENT = Math.max(1, Number(process.env.NOMOSX_GLM_MAX_CONCURRENT ?? 2));
-const GLM_MIN_SPACING_MS = Math.max(0, Number(process.env.NOMOSX_GLM_MIN_SPACING_MS ?? 800));
+const GLM_MAX_CONCURRENT = Math.max(1, Number(process.env.NOMOSX_GLM_MAX_CONCURRENT ?? 3)); // v13 post-mortem: effort-low calls measure 1.7-2.3s — concurrency 2 was the throughput ceiling (editor_in_chief 330 calls serialized into the dominant wall-time cost)
+const GLM_MIN_SPACING_MS = Math.max(0, Number(process.env.NOMOSX_GLM_MIN_SPACING_MS ?? 400));
 let glmInFlight = 0;
 let glmGateChain: Promise<unknown> = Promise.resolve();
 let glmLastStartMs = 0;

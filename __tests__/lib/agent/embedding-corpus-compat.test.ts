@@ -45,3 +45,22 @@ describe('embedding provider pin (v13 directive 2026-12-20)', () => {
     expect(cosineSimilarity(a, c) >= 0.99).toBe(false);
   });
 });
+
+describe('pgvector retrieval filter (v13 post-mortem 2026-12-21)', () => {
+  // Measured failure: the v13 run yielded nothing 283/283 times because the
+  // SQL filtered embeddingModel = '<serving-backend-label>' while 42 415 v2
+  // rows carry the historical 'nemotron-3.5-embed-1b' label — 99.5% of the
+  // corpus excluded. In v2 mode the column is the space contract.
+  it('v2 mode drops the embeddingModel equality filter', async () => {
+    const { vectorStoreFilters } = await import('../../../lib/agent/semantic-engine');
+    const f = vectorStoreFilters('embedding_v2', 'nemotron-3.5-embed-1b-deepinfra');
+    expect(f.join(' ')).not.toContain('embeddingModel');
+    expect(f.join(' ')).not.toContain('s.embedding IS NOT NULL');
+  });
+
+  it('legacy mode keeps the model-equality contract', async () => {
+    const { vectorStoreFilters } = await import('../../../lib/agent/semantic-engine');
+    const f = vectorStoreFilters('embedding', 'nemotron-3.5-embed-1b-deepinfra').join(' ');
+    expect(f).toContain(`"embeddingModel" = 'nemotron-3.5-embed-1b-deepinfra'`);
+  });
+});

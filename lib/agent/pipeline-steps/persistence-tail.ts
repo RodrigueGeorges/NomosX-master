@@ -74,6 +74,10 @@ export interface PersistenceTailDeps {
   isRepairBudgetConstrained?: () => boolean;
   /** Sprint 28 eval tagging — integrity re-verify re-tags refreshed evals. */
   tagEval?: <T extends Record<string, any>>(entry: T, artifact: 'analysis' | 'html') => T;
+  /** v13 post-mortem: id of the recovery snapshot brief persisted before the
+   *  prose cleanup. When present the tail UPDATES that row instead of
+   *  inserting a duplicate — one artifact per run, ever. */
+  recoveryBriefId?: string | null;
 }
 
 export async function runPersistenceTail(deps: PersistenceTailDeps): Promise<{ briefId: string; html: string }> {
@@ -127,19 +131,20 @@ export async function runPersistenceTail(deps: PersistenceTailDeps): Promise<{ b
     // Fallback: strip complex nested objects that may cause circular refs
     safeStats = { error: 'stats serialization failed', keys: Object.keys(stats) };
   }
+  const briefData = {
+    kind: isStrategic ? "strategic" : "brief",
+    question: query,
+    html: safeHtml,
+    sources: topSources.map((s: any) => s.id),
+    pipelineRunId: pipelineRun.id,
+    lineage: safeStats as any,
+    publicId: null,
+    trustScore: (orchState.trustScore ?? 0) / 100,
+  };
   const brief = await withDbRetry(() =>
-    prisma.brief.create({
-      data: {
-        kind: isStrategic ? "strategic" : "brief",
-        question: query,
-        html: safeHtml,
-        sources: topSources.map((s: any) => s.id),
-        pipelineRunId: pipelineRun.id,
-        lineage: safeStats as any,
-        publicId: null,
-        trustScore: (orchState.trustScore ?? 0) / 100,
-      },
-    })
+    deps.recoveryBriefId
+      ? prisma.brief.update({ where: { id: deps.recoveryBriefId! }, data: briefData })
+      : prisma.brief.create({ data: briefData })
   );
   stats.brief = { id: brief.id, ...(estimatedPages && { estimatedPages }) };
 

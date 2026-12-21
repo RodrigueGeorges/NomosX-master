@@ -138,19 +138,9 @@ export async function index(sourceIds: string[]) {
   });
 
   if (sources.length > 0) {
-    const updateOps = sources.map(source => {
-      const noveltyScore = scoreNovelty({
-        year: source.year,
-        citationCount: source.citationCount,
-        createdAt: source.createdAt,
-      });
-      return prisma.source.update({
-        where: { id: source.id },
-        data: { noveltyScore },
-      });
-    });
-    await prisma.$transaction(updateOps);
-    console.log(`[INDEX] Updated novelty scores for ${sources.length} sources (batched)`);
+    const { updateSourceNoveltyBatch } = await import('./novelty-batch');
+    const updated = await updateSourceNoveltyBatch(sources);
+    console.log(`[INDEX] Updated novelty scores for ${updated} sources (sorted chunks)`);
   }
   
   return result;

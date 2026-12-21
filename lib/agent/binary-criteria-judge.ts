@@ -316,9 +316,9 @@ export const DEFAULT_JURY_SEATS: JurySeat[] = [
   // NIM deconcentration (user directive 2026-12-15): nemotron rides OpenRouter,
   // leaving at most 2 seats dependent on the nvidia host. OpenRouter's :free
   // slug proxies the same Nvidia upstream but rate-limits independently.
-  { provider: 'freepool', forceEndpoint: 'openrouter', forceModel: 'nvidia/nemotron-3-ultra-550b-a55b:free', label: 'nemotron-3-ultra-or' },
+  { provider: 'freepool', forceEndpoint: 'openrouter', forceModel: 'nvidia/nemotron-3-ultra-550b-a55b:free', disableThinking: true, label: 'nemotron-3-ultra-or' },
   { provider: 'freepool', forceEndpoint: 'nvidia', forceModel: 'qwen/qwen4-35b-a3b', disableThinking: true, label: 'qwen4-35b-nothink' },
-  { provider: 'freepool', forceEndpoint: 'nvidia', forceModel: 'minimaxai/minimax-m3.1-flash', label: 'minimax-m3.1-flash' },
+  { provider: 'freepool', forceEndpoint: 'nvidia', forceModel: 'minimaxai/minimax-m3.1-flash', disableThinking: true, label: 'minimax-m3.1-flash' },
 ];
 
 /** The effective model family a seat will vote from — deterministic when the

@@ -1,0 +1,10 @@
+{
+ "finishedAt": "2026-12-20T16:40:43.312Z",
+ "durationMin": 99.1804,
+ "rowsEmbedded": 41558,
+ "rowsFailed": 0,
+ "totalTokens": 11899366,
+ "costUsd": 0.17849049,
+ "capHit": false,
+ "model": "nvidia/Nemotron-3.5-Embed-1B-BF16"
+}

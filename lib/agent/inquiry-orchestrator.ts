@@ -243,15 +243,28 @@ async function salvageTimedOutPipeline(
       });
       if (brief?.pipelineRunId) {
         const run = await prisma.pipelineRun.findUnique({ where: { id: brief.pipelineRunId } });
-        const stats = (run?.steps as Record<string, unknown> | null) ?? {};
+        const lineage0 = (brief.lineage as Record<string, unknown> | null) ?? {};
+        // v13 post-mortem: a recovery snapshot brief is written BEFORE the
+        // prose cleanup precisely so a timeout here leaves a complete
+        // artifact. The run will NEVER finish (the deadline killed it), so
+        // waiting on finishedAt is a guaranteed 10-minute stall into
+        // failResult — the exact loss this snapshot exists to prevent. Its
+        // lineage IS the full stats bag at snapshot time: use it directly.
+        const isRecovery = (lineage0 as any)?.recoverySnapshot?.recoverable === true;
+        const stats = isRecovery
+          ? lineage0
+          : ((run?.steps as Record<string, unknown> | null) ?? {});
         const runFinished = !!run?.finishedAt;
         const hasVerdictEvals = !!(stats.devilsAdvocate || stats.critic);
-        if (!runFinished || !hasVerdictEvals) {
+        if (!isRecovery && (!runFinished || !hasVerdictEvals)) {
           // Pipeline tail still running — keep polling rather than judging an
           // artifact whose evaluators haven't reported yet.
           console.log(`[InquiryOrchestrator] SALVAGE: brief found but run not finished/unevaluated — waiting (finished=${runFinished}, evals=${hasVerdictEvals})`);
           await new Promise((r) => setTimeout(r, 15_000));
           continue;
+        }
+        if (isRecovery) {
+          console.log(`[InquiryOrchestrator] SALVAGE: recovery snapshot brief ${brief.id} — artifact recoverable by design, gating it as held`);
         }
         const lineage = (brief.lineage as Record<string, unknown> | null) ?? stats;
         // Require at least one verdict-bearing evaluation — salvaging an

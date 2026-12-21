@@ -1933,6 +1933,41 @@ Return JSON: {"queries": ["...", "..."]} — one query per gap, same order.`,
   stats.analysis = analysis;
   stats.editorialV2 = editorialV2;
 
+  // ── RECOVERY SNAPSHOT (v13 post-mortem, directive 2026-12-21) — persist
+  // the artifact NOW, before the prose cleanup and the whole post-render
+  // tail. Subject 2 of the v13 reached the trust decision and then died on
+  // the 90min timeout during final cleanup: 100 minutes of correct work
+  // vanished because nothing was ever written. From here on a timeout leaves
+  // a recoverable row: full draft html + stats snapshot, marked
+  // recoverySnapshot in lineage. The persistence tail UPDATES this row
+  // instead of inserting a second one. Never fatal — a DB hiccup here must
+  // not kill a healthy run.
+  let recoveryBriefId: string | null = null;
+  if (!terminalReject && html && pipelineRun?.id) {
+    try {
+      const snapStats = toJsonSafe({
+        ...stats,
+        recoverySnapshot: { phase: 'pre-prose-cleanup', at: new Date().toISOString(), recoverable: true },
+      });
+      const snap = await prisma.brief.create({
+        data: {
+          kind: isStrategic ? 'strategic' : 'brief',
+          question: query,
+          html: html.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, ''),
+          sources: topSources.map((s: any) => s.id),
+          pipelineRunId: pipelineRun.id,
+          lineage: snapStats as any,
+          publicId: null,
+          trustScore: (orchState.trustScore ?? 0) / 100,
+        },
+      });
+      recoveryBriefId = snap.id;
+      console.log(`${label} RECOVERY SNAPSHOT: artifact persisted pre-cleanup (brief ${snap.id}) — a later timeout leaves it recoverable`);
+    } catch (snapErr) {
+      console.warn(`${label} RECOVERY SNAPSHOT failed (non-blocking):`, snapErr);
+    }
+  }
+
   // P3.8 + prose cleanup — extracted to pipeline-steps/post-render-extras.ts
   html = await applyEvidenceIdsAndProseCleanup(html, evidenceRegistry, stats as Record<string, any>, label);
   phaseMark('render');
@@ -2032,7 +2067,7 @@ Return JSON: {"queries": ["...", "..."]} — one query per gap, same order.`,
     durableKey, memoryBlock, readerMemoryBlock, readings,
     witnessCtx, useWorldModel, worldModelControversies, usePRM, prmModel,
     useRagasEval, useSelfEvolution, useMixtureOfAgents, addCost,
-    isBudgetConstrained, isRepairBudgetConstrained, tagEval,
+    isBudgetConstrained, isRepairBudgetConstrained, tagEval, recoveryBriefId,
   });
   html = tail.html;
   phaseMark('persisted');
