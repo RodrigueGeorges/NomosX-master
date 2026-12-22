@@ -1,0 +1,98 @@
+[
+ {
+  "id": "bing-news:www-al-monitor-com-originals-2026-05-trump-demands-widespread-sign-abraham-accor",
+  "chars": 3507,
+  "depth": "full_text",
+  "chunks": 2
+ },
+ {
+  "id": "bing-news:www-latintimes-com-trump-saudi-arabia-abraham-accords-palestinian-statehood-6026",
+  "chars": 5258,
+  "depth": "full_text",
+  "chunks": 3
+ },
+ {
+  "id": "crossref:10.1111/mepo.12624",
+  "chars": 934,
+  "depth": "abstract",
+  "chunks": 0,
+  "error": "abstract-only after cascade"
+ },
+ {
+  "id": "datacite:10-5281-zenodo-19361782",
+  "chars": 3888,
+  "depth": "abstract",
+  "chunks": 0,
+  "error": "abstract-only after cascade"
+ },
+ {
+  "id": "doaj:8a368a42f4d94dccacdf49650542c0da",
+  "chars": 59529,
+  "depth": "full_text",
+  "chunks": 30
+ },
+ {
+  "id": "exa:https---gjia-georgetown-edu-science-technology-par",
+  "chars": 8000,
+  "depth": "abstract",
+  "chunks": 0,
+  "error": "abstract-only after cascade"
+ },
+ {
+  "id": "https://openalex.org/W2953275978",
+  "chars": 5546,
+  "depth": "full_text",
+  "chunks": 3
+ },
+ {
+  "id": "https://openalex.org/W4390503333",
+  "chars": 5751,
+  "depth": "full_text",
+  "chunks": 3
+ },
+ {
+  "id": "https://openalex.org/W4412599388",
+  "chars": 51429,
+  "depth": "full_text",
+  "chunks": 25
+ },
+ {
+  "id": "openaire:doi_________::368e56d9052421f937bef087574f23e3",
+  "chars": 1172,
+  "depth": "abstract",
+  "chunks": 0,
+  "error": "abstract-only after cascade"
+ },
+ {
+  "id": "openaire:doi_________::3abbb21a4ce5fba4903b813cff775d5d",
+  "chars": 1684,
+  "depth": "full_text",
+  "chunks": 1
+ },
+ {
+  "id": "openaire:doi_________::429ac183f1bc56e0ff3ed1cf9b22b383",
+  "chars": 2573,
+  "depth": "abstract",
+  "chunks": 0,
+  "error": "abstract-only after cascade"
+ },
+ {
+  "id": "openaire:doi_________::84427bce8e7862ae0ef5a631be1b2fa1",
+  "chars": 1826,
+  "depth": "abstract",
+  "chunks": 0,
+  "error": "abstract-only after cascade"
+ },
+ {
+  "id": "openaire:doi_dedup___::0cfa6559467c81424b2a8fd9bad70e57",
+  "chars": 8000,
+  "depth": "full_text",
+  "chunks": 4
+ },
+ {
+  "id": "zenodo:10047618",
+  "chars": 10255,
+  "depth": "full_text",
+  "chunks": 7
+ }
+]

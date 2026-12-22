@@ -600,7 +600,7 @@ async function waybackSnapshotUrl(url: string): Promise<string | null> {
  *         → landing-page HTML rescue (thin abstract / failed PDF / report provider)
  *         → Wayback snapshot → abstract
  */
-async function getFullText(source: any): Promise<{ text: string; depth: "full_text" | "abstract"; extractor?: ReadingResultV3["extractor"] }> {
+export async function getFullText(source: any): Promise<{ text: string; depth: "full_text" | "abstract"; extractor?: ReadingResultV3["extractor"] }> {
   const startedAt = Date.now();
   let pdfAttempted = false;
 
@@ -740,23 +740,39 @@ function chunkPaper(text: string, maxChunkSize = 4000): TextChunk[] {
     return chunks;
   }
 
-  // Extract sections
+  // Extract sections. Full-coverage invariant (directive 2026-12-21): every
+  // character of the document must land in a chunk — content before the
+  // first recognized header is the paper's front matter (title/abstract/
+  // intro opening), and long sections are SPLIT into sequential chunks,
+  // never truncated. The old behavior truncated every section at
+  // maxChunkSize and dropped the front matter entirely: a 59529-char paper
+  // stored a single 2000-char chunk and verification never saw methodology,
+  // results or discussion.
   const chunks: TextChunk[] = [];
+  const pushSplit = (section: string, content: string) => {
+    for (let off = 0; off < content.length; off += maxChunkSize) {
+      const piece = content.slice(off, off + maxChunkSize);
+      if (piece.trim().length < 50 && off > 0) continue;
+      chunks.push({ section, content: piece, index: chunks.length });
+    }
+  };
+  const firstStart = boundaries.length ? boundaries[0].start : 0;
+  if (firstStart > 50) pushSplit('front_matter', text.slice(0, firstStart).trim());
+
   for (let i = 0; i < boundaries.length; i++) {
     const start = boundaries[i].start;
     const end = i < boundaries.length - 1 ? boundaries[i + 1].start : text.length;
     const content = text.slice(start, end).trim();
 
-    // Skip references section and very short sections
-    if (boundaries[i].name === "references" || boundaries[i].name === "appendix") continue;
+    // References/appendix: keep ONE bounded chunk rather than dropping —
+    // attributions sometimes live at the boundary, but avoid flooding the
+    // table with bibliography noise.
+    if (boundaries[i].name === "references" || boundaries[i].name === "appendix") {
+      if (content.length >= 50) chunks.push({ section: boundaries[i].name, content: content.slice(0, maxChunkSize), index: chunks.length });
+      continue;
+    }
     if (content.length < 50) continue;
-
-    // Truncate very long sections
-    chunks.push({
-      section: boundaries[i].name,
-      content: content.slice(0, maxChunkSize),
-      index: chunks.length,
-    });
+    pushSplit(boundaries[i].name, content);
   }
 
   return chunks;
@@ -1319,6 +1335,12 @@ export async function storeSourceChunks(
   const chunks = chunkPaper(text, 2000);
 
   if (chunks.length === 0) return 0;
+
+  // Replace semantics (directive 2026-12-21): upsert-by-hash alone leaves
+  // stale generations in place — the pre-fix truncated chunks have
+  // different hashes AND colliding chunkIndex values, so reassembly would
+  // interleave two generations into garbage. Wipe the source's rows first.
+  await prisma.sourceChunk.deleteMany({ where: { sourceId } });
 
   let stored = 0;
   for (const chunk of chunks) {
