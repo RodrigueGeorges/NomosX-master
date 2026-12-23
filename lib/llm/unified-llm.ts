@@ -1728,7 +1728,7 @@ async function callOpenAICompatible(
   const normalizedTask = normalizeTask(request.task);
   const isReasoningTask = REASONING_TASKS.has(normalizedTask);
   // Thinking is only enabled for reasoning tasks in non-JSON mode (see per-provider blocks below).
-  const thinkingEnabled = isReasoningTask && !request.jsonMode;
+  const thinkingEnabled = isReasoningTask && !request.jsonMode && !request.disableThinking;
 
   // Provider-specific maxTokens adjustments:
   // - GLM: thinking enabled → double budget (reasoning_content consumes tokens);

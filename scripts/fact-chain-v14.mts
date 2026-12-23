@@ -253,7 +253,7 @@ if (!draft) {
 - Confidence in any scenario never exceeds what the fact base supports.
 Structure: ## Background / ## Current dynamics / ## Scenarios / ## Outlook. 900-1300 words.`;
   const resp = await callLLM({
-    task: 'analysis', temperature: 0.4, maxTokens: 4500, maxCostUsd: 0.20,
+    task: 'analysis', temperature: 0.4, maxTokens: 4500, maxCostUsd: 0.20, disableThinking: true,
     messages: [
       { role: 'system', content: SYSTEM },
       { role: 'user', content: `RESEARCH QUESTION: ${question}\n\nVERIFIED FACT BASE (use only these):\n${baseList}\n\nWrite the note.` },
