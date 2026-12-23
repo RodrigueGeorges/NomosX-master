@@ -246,7 +246,7 @@ async function kimiSenseBatch(pairs: Array<{ texte: string; fact: any }>): Promi
   costUsd += resp.costUsd ?? 0;
   const text = String(resp.content ?? '');
   return pairs.map((_, i) => {
-    const m = text.match(new RegExp(`PAIR\s+${i + 1}\s*:\s*(YES|NO)(?:\s*—\s*([^\n]+))?`, 'i'));
+    const m = text.match(new RegExp(`PAIR\\s+${i + 1}\\s*:\\s*(YES|NO)(?:\\s*—\\s*([^\\n]+))?`, 'i'));
     if (!m) return { pass: false, reason: 'sense_batch_unparseable', errored: true };
     return { pass: m[1].toUpperCase() === 'YES', reason: (m[2] ?? m[1]).slice(0, 200) };
   });
@@ -329,53 +329,98 @@ if (!validated) {
   console.log(`validation pass 1: ${passed}/${units.length} clean`);
 }
 
-// ═══ STAGE REWRITE — glm repair loop, max 2 per unit, then deletion ═══
+// ═══ STAGE REWRITE — round-based repair with BATCH verification (kimi cap) ═══
 let final: any = ckpt('final-units');
 if (!final) {
-  console.log('══ STAGE REWRITE — repair loop ══');
+  console.log('══ STAGE REWRITE — round-based batch repair ══');
   const pool = [...v15base, ...mandatory];
   const { results, units } = validated;
-  const outUnits: any[] = [];
+  const outUnits: any[] = units.filter(u => results[u.loc]?.pass).map(u => ({ ...u, finalTexte: u.texte }));
   let rewrites = 0, deletions = 0;
-  for (const u of units) {
-    if (results[u.loc]?.pass) { outUnits.push({ ...u, finalTexte: u.texte }); continue; }
-    let cur = u.texte;
-    let pass = false;
-    let reason = results[u.loc]?.reason ?? 'unknown';
-    let detail = results[u.loc]?.detail ?? '';
-    for (let attempt = 0; attempt < 2 && !pass; attempt++) {
+  let failing = units.filter(u => !results[u.loc]?.pass).map(u => ({
+    ...u, cur: u.texte,
+    reason: results[u.loc]?.reason ?? 'unknown',
+    detail: results[u.loc]?.detail ?? '',
+  }));
+  for (let round = 1; round <= 2 && failing.length; round++) {
+    console.log(`rewrite round ${round}: ${failing.length} units`);
+    // 1. glm rewrite each (cheap, no kimi)
+    for (const u of failing) {
       rewrites++;
       const fact = u.kind === 'fait' ? pool.find(f => f.id === u.id) : null;
       const appuiList = u.kind === 'analyse' ? (u.appuis ?? []).map((id: string) => { const f = pool.find(x => x.id === id); return f ? `[${id}] ${f.fait}` : ''; }).join('\n') : '';
       const rw = await callLLM({
         task: 'analysis', temperature: 0.2, maxTokens: 300, maxCostUsd: 0.05, disableThinking: true,
         messages: [
-          { role: 'system', content: `Repair ONE sentence of an analytical brief. Output ONLY the repaired sentence. Defect to fix: ${reason}${detail ? ' — ' + detail : ''}. ${u.kind === 'fait' ? 'Restitute exactly the same fact, own words, max 7 consecutive words shared (proper nouns excepted), keep its date explicit, past tense for events older than a month. No floating referent — name things.' : 'Analysis: remove any number/date/proper noun absent from the appuis facts; remove invented actor positions, acts or dates; pure interpretation of the appuis only.'}` },
-          { role: 'user', content: `${fact ? `FACT: ${fact.fait}\n\n` : `APPUIS:\n${appuiList}\n\n`}DEFECTIVE SENTENCE: ${cur}\n\nRepaired sentence:` },
+          { role: 'system', content: `Repair ONE sentence of an analytical brief. Output ONLY the repaired sentence. Defect to fix: ${u.reason}${u.detail ? ' — ' + u.detail : ''}. ${u.kind === 'fait' ? 'Restitute exactly the same fact, own words, max 7 consecutive words shared (proper nouns excepted), keep its date explicit, past tense for events older than a month. No floating referent — name things. If the defect is a missing entity, prefer dropping the trailing clause that introduced it.' : 'Analysis: remove any number/date/proper noun absent from the appuis facts; remove invented actor positions, acts or dates; pure interpretation of the appuis only. When in doubt, delete the offending clause.'}` },
+          { role: 'user', content: `${fact ? `FACT: ${fact.fait}
+
+` : `APPUIS:
+${appuiList}
+
+`}DEFECTIVE SENTENCE: ${u.cur}
+
+Repaired sentence:` },
         ],
       });
       costUsd += rw.costUsd ?? 0;
-      cur = String(rw.content ?? '').trim().replace(/^["']|["']$/g, '');
-      if (u.kind === 'fait' && fact) {
-        const v = await verifyFaitFull(cur, fact);
-        pass = v.pass;
-        reason = v.reason ?? '';
-        detail = v.detail ?? '';
+      u.cur = String(rw.content ?? '').trim().replace(/^["']|["']$/g, '');
+    }
+    // 2. deterministic verification (free)
+    const faitNeedSense: any[] = [];
+    const analyseNeedKimi: any[] = [];
+    for (const u of failing) {
+      u.pass = false;
+      if (u.kind === 'fait') {
+        const fact = pool.find(f => f.id === u.id);
+        if (!fact) { u.reason = 'unknown_fact'; continue; }
+        const ov = overlapDirective(u.cur, fact.extract + ' ' + (fact.faitVerifie ?? fact.fait));
+        if (ov > 7) { u.reason = 'verbatim_overlap'; u.detail = String(ov); continue; }
+        const ec = fv.deterministicEntityCheck(u.cur, fact.extract, fact.context ?? '');
+        if (!ec.pass) { u.reason = 'entity_mismatch'; u.detail = (ec.missing ?? []).join(','); continue; }
+        if (FLOATING.test(u.cur)) { u.reason = 'floating_referent'; u.detail = ''; continue; }
+        faitNeedSense.push({ u, fact });
       } else {
         const appuiFacts = (u.appuis ?? []).map((id: string) => pool.find(f => f.id === id)).filter(Boolean);
-        const det = verifyAnalyseDeterministic(cur, appuiFacts);
-        if (!det.pass) { reason = det.reason ?? ''; detail = det.detail ?? ''; }
-        else {
-          const kc = await kimiAnalysisControl([{ texte: cur, appuis: u.appuis ?? [] }], pool);
-          pass = kc[0].pass;
-          reason = kc[0].pass ? '' : 'attribution_beyond_appuis';
-          detail = kc[0].reason;
-        }
+        const det = verifyAnalyseDeterministic(u.cur, appuiFacts);
+        if (!det.pass) { u.reason = det.reason ?? ''; u.detail = det.detail ?? ''; continue; }
+        analyseNeedKimi.push(u);
       }
     }
-    if (pass) { outUnits.push({ ...u, finalTexte: cur, rewritten: true }); }
-    else { deletions++; console.log(`deleted after 2 rewrites (${u.loc}): ${cur.slice(0, 70)} — ${reason}`); }
+    // 3. batch sense (kimi) for fait
+    for (let i = 0; i < faitNeedSense.length; i += 6) {
+      const batch = faitNeedSense.slice(i, i + 6);
+      const verdicts = await kimiSenseBatch(batch.map(b => ({ texte: b.u.cur, fact: b.fact })));
+      batch.forEach((b, j) => {
+        if (!verdicts[j].pass) { b.u.reason = verdicts[j].errored ? 'sense_unavailable' : 'sense_strength_modality'; b.u.detail = verdicts[j].reason; b.u.senseFailed = true; }
+        else b.u.senseFailed = false;
+      });
+    }
+    // 4. minicheck (free, serial) for fait passing sense
+    for (const b of faitNeedSense) {
+      if (b.u.senseFailed) continue;
+      const doc = `${b.fact.context ?? ''} ${b.fact.extract}`.slice(0, 1400);
+      const r = await minicheckCheck([{ claim: b.u.cur, document: doc }]);
+      if (r?.results?.[0]?.label === 'supported') b.u.pass = true;
+      else { b.u.reason = 'minicheck'; b.u.detail = r?.results?.[0]?.label ?? 'unjudged'; }
+    }
+    // 5. batch attribution (kimi) for analyses
+    for (let i = 0; i < analyseNeedKimi.length; i += 8) {
+      const batch = analyseNeedKimi.slice(i, i + 8);
+      const verdicts = await kimiAnalysisControl(batch.map(u => ({ texte: u.cur, appuis: u.appuis ?? [] })), pool);
+      batch.forEach((u, j) => {
+        if (verdicts[j].pass) u.pass = true;
+        else { u.reason = verdicts[j].reason === 'control_unparseable' ? 'attribution_unavailable' : 'attribution_beyond_appuis'; u.detail = verdicts[j].reason; }
+      });
+    }
+    const stillFailing = failing.filter(u => !u.pass);
+    const passed = failing.filter(u => u.pass);
+    for (const u of passed) outUnits.push({ ...u, finalTexte: u.cur, rewritten: true });
+    console.log(`round ${round}: ${passed.length} repaired, ${stillFailing.length} still failing`);
+    failing = stillFailing;
   }
+  deletions = failing.length;
+  for (const u of failing) console.log(`deleted (${u.loc}): ${u.cur.slice(0, 70)} — ${u.reason}`);
   final = { units: outUnits, rewrites, deletions };
   ckpt('final-units', final);
   ckpt('stats', { ...stats, validation: { rewrites, deletions, kimiTotalCost: costUsd } });

@@ -44,6 +44,33 @@
    "costUsd": 0,
    "effectiveFamily": "nemotron",
    "judgeProvider": "freepool"
+  },
+  "conclusions_bounded": {
+   "id": "conclusions_bounded",
+   "label": "Conclusions do not exceed the evidence; projections are labeled",
+   "passed": false,
+   "reason": "The text contains multiple unlabelled causal and numerical claims beyond the evidence, such as \"Normalization gave Gulf states access to Israeli defense technology and intelligence, reinforcing their national security\" and \"The Biden administration recalibrated U.S.-Saudi relations in light of the G",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "decision_ready": {
+   "id": "decision_ready",
+   "label": "A decision-maker knows what to do or watch",
+   "passed": false,
+   "reason": "The text never specifies a concrete action a decision-maker should take or a signal to watch with a defined outcome, leaving only generic advice to \"monitor developments.\"",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "format_style": {
+   "id": "format_style",
+   "label": "Fixed format and style rules respected",
+   "passed": false,
+   "reason": "The note lacks a stable structure: sections are fragmented, repeated paragraphs appear, and there is no consistent bottom-line-first ordering.",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
   }
  },
  "qwen4-35b-nothink": {}

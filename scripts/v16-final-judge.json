@@ -1,0 +1,33 @@
+{
+ "wallSeconds": 53.9,
+ "provider": "kimi",
+ "model": "kimi-k3.1-pro",
+ "jsonValid": true,
+ "publishable": false,
+ "deviationCount": 5,
+ "deviations": [
+  {
+   "n": 6,
+   "deviation": "Copies eight consecutive words from the evidence: \"has been central to the security cooperation.\""
+  },
+  {
+   "n": 11,
+   "deviation": "Copies more than seven consecutive words verbatim: \"a projectile fired by the Iran-backed Houthis struck.\""
+  },
+  {
+   "n": 16,
+   "deviation": "Strengthens \"was open to joining\" into \"stood ready to enter,\" implying greater commitment, and replaces the specified \"clear path\" with the different condition of a \"viable path.\""
+  },
+  {
+   "n": 24,
+   "deviation": "The evidence does not establish that scenario 2 is the default or that scenario 3 requires a member downgrade; the scenario framework and those discriminators are unsupported."
+  },
+  {
+   "n": 25,
+   "deviation": "The counts of 30 verified facts and seven sources, the two-item current-events characterization, the 2024–2025 analytical-layer dating, and the NomosX Delphi provenance are not supported by F62; the dating also conflicts with the supplied 2021 and 2022 evidence."
+  }
+ ],
+ "reason": "The brief contains unsupported scenario and methodology claims, a material strengthening of Saudi openness into readiness, and two excessive verbatim borrowings.",
+ "fatalIssue": "Sentences 24–25 present unsupported scenario rules and source/provenance claims as established facts.",
+ "costUsd": 0.024191200000000003
+}

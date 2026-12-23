@@ -1,0 +1,172 @@
+{
+ "scenarios": [
+  {
+   "name": "Conditional accession",
+   "description": "Saudi Arabia formally joins or signs accession to the Abraham Accords by 2027-12-31, with a credible political pathway on the Palestinian file satisfying Riyadh's stated condition.",
+   "probability": 0.188064866801095,
+   "baseRate": 0.25,
+   "fermiEstimate": 0.25,
+   "expertEstimate": 0.35,
+   "extremizedEstimate": 0.15575631256936037,
+   "calibratedProbability": 0.188064866801095,
+   "confidenceInterval": [
+    0.188064866801095,
+    0.188064866801095
+   ],
+   "keyDrivers": [
+    "US brokered breakthrough on Palestinian statehood with Israeli concessions",
+    "Major shift in Israeli government policy accepting Palestinian statehood",
+    "Saudi security guarantees from US that address Riyadh's concerns",
+    "Economic incentives package from US and Gulf states exceeding $100 billion"
+   ],
+   "blockers": [
+    "Israeli government continues rejecting Palestinian statehood",
+    "US presidential election results in reduced focus on Middle East peace",
+    "Saudi-Iran tensions escalate, derailing normalization priorities",
+    "Palestinian leadership rejects any normalization without statehood"
+   ],
+   "signals": [
+    "US announces new Middle East peace initiative by Q1 2027",
+    "Saudi and Israeli officials meet publicly by March 2027",
+    "Israeli government signals willingness to discuss Palestinian state parameters by June 2027",
+    "Saudi foreign minister visits Israel by September 2027"
+   ],
+   "sensitivityScore": 0.8,
+   "crossImpact": {
+    "Stalled track, deepening informal alignment": 1,
+    "Disruption of the normalization track": -2
+   },
+   "expertRationales": [
+    "[R2 pragmatist] I revised my estimates to align more closely with the panel's mean while maintaining my position that conditional accession is more likely than the base rate suggests. I increased conditional accession from 30% to 35% based on the strong evidence from other panelists about Trump's active promotion and shared security interests, particularly in light of Houthi attacks and the Gaza conflict. I maintained the stalled track as most likely (55%) due to historical regional rivalries and persistent Palestinian issues, which my private evidence about failed refugee solutions supports. I decreased disruption likelihood to 10% as the panel consensus suggests shared security interests outweigh potential obstacles. I consciously counteracted status quo bias by giving more weight to the active promotion of normalization by Trump and MBS rather than assuming the stalled track would persist unchanged.",
+    "[R3 base-rate-historian] I've converged toward the group median estimates after considering the panel's discussion and evidence. The conditional accession probability increased slightly (from 25% base rate to 35%) due to Trump's active promotion and Saudi vulnerability to Iranian threats, as highlighted by other panelists. The stalled track remains most likely at 55%, consistent with historical regional rivalries and persistent Palestinian issues. The disruption probability decreased from the base rate of 20% to 10% as shared security interests appear to outweigh recent tensions, despite the Houthi attack on Riyadh in December 2026. I've consciously worked to counteract my anchoring bias on historical frequencies by giving appropriate weight to current geopolitical dynamics and the panel's collective insights.",
+    "[R3 bayesian-updater] I revised my estimates to align more closely with the group median while maintaining a slight adjustment based on my private evidence. The Houthi attacks on Riyadh (F61) and Washington's push for alignment against Iran (F30) strengthen the case for conditional accession, though Palestinian issues remain a significant barrier. The deepening informal alignment scenario remains most likely given the security cooperation benefits (F36, F38) and the closer Washington-Riyadh relationship following the Gaza conflict (F43). I reduced the disruption likelihood significantly due to these shared security interests, counteracting my natural overconfidence in evidence strength by giving more weight to the group's collective assessment.",
+    "[R3 skeptic] I've converged toward the group median estimates after considering the panel's rationales and my private evidence. The Houthi attack on Riyadh creates additional security incentives for Saudi-Israel alignment, supporting the modest increase in conditional accession. The stalled track remains most likely due to persistent Palestinian issues and historical patterns of Arab-Israeli relations. The disruption probability decreased as shared security interests appear to outweigh recent tensions. I've consciously counteracted my excessive pessimism bias by giving appropriate weight to the security incentives and normalization momentum, while still acknowledging the significant obstacles.",
+    "[R3 systems-thinker] I've converged toward the group median estimates after considering the panel's rationales and my own evidence. The historical context of Arab-Israeli relations (F48, F51, F52, F56) suggests that Palestinian issues remain the primary obstacle to full normalization, supporting the 'stalled track' as most likely. However, security concerns, particularly regarding Iran and recent Houthi attacks, create incentives for informal alignment and potentially conditional accession. The panel's emphasis on Trump's engagement and shared security interests has influenced my assessment, leading me to slightly increase the probability of conditional accession from my initial estimate while maintaining the stalled track as the most probable outcome. I've consciously counteracted my tendency to overweight complexity by focusing on the key drivers: Palestinian issues and security concerns."
+   ]
+  },
+  {
+   "name": "Stalled track, deepening informal alignment",
+   "description": "No Saudi accession by 2027-12-31: the Palestinian-statehood condition remains rejected by Israel's government, but Saudi-Israeli and Gulf-Israeli security cooperation keeps deepening informally (intelligence, defense technology, joint exercises) without formal normalization.",
+   "probability": 0.7871527944815093,
+   "baseRate": 0.55,
+   "fermiEstimate": 0.6,
+   "expertEstimate": 0.5599999999999999,
+   "extremizedEstimate": 0.6519240875903655,
+   "calibratedProbability": 0.7871527944815093,
+   "confidenceInterval": [
+    0.7721527944815094,
+    0.8021527944815092
+   ],
+   "keyDrivers": [
+    "Continued security cooperation between Saudi and Israeli intelligence",
+    "Economic deals between Gulf states and Israel expanding beyond current scope",
+    "Iranian threats increase, pushing Gulf states closer to Israel",
+    "US maintains pressure on Saudi to normalize without Palestinian concessions"
+   ],
+   "blockers": [
+    "Palestinian unity government forms and rejects normalization",
+    "Democratic US election winner prioritizes Palestinian rights",
+    "Saudi succession crisis shifts foreign policy priorities",
+    "Major Houthi attack on Saudi soil forces policy reassessment"
+   ],
+   "signals": [
+    "Saudi and Israeli military exercises increase in frequency by Q2 2027",
+    "Gulf states expand economic ties with Israel beyond current agreements by mid-2027",
+    "US Congress passes legislation conditioning arms sales to Saudi on normalization progress by Q3 2027",
+    "Saudi Arabia reduces oil production in response to US pressure on normalization by Q4 2027"
+   ],
+   "sensitivityScore": 0.3,
+   "crossImpact": {
+    "Conditional accession": -1,
+    "Disruption of the normalization track": 2
+   },
+   "expertRationales": [
+    "[R3 base-rate-historian] I've converged toward the group median estimates after considering the panel's discussion and evidence. The conditional accession probability increased slightly (from 25% base rate to 35%) due to Trump's active promotion and Saudi vulnerability to Iranian threats, as highlighted by other panelists. The stalled track remains most likely at 55%, consistent with historical regional rivalries and persistent Palestinian issues. The disruption probability decreased from the base rate of 20% to 10% as shared security interests appear to outweigh recent tensions, despite the Houthi attack on Riyadh in December 2026. I've consciously worked to counteract my anchoring bias on historical frequencies by giving appropriate weight to current geopolitical dynamics and the panel's collective insights.",
+    "[R3 bayesian-updater] I revised my estimates to align more closely with the group median while maintaining a slight adjustment based on my private evidence. The Houthi attacks on Riyadh (F61) and Washington's push for alignment against Iran (F30) strengthen the case for conditional accession, though Palestinian issues remain a significant barrier. The deepening informal alignment scenario remains most likely given the security cooperation benefits (F36, F38) and the closer Washington-Riyadh relationship following the Gaza conflict (F43). I reduced the disruption likelihood significantly due to these shared security interests, counteracting my natural overconfidence in evidence strength by giving more weight to the group's collective assessment.",
+    "[R3 skeptic] I've converged toward the group median estimates after considering the panel's rationales and my private evidence. The Houthi attack on Riyadh creates additional security incentives for Saudi-Israel alignment, supporting the modest increase in conditional accession. The stalled track remains most likely due to persistent Palestinian issues and historical patterns of Arab-Israeli relations. The disruption probability decreased as shared security interests appear to outweigh recent tensions. I've consciously counteracted my excessive pessimism bias by giving appropriate weight to the security incentives and normalization momentum, while still acknowledging the significant obstacles.",
+    "[R3 systems-thinker] I've converged toward the group median estimates after considering the panel's rationales and my own evidence. The historical context of Arab-Israeli relations (F48, F51, F52, F56) suggests that Palestinian issues remain the primary obstacle to full normalization, supporting the 'stalled track' as most likely. However, security concerns, particularly regarding Iran and recent Houthi attacks, create incentives for informal alignment and potentially conditional accession. The panel's emphasis on Trump's engagement and shared security interests has influenced my assessment, leading me to slightly increase the probability of conditional accession from my initial estimate while maintaining the stalled track as the most probable outcome. I've consciously counteracted my tendency to overweight complexity by focusing on the key drivers: Palestinian issues and security concerns.",
+    "[R3 pragmatist] I've converged toward the group median estimates after considering the panel's rationales and my private evidence. While my private evidence about the persistent Palestinian refugee problem and Saudi financial support for Palestinians might suggest a higher likelihood of disruption, the panel's emphasis on security incentives, particularly following the Houthi attack on Riyadh, and Trump's continued engagement led me to adjust my estimates. I've consciously counteracted my status quo bias by giving appropriate weight to the changing security dynamics in the region, even though historical patterns suggest normalization efforts often stall due to Palestinian issues. The convergence toward the group median reflects the balance between historical patterns and current security imperatives."
+   ]
+  },
+  {
+   "name": "Disruption of the normalization track",
+   "description": "The normalization track is disrupted by 2027-12-31: regional escalation (Houthi strikes inside Saudi Arabia, Iran conflict renewal) or Palestinian political upheaval freezes or reverses accession momentum, with at least one existing Accords member downgrading ties.",
+   "probability": 0.024782338717395644,
+   "baseRate": 0.2,
+   "fermiEstimate": 0.15,
+   "expertEstimate": 0.09,
+   "extremizedEstimate": 0.020524863368280986,
+   "calibratedProbability": 0.024782338717395644,
+   "confidenceInterval": [
+    0.014782338717395635,
+    0.03478233871739565
+   ],
+   "keyDrivers": [
+    "Houthi attacks escalate to include Saudi oil facilities",
+    "Iranian nuclear program advances significantly, triggering Israeli military response",
+    "Palestinian leadership launches diplomatic offensive against Gulf normalization",
+    "US reduces security guarantees to Saudi Arabia"
+   ],
+   "blockers": [
+    "Saudi-Iranian dialogue continues successfully",
+    "US successfully mediates breakthrough on Palestinian issue",
+    "Israeli government falls and new coalition takes more moderate stance",
+    "Economic crisis in Gulf states forces focus inward rather than normalization"
+   ],
+   "signals": [
+    "Houthi missiles hit Saudi oil infrastructure by Q1 2027",
+    "Iran announces significant progress in nuclear program by March 2027",
+    "Saudi Arabia publicly suspends all normalization talks by April 2027",
+    "Major Palestinian protest movement targets Gulf diplomatic missions by Q2 2027"
+   ],
+   "sensitivityScore": 0.9,
+   "crossImpact": {
+    "Conditional accession": -2,
+    "Stalled track, deepening informal alignment": 1
+   },
+   "expertRationales": [
+    "[R3 base-rate-historian] I've converged toward the group median estimates after considering the panel's discussion and evidence. The conditional accession probability increased slightly (from 25% base rate to 35%) due to Trump's active promotion and Saudi vulnerability to Iranian threats, as highlighted by other panelists. The stalled track remains most likely at 55%, consistent with historical regional rivalries and persistent Palestinian issues. The disruption probability decreased from the base rate of 20% to 10% as shared security interests appear to outweigh recent tensions, despite the Houthi attack on Riyadh in December 2026. I've consciously worked to counteract my anchoring bias on historical frequencies by giving appropriate weight to current geopolitical dynamics and the panel's collective insights.",
+    "[R3 bayesian-updater] I revised my estimates to align more closely with the group median while maintaining a slight adjustment based on my private evidence. The Houthi attacks on Riyadh (F61) and Washington's push for alignment against Iran (F30) strengthen the case for conditional accession, though Palestinian issues remain a significant barrier. The deepening informal alignment scenario remains most likely given the security cooperation benefits (F36, F38) and the closer Washington-Riyadh relationship following the Gaza conflict (F43). I reduced the disruption likelihood significantly due to these shared security interests, counteracting my natural overconfidence in evidence strength by giving more weight to the group's collective assessment.",
+    "[R3 skeptic] I've converged toward the group median estimates after considering the panel's rationales and my private evidence. The Houthi attack on Riyadh creates additional security incentives for Saudi-Israel alignment, supporting the modest increase in conditional accession. The stalled track remains most likely due to persistent Palestinian issues and historical patterns of Arab-Israeli relations. The disruption probability decreased as shared security interests appear to outweigh recent tensions. I've consciously counteracted my excessive pessimism bias by giving appropriate weight to the security incentives and normalization momentum, while still acknowledging the significant obstacles.",
+    "[R3 systems-thinker] I've converged toward the group median estimates after considering the panel's rationales and my own evidence. The historical context of Arab-Israeli relations (F48, F51, F52, F56) suggests that Palestinian issues remain the primary obstacle to full normalization, supporting the 'stalled track' as most likely. However, security concerns, particularly regarding Iran and recent Houthi attacks, create incentives for informal alignment and potentially conditional accession. The panel's emphasis on Trump's engagement and shared security interests has influenced my assessment, leading me to slightly increase the probability of conditional accession from my initial estimate while maintaining the stalled track as the most probable outcome. I've consciously counteracted my tendency to overweight complexity by focusing on the key drivers: Palestinian issues and security concerns.",
+    "[R3 pragmatist] I've converged toward the group median estimates after considering the panel's rationales and my private evidence. While my private evidence about the persistent Palestinian refugee problem and Saudi financial support for Palestinians might suggest a higher likelihood of disruption, the panel's emphasis on security incentives, particularly following the Houthi attack on Riyadh, and Trump's continued engagement led me to adjust my estimates. I've consciously counteracted my status quo bias by giving appropriate weight to the changing security dynamics in the region, even though historical patterns suggest normalization efforts often stall due to Palestinian issues. The convergence toward the group median reflects the balance between historical patterns and current security imperatives."
+   ]
+  }
+ ],
+ "baseRateAnalysis": "The reference class consists of historical Arab-Israeli normalization attempts under conditions where Palestinian statehood was a key sticking point. Analogues include Egypt-Israel peace process (1977-79), Jordan-Israel peace treaty (1994), and various Gulf state normalization discussions (2010s-2020s).",
+ "fermiDecomposition": "To determine which scenario best describes the Saudi-Israel normalization track by end-2027, I need to evaluate three key sub-conditions: 1) Will there be a significant breakthrough in Israeli-Palestinian peace talks that would enable full normalization? 2) Will Saudi Arabia perceive sufficient strategic benefit from normalization to overcome domestic and regional opposition? 3) Will regional security threats (Iran, Yemen, etc.) intensify to necessitate closer alignment? These conditions combine multiplicatively for each scenario.",
+ "expertRationales": [
+  "[R1 base-rate-historian] Starting with the base rates (25%, 55%, 20%), I adjusted upward for conditional accession due to Trump's active promotion and Saudi vulnerability to Iranian-backed attacks, but maintained the stalled track as most likely given historical regional rivalries and lack of progress on Palestinian issues. The disruption probability decreased due to shared security interests despite recent Houthi attacks.",
+  "[R1 bayesian-updater] Starting with the base rates, I updated based on shared evidence showing Trump's active promotion of Saudi-Israel normalization and MBS's openness, but also expert skepticism. My private evidence suggests security cooperation is already deepening, supporting conditional accession. Likelihood ratios: F5/F10 support conditional accession (LR ~1.5), while F6/F7 suggest skepticism (LR ~0.8). The Houthi attacks (F11) and Gaza conflict (F43) create security incentives for alignment, reducing disruption likelihood.",
+  "[R1 skeptic] Starting with base rates (25%, 55%, 20%), Trump's continued efforts and Saudi openness provide modest support for conditional accession, but the lack of progress on Palestinian issues and regional tensions with Iran/Turkey create significant obstacles. The stalled track remains most likely given existing informal alignment without formal breakthrough, while disruption is less likely than base rates suggest due to Trump's persistent engagement.",
+  "[R1 systems-thinker] Starting with base rates (25%/55%/20%), I adjusted upward for conditional accession due to Trump's active promotion and Saudi openness to normalization, tempered by historical Arab League positions and Palestinian concerns. The stalled track remains most likely given regional complexities, while disruption risk decreased due to perceived Iranian weakness and Israeli government changes.",
+  "[R1 pragmatist] Starting from the base rate of 25% for conditional accession, I'm slightly increasing it due to Trump's active promotion and Saudi openness to normalization. However, my private evidence about the consistent failure to resolve the Palestinian refugee problem and Saudi financial support for Palestinians suggests significant obstacles remain. The stalled track scenario remains most likely at 60% as informal relations deepen without formal normalization, while disruption is unlikely at 10% given the strategic interests involved.",
+  "[R2 base-rate-historian] I revised my estimates slightly upward for conditional accession (from 30% to 35%) based on the Houthi attack on Riyadh (F61) which creates additional security incentives for Saudi-Israel alignment. I maintained the stalled track as most likely given the historical pattern of Arab-Israeli relations and the lack of progress on Palestinian issues. I reduced disruption likelihood (from 15% to 10%) as the Houthis' attack actually strengthens the case for security cooperation between Saudi Arabia and Israel. I consciously counteracted my anchoring bias on historical frequencies by giving more weight to recent security developments and Trump's continued engagement, while still considering the historical context of Arab-Israeli relations.",
+  "[R2 bayesian-updater] I revised my estimates slightly upward for conditional accession (from 32% to 35%) based on the panel's emphasis on Trump's active promotion and Saudi vulnerability to Iranian threats. My private evidence about Washington's push for the Abraham Accords being driven by uniting allies against Iran, combined with Saudi access to Israeli defense technologies, supports this modest increase. I maintained the stalled track as most likely (55%) given the persistent Palestinian issues and regional complexities highlighted by other panelists. I reduced disruption probability (from 14% to 10%) as the panel's consensus suggests shared security interests are outweighing recent tensions, despite my initial overconfidence in evidence strength.",
+  "[R2 skeptic] I revised my estimates based on the panel's discussion and evidence. I increased conditional accession from my initial estimate due to Trump's active promotion and Saudi vulnerability to Iranian-backed attacks, as noted by the base-rate historian and systems-thinker. I maintained the stalled track as most likely given historical regional rivalries and lack of progress on Palestinian issues, which aligns with the Arab Peace Initiative's conditions. I decreased disruption likelihood due to shared security interests despite recent Houthi attacks, as noted by the bayesian-updater. I consciously counteracted my excessive pessimism bias by recognizing that while Palestinian concerns remain significant, security cooperation and diplomatic incentives are likely to maintain the normalization track, even if full accession remains conditional.",
+  "[R2 systems-thinker] I've revised my estimates slightly downward for conditional accession (from 32% to 30%) and increased the stalled track probability (from 54% to 60%) while maintaining disruption at 10%. This revision reflects the historical weight of the Arab Peace Initiative and the 'Three No's' from Khartoum Resolution, which establish strong Palestinian-related conditions that Saudi Arabia would likely need to address before formal normalization. While Trump's promotion and security concerns create momentum, the Palestinian refugee issue and lack of progress on core territorial disputes remain significant obstacles. The informal alignment is likely to continue deepening as security cooperation persists, but formal accession remains conditional on resolving these fundamental issues.",
+  "[R2 pragmatist] I revised my estimates to align more closely with the panel's mean while maintaining my position that conditional accession is more likely than the base rate suggests. I increased conditional accession from 30% to 35% based on the strong evidence from other panelists about Trump's active promotion and shared security interests, particularly in light of Houthi attacks and the Gaza conflict. I maintained the stalled track as most likely (55%) due to historical regional rivalries and persistent Palestinian issues, which my private evidence about failed refugee solutions supports. I decreased disruption likelihood to 10% as the panel consensus suggests shared security interests outweigh potential obstacles. I consciously counteracted status quo bias by giving more weight to the active promotion of normalization by Trump and MBS rather than assuming the stalled track would persist unchanged.",
+  "[R3 base-rate-historian] I've converged toward the group median estimates after considering the panel's discussion and evidence. The conditional accession probability increased slightly (from 25% base rate to 35%) due to Trump's active promotion and Saudi vulnerability to Iranian threats, as highlighted by other panelists. The stalled track remains most likely at 55%, consistent with historical regional rivalries and persistent Palestinian issues. The disruption probability decreased from the base rate of 20% to 10% as shared security interests appear to outweigh recent tensions, despite the Houthi attack on Riyadh in December 2026. I've consciously worked to counteract my anchoring bias on historical frequencies by giving appropriate weight to current geopolitical dynamics and the panel's collective insights.",
+  "[R3 bayesian-updater] I revised my estimates to align more closely with the group median while maintaining a slight adjustment based on my private evidence. The Houthi attacks on Riyadh (F61) and Washington's push for alignment against Iran (F30) strengthen the case for conditional accession, though Palestinian issues remain a significant barrier. The deepening informal alignment scenario remains most likely given the security cooperation benefits (F36, F38) and the closer Washington-Riyadh relationship following the Gaza conflict (F43). I reduced the disruption likelihood significantly due to these shared security interests, counteracting my natural overconfidence in evidence strength by giving more weight to the group's collective assessment.",
+  "[R3 skeptic] I've converged toward the group median estimates after considering the panel's rationales and my private evidence. The Houthi attack on Riyadh creates additional security incentives for Saudi-Israel alignment, supporting the modest increase in conditional accession. The stalled track remains most likely due to persistent Palestinian issues and historical patterns of Arab-Israeli relations. The disruption probability decreased as shared security interests appear to outweigh recent tensions. I've consciously counteracted my excessive pessimism bias by giving appropriate weight to the security incentives and normalization momentum, while still acknowledging the significant obstacles.",
+  "[R3 systems-thinker] I've converged toward the group median estimates after considering the panel's rationales and my own evidence. The historical context of Arab-Israeli relations (F48, F51, F52, F56) suggests that Palestinian issues remain the primary obstacle to full normalization, supporting the 'stalled track' as most likely. However, security concerns, particularly regarding Iran and recent Houthi attacks, create incentives for informal alignment and potentially conditional accession. The panel's emphasis on Trump's engagement and shared security interests has influenced my assessment, leading me to slightly increase the probability of conditional accession from my initial estimate while maintaining the stalled track as the most probable outcome. I've consciously counteracted my tendency to overweight complexity by focusing on the key drivers: Palestinian issues and security concerns.",
+  "[R3 pragmatist] I've converged toward the group median estimates after considering the panel's rationales and my private evidence. While my private evidence about the persistent Palestinian refugee problem and Saudi financial support for Palestinians might suggest a higher likelihood of disruption, the panel's emphasis on security incentives, particularly following the Houthi attack on Riyadh, and Trump's continued engagement led me to adjust my estimates. I've consciously counteracted my status quo bias by giving appropriate weight to the changing security dynamics in the region, even though historical patterns suggest normalization efforts often stall due to Palestinian issues. The convergence toward the group median reflects the balance between historical patterns and current security imperatives."
+ ],
+ "crossImpactMatrix": {
+  "Conditional accession": {
+   "Stalled track, deepening informal alignment": 1,
+   "Disruption of the normalization track": -2
+  },
+  "Stalled track, deepening informal alignment": {
+   "Conditional accession": -1,
+   "Disruption of the normalization track": 2
+  },
+  "Disruption of the normalization track": {
+   "Conditional accession": -2,
+   "Stalled track, deepening informal alignment": 1
+  }
+ },
+ "convergenceScore": 0.6666666666666671,
+ "brierScoreEstimate": 0.11506930656757777,
+ "costUsd": 0.006869600000000001
+}

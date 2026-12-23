@@ -1,0 +1,26 @@
+[
+ {
+  "id": "P16-1",
+  "registeredAt": "2026-12-24",
+  "statement": "Saudi Arabia will NOT have formally joined or signed accession to the Abraham Accords by June 30, 2027.",
+  "probability": 0.91,
+  "resolvesAt": "2027-06-30",
+  "basis": "Delphi scenario aggregate over the v16 verified fact base; accession probability by Dec 2027 = 19% — half the horizon elapsed by June implies a lower cumulative probability."
+ },
+ {
+  "id": "P16-2",
+  "registeredAt": "2026-12-24",
+  "statement": "By December 31, 2027, the Saudi-led normalization track will NOT have been disrupted (no Accords member downgrade, no freeze of the track following regional escalation).",
+  "probability": 0.98,
+  "resolvesAt": "2027-12-31",
+  "basis": "Delphi disruption scenario calibrated probability over the v16 verified fact base."
+ },
+ {
+  "id": "P16-3",
+  "registeredAt": "2026-12-24",
+  "statement": "Saudi Arabia will have formally joined or signed accession to the Abraham Accords by December 31, 2027.",
+  "probability": 0.19,
+  "resolvesAt": "2027-12-31",
+  "basis": "Delphi conditional-accession scenario calibrated probability over the v16 verified fact base."
+ }
+]
