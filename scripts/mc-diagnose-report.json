@@ -1,0 +1,138 @@
+[
+ {
+  "n": 1,
+  "srcRef": 3,
+  "srcId": "crossref:10.1111/mepo.12624",
+  "textLen": 934,
+  "claim": "The UAE and Bahrain normalized relations with Israel in 2020 .",
+  "documentSent": "AbstractSince 1948, attempts have been made to solve the Palestinian refugee problem. All have failed. Complex international and regional constraints complicate the issue, as do internal political constraints on both Israeli and Palestinian sides. In light of the positive changes in the broader Israeli‐Arab conflict—the signing of the Abraham agreements in 2020 by the United Arab Emirates and Bahrain, and the subsequent normalization agreements with Sudan and Morocco—the purpose of this article is to address this question: Is there any possibility of arriving at a lasting resolution to the Palestinian refugee problem? The main argument is that although the Abraham Accords do not directly add",
+  "solo": {
+   "verdict": "not_supported",
+   "p_yes": 0.1552
+  },
+  "batched": {
+   "verdict": "not_supported",
+   "p_yes": 0.1552
+  },
+  "flip": false
+ },
+ {
+  "n": 5,
+  "srcRef": 3,
+  "srcId": "crossref:10.1111/mepo.12624",
+  "textLen": 934,
+  "claim": "The Abraham Accords were signed by the UAE and Bahrain",
+  "documentSent": "AbstractSince 1948, attempts have been made to solve the Palestinian refugee problem. All have failed. Complex international and regional constraints complicate the issue, as do internal political constraints on both Israeli and Palestinian sides. In light of the positive changes in the broader Israeli‐Arab conflict—the signing of the Abraham agreements in 2020 by the United Arab Emirates and Bahrain, and the subsequent normalization agreements with Sudan and Morocco—the purpose of this article is to address this question: Is there any possibility of arriving at a lasting resolution to the Palestinian refugee problem? The main argument is that although the Abraham Accords do not directly add",
+  "solo": {
+   "verdict": "supported",
+   "p_yes": 0.9871
+  },
+  "batched": {
+   "verdict": "supported",
+   "p_yes": 0.9871
+  },
+  "flip": false
+ },
+ {
+  "n": 23,
+  "srcRef": 3,
+  "srcId": "crossref:10.1111/mepo.12624",
+  "textLen": 934,
+  "claim": "The Abraham Accords were signed by the United Arab Emirates in 2020",
+  "documentSent": "AbstractSince 1948, attempts have been made to solve the Palestinian refugee problem. All have failed. Complex international and regional constraints complicate the issue, as do internal political constraints on both Israeli and Palestinian sides. In light of the positive changes in the broader Israeli‐Arab conflict—the signing of the Abraham agreements in 2020 by the United Arab Emirates and Bahrain, and the subsequent normalization agreements with Sudan and Morocco—the purpose of this article is to address this question: Is there any possibility of arriving at a lasting resolution to the Palestinian refugee problem? The main argument is that although the Abraham Accords do not directly add",
+  "solo": {
+   "verdict": "supported",
+   "p_yes": 0.9899
+  },
+  "batched": {
+   "verdict": "supported",
+   "p_yes": 0.9899
+  },
+  "flip": false
+ },
+ {
+  "n": 27,
+  "srcRef": 13,
+  "srcId": "openaire:doi_________::84427bce8e7862ae0ef5a631be1",
+  "textLen": 1826,
+  "claim": "The U.S.-Saudi partnership in digital technologies is deepening",
+  "documentSent": "This article examines the Biden administration&amp;apos;s recalibration of U.S.-Saudi relations in response to the Gaza conflict and expanding cooperation in advanced technology. The study aims to analyze Washington’s strategies to bolster the resilience of Saudi Arabia and Israel against Iranian threats. Utilizing official materials from the White House, State Department, and Pentagon, along with statistical data and analytical publications, the research employs the comparative method to demonstrate that Biden’s policy shift toward Riyadh stems from a fundamental transformation of the Middle Eastern geostrategic landscape. The deepening U.S.-Saudi partnership in digital technologies marks a",
+  "solo": {
+   "verdict": "supported",
+   "p_yes": 0.989
+  },
+  "batched": {
+   "verdict": "supported",
+   "p_yes": 0.989
+  },
+  "flip": false
+ },
+ {
+  "n": 38,
+  "srcRef": 13,
+  "srcId": "openaire:doi_________::84427bce8e7862ae0ef5a631be1",
+  "textLen": 1826,
+  "claim": "The resumption of US military supplies to Saudi Arabia occurred in August 2024",
+  "documentSent": "This article examines the Biden administration&amp;apos;s recalibration of U.S.-Saudi relations in response to the Gaza conflict and expanding cooperation in advanced technology. The study aims to analyze Washington’s strategies to bolster the resilience of Saudi Arabia and Israel against Iranian threats. Utilizing official materials from the White House, State Department, and Pentagon, along with statistical data and analytical publications, the research employs the comparative method to demonstrate that Biden’s policy shift toward Riyadh stems from a fundamental transformation of the Middle Eastern geostrategic landscape. The deepening U.S.-Saudi partnership in digital technologies marks a",
+  "solo": {
+   "verdict": "not_supported",
+   "p_yes": 0.0096
+  },
+  "batched": {
+   "verdict": "not_supported",
+   "p_yes": 0.0096
+  },
+  "flip": false
+ },
+ {
+  "n": 42,
+  "srcRef": 3,
+  "srcId": "crossref:10.1111/mepo.12624",
+  "textLen": 934,
+  "claim": "Morocco normalized relations with Israel after the UAE and Bahrain .",
+  "documentSent": "AbstractSince 1948, attempts have been made to solve the Palestinian refugee problem. All have failed. Complex international and regional constraints complicate the issue, as do internal political constraints on both Israeli and Palestinian sides. In light of the positive changes in the broader Israeli‐Arab conflict—the signing of the Abraham agreements in 2020 by the United Arab Emirates and Bahrain, and the subsequent normalization agreements with Sudan and Morocco—the purpose of this article is to address this question: Is there any possibility of arriving at a lasting resolution to the Palestinian refugee problem? The main argument is that although the Abraham Accords do not directly add",
+  "solo": {
+   "verdict": "not_supported",
+   "p_yes": 0.0792
+  },
+  "batched": {
+   "verdict": "not_supported",
+   "p_yes": 0.0792
+  },
+  "flip": false
+ },
+ {
+  "n": 49,
+  "srcRef": 10,
+  "srcId": "openaire:doi_________::368e56d9052421f937bef087574",
+  "textLen": 1172,
+  "claim": "Durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than ideological",
+  "documentSent": "Abstract                   This chapter presents a forward-looking assessment of the Middle East through 2029 using scenario planning methodology. Building on three key axes of uncertainty—US engagement, internal state stability, and regional security dynamics—the analysis generates eight possible futures, synthesized into four overarching archetypes. Each archetype is explored in detail, highlighting strategic implications for major actors including the United States, Israel, the Gulf Cooperation Council (Saudi Arabia and United Arab Emirates), Jordan and Egypt, fragile and transitional states (Lebanon, Syria, and Iraq), and non-Arab regional powers (Iran and Turkey). Rather than offering p",
+  "solo": {
+   "verdict": "supported",
+   "p_yes": 0.539
+  },
+  "batched": {
+   "verdict": "FAIL",
+   "p_yes": null
+  },
+  "flip": true
+ },
+ {
+  "n": 50,
+  "srcRef": 3,
+  "srcId": "crossref:10.1111/mepo.12624",
+  "textLen": 934,
+  "claim": "The Abraham Accords were signed by the UAE and Bahrain in 2020 .",
+  "documentSent": "AbstractSince 1948, attempts have been made to solve the Palestinian refugee problem. All have failed. Complex international and regional constraints complicate the issue, as do internal political constraints on both Israeli and Palestinian sides. In light of the positive changes in the broader Israeli‐Arab conflict—the signing of the Abraham agreements in 2020 by the United Arab Emirates and Bahrain, and the subsequent normalization agreements with Sudan and Morocco—the purpose of this article is to address this question: Is there any possibility of arriving at a lasting resolution to the Palestinian refugee problem? The main argument is that although the Abraham Accords do not directly add",
+  "solo": {
+   "verdict": "supported",
+   "p_yes": 0.9883
+  },
+  "batched": {
+   "verdict": "FAIL",
+   "p_yes": null
+  },
+  "flip": true
+ }
+]

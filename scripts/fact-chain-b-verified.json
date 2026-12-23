@@ -1,0 +1,272 @@
+[
+ {
+  "fait": "Trump is linking an Iran peace deal to the Abraham Accords, which govern the normalization of diplomatic relations between Israel and countries that have historically been hostile to it.",
+  "srcRef": 1,
+  "extractIdx": 1,
+  "extract": "Trump is linking an Iran peace deal to the Abraham Accords, which govern the normalization of diplomatic relations between Israel and countries that have historically been hostile to it",
+  "context": "Trump demands widespread sign-up to Abraham Accords as part of Iran peace deal Agence France-Presse May 25, 2026 Add AL-MONITOR on Google US President",
+  "p_yes": 0.9553,
+  "id": "F1"
+ },
+ {
+  "fait": "Trump said most countries he spoke to should be ready, willing, and able to make the Settlement with Iran a far more Historic Event than it would, otherwise, be.",
+  "srcRef": 1,
+  "extractIdx": 3,
+  "extract": "Trump said most countries he spoke to \"should be ready, willing, and able to make this Settlement with Iran a far more Historic Event than it would, otherwise, be.\"",
+  "context": "Saudi Arabia's Crown Prince Mohammed bin Salman told Trump in November 2025 that the kingdom was open to joining the Abraham Accords, as long as there was \"a clear path\" toward a two-state solution.",
+  "p_yes": 0.9598,
+  "id": "F2"
+ },
+ {
+  "fait": "Aaron David Miller, a senior fellow at the Carnegie Endowment for International Peace, said it was very unlikely Trump's appeal would succeed, partly because of regional rivalries between nations.",
+  "srcRef": 1,
+  "extractIdx": 5,
+  "extract": "Aaron David Miller, a senior fellow at the Carnegie Endowment for International Peace, said it was very unlikely Trump's appeal would succeed, partly because of regional rivalries between nations.",
+  "context": "Trump even implied that Israel's bitter enemy -- Iran -- should sign on to the accords.",
+  "p_yes": 0.9738,
+  "id": "F3"
+ },
+ {
+  "fait": "US President Donald Trump recast his bid for peace with Iran on Monday as an attempt to strike a grand bargain across the Middle East, urging Muslim-majority countries from the region and beyond to settle their disputes with Israel.",
+  "srcRef": 1,
+  "extractIdx": 6,
+  "extract": "US President Donald Trump recast his bid for peace with Iran on Monday as an attempt to strike a grand bargain across the Middle East, urging Muslim-majority countries from the region and beyond to settle their disputes with Israel.",
+  "context": "Trump demands widespread sign-up to Abraham Accords as part of Iran peace deal Agence France-Presse May 25, 2026 Add AL-MONITOR on Google US President Trump is linking an Iran peace deal to the Abraham Accords, which govern the normalization of diplomatic relations between Israel and countries that have historically been hostile to it — ALEX WONG",
+  "p_yes": 0.9566,
+  "id": "F4"
+ },
+ {
+  "fait": "Saudi Arabia's Crown Prince Mohammed bin Salman told Trump in November 2025 that the kingdom was open to joining the Abraham Accords, as long as there was a clear path toward a two-state solution.",
+  "srcRef": 1,
+  "extractIdx": 7,
+  "extract": "Saudi Arabia's Crown Prince Mohammed bin Salman told Trump in November 2025 that the kingdom was open to joining the Abraham Accords, as long as there was \"a clear path\" toward a two-state solution.",
+  "context": "While the accords were welcomed in diplomatic circles as a step towards a more peaceful Middle East, they remain unpopular among the public in many parts of the region, not least because they do not address the Israeli-Palestinian conflict.",
+  "p_yes": 0.9651,
+  "id": "F5"
+ },
+ {
+  "fait": "While Trump said Monday that negotiations with Iran were proceeding nicely, Iran warned that it was not yet close to an agreement.",
+  "srcRef": 1,
+  "extractIdx": 8,
+  "extract": "While Trump said Monday that negotiations with Iran were \"proceeding nicely,\" Iran warned that it was not yet close to an agreement.",
+  "context": "Over the three-day US holiday weekend, Trump and his top diplomat Marco Rubio have offered varying assessments of the timing of a deal to end the Iran war, at times suggesting it was imminent.",
+  "p_yes": 0.9433,
+  "id": "F6"
+ },
+ {
+  "fait": "Iran's top negotiator Mohammad Bagher Ghalibaf arrived in Qatar on Monday as part of the diplomatic process to end the war with the United States, state media reported.",
+  "srcRef": 1,
+  "extractIdx": 9,
+  "extract": "Iran's top negotiator Mohammad Bagher Ghalibaf arrived in Qatar on Monday as part of the \"diplomatic process\" to end the war with the United States, state media reported.",
+  "context": "While Trump said Monday that negotiations with Iran were \"proceeding nicely,\" Iran warned that it was not yet close to an agreement.",
+  "p_yes": 0.9753,
+  "id": "F7"
+ },
+ {
+  "fait": "Over the three-day US holiday weekend, Trump and his top diplomat Marco Rubio offered varying assessments of the timing of a deal to end the Iran war, at times suggesting it was imminent.",
+  "srcRef": 1,
+  "extractIdx": 10,
+  "extract": "Over the three-day US holiday weekend, Trump and his top diplomat Marco Rubio have offered varying assessments of the timing of a deal to end the Iran war, at times suggesting it was imminent.",
+  "context": "\"What's in it for the Gulf states in agreeing to normalize with Israel?\" Miller pointed out that Trump made the same request in the wake of the October 2025 agreement between Israel and Hamas to end the war in Gaza.",
+  "p_yes": 0.9466,
+  "id": "F8"
+ },
+ {
+  "fait": "Saudi Arabia ties normalization with Israel to a route toward Palestinian statehood that Israel's new government still rejects.",
+  "srcRef": 2,
+  "extractIdx": 2,
+  "extract": "Riyadh's terms are unchanged: Saudi Arabia ties normalization with Israel to a route toward Palestinian statehood that Israel's new government still rejects.",
+  "context": "13, Donald Trump said he expects Saudi Arabia to join the Abraham Accords \"hopefully soon,\" without offering a firm timeline.",
+  "p_yes": 0.9339,
+  "id": "F9"
+ },
+ {
+  "fait": "Mohammed bin Salman is skipping the G20 summit as Houthi attacks intensify, and Prince Faisal bin Farhan, the foreign minister, is heading the kingdom's team.",
+  "srcRef": 2,
+  "extractIdx": 3,
+  "extract": "The crown prince is absent: Mohammed bin Salman is skipping the G20 summit as Houthi attacks intensify, and Prince Faisal bin Farhan, the foreign minister, is heading the kingdom's team.",
+  "context": "Riyadh's terms are unchanged: Saudi Arabia ties normalization with Israel to a route toward Palestinian statehood that Israel's new government still rejects.",
+  "p_yes": 0.8948,
+  "id": "F10"
+ },
+ {
+  "fait": "U.S. and Israeli officials confirmed that Trump is set to host Eisenkot at his Mar-a-Lago resort during the week of Dec. 20 for talks focused on Iran, Gaza and regional diplomacy.",
+  "srcRef": 2,
+  "extractIdx": 5,
+  "extract": "U.S. and Israeli officials confirmed that Trump is set to host Eisenkot at his Mar-a-Lago resort next week—during the week of Dec. 20—for talks focused on Iran, Gaza and regional diplomacy.",
+  "context": "Trump also argued that Israel's new government under Prime Minister Gadi Eisenkot improves the odds of Saudi normalization.",
+  "p_yes": 0.9677,
+  "id": "F11"
+ },
+ {
+  "fait": "On Dec. 9, a projectile fired by the Iran-backed Houthis struck Riyadh's Kingdom Tower and injured 13 people—the second high-rise hit in the capital within four days.",
+  "srcRef": 2,
+  "extractIdx": 6,
+  "extract": "A day earlier, on Dec. 9, a projectile fired by the Iran-backed Houthis struck Riyadh's Kingdom Tower and injured 13 people—the second high-rise hit in the capital within four days",
+  "context": "10, that Mohammed bin Salman would skip the summit while Houthi attacks inside the kingdom intensify.",
+  "p_yes": 0.9274,
+  "id": "F12"
+ },
+ {
+  "fait": "The Houthis claimed fresh strikes on Jeddah's port and Saudi Arabia's East-West oil pipeline over the weekend.",
+  "srcRef": 2,
+  "extractIdx": 8,
+  "extract": "and over the weekend the group claimed fresh strikes on Jeddah's port and Saudi Arabia's East-West oil pipeline.",
+  "context": "9, a projectile fired by the Iran-backed Houthis struck Riyadh's Kingdom Tower and injured 13 people&mdash;the second high-rise hit in the capital within four days&mdash;",
+  "p_yes": 0.8749,
+  "id": "F13"
+ },
+ {
+  "fait": "Trump stopped short of publicly confirming reports that Washington will hold up final implementation of the civil nuclear cooperation deal signed in July unless Riyadh joins the Abraham Accords.",
+  "srcRef": 2,
+  "extractIdx": 9,
+  "extract": "Trump stopped short of publicly confirming reports that Washington will hold up final implementation of the civil nuclear cooperation deal signed in July—set to take effect today pending a formal exchange of diplomatic notes—unless Riyadh joins the Abraham Accords.",
+  "context": "What Trump said about Saudi Arabia and the Accords Speaking to reporters during Sunday's meeting,",
+  "p_yes": 0.9005,
+  "id": "F14"
+ },
+ {
+  "fait": "Since 1948, attempts have been made to solve the Palestinian refugee problem, and all have failed.",
+  "srcRef": 3,
+  "extractIdx": 1,
+  "extract": "Since 1948, attempts have been made to solve the Palestinian refugee problem. All have failed.",
+  "context": "",
+  "p_yes": 0.9446,
+  "id": "F15"
+ },
+ {
+  "fait": "In September 2016, the Israeli government and the PA signed a historic electricity agreement.",
+  "srcRef": 6,
+  "extractIdx": 3,
+  "extract": "In September 2016, the Israeli government and the PA signed a historic electricity agreement",
+  "context": "We thus make the peace problem bigger by including necessary infrastructural systems of water and energy.",
+  "p_yes": 0.9707,
+  "id": "F16"
+ },
+ {
+  "fait": "Since the onset of the 21st century, Saudi Arabia and Israel have clandestinely engaged in political and economic collaborations with the shared objective of countering Shiite organizations led by Iran.",
+  "srcRef": 8,
+  "extractIdx": 1,
+  "extract": "Since the onset of the 21st century, Saudi Arabia and Israel have clandestinely engaged in political and economic collaborations with the shared objective of countering Shiite organizations led by Iran.",
+  "context": "Home > Volumes > Volume LNEP Vol.34 > Article Research Article The Impact of Hamas' Military Actions Against Israel on Saudi Arabia-Israel Normalization Xuemeng Hu * The Pennsylvania State University * Corresponding author: [email&#160;protected] Abstract",
+  "p_yes": 0.9742,
+  "id": "F17"
+ },
+ {
+  "fait": "There has been a discernible shift towards normalizing relations between Saudi Arabia and Israel.",
+  "srcRef": 8,
+  "extractIdx": 2,
+  "extract": "Notably, there has been a discernible shift towards normalizing relations between Saudi Arabia and Israel.",
+  "context": "Home > Volumes > Volume LNEP Vol.34 > Article Research Article The Impact of Hamas' Military Actions Against Israel on Saudi Arabia-Israel Normalization Xuemeng Hu * The Pennsylvania State University * Corresponding author: [email&#160;protected] Abstract Since the onset of the 21st century, Saudi Arabia and Israel have clandestinely engaged in political and economic collaborations with the shared objective of countering Shiite organizations led by Iran.",
+  "p_yes": 0.9711,
+  "id": "F18"
+ },
+ {
+  "fait": "In the 1967 war, Israel captured the West Bank, Gaza Strip, Golan Heights, and the Sinai Peninsula, including the Suez Canal crossing.",
+  "srcRef": 9,
+  "extractIdx": 3,
+  "extract": "In the 1967 war, Israel captured territories of immense economic, strategic, and symbolic importance: the West Bank, Gaza Strip, Golan Heights, and the Sinai Peninsula, including the Suez Canal crossing.",
+  "context": "",
+  "p_yes": 0.9713,
+  "id": "F19"
+ },
+ {
+  "fait": "In 1973, Arab states declared an oil embargo against countries supporting Israel, a move that had significant global economic consequences.",
+  "srcRef": 9,
+  "extractIdx": 5,
+  "extract": "In 1973, Arab states declared an oil embargo against countries supporting Israel, a move that had significant global economic consequences.",
+  "context": "",
+  "p_yes": 0.9777,
+  "id": "F20"
+ },
+ {
+  "fait": "The Arab Peace Initiative, proposed by Saudi Arabia in 2002, called for the normalization of Arab-Israeli relations in exchange for a comprehensive peace settlement, including the establishment of a Palestinian state based on the 1967 borders and a just solution for Palestinian refugees.",
+  "srcRef": 9,
+  "extractIdx": 8,
+  "extract": "A landmark development in this policy trajectory was the Arab Peace Initiative, proposed by Saudi Arabia in 2002. The initiative called for the normalization of Arab-Israeli relations in exchange for a comprehensive peace settlement, including the establishment of a Palestinian state based on the 1967 borders and a just solution for Palestinian refugees.",
+  "context": "Simultaneously, various Arab countries provided financial and military support to\nPalestinian factions, including some armed groups, in pursuit of Palestinian independence.",
+  "p_yes": 0.9831,
+  "id": "F21"
+ },
+ {
+  "fait": "The Abraham Accords were signed in 2020.",
+  "srcRef": 12,
+  "extractIdx": 1,
+  "extract": "The Abraham Accords, signed in 2020, have emerged as a watershed moment in the geopolitical landscape of the Middle East, marking a significant shift in regional dynamics.",
+  "context": "",
+  "p_yes": 0.9864,
+  "id": "F22"
+ },
+ {
+  "fait": "The deepening U.S.-Saudi partnership in digital technologies marks a shift beyond traditional oil-based cooperation, fostering a new model of engagement between the Gulf states and Washington, supported by American tech leaders.",
+  "srcRef": 13,
+  "extractIdx": 4,
+  "extract": "The deepening U.S.-Saudi partnership in digital technologies marks a shift beyond traditional oil-based cooperation, fostering a new model of engagement between the Gulf states and Washington, supported by American tech leaders.",
+  "context": "Utilizing official materials from the White House, State Department, and Pentagon, along with statistical data and analytical publications, the research employs the comparative method to demonstrate that Biden's policy shift toward Riyadh stems from a fundamental transformation of the Middle Eastern geostrategic landscape.",
+  "p_yes": 0.9777,
+  "id": "F23"
+ },
+ {
+  "fait": "The Gaza conflict and Houthi attacks have drawn Washington and Riyadh closer, urging Biden to announce the resumption of military supplies to Saudi Arabia in August 2024.",
+  "srcRef": 13,
+  "extractIdx": 5,
+  "extract": "Despite this volatility, the Gaza conflict and Houthi attacks have drawn Washington and Riyadh closer, urging Biden to announce the resumption of military supplies to Saudi Arabia in August 2024.",
+  "context": "Therefore, the dynamics of events got out of control of the ruling elites, leading to the aggravation of relations between radical forces.",
+  "p_yes": 0.9656,
+  "id": "F24"
+ },
+ {
+  "fait": "The United States pursues a defense agreement with Riyadh to reinforce its regional security posture.",
+  "srcRef": 13,
+  "extractIdx": 9,
+  "extract": "In response, the United States pursues a defense agreement with Riyadh to reinforce its regional security posture.",
+  "context": "The study establishes that conflicts in the Middle East, along with other challenges, present unprecedented strategic dilemmas for Saudi Arabia, Israel, and Washington's allies.",
+  "p_yes": 0.9803,
+  "id": "F25"
+ },
+ {
+  "fait": "Support for the creation of an independent Palestine has diminished as the issue has started to be seen as a distraction from the real and immediate threats from emerging regional powers.",
+  "srcRef": 14,
+  "extractIdx": 2,
+  "extract": "Support for the creation of an independent Palestine has diminished as the issue has started to be seen as a distraction from the real and immediate threats from emerging regional powers.",
+  "context": "Geopolitical changes in the Middle East over the last decade have altered the threat perspective of the Arab monarchies.",
+  "p_yes": 0.9736,
+  "id": "F26"
+ },
+ {
+  "fait": "Countries such as Iran and Turkey did not welcome the normalization situation between Israel and the Arab states due to the ignorance of the Palestinians' interests.",
+  "srcRef": 14,
+  "extractIdx": 4,
+  "extract": "In the same vein, countries such as Iran and Turkey did not welcome the normalization situation between Israel and the Arab states due to the ignorance of the Palestinians' interests.",
+  "context": "However, long-term peace cannot be achieved without taking into account the Palestinian issue, as the primary conflict.",
+  "p_yes": 0.9627,
+  "id": "F27"
+ },
+ {
+  "fait": "In 2018, the number of Egyptian tourists who visited the State of Israel was only about 6,200 tourists.",
+  "srcRef": 15,
+  "extractIdx": 1,
+  "extract": "For example, in 2018, the number of Egyptian tourists who visited the State of Israel was only about 6,200 tourists [2].",
+  "context": "This is one of the problematic things that prevents the realization of the tourism\npotential",
+  "p_yes": 0.9446,
+  "id": "F28"
+ },
+ {
+  "fait": "About 400,000 Israeli tourists visited Egypt in one year, and it is likely that the majority visited Sinai.",
+  "srcRef": 15,
+  "extractIdx": 2,
+  "extract": "The number of Egyptian tourists is even smaller compared to about 400,000 Israeli tourists who visited Egypt this year, it is likely that the majority visited Sinai.",
+  "context": "",
+  "p_yes": 0.8597,
+  "id": "F29"
+ },
+ {
+  "fait": "After the signing of recent peace agreements in the last decade with Qatar, the United Arab Emirates, Morocco, Bahrain, and Kuwait, Arab tourists began to visit the State of Israel, which in the past they were afraid to do because there was still a boycott from most Arab countries.",
+  "srcRef": 15,
+  "extractIdx": 3,
+  "extract": "After the signing of the recent peace agreements in the last decade with other Arab countries such as Qatar, the United Arab Emirates, Morocco, Bahrain, Kuwait, the feeling that we suffer less from a boycott and Arab tourists began to visit the State of Israel which in the past they were afraid to do because there was still a boycott from most Arab countries [2].",
+  "context": "-- 2 of 5 --\n\n109\nTOURISM DEVELOPMENT",
+  "p_yes": 0.9367,
+  "id": "F30"
+ }
+]

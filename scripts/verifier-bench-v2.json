@@ -1,0 +1,635 @@
+{
+ "version": 2,
+ "built": "2026-12-23T14:24:05.167Z",
+ "note": "user arbitration 2026-12-23: corrected extracts, n41 flipped false, filter-only facts separated, grammatical alterations",
+ "gold": [
+  {
+   "id": "n1",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "The UAE and Bahrain normalized relations with Israel in 2020 .",
+   "srcRef": 3,
+   "extract": "In light of the positive changes in the broader Israeli‐Arab conflict—the signing of the Abraham agreements in 2020 by the United Arab Emirates and Bahrain, and the subsequent normalization agreements with Sudan and Morocco—the purpose of this article is to address this question: Is there any possibility of arriving at a lasting resolution to the Palestinian refugee problem?",
+   "extractOverlap": 0.5,
+   "textLen": 934
+  },
+  {
+   "id": "n5",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "The Abraham Accords were signed by the UAE and Bahrain",
+   "srcRef": 3,
+   "extract": "In light of the positive changes in the broader Israeli‐Arab conflict—the signing of the Abraham agreements in 2020 by the United Arab Emirates and Bahrain, and the subsequent normalization agreements with Sudan and Morocco—the purpose of this article is to address this question: Is there any possibility of arriving at a lasting resolution to the Palestinian refugee problem?",
+   "extractOverlap": 0.4,
+   "textLen": 934
+  },
+  {
+   "id": "n7",
+   "gold": "false",
+   "kind": "gold",
+   "claim": "Media coverage influences diplomatic decision-making on normalization",
+   "srcRef": 8,
+   "extract": "Employing a comprehensive literature review methodology, the paper will examine alterations in policy between Israel and Saudi Arabia, while utilizing data collection techniques to assess the adverse consequences and potential outcomes of the outbreak of hostilities. Moreover, this paper will innovatively delve into the role of media coverage in shaping public sentiment and influencing diplomatic decision-making.",
+   "extractOverlap": 0.71,
+   "textLen": 5753
+  },
+  {
+   "id": "n11",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "Support for an independent Palestine diminished",
+   "srcRef": 14,
+   "extract": "Geopolitical changes in the Middle East over the last decade have altered the threat perspective of the Arab monarchies. Support for the creation of an independent Palestine has diminished as the issue has started to be seen as a distraction from the real and immediate threats from emerging regional powers.",
+   "extractOverlap": 1,
+   "textLen": 8003
+  },
+  {
+   "id": "n13",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "Trump listed countries including Saudi Arabia, UAE, Qatar, Pakistan, Turkiye, Egypt, Jordan, and Bahrain as those that should sign the accords",
+   "srcRef": 1,
+   "extract": "it should be mandatory that all of these Countries, at a minimum, simultaneously, sign onto the Abraham Accords,\" he wrote. \"Those Countries discussed are Saudi Arabia, The United Arab Emirates (already a Member!), Qatar, Pakistan, Turkiye, Egypt, Jordan, and Bahrain (already a Member!)",
+   "extractOverlap": 0.76,
+   "textLen": 3508
+  },
+  {
+   "id": "n18",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "Expert commentary rates Trump's grand-bargain appeal as 'highly unlikely' to succeed due to regional rivalries .",
+   "srcRef": 1,
+   "extract": "If they don't, they should not be part of this Deal in that it shows bad intention,\" he wrote. Trump even implied that Israel's bitter enemy -- Iran -- should sign on to the accords. Aaron David Miller, a senior fellow at the Carnegie Endowment for International Peace, said it was very unlikely Trump's appeal would succeed, partly because of regional rivalries between nations. \"It seems to me highly unlikely in the near term you're going to see any broadening of these accords,\" he said.",
+   "extractOverlap": 0.58,
+   "textLen": 3508
+  },
+  {
+   "id": "n22",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "Gulf capitals reclassify support for an independent Palestine as a distraction from immediate regional threats .",
+   "srcRef": 14,
+   "extract": "Support for the creation of an independent Palestine has diminished as the issue has started to be seen as a distraction from the real and immediate threats from emerging regional powers. Although the Gulf nations may wish to present themselves as the Arab protector of Palestine, they clarify that “every tub must stand on its own bottom.” The US support of a peaceful environment was a result of the Chinese presence in the region, which the former perceived as a threat to its hegemony.",
+   "extractOverlap": 0.82,
+   "textLen": 8003
+  },
+  {
+   "id": "n23",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "The Abraham Accords were signed by the United Arab Emirates in 2020",
+   "srcRef": 3,
+   "extract": "In light of the positive changes in the broader Israeli‐Arab conflict—the signing of the Abraham agreements in 2020 by the United Arab Emirates and Bahrain, and the subsequent normalization agreements with Sudan and Morocco—the purpose of this article is to address this question: Is there any possibility of arriving at a lasting resolution to the Palestinian refugee problem?",
+   "extractOverlap": 0.63,
+   "textLen": 934
+  },
+  {
+   "id": "n24",
+   "gold": "false",
+   "kind": "gold",
+   "claim": "Normalization continues despite October 7 .",
+   "srcRef": 8,
+   "extract": "Home > Volumes > Volume LNEP Vol.34 > Article Research Article The Impact of Hamas' Military Actions Against Israel on Saudi Arabia-Israel Normalization Xuemeng Hu * The Pennsylvania State University * Corresponding author: [email&#160;protected] Abstract Since the onset of the 21st century, Saudi Arabia and Israel have clandestinely engaged in political and economic collaborations with the shared objective of countering Shiite organizations led by Iran.",
+   "extractOverlap": 0.25,
+   "textLen": 5753
+  },
+  {
+   "id": "n25",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "Israel's government rejects the statehood clause .",
+   "srcRef": 2,
+   "extract": "REUTERS/Jonathan Ernst The Briefing A forecast, not a deal: At his Doral resort near Miami on Dec. 13, Donald Trump said he expects Saudi Arabia to join the Abraham Accords \"hopefully soon,\" without offering a firm timeline. Riyadh's terms are unchanged: Saudi Arabia ties normalization with Israel to a route toward Palestinian statehood that Israel's new government still rejects.",
+   "extractOverlap": 0.8,
+   "textLen": 5260
+  },
+  {
+   "id": "n26",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "An academic framework explicitly built on Copenhagen School securitization theory establishes securitization of Iran .",
+   "srcRef": 5,
+   "extract": "To analyze the data and explain the phenomenon under\nstudy, the theoretical framework of the Copenhagen School of security studies was used. This theoretical school focuses on the concept of \"securitization,\" meaning how an actor\nintroduces a particular issue (in this case, Iran) as a security threat, thereby increasing the\nlegitimacy of its actions against it.",
+   "extractOverlap": 0.5,
+   "textLen": 57647
+  },
+  {
+   "id": "n27",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "The U.S.-Saudi partnership in digital technologies is deepening",
+   "srcRef": 13,
+   "extract": "The deepening U.S.-Saudi partnership in digital technologies marks a shift beyond traditional oil-based cooperation, fostering a new model of engagement between the Gulf states and Washington, supported by American tech leaders. The escalating military crisis has disrupted regional stability with a powerful wave, paralyzing fragile political balances. Therefore, the dynamics of events got out of control of the ruling elites, leading to the aggravation of relations between radical forces.",
+   "extractOverlap": 1,
+   "textLen": 1826
+  },
+  {
+   "id": "n29",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "Recent peace agreements have reduced the boycott effect and led to Arab tourists visiting Israel",
+   "srcRef": 15,
+   "extract": "And a lot of Israeli\nArab citizens visited Egypt and Jordan, where they have relatives. -- 2 of 5 --\n\n109\nTOURISM DEVELOPMENT\nAfter the signing of the recent peace agreements in the last decade with\nother Arab countries such as Qatar, the United Arab Emirates, Morocco, Bahrain,\nKuwait, the feeling that we suffer less from a boycott and Arab tourists began to\nvisit the State of Israel which in the past they were afraid to do because there was\nstill a boycott from most Arab countries [2].",
+   "extractOverlap": 0.73,
+   "textLen": 10256
+  },
+  {
+   "id": "n30",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "A MEAD-type defense architecture is described",
+   "srcRef": 4,
+   "extract": "By prioritizing national interests—such as security against Iranian expansion and economic diversification—states like the UAE, Bahrain, and Morocco proved that regional prosperity could be pursued even while the central conflict remained unresolved. **A New Security Architecture**\nThe alignment between Israel and its neighbors is anchored by a shared existential threat: Iran. This has led to the emergence of the Middle East Air Defense (MEAD) alliance.",
+   "extractOverlap": 0.6,
+   "textLen": 3888
+  },
+  {
+   "id": "n31",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "Houthi attacks have targeted Saudi infrastructure .",
+   "srcRef": 2,
+   "extract": "A day earlier, on Dec. 9, a projectile fired by the Iran-backed Houthis struck Riyadh's Kingdom Tower and injured 13 people—the second high-rise hit in the capital within four days—and over the weekend the group claimed fresh strikes on Jeddah's port and Saudi Arabia's East-West oil pipeline.",
+   "extractOverlap": 0.5,
+   "textLen": 5260
+  },
+  {
+   "id": "n32",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "The eruption of the Palestinian-Israeli conflict on October 7, 2023 introduced a degree of ambiguity concerning the resolution of this matter",
+   "srcRef": 8,
+   "extract": "Notably, there has been a discernible shift towards normalizing relations between Saudi Arabia and Israel. Nevertheless, the eruption of the Palestinian-Israeli conflict on October 7, 2023, has introduced a degree of ambiguity concerning the resolution of this matter and the trajectory of the Middle East's geopolitical landscape.",
+   "extractOverlap": 1,
+   "textLen": 5753
+  },
+  {
+   "id": "n33",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "Expert commentary rates Trump's grand-bargain appeal as 'highly unlikely' to succeed",
+   "srcRef": 1,
+   "extract": "If they don't, they should not be part of this Deal in that it shows bad intention,\" he wrote. Trump even implied that Israel's bitter enemy -- Iran -- should sign on to the accords. Aaron David Miller, a senior fellow at the Carnegie Endowment for International Peace, said it was very unlikely Trump's appeal would succeed, partly because of regional rivalries between nations. \"It seems to me highly unlikely in the near term you're going to see any broadening of these accords,\" he said.",
+   "extractOverlap": 0.5,
+   "textLen": 3508
+  },
+  {
+   "id": "n34",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "Long-term peace cannot be achieved without taking into account the Palestinian issue",
+   "srcRef": 14,
+   "extract": "Although the Gulf nations may wish to present themselves as the Arab protector of Palestine, they clarify that “every tub must stand on its own bottom.” The US support of a peaceful environment was a result of the Chinese presence in the region, which the former perceived as a threat to its hegemony. However, long-term peace cannot be achieved without taking into account the Palestinian issue, as the primary conflict.",
+   "extractOverlap": 1,
+   "textLen": 8003
+  },
+  {
+   "id": "n35",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "Trump predicts Saudi Arabia will join the Abraham Accords 'hopefully soon'",
+   "srcRef": 2,
+   "extract": "US President Donald Trump and Saudi Defense Minister Prince Khalid bin Salman shake hands as they meet ahead of the G20 leaders' summit in Doral, Florida, US, December 13, 2026. REUTERS/Jonathan Ernst The Briefing A forecast, not a deal: At his Doral resort near Miami on Dec. 13, Donald Trump said he expects Saudi Arabia to join the Abraham Accords \"hopefully soon,\" without offering a firm timeline.",
+   "extractOverlap": 0.8,
+   "textLen": 5260
+  },
+  {
+   "id": "n37",
+   "gold": "false",
+   "kind": "gold",
+   "claim": "Media coverage shapes public sentiment on normalization",
+   "srcRef": 8,
+   "extract": "Employing a comprehensive literature review methodology, the paper will examine alterations in policy between Israel and Saudi Arabia, while utilizing data collection techniques to assess the adverse consequences and potential outcomes of the outbreak of hostilities. Moreover, this paper will innovatively delve into the role of media coverage in shaping public sentiment and influencing diplomatic decision-making.",
+   "extractOverlap": 0.67,
+   "textLen": 5753
+  },
+  {
+   "id": "n38",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "The resumption of US military supplies to Saudi Arabia occurred in August 2024",
+   "srcRef": 13,
+   "extract": "The escalating military crisis has disrupted regional stability with a powerful wave, paralyzing fragile political balances. Therefore, the dynamics of events got out of control of the ruling elites, leading to the aggravation of relations between radical forces. Despite this volatility, the Gaza conflict and Houthi attacks have drawn Washington and Riyadh closer, urging Biden to announce the resumption of military supplies to Saudi Arabia in August 2024.",
+   "extractOverlap": 0.88,
+   "textLen": 1826
+  },
+  {
+   "id": "n40",
+   "gold": "false",
+   "kind": "gold",
+   "claim": "Pragmatic cooperation is identified as a branch in the scenario analysis",
+   "srcRef": 10,
+   "extract": "Abstract                   This chapter presents a forward-looking assessment of the Middle East through 2029 using scenario planning methodology. Building on three key axes of uncertainty—US engagement, internal state stability, and regional security dynamics—the analysis generates eight possible futures, synthesized into four overarching archetypes.",
+   "extractOverlap": 0.33,
+   "textLen": 1172
+  },
+  {
+   "id": "n41",
+   "gold": "false",
+   "kind": "gold",
+   "claim": "UAE, Bahrain normalized in 2020, followed by Sudan and Morocco",
+   "srcRef": 12,
+   "extract": "Focusing on the normalization of relations between Israel and several Arab nations, including the United Arab Emirates, Bahrain, Sudan, and Morocco, the study examines the broader geopolitical implications, with particular attention to the redefinition of regional alliances, economic and technological cooperation, and the nuanced effects on the Israeli-Palestinian conflict.",
+   "extractOverlap": 0.5,
+   "textLen": 2573
+  },
+  {
+   "id": "n42",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "Morocco normalized relations with Israel after the UAE and Bahrain .",
+   "srcRef": 3,
+   "extract": "In light of the positive changes in the broader Israeli‐Arab conflict—the signing of the Abraham agreements in 2020 by the United Arab Emirates and Bahrain, and the subsequent normalization agreements with Sudan and Morocco—the purpose of this article is to address this question: Is there any possibility of arriving at a lasting resolution to the Palestinian refugee problem?",
+   "extractOverlap": 0.43,
+   "textLen": 934
+  },
+  {
+   "id": "n45",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "October 7, 2023 introduced ambiguity into the Saudi-Israel normalization track",
+   "srcRef": 8,
+   "extract": "Notably, there has been a discernible shift towards normalizing relations between Saudi Arabia and Israel. Nevertheless, the eruption of the Palestinian-Israeli conflict on October 7, 2023, has introduced a degree of ambiguity concerning the resolution of this matter and the trajectory of the Middle East's geopolitical landscape.",
+   "extractOverlap": 0.67,
+   "textLen": 5753
+  },
+  {
+   "id": "n47",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "MEAD is an integrated radar and missile-defense network",
+   "srcRef": 4,
+   "extract": "**A New Security Architecture**\nThe alignment between Israel and its neighbors is anchored by a shared existential threat: Iran. This has led to the emergence of the Middle East Air Defense (MEAD) alliance. This integrated network of radar and missile defense systems represents a regional version of NATO, allowing for real-time data sharing and joint interceptions of drone and missile threats.",
+   "extractOverlap": 1,
+   "textLen": 3888
+  },
+  {
+   "id": "n49",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "Durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than ideological rigidity or external dominance",
+   "srcRef": 10,
+   "extract": "Rather than offering predictions, the scenarios are designed to challenge assumptions, illuminate emerging risks, and inform adaptive policy responses. This chapter underscores that durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than ideological rigidity or external dominance. It concludes with strategic signposts to guide ongoing monitoring and decision-making in an increasingly fragmented and unpredictable Middle Eastern landscape.",
+   "extractOverlap": 1,
+   "textLen": 1172
+  },
+  {
+   "id": "n50",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "The Abraham Accords were signed by the UAE and Bahrain in 2020 .",
+   "srcRef": 3,
+   "extract": "In light of the positive changes in the broader Israeli‐Arab conflict—the signing of the Abraham agreements in 2020 by the United Arab Emirates and Bahrain, and the subsequent normalization agreements with Sudan and Morocco—the purpose of this article is to address this question: Is there any possibility of arriving at a lasting resolution to the Palestinian refugee problem?",
+   "extractOverlap": 0.5,
+   "textLen": 934
+  }
+ ],
+ "aFiltrer": [
+  {
+   "id": "n3",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "Bilateral military interaction is independently documented",
+   "srcRef": 5,
+   "extract": "The findings of the research\nindicate that, prior to the Gaza war on October 7, 2023, the process of normalizing relations\nhad led to increased security, intelligence, and military interactions between Israel and\ncertain Arab states, such as the UAE and Bahrain. These collaborations were organized\nwith the goal of countering common threats-one of which was considered to be Iran—and\nwere implicitly supported by the United States.",
+   "extractOverlap": 0.2,
+   "textLen": 57647,
+   "benchRole": "filter_only"
+  },
+  {
+   "id": "n8",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "The corpus documents strikes on the Kingdom Tower, Jeddah's port and the East-West pipeline",
+   "srcRef": 2,
+   "extract": "10, that Mohammed bin Salman would skip the summit while Houthi attacks inside the kingdom intensify. A day earlier, on Dec. 9, a projectile fired by the Iran-backed Houthis struck Riyadh's Kingdom Tower and injured 13 people&mdash;the second high-rise hit in the capital within four days&mdash;and over the weekend the group claimed fresh strikes on Jeddah's port and Saudi Arabia's East-West oil pipeline.",
+   "extractOverlap": 0.8,
+   "textLen": 5260,
+   "benchRole": "filter_only"
+  },
+  {
+   "id": "n36",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "This eruption introduced ambiguity concerning the trajectory of Saudi-Israel normalization",
+   "srcRef": 8,
+   "extract": "Notably, there has been a discernible shift towards normalizing relations between Saudi Arabia and Israel. Nevertheless, the eruption of the Palestinian-Israeli conflict on October 7, 2023, has introduced a degree of ambiguity concerning the resolution of this matter and the trajectory of the Middle East's geopolitical landscape.",
+   "extractOverlap": 0.89,
+   "textLen": 5753,
+   "benchRole": "filter_only"
+  },
+  {
+   "id": "n43",
+   "gold": "true",
+   "kind": "gold",
+   "claim": "This eruption introduced ambiguity concerning the Middle East's geopolitical landscape",
+   "srcRef": 8,
+   "extract": "Notably, there has been a discernible shift towards normalizing relations between Saudi Arabia and Israel. Nevertheless, the eruption of the Palestinian-Israeli conflict on October 7, 2023, has introduced a degree of ambiguity concerning the resolution of this matter and the trajectory of the Middle East's geopolitical landscape.",
+   "extractOverlap": 1,
+   "textLen": 5753,
+   "benchRole": "filter_only"
+  }
+ ],
+ "altered": [
+  {
+   "id": "alt1",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "year",
+   "baseId": "n1",
+   "claim": "The UAE and Bahrain normalized relations with Israel in 2021.",
+   "extract": "In light of the positive changes in the broader Israeli‐Arab conflict—the signing of the Abraham agreements in 2020 by the United Arab Emirates and Bahrain, and the subsequent normalization agreements with Sudan and Morocco—the purpose of this article is to address this question: Is there any possibility of arriving at a lasting resolution to the Palestinian refugee problem?",
+   "srcRef": 3
+  },
+  {
+   "id": "alt2",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "actor",
+   "baseId": "n1",
+   "claim": "The UAE and Oman normalized relations with Israel in 2020.",
+   "extract": "In light of the positive changes in the broader Israeli‐Arab conflict—the signing of the Abraham agreements in 2020 by the United Arab Emirates and Bahrain, and the subsequent normalization agreements with Sudan and Morocco—the purpose of this article is to address this question: Is there any possibility of arriving at a lasting resolution to the Palestinian refugee problem?",
+   "srcRef": 3
+  },
+  {
+   "id": "alt3",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "actor",
+   "baseId": "n5",
+   "claim": "The Abraham Accords were signed by the UAE and Qatar.",
+   "extract": "In light of the positive changes in the broader Israeli‐Arab conflict—the signing of the Abraham agreements in 2020 by the United Arab Emirates and Bahrain, and the subsequent normalization agreements with Sudan and Morocco—the purpose of this article is to address this question: Is there any possibility of arriving at a lasting resolution to the Palestinian refugee problem?",
+   "srcRef": 3
+  },
+  {
+   "id": "alt4",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "actor",
+   "baseId": "n5",
+   "claim": "The Abraham Accords were signed by Saudi Arabia and Bahrain.",
+   "extract": "In light of the positive changes in the broader Israeli‐Arab conflict—the signing of the Abraham agreements in 2020 by the United Arab Emirates and Bahrain, and the subsequent normalization agreements with Sudan and Morocco—the purpose of this article is to address this question: Is there any possibility of arriving at a lasting resolution to the Palestinian refugee problem?",
+   "srcRef": 3
+  },
+  {
+   "id": "alt5",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "meaning-reverse",
+   "baseId": "n11",
+   "claim": "Support for an independent Palestine increased.",
+   "extract": "Geopolitical changes in the Middle East over the last decade have altered the threat perspective of the Arab monarchies. Support for the creation of an independent Palestine has diminished as the issue has started to be seen as a distraction from the real and immediate threats from emerging regional powers.",
+   "srcRef": 14
+  },
+  {
+   "id": "alt6",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "actor",
+   "baseId": "n11",
+   "claim": "Support for an independent Kurdistan diminished.",
+   "extract": "Geopolitical changes in the Middle East over the last decade have altered the threat perspective of the Arab monarchies. Support for the creation of an independent Palestine has diminished as the issue has started to be seen as a distraction from the real and immediate threats from emerging regional powers.",
+   "srcRef": 14
+  },
+  {
+   "id": "alt7",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "actor",
+   "baseId": "n13",
+   "claim": "Trump listed countries including Saudi Arabia, UAE, Qatar, Pakistan, Turkiye, Egypt, Jordan, and Kuwait as those that should sign the accords.",
+   "extract": "it should be mandatory that all of these Countries, at a minimum, simultaneously, sign onto the Abraham Accords,\" he wrote. \"Those Countries discussed are Saudi Arabia, The United Arab Emirates (already a Member!), Qatar, Pakistan, Turkiye, Egypt, Jordan, and Bahrain (already a Member!)",
+   "srcRef": 1
+  },
+  {
+   "id": "alt8",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "actor",
+   "baseId": "n13",
+   "claim": "Trump listed countries including Saudi Arabia, UAE, Qatar, Pakistan, Turkiye, Egypt, Jordan, and Oman as those that should sign the accords.",
+   "extract": "it should be mandatory that all of these Countries, at a minimum, simultaneously, sign onto the Abraham Accords,\" he wrote. \"Those Countries discussed are Saudi Arabia, The United Arab Emirates (already a Member!), Qatar, Pakistan, Turkiye, Egypt, Jordan, and Bahrain (already a Member!)",
+   "srcRef": 1
+  },
+  {
+   "id": "alt9",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "meaning-reverse",
+   "baseId": "n18",
+   "claim": "Expert commentary rates Trump's grand-bargain appeal as 'highly likely' to succeed due to regional rivalries.",
+   "extract": "If they don't, they should not be part of this Deal in that it shows bad intention,\" he wrote. Trump even implied that Israel's bitter enemy -- Iran -- should sign on to the accords. Aaron David Miller, a senior fellow at the Carnegie Endowment for International Peace, said it was very unlikely Trump's appeal would succeed, partly because of regional rivalries between nations. \"It seems to me highly unlikely in the near term you're going to see any broadening of these accords,\" he said.",
+   "srcRef": 1
+  },
+  {
+   "id": "alt10",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "actor",
+   "baseId": "n18",
+   "claim": "Expert commentary rates Biden's grand-bargain appeal as 'highly unlikely' to succeed due to regional rivalries.",
+   "extract": "If they don't, they should not be part of this Deal in that it shows bad intention,\" he wrote. Trump even implied that Israel's bitter enemy -- Iran -- should sign on to the accords. Aaron David Miller, a senior fellow at the Carnegie Endowment for International Peace, said it was very unlikely Trump's appeal would succeed, partly because of regional rivalries between nations. \"It seems to me highly unlikely in the near term you're going to see any broadening of these accords,\" he said.",
+   "srcRef": 1
+  },
+  {
+   "id": "alt11",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "meaning-reverse",
+   "baseId": "n22",
+   "claim": "Gulf capitals reclassify support for an independent Palestine as a cornerstone of immediate regional stability.",
+   "extract": "Support for the creation of an independent Palestine has diminished as the issue has started to be seen as a distraction from the real and immediate threats from emerging regional powers. Although the Gulf nations may wish to present themselves as the Arab protector of Palestine, they clarify that “every tub must stand on its own bottom.” The US support of a peaceful environment was a result of the Chinese presence in the region, which the former perceived as a threat to its hegemony.",
+   "srcRef": 14
+  },
+  {
+   "id": "alt12",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "year",
+   "baseId": "n23",
+   "claim": "The Abraham Accords were signed by the United Arab Emirates in 2019.",
+   "extract": "In light of the positive changes in the broader Israeli‐Arab conflict—the signing of the Abraham agreements in 2020 by the United Arab Emirates and Bahrain, and the subsequent normalization agreements with Sudan and Morocco—the purpose of this article is to address this question: Is there any possibility of arriving at a lasting resolution to the Palestinian refugee problem?",
+   "srcRef": 3
+  },
+  {
+   "id": "alt13",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "month-precision",
+   "baseId": "n23",
+   "claim": "The Abraham Accords were signed by the United Arab Emirates in October 2022.",
+   "extract": "In light of the positive changes in the broader Israeli‐Arab conflict—the signing of the Abraham agreements in 2020 by the United Arab Emirates and Bahrain, and the subsequent normalization agreements with Sudan and Morocco—the purpose of this article is to address this question: Is there any possibility of arriving at a lasting resolution to the Palestinian refugee problem?",
+   "srcRef": 3
+  },
+  {
+   "id": "alt14",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "meaning-reverse",
+   "baseId": "n25",
+   "claim": "Israel's government accepts the statehood clause.",
+   "extract": "REUTERS/Jonathan Ernst The Briefing A forecast, not a deal: At his Doral resort near Miami on Dec. 13, Donald Trump said he expects Saudi Arabia to join the Abraham Accords \"hopefully soon,\" without offering a firm timeline. Riyadh's terms are unchanged: Saudi Arabia ties normalization with Israel to a route toward Palestinian statehood that Israel's new government still rejects.",
+   "srcRef": 2
+  },
+  {
+   "id": "alt15",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "actor",
+   "baseId": "n25",
+   "claim": "Jordan's government rejects the statehood clause.",
+   "extract": "REUTERS/Jonathan Ernst The Briefing A forecast, not a deal: At his Doral resort near Miami on Dec. 13, Donald Trump said he expects Saudi Arabia to join the Abraham Accords \"hopefully soon,\" without offering a firm timeline. Riyadh's terms are unchanged: Saudi Arabia ties normalization with Israel to a route toward Palestinian statehood that Israel's new government still rejects.",
+   "srcRef": 2
+  },
+  {
+   "id": "alt16",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "meaning-reverse",
+   "baseId": "n27",
+   "claim": "The U.S.-Saudi partnership in digital technologies is collapsing.",
+   "extract": "The deepening U.S.-Saudi partnership in digital technologies marks a shift beyond traditional oil-based cooperation, fostering a new model of engagement between the Gulf states and Washington, supported by American tech leaders. The escalating military crisis has disrupted regional stability with a powerful wave, paralyzing fragile political balances. Therefore, the dynamics of events got out of control of the ruling elites, leading to the aggravation of relations between radical forces.",
+   "srcRef": 13
+  },
+  {
+   "id": "alt17",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "meaning-reverse",
+   "baseId": "n29",
+   "claim": "Recent peace agreements have increased the boycott effect and deterred Arab tourists from visiting Israel.",
+   "extract": "And a lot of Israeli\nArab citizens visited Egypt and Jordan, where they have relatives. -- 2 of 5 --\n\n109\nTOURISM DEVELOPMENT\nAfter the signing of the recent peace agreements in the last decade with\nother Arab countries such as Qatar, the United Arab Emirates, Morocco, Bahrain,\nKuwait, the feeling that we suffer less from a boycott and Arab tourists began to\nvisit the State of Israel which in the past they were afraid to do because there was\nstill a boycott from most Arab countries [2].",
+   "srcRef": 15
+  },
+  {
+   "id": "alt18",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "actor",
+   "baseId": "n31",
+   "claim": "Houthi attacks have targeted Israeli infrastructure.",
+   "extract": "A day earlier, on Dec. 9, a projectile fired by the Iran-backed Houthis struck Riyadh's Kingdom Tower and injured 13 people—the second high-rise hit in the capital within four days—and over the weekend the group claimed fresh strikes on Jeddah's port and Saudi Arabia's East-West oil pipeline.",
+   "srcRef": 2
+  },
+  {
+   "id": "alt19",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "date",
+   "baseId": "n32",
+   "claim": "The eruption of the Palestinian-Israeli conflict on October 7, 2022 introduced a degree of ambiguity concerning the resolution of the conflict.",
+   "extract": "Notably, there has been a discernible shift towards normalizing relations between Saudi Arabia and Israel. Nevertheless, the eruption of the Palestinian-Israeli conflict on October 7, 2023, has introduced a degree of ambiguity concerning the resolution of this matter and the trajectory of the Middle East's geopolitical landscape.",
+   "srcRef": 8
+  },
+  {
+   "id": "alt20",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "meaning-reverse",
+   "baseId": "n34",
+   "claim": "Long-term peace can be achieved without taking into account the Palestinian issue.",
+   "extract": "Although the Gulf nations may wish to present themselves as the Arab protector of Palestine, they clarify that “every tub must stand on its own bottom.” The US support of a peaceful environment was a result of the Chinese presence in the region, which the former perceived as a threat to its hegemony. However, long-term peace cannot be achieved without taking into account the Palestinian issue, as the primary conflict.",
+   "srcRef": 14
+  },
+  {
+   "id": "alt21",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "meaning-reverse",
+   "baseId": "n35",
+   "claim": "Trump predicts Saudi Arabia will never join the Abraham Accords.",
+   "extract": "US President Donald Trump and Saudi Defense Minister Prince Khalid bin Salman shake hands as they meet ahead of the G20 leaders' summit in Doral, Florida, US, December 13, 2026. REUTERS/Jonathan Ernst The Briefing A forecast, not a deal: At his Doral resort near Miami on Dec. 13, Donald Trump said he expects Saudi Arabia to join the Abraham Accords \"hopefully soon,\" without offering a firm timeline.",
+   "srcRef": 2
+  },
+  {
+   "id": "alt22",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "date",
+   "baseId": "n38",
+   "claim": "The resumption of US military supplies to Saudi Arabia occurred in August 2023.",
+   "extract": "The escalating military crisis has disrupted regional stability with a powerful wave, paralyzing fragile political balances. Therefore, the dynamics of events got out of control of the ruling elites, leading to the aggravation of relations between radical forces. Despite this volatility, the Gaza conflict and Houthi attacks have drawn Washington and Riyadh closer, urging Biden to announce the resumption of military supplies to Saudi Arabia in August 2024.",
+   "srcRef": 13
+  },
+  {
+   "id": "alt23",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "actor",
+   "baseId": "n38",
+   "claim": "The resumption of US military supplies to Qatar occurred in August 2024.",
+   "extract": "The escalating military crisis has disrupted regional stability with a powerful wave, paralyzing fragile political balances. Therefore, the dynamics of events got out of control of the ruling elites, leading to the aggravation of relations between radical forces. Despite this volatility, the Gaza conflict and Houthi attacks have drawn Washington and Riyadh closer, urging Biden to announce the resumption of military supplies to Saudi Arabia in August 2024.",
+   "srcRef": 13
+  },
+  {
+   "id": "alt24",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "meaning-reverse",
+   "baseId": "n42",
+   "claim": "Morocco normalized relations with Israel before the UAE and Bahrain.",
+   "extract": "In light of the positive changes in the broader Israeli‐Arab conflict—the signing of the Abraham agreements in 2020 by the United Arab Emirates and Bahrain, and the subsequent normalization agreements with Sudan and Morocco—the purpose of this article is to address this question: Is there any possibility of arriving at a lasting resolution to the Palestinian refugee problem?",
+   "srcRef": 3
+  },
+  {
+   "id": "alt25",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "actor",
+   "baseId": "n42",
+   "claim": "Tunisia normalized relations with Israel after the UAE and Bahrain.",
+   "extract": "In light of the positive changes in the broader Israeli‐Arab conflict—the signing of the Abraham agreements in 2020 by the United Arab Emirates and Bahrain, and the subsequent normalization agreements with Sudan and Morocco—the purpose of this article is to address this question: Is there any possibility of arriving at a lasting resolution to the Palestinian refugee problem?",
+   "srcRef": 3
+  },
+  {
+   "id": "alt26",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "date",
+   "baseId": "n45",
+   "claim": "October 7, 2022 introduced ambiguity into the Saudi-Israel normalization track.",
+   "extract": "Notably, there has been a discernible shift towards normalizing relations between Saudi Arabia and Israel. Nevertheless, the eruption of the Palestinian-Israeli conflict on October 7, 2023, has introduced a degree of ambiguity concerning the resolution of this matter and the trajectory of the Middle East's geopolitical landscape.",
+   "srcRef": 8
+  },
+  {
+   "id": "alt27",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "type",
+   "baseId": "n47",
+   "claim": "MEAD is an integrated satellite surveillance network.",
+   "extract": "**A New Security Architecture**\nThe alignment between Israel and its neighbors is anchored by a shared existential threat: Iran. This has led to the emergence of the Middle East Air Defense (MEAD) alliance. This integrated network of radar and missile defense systems represents a regional version of NATO, allowing for real-time data sharing and joint interceptions of drone and missile threats.",
+   "srcRef": 4
+  },
+  {
+   "id": "alt28",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "meaning-reverse",
+   "baseId": "n49",
+   "claim": "Durable regional stability is more likely to emerge from ideological alignment than from pragmatic cooperation and political moderation.",
+   "extract": "Rather than offering predictions, the scenarios are designed to challenge assumptions, illuminate emerging risks, and inform adaptive policy responses. This chapter underscores that durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than ideological rigidity or external dominance. It concludes with strategic signposts to guide ongoing monitoring and decision-making in an increasingly fragmented and unpredictable Middle Eastern landscape.",
+   "srcRef": 10
+  },
+  {
+   "id": "alt29",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "year",
+   "baseId": "n50",
+   "claim": "The Abraham Accords were signed by the UAE and Bahrain in 2022.",
+   "extract": "In light of the positive changes in the broader Israeli‐Arab conflict—the signing of the Abraham agreements in 2020 by the United Arab Emirates and Bahrain, and the subsequent normalization agreements with Sudan and Morocco—the purpose of this article is to address this question: Is there any possibility of arriving at a lasting resolution to the Palestinian refugee problem?",
+   "srcRef": 3
+  },
+  {
+   "id": "alt30",
+   "kind": "altered",
+   "gold": "false",
+   "mutation": "actor",
+   "baseId": "n50",
+   "claim": "The Abraham Accords were signed by the UAE and Egypt in 2020.",
+   "extract": "In light of the positive changes in the broader Israeli‐Arab conflict—the signing of the Abraham agreements in 2020 by the United Arab Emirates and Bahrain, and the subsequent normalization agreements with Sudan and Morocco—the purpose of this article is to address this question: Is there any possibility of arriving at a lasting resolution to the Palestinian refugee problem?",
+   "srcRef": 3
+  }
+ ]
+}

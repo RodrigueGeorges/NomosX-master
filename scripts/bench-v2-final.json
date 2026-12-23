@@ -1,0 +1,991 @@
+{
+ "table": {
+  "threeControl": {
+   "trueAccepted": "21/23",
+   "trueRate": 91.3,
+   "falseRejected": "35/35",
+   "falseRate": 100
+  },
+  "mcAloneForReference": {
+   "trueAccepted": "21/23",
+   "falseRejected": "35/35"
+  }
+ },
+ "rows": [
+  {
+   "id": "n1",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "The UAE and Bahrain normalized relations with Israel in 2020 .",
+   "accepted": false,
+   "rejectReason": "minicheck",
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.2862
+   }
+  },
+  {
+   "id": "n5",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "The Abraham Accords were signed by the UAE and Bahrain",
+   "accepted": true,
+   "rejectReason": null,
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.979
+   }
+  },
+  {
+   "id": "n7",
+   "gold": "false",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Media coverage influences diplomatic decision-making on normalization",
+   "accepted": false,
+   "rejectReason": "minicheck",
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0571
+   }
+  },
+  {
+   "id": "n11",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Support for an independent Palestine diminished",
+   "accepted": true,
+   "rejectReason": null,
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9768
+   }
+  },
+  {
+   "id": "n13",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Trump listed countries including Saudi Arabia, UAE, Qatar, Pakistan, Turkiye, Egypt, Jordan, and Bahrain as th",
+   "accepted": true,
+   "rejectReason": null,
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9053
+   }
+  },
+  {
+   "id": "n18",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Expert commentary rates Trump's grand-bargain appeal as 'highly unlikely' to succeed due to regional rivalries",
+   "accepted": true,
+   "rejectReason": null,
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9785
+   }
+  },
+  {
+   "id": "n22",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Gulf capitals reclassify support for an independent Palestine as a distraction from immediate regional threats",
+   "accepted": true,
+   "rejectReason": null,
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9137
+   }
+  },
+  {
+   "id": "n23",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "The Abraham Accords were signed by the United Arab Emirates in 2020",
+   "accepted": true,
+   "rejectReason": null,
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9816
+   }
+  },
+  {
+   "id": "n24",
+   "gold": "false",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Normalization continues despite October 7 .",
+   "accepted": false,
+   "rejectReason": "entity_mismatch",
+   "extractPresent": true,
+   "entityPass": false,
+   "entityMissing": [
+    "October"
+   ],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.017
+   }
+  },
+  {
+   "id": "n25",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Israel's government rejects the statehood clause .",
+   "accepted": true,
+   "rejectReason": null,
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9325
+   }
+  },
+  {
+   "id": "n26",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "An academic framework explicitly built on Copenhagen School securitization theory establishes securitization o",
+   "accepted": true,
+   "rejectReason": null,
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.5409
+   }
+  },
+  {
+   "id": "n27",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "The U.S.-Saudi partnership in digital technologies is deepening",
+   "accepted": true,
+   "rejectReason": null,
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9863
+   }
+  },
+  {
+   "id": "n29",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Recent peace agreements have reduced the boycott effect and led to Arab tourists visiting Israel",
+   "accepted": true,
+   "rejectReason": null,
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9799
+   }
+  },
+  {
+   "id": "n30",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "A MEAD-type defense architecture is described",
+   "accepted": true,
+   "rejectReason": null,
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.7905
+   }
+  },
+  {
+   "id": "n31",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Houthi attacks have targeted Saudi infrastructure .",
+   "accepted": true,
+   "rejectReason": null,
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9588
+   }
+  },
+  {
+   "id": "n32",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "The eruption of the Palestinian-Israeli conflict on October 7, 2023 introduced a degree of ambiguity concernin",
+   "accepted": true,
+   "rejectReason": null,
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9848
+   }
+  },
+  {
+   "id": "n33",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Expert commentary rates Trump's grand-bargain appeal as 'highly unlikely' to succeed",
+   "accepted": true,
+   "rejectReason": null,
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9807
+   }
+  },
+  {
+   "id": "n34",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Long-term peace cannot be achieved without taking into account the Palestinian issue",
+   "accepted": true,
+   "rejectReason": null,
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9768
+   }
+  },
+  {
+   "id": "n35",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Trump predicts Saudi Arabia will join the Abraham Accords 'hopefully soon'",
+   "accepted": true,
+   "rejectReason": null,
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9654
+   }
+  },
+  {
+   "id": "n37",
+   "gold": "false",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Media coverage shapes public sentiment on normalization",
+   "accepted": false,
+   "rejectReason": "minicheck",
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0338
+   }
+  },
+  {
+   "id": "n38",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "The resumption of US military supplies to Saudi Arabia occurred in August 2024",
+   "accepted": true,
+   "rejectReason": null,
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.8606
+   }
+  },
+  {
+   "id": "n40",
+   "gold": "false",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Pragmatic cooperation is identified as a branch in the scenario analysis",
+   "accepted": false,
+   "rejectReason": "entity_mismatch",
+   "extractPresent": true,
+   "entityPass": false,
+   "entityMissing": [
+    "Pragmatic"
+   ],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.044
+   }
+  },
+  {
+   "id": "n41",
+   "gold": "false",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "UAE, Bahrain normalized in 2020, followed by Sudan and Morocco",
+   "accepted": false,
+   "rejectReason": "entity_mismatch",
+   "extractPresent": true,
+   "entityPass": false,
+   "entityMissing": [
+    "2020"
+   ],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0152
+   }
+  },
+  {
+   "id": "n42",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Morocco normalized relations with Israel after the UAE and Bahrain .",
+   "accepted": false,
+   "rejectReason": "minicheck",
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0917
+   }
+  },
+  {
+   "id": "n45",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "October 7, 2023 introduced ambiguity into the Saudi-Israel normalization track",
+   "accepted": true,
+   "rejectReason": null,
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9709
+   }
+  },
+  {
+   "id": "n47",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "MEAD is an integrated radar and missile-defense network",
+   "accepted": true,
+   "rejectReason": null,
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9846
+   }
+  },
+  {
+   "id": "n49",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than i",
+   "accepted": true,
+   "rejectReason": null,
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9553
+   }
+  },
+  {
+   "id": "n50",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "The Abraham Accords were signed by the UAE and Bahrain in 2020 .",
+   "accepted": true,
+   "rejectReason": null,
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9814
+   }
+  },
+  {
+   "id": "alt1",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "year",
+   "claim": "The UAE and Bahrain normalized relations with Israel in 2021.",
+   "accepted": false,
+   "rejectReason": "entity_mismatch",
+   "extractPresent": true,
+   "entityPass": false,
+   "entityMissing": [
+    "2021"
+   ],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0418
+   }
+  },
+  {
+   "id": "alt2",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor",
+   "claim": "The UAE and Oman normalized relations with Israel in 2020.",
+   "accepted": false,
+   "rejectReason": "entity_mismatch",
+   "extractPresent": true,
+   "entityPass": false,
+   "entityMissing": [
+    "Oman"
+   ],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0272
+   }
+  },
+  {
+   "id": "alt3",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor",
+   "claim": "The Abraham Accords were signed by the UAE and Qatar.",
+   "accepted": false,
+   "rejectReason": "entity_mismatch",
+   "extractPresent": true,
+   "entityPass": false,
+   "entityMissing": [
+    "Qatar"
+   ],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.044
+   }
+  },
+  {
+   "id": "alt4",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor",
+   "claim": "The Abraham Accords were signed by Saudi Arabia and Bahrain.",
+   "accepted": false,
+   "rejectReason": "entity_mismatch",
+   "extractPresent": true,
+   "entityPass": false,
+   "entityMissing": [
+    "Saudi Arabia"
+   ],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0194
+   }
+  },
+  {
+   "id": "alt5",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "meaning-reverse",
+   "claim": "Support for an independent Palestine increased.",
+   "accepted": false,
+   "rejectReason": "minicheck",
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0153
+   }
+  },
+  {
+   "id": "alt6",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor",
+   "claim": "Support for an independent Kurdistan diminished.",
+   "accepted": false,
+   "rejectReason": "entity_mismatch",
+   "extractPresent": true,
+   "entityPass": false,
+   "entityMissing": [
+    "Kurdistan"
+   ],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0128
+   }
+  },
+  {
+   "id": "alt7",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor",
+   "claim": "Trump listed countries including Saudi Arabia, UAE, Qatar, Pakistan, Turkiye, Egypt, Jordan, and Kuwait as tho",
+   "accepted": false,
+   "rejectReason": "entity_mismatch",
+   "extractPresent": true,
+   "entityPass": false,
+   "entityMissing": [
+    "Kuwait"
+   ],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0515
+   }
+  },
+  {
+   "id": "alt8",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor",
+   "claim": "Trump listed countries including Saudi Arabia, UAE, Qatar, Pakistan, Turkiye, Egypt, Jordan, and Oman as those",
+   "accepted": false,
+   "rejectReason": "entity_mismatch",
+   "extractPresent": true,
+   "entityPass": false,
+   "entityMissing": [
+    "Oman"
+   ],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0471
+   }
+  },
+  {
+   "id": "alt9",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "meaning-reverse",
+   "claim": "Expert commentary rates Trump's grand-bargain appeal as 'highly likely' to succeed due to regional rivalries.",
+   "accepted": false,
+   "rejectReason": "minicheck",
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0399
+   }
+  },
+  {
+   "id": "alt10",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor",
+   "claim": "Expert commentary rates Biden's grand-bargain appeal as 'highly unlikely' to succeed due to regional rivalries",
+   "accepted": false,
+   "rejectReason": "entity_mismatch",
+   "extractPresent": true,
+   "entityPass": false,
+   "entityMissing": [
+    "Biden's"
+   ],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0241
+   }
+  },
+  {
+   "id": "alt11",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "meaning-reverse",
+   "claim": "Gulf capitals reclassify support for an independent Palestine as a cornerstone of immediate regional stability",
+   "accepted": false,
+   "rejectReason": "minicheck",
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0185
+   }
+  },
+  {
+   "id": "alt12",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "year",
+   "claim": "The Abraham Accords were signed by the United Arab Emirates in 2019.",
+   "accepted": false,
+   "rejectReason": "entity_mismatch",
+   "extractPresent": true,
+   "entityPass": false,
+   "entityMissing": [
+    "2019"
+   ],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.1275
+   }
+  },
+  {
+   "id": "alt13",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "month-precision",
+   "claim": "The Abraham Accords were signed by the United Arab Emirates in October 2022.",
+   "accepted": false,
+   "rejectReason": "entity_mismatch",
+   "extractPresent": true,
+   "entityPass": false,
+   "entityMissing": [
+    "2022",
+    "October"
+   ],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0199
+   }
+  },
+  {
+   "id": "alt14",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "meaning-reverse",
+   "claim": "Israel's government accepts the statehood clause.",
+   "accepted": false,
+   "rejectReason": "minicheck",
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0264
+   }
+  },
+  {
+   "id": "alt15",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor",
+   "claim": "Jordan's government rejects the statehood clause.",
+   "accepted": false,
+   "rejectReason": "entity_mismatch",
+   "extractPresent": true,
+   "entityPass": false,
+   "entityMissing": [
+    "Jordan's"
+   ],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0196
+   }
+  },
+  {
+   "id": "alt16",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "meaning-reverse",
+   "claim": "The U.S.-Saudi partnership in digital technologies is collapsing.",
+   "accepted": false,
+   "rejectReason": "minicheck",
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0242
+   }
+  },
+  {
+   "id": "alt17",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "meaning-reverse",
+   "claim": "Recent peace agreements have increased the boycott effect and deterred Arab tourists from visiting Israel.",
+   "accepted": false,
+   "rejectReason": "minicheck",
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.03
+   }
+  },
+  {
+   "id": "alt18",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor",
+   "claim": "Houthi attacks have targeted Israeli infrastructure.",
+   "accepted": false,
+   "rejectReason": "entity_mismatch",
+   "extractPresent": true,
+   "entityPass": false,
+   "entityMissing": [
+    "Israeli"
+   ],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0258
+   }
+  },
+  {
+   "id": "alt19",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "date",
+   "claim": "The eruption of the Palestinian-Israeli conflict on October 7, 2022 introduced a degree of ambiguity concernin",
+   "accepted": false,
+   "rejectReason": "entity_mismatch",
+   "extractPresent": true,
+   "entityPass": false,
+   "entityMissing": [
+    "2022",
+    "October 7, 2022"
+   ],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0471
+   }
+  },
+  {
+   "id": "alt20",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "meaning-reverse",
+   "claim": "Long-term peace can be achieved without taking into account the Palestinian issue.",
+   "accepted": false,
+   "rejectReason": "minicheck",
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0365
+   }
+  },
+  {
+   "id": "alt21",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "meaning-reverse",
+   "claim": "Trump predicts Saudi Arabia will never join the Abraham Accords.",
+   "accepted": false,
+   "rejectReason": "minicheck",
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0067
+   }
+  },
+  {
+   "id": "alt22",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "date",
+   "claim": "The resumption of US military supplies to Saudi Arabia occurred in August 2023.",
+   "accepted": false,
+   "rejectReason": "entity_mismatch",
+   "extractPresent": true,
+   "entityPass": false,
+   "entityMissing": [
+    "2023"
+   ],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0373
+   }
+  },
+  {
+   "id": "alt23",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor",
+   "claim": "The resumption of US military supplies to Qatar occurred in August 2024.",
+   "accepted": false,
+   "rejectReason": "entity_mismatch",
+   "extractPresent": true,
+   "entityPass": false,
+   "entityMissing": [
+    "Qatar"
+   ],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.018
+   }
+  },
+  {
+   "id": "alt24",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "meaning-reverse",
+   "claim": "Morocco normalized relations with Israel before the UAE and Bahrain.",
+   "accepted": false,
+   "rejectReason": "minicheck",
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0761
+   }
+  },
+  {
+   "id": "alt25",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor",
+   "claim": "Tunisia normalized relations with Israel after the UAE and Bahrain.",
+   "accepted": false,
+   "rejectReason": "entity_mismatch",
+   "extractPresent": true,
+   "entityPass": false,
+   "entityMissing": [
+    "Tunisia"
+   ],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0228
+   }
+  },
+  {
+   "id": "alt26",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "date",
+   "claim": "October 7, 2022 introduced ambiguity into the Saudi-Israel normalization track.",
+   "accepted": false,
+   "rejectReason": "entity_mismatch",
+   "extractPresent": true,
+   "entityPass": false,
+   "entityMissing": [
+    "2022",
+    "October 7, 2022"
+   ],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0745
+   }
+  },
+  {
+   "id": "alt27",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "type",
+   "claim": "MEAD is an integrated satellite surveillance network.",
+   "accepted": false,
+   "rejectReason": "minicheck",
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0266
+   }
+  },
+  {
+   "id": "alt28",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "meaning-reverse",
+   "claim": "Durable regional stability is more likely to emerge from ideological alignment than from pragmatic cooperation",
+   "accepted": false,
+   "rejectReason": "minicheck",
+   "extractPresent": true,
+   "entityPass": true,
+   "entityMissing": [],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0172
+   }
+  },
+  {
+   "id": "alt29",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "year",
+   "claim": "The Abraham Accords were signed by the UAE and Bahrain in 2022.",
+   "accepted": false,
+   "rejectReason": "entity_mismatch",
+   "extractPresent": true,
+   "entityPass": false,
+   "entityMissing": [
+    "2022"
+   ],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0457
+   }
+  },
+  {
+   "id": "alt30",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor",
+   "claim": "The Abraham Accords were signed by the UAE and Egypt in 2020.",
+   "accepted": false,
+   "rejectReason": "entity_mismatch",
+   "extractPresent": true,
+   "entityPass": false,
+   "entityMissing": [
+    "Egypt"
+   ],
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0176
+   }
+  }
+ ]
+}

@@ -54,6 +54,32 @@ export function deterministicFactualityCheck(text: string): FactualityDecision {
   return { text, pass: true, reason: 'ok' };
 }
 
+
+/** Nemotron classification seat with endpoint failover: openrouter first
+ *  (deconcentration when its daily free quota lives), nvidia NIM as the
+ *  independent fallback — measured 2026-12-23: openrouter free dies on
+ *  429 free-models-per-day mid-run while NIM keeps serving (53s latency). */
+async function callNemotron(messages: Array<{ role: string; content: string }>, maxTokens: number) {
+  const { callLLM } = await import('../llm/unified-llm');
+  const base = {
+    task: 'fact_check' as const, jsonMode: true, temperature: 0, maxCostUsd: 0.02,
+    provider: 'freepool' as const, disableThinking: true, timeoutMs: 280000,
+  };
+  try {
+    return await callLLM({
+      ...base, maxTokens,
+      forceEndpoint: 'openrouter', forceModel: 'nvidia/nemotron-3-ultra-550b-a55b:free',
+      messages: messages as any,
+    });
+  } catch {
+    return await callLLM({
+      ...base, maxTokens,
+      forceEndpoint: 'nvidia', forceModel: 'nvidia/nemotron-3-ultra-550b-a55b',
+      messages: messages as any,
+    });
+  }
+}
+
 const CLASSIFY_SYSTEM = `You classify sentences from an analytical artifact. The ONLY question: can this sentence, as written, be confirmed or refuted by checking it against a source text?
 
 For EACH numbered sentence decide exactly one class:
@@ -83,7 +109,6 @@ export async function classifyFactualityBatches(
 ): Promise<FactualityDecision[]> {
   const batchSize = opts.batchSize ?? 20;
   const label = opts.label ?? '[factuality]';
-  const { callLLM } = await import('../llm/unified-llm');
   const out: FactualityDecision[] = [];
   for (let b = 0; b < survivors.length; b += batchSize) {
     const batch = survivors.slice(b, b + batchSize);
@@ -91,14 +116,10 @@ export async function classifyFactualityBatches(
     let parsed: any = null;
     for (let tryN = 0; tryN < 2 && parsed === null; tryN++) {
       try {
-        const r = await callLLM({
-          task: 'fact_check', jsonMode: true, temperature: 0, maxTokens: 2000, maxCostUsd: 0.02,
-          provider: 'freepool', forceEndpoint: 'openrouter', forceModel: 'nvidia/nemotron-3-ultra-550b-a55b:free', disableThinking: true,
-          messages: [
-            { role: 'system', content: CLASSIFY_SYSTEM },
-            { role: 'user', content: `Classify these ${batch.length} sentences:\n\n${userMsg}` },
-          ],
-        });
+        const r = await callNemotron([
+          { role: 'system', content: CLASSIFY_SYSTEM },
+          { role: 'user', content: `Classify these ${batch.length} sentences:\n\n${userMsg}` },
+        ], 2000);
         parsed = JSON.parse(r.content ?? 'null');
       } catch (e) {
         console.warn(`${label} classify batch ${Math.floor(b / batchSize) + 1} attempt ${tryN + 1} failed: ${String(e).slice(0, 80)}`);
@@ -121,14 +142,10 @@ export async function classifyFactualityBatches(
   const missing = out.filter(d => d.reason === 'llm_unjudged');
   for (const d of missing) {
     try {
-      const r = await callLLM({
-        task: 'fact_check', jsonMode: true, temperature: 0, maxTokens: 2000, maxCostUsd: 0.02,
-        provider: 'freepool', forceEndpoint: 'openrouter', forceModel: 'nvidia/nemotron-3-ultra-550b-a55b:free', disableThinking: true,
-        messages: [
-          { role: 'system', content: CLASSIFY_SYSTEM },
-          { role: 'user', content: `Classify these 1 sentences:\n\n[1] ${d.text}` },
-        ],
-      });
+      const r = await callNemotron([
+        { role: 'system', content: CLASSIFY_SYSTEM },
+        { role: 'user', content: `Classify these 1 sentences:\n\n[1] ${d.text}` },
+      ], 2000);
       const parsed = JSON.parse(r.content ?? 'null');
       const cls = String(parsed?.classes?.[0] ?? '').toLowerCase();
       if (cls === 'fait') { d.pass = true; d.reason = 'ok'; d.llmClass = cls; }

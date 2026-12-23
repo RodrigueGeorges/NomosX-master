@@ -1,0 +1,177 @@
+[
+ {
+  "i": 0,
+  "verdict": "supported",
+  "p_yes": 0.9553
+ },
+ {
+  "i": 1,
+  "verdict": "supported",
+  "p_yes": 0.9598
+ },
+ {
+  "i": 2,
+  "verdict": "not_supported",
+  "p_yes": 0.1391
+ },
+ {
+  "i": 3,
+  "verdict": "supported",
+  "p_yes": 0.9738
+ },
+ {
+  "i": 4,
+  "verdict": "supported",
+  "p_yes": 0.9566
+ },
+ {
+  "i": 5,
+  "verdict": "supported",
+  "p_yes": 0.9651
+ },
+ {
+  "i": 6,
+  "verdict": "supported",
+  "p_yes": 0.9433
+ },
+ {
+  "i": 7,
+  "verdict": "supported",
+  "p_yes": 0.9753
+ },
+ {
+  "i": 8,
+  "verdict": "supported",
+  "p_yes": 0.9466
+ },
+ {
+  "i": 9,
+  "verdict": "supported",
+  "p_yes": 0.9339
+ },
+ {
+  "i": 10,
+  "verdict": "supported",
+  "p_yes": 0.8948
+ },
+ {
+  "i": 11,
+  "verdict": "supported",
+  "p_yes": 0.9677
+ },
+ {
+  "i": 12,
+  "verdict": "supported",
+  "p_yes": 0.9274
+ },
+ {
+  "i": 13,
+  "verdict": "supported",
+  "p_yes": 0.8749
+ },
+ {
+  "i": 14,
+  "verdict": "supported",
+  "p_yes": 0.9005
+ },
+ {
+  "i": 15,
+  "verdict": "supported",
+  "p_yes": 0.9446
+ },
+ {
+  "i": 16,
+  "verdict": "supported",
+  "p_yes": 0.9707
+ },
+ {
+  "i": 17,
+  "verdict": "supported",
+  "p_yes": 0.9742
+ },
+ {
+  "i": 18,
+  "verdict": "supported",
+  "p_yes": 0.9711
+ },
+ {
+  "i": 19,
+  "verdict": "not_supported",
+  "p_yes": 0.0121
+ },
+ {
+  "i": 20,
+  "verdict": "supported",
+  "p_yes": 0.9713
+ },
+ {
+  "i": 21,
+  "verdict": "supported",
+  "p_yes": 0.9777
+ },
+ {
+  "i": 22,
+  "verdict": "supported",
+  "p_yes": 0.9831
+ },
+ {
+  "i": 23,
+  "verdict": "not_supported",
+  "p_yes": 0.0268
+ },
+ {
+  "i": 24,
+  "verdict": "not_supported",
+  "p_yes": 0.027
+ },
+ {
+  "i": 25,
+  "verdict": "supported",
+  "p_yes": 0.9864
+ },
+ {
+  "i": 26,
+  "verdict": "supported",
+  "p_yes": 0.9777
+ },
+ {
+  "i": 27,
+  "verdict": "supported",
+  "p_yes": 0.9656
+ },
+ {
+  "i": 28,
+  "verdict": "supported",
+  "p_yes": 0.9803
+ },
+ {
+  "i": 29,
+  "verdict": "supported",
+  "p_yes": 0.9736
+ },
+ {
+  "i": 30,
+  "verdict": "supported",
+  "p_yes": 0.9627
+ },
+ {
+  "i": 31,
+  "verdict": "supported",
+  "p_yes": 0.9446
+ },
+ {
+  "i": 32,
+  "verdict": "supported",
+  "p_yes": 0.8597
+ },
+ {
+  "i": 33,
+  "verdict": "supported",
+  "p_yes": 0.9367
+ },
+ {
+  "i": 34,
+  "verdict": "not_supported",
+  "p_yes": 0.2024
+ }
+]

@@ -1,0 +1,23 @@
+{
+ "stageA": {
+  "candidates": 78,
+  "sources": 12
+ },
+ "stageB": {
+  "verified": 30,
+  "distinctSources": 10,
+  "rejectionsByReason": {
+   "llm_analyse": 24,
+   "orphan_referent": 1,
+   "llm_objectif": 3,
+   "extract_absent": 11,
+   "entity_mismatch": 4,
+   "minicheck": 5
+  }
+ },
+ "stageC": {},
+ "stageD": {},
+ "gate": "insufficient_evidence",
+ "costUsd": 0.0223252,
+ "wallMin": 26.1867
+}

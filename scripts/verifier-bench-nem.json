@@ -1,0 +1,244 @@
+{
+ "nemResults": [
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "not_supported",
+   "raw": "{\"supported\": false}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "not_supported",
+   "raw": "{\"supported\": false}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "not_supported",
+   "raw": "{\"supported\": false}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "not_supported",
+   "raw": "{\"supported\": false}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "not_supported",
+   "raw": "{\"supported\": false}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "supported",
+   "raw": "{\"supported\": true}"
+  },
+  {
+   "verdict": "not_supported",
+   "raw": "{\"supported\": false}"
+  },
+  {
+   "verdict": "not_supported",
+   "raw": "{\"supported\": false}"
+  },
+  {
+   "verdict": "not_supported",
+   "raw": "{\"supported\": false}"
+  },
+  {
+   "verdict": "not_supported",
+   "raw": "{\"supported\": false}"
+  },
+  {
+   "verdict": "not_supported",
+   "raw": "{\"supported\": false}"
+  },
+  {
+   "verdict": "not_supported",
+   "raw": "{\"supported\": false}"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+  }
+ ]
+}

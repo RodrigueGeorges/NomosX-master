@@ -1,0 +1,23 @@
+[
+ {
+  "seat": "nemotron-3-ultra-or",
+  "ok": false,
+  "ms": 1856,
+  "error": "All LLM providers failed for task \"fact_check\". Last error: 429 Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit"
+ },
+ {
+  "seat": "qwen4-35b-nothink",
+  "ok": true,
+  "ms": 59416,
+  "contentLen": 3,
+  "contentHead": "YES",
+  "model": "nvidia/qwen/qwen4-35b-a3b",
+  "costUsd": 0
+ },
+ {
+  "seat": "minimax-m3.1-flash",
+  "ok": false,
+  "ms": 90085,
+  "error": "All LLM providers failed for task \"fact_check\". Last error: Request was aborted."
+ }
+]

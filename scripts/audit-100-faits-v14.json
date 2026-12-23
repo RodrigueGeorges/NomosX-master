@@ -1,0 +1,806 @@
+{
+ "description": "Validation chaine v14 — 30 acceptes + 48 rejetees (78 total, production insuffisante pour 100: la gate insufficient_evidence a tire a 30/40). Tire de la chaine de faits structuree 2026-12-23, jamais utilises pour le reglage.",
+ "cible": "au moins 95% des acceptes reellement soutenus",
+ "accepted": 30,
+ "rejected": 48,
+ "faits": [
+  {
+   "auditId": "A1",
+   "chainVerdict": "accepted",
+   "fait": "Trump is linking an Iran peace deal to the Abraham Accords, which govern the normalization of diplomatic relations between Israel and countries that have historically been hostile to it.",
+   "extrait": "Trump is linking an Iran peace deal to the Abraham Accords, which govern the normalization of diplomatic relations between Israel and countries that have historically been hostile to it",
+   "srcRef": 1,
+   "p_yes": 0.9553,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R1",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_analyse",
+   "fait": "Complex international and regional constraints complicate the Palestinian refugee problem, as do internal political constraints on both Israeli and Palestinian sides.",
+   "extrait": "Complex international and regional constraints complicate the issue, as do internal political constraints on both Israeli and Palestinian sides.",
+   "srcRef": 3,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A2",
+   "chainVerdict": "accepted",
+   "fait": "Trump said most countries he spoke to should be ready, willing, and able to make the Settlement with Iran a far more Historic Event than it would, otherwise, be.",
+   "extrait": "Trump said most countries he spoke to \"should be ready, willing, and able to make this Settlement with Iran a far more Historic Event than it would, otherwise, be.\"",
+   "srcRef": 1,
+   "p_yes": 0.9598,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R2",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_analyse",
+   "fait": "The Abraham Accords will produce, in the long run, a new political vision of the Middle East.",
+   "extrait": "these accords will produce, in the long run, a new political vision of the Middle East",
+   "srcRef": 3,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A3",
+   "chainVerdict": "accepted",
+   "fait": "Aaron David Miller, a senior fellow at the Carnegie Endowment for International Peace, said it was very unlikely Trump's appeal would succeed, partly because of regional rivalries between nations.",
+   "extrait": "Aaron David Miller, a senior fellow at the Carnegie Endowment for International Peace, said it was very unlikely Trump's appeal would succeed, partly because of regional rivalries between nations.",
+   "srcRef": 1,
+   "p_yes": 0.9738,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R3",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_analyse",
+   "fait": "The Abraham Accords may contribute to a solution to the complex issue of the Palestinian refugee problem.",
+   "extrait": "may contribute to a solution to this complex issue",
+   "srcRef": 3,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A4",
+   "chainVerdict": "accepted",
+   "fait": "US President Donald Trump recast his bid for peace with Iran on Monday as an attempt to strike a grand bargain across the Middle East, urging Muslim-majority countries from the region and beyond to settle their disputes with Israel.",
+   "extrait": "US President Donald Trump recast his bid for peace with Iran on Monday as an attempt to strike a grand bargain across the Middle East, urging Muslim-majority countries from the region and beyond to settle their disputes with Israel.",
+   "srcRef": 1,
+   "p_yes": 0.9566,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R4",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_analyse",
+   "fait": "Saudi-Israeli normalization is still possible if the United States plays it smart.",
+   "extrait": "Saudi-Israeli normalization is still possible-if the United States plays it smart",
+   "srcRef": 5,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A5",
+   "chainVerdict": "accepted",
+   "fait": "Saudi Arabia's Crown Prince Mohammed bin Salman told Trump in November 2025 that the kingdom was open to joining the Abraham Accords, as long as there was a clear path toward a two-state solution.",
+   "extrait": "Saudi Arabia's Crown Prince Mohammed bin Salman told Trump in November 2025 that the kingdom was open to joining the Abraham Accords, as long as there was \"a clear path\" toward a two-state solution.",
+   "srcRef": 1,
+   "p_yes": 0.9651,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R5",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_analyse",
+   "fait": "Electrical systems create a cascading flow of institutional effects from the economic to the political and environmental.",
+   "extrait": "Electrical systems create a cascading flow of institutional effects from the economic to the political and environmental.",
+   "srcRef": 6,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A6",
+   "chainVerdict": "accepted",
+   "fait": "While Trump said Monday that negotiations with Iran were proceeding nicely, Iran warned that it was not yet close to an agreement.",
+   "extrait": "While Trump said Monday that negotiations with Iran were \"proceeding nicely,\" Iran warned that it was not yet close to an agreement.",
+   "srcRef": 1,
+   "p_yes": 0.9433,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R6",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_analyse",
+   "fait": "The PA has the opportunity to build an electricity network blending the strengths of the traditional power system with the resilience of distributed or decentralized energy generation, primarily fueled by solar and wind technologies.",
+   "extrait": "However, for a variety of reasons, ranging from topographical to political, the PA has the opportunity to build an electricity network that blends the strengths of the traditional power system with the distinctive resilience that comes with distributed or decentralized energy generation, primarily fueled by solar and wind technologies.",
+   "srcRef": 6,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A7",
+   "chainVerdict": "accepted",
+   "fait": "Iran's top negotiator Mohammad Bagher Ghalibaf arrived in Qatar on Monday as part of the diplomatic process to end the war with the United States, state media reported.",
+   "extrait": "Iran's top negotiator Mohammad Bagher Ghalibaf arrived in Qatar on Monday as part of the \"diplomatic process\" to end the war with the United States, state media reported.",
+   "srcRef": 1,
+   "p_yes": 0.9753,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R7",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "orphan_referent",
+   "fait": "This energy opportunity is critical not only for the internal political and economic development of the Palestinian people, but also for the peace process with Israel.",
+   "extrait": "This opportunity is critical not only for the internal political and economic development of the Palestinian people, but also for the peace process with Israel.",
+   "srcRef": 6,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A8",
+   "chainVerdict": "accepted",
+   "fait": "Over the three-day US holiday weekend, Trump and his top diplomat Marco Rubio offered varying assessments of the timing of a deal to end the Iran war, at times suggesting it was imminent.",
+   "extrait": "Over the three-day US holiday weekend, Trump and his top diplomat Marco Rubio have offered varying assessments of the timing of a deal to end the Iran war, at times suggesting it was imminent.",
+   "srcRef": 1,
+   "p_yes": 0.9466,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R8",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_analyse",
+   "fait": "The PA should welcome the opportunity to construct the components of a democratic, responsive, and deliberative civic architecture as it builds its physical infrastructure.",
+   "extrait": "The PA should welcome the opportunity to construct the various components of a democratic, responsive, and deliberative civic architecture as it builds its physical infrastructure.",
+   "srcRef": 6,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A9",
+   "chainVerdict": "accepted",
+   "fait": "Saudi Arabia ties normalization with Israel to a route toward Palestinian statehood that Israel's new government still rejects.",
+   "extrait": "Riyadh's terms are unchanged: Saudi Arabia ties normalization with Israel to a route toward Palestinian statehood that Israel's new government still rejects.",
+   "srcRef": 2,
+   "p_yes": 0.9339,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R9",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_analyse",
+   "fait": "In the Palestinian context, decentralized energy approaches can disrupt existing conditions of energy poverty, dependency, and lack of self-determination.",
+   "extrait": "In the Palestinian context, however, they should be viewed in a more constructive fashion, as they can be forces to disrupt the existing conditions of energy poverty, dependency, and lack of self-determination.",
+   "srcRef": 6,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A10",
+   "chainVerdict": "accepted",
+   "fait": "Mohammed bin Salman is skipping the G20 summit as Houthi attacks intensify, and Prince Faisal bin Farhan, the foreign minister, is heading the kingdom's team.",
+   "extrait": "The crown prince is absent: Mohammed bin Salman is skipping the G20 summit as Houthi attacks intensify, and Prince Faisal bin Farhan, the foreign minister, is heading the kingdom's team.",
+   "srcRef": 2,
+   "p_yes": 0.8948,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R10",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_analyse",
+   "fait": "The Arab League's position has been one of strict and unwavering non-recognition of Israel, with no formal communication until a fair and just resolution to the Palestinian question is achieved.",
+   "extrait": "The League's position has been one of strict and unwavering non-recognition of Israel, with no formal communication until a fair and just resolution to the Palestinian question is achieved.",
+   "srcRef": 9,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A11",
+   "chainVerdict": "accepted",
+   "fait": "U.S. and Israeli officials confirmed that Trump is set to host Eisenkot at his Mar-a-Lago resort during the week of Dec. 20 for talks focused on Iran, Gaza and regional diplomacy.",
+   "extrait": "U.S. and Israeli officials confirmed that Trump is set to host Eisenkot at his Mar-a-Lago resort next week—during the week of Dec. 20—for talks focused on Iran, Gaza and regional diplomacy.",
+   "srcRef": 2,
+   "p_yes": 0.9677,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R11",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_objectif",
+   "fait": "The chapter assesses the Middle East through 2029 using scenario planning methodology.",
+   "extrait": "This chapter presents a forward-looking assessment of the Middle East through 2029 using scenario planning methodology.",
+   "srcRef": 10,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A12",
+   "chainVerdict": "accepted",
+   "fait": "On Dec. 9, a projectile fired by the Iran-backed Houthis struck Riyadh's Kingdom Tower and injured 13 people—the second high-rise hit in the capital within four days.",
+   "extrait": "A day earlier, on Dec. 9, a projectile fired by the Iran-backed Houthis struck Riyadh's Kingdom Tower and injured 13 people—the second high-rise hit in the capital within four days",
+   "srcRef": 2,
+   "p_yes": 0.9274,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R12",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_objectif",
+   "fait": "The scenarios are designed to challenge assumptions, illuminate emerging risks, and inform adaptive policy responses rather than offer predictions.",
+   "extrait": "Rather than offering predictions, the scenarios are designed to challenge assumptions, illuminate emerging risks, and inform adaptive policy responses.",
+   "srcRef": 10,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A13",
+   "chainVerdict": "accepted",
+   "fait": "The Houthis claimed fresh strikes on Jeddah's port and Saudi Arabia's East-West oil pipeline over the weekend.",
+   "extrait": "and over the weekend the group claimed fresh strikes on Jeddah's port and Saudi Arabia's East-West oil pipeline.",
+   "srcRef": 2,
+   "p_yes": 0.8749,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R13",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_analyse",
+   "fait": "Durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than from ideological rigidity or external dominance.",
+   "extrait": "This chapter underscores that durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than ideological rigidity or external dominance.",
+   "srcRef": 10,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A14",
+   "chainVerdict": "accepted",
+   "fait": "Trump stopped short of publicly confirming reports that Washington will hold up final implementation of the civil nuclear cooperation deal signed in July unless Riyadh joins the Abraham Accords.",
+   "extrait": "Trump stopped short of publicly confirming reports that Washington will hold up final implementation of the civil nuclear cooperation deal signed in July—set to take effect today pending a formal exchange of diplomatic notes—unless Riyadh joins the Abraham Accords.",
+   "srcRef": 2,
+   "p_yes": 0.9005,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R14",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_objectif",
+   "fait": "The chapter concludes with strategic signposts to guide ongoing monitoring and decision-making in an increasingly fragmented and unpredictable Middle Eastern landscape.",
+   "extrait": "It concludes with strategic signposts to guide ongoing monitoring and decision-making in an increasingly fragmented and unpredictable Middle Eastern landscape.",
+   "srcRef": 10,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A15",
+   "chainVerdict": "accepted",
+   "fait": "Since 1948, attempts have been made to solve the Palestinian refugee problem, and all have failed.",
+   "extrait": "Since 1948, attempts have been made to solve the Palestinian refugee problem. All have failed.",
+   "srcRef": 3,
+   "p_yes": 0.9446,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R15",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_analyse",
+   "fait": "The Abraham Accords marked a significant shift in regional dynamics in the Middle East.",
+   "extrait": "The Abraham Accords, signed in 2020, have emerged as a watershed moment in the geopolitical landscape of the Middle East, marking a significant shift in regional dynamics.",
+   "srcRef": 12,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A16",
+   "chainVerdict": "accepted",
+   "fait": "In September 2016, the Israeli government and the PA signed a historic electricity agreement.",
+   "extrait": "In September 2016, the Israeli government and the PA signed a historic electricity agreement",
+   "srcRef": 6,
+   "p_yes": 0.9707,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R16",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_analyse",
+   "fait": "The economic opportunities generated by the Abraham Accords promise to foster a new era of prosperity and interdependence in the Middle East region.",
+   "extrait": "The article evaluates the economic opportunities catalyzed by the Accords, such as increased trade and joint technological ventures, which promise to foster a new era of prosperity and interdependence in the region.",
+   "srcRef": 12,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A17",
+   "chainVerdict": "accepted",
+   "fait": "Since the onset of the 21st century, Saudi Arabia and Israel have clandestinely engaged in political and economic collaborations with the shared objective of countering Shiite organizations led by Iran.",
+   "extrait": "Since the onset of the 21st century, Saudi Arabia and Israel have clandestinely engaged in political and economic collaborations with the shared objective of countering Shiite organizations led by Iran.",
+   "srcRef": 8,
+   "p_yes": 0.9742,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R17",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_analyse",
+   "fait": "The Abraham Accords have potential ramifications that extend beyond the immediate signatories.",
+   "extrait": "The article posits that the Abraham Accords signify a momentous shift in Middle Eastern geopolitics, with potential ramifications that extend beyond the immediate signatories.",
+   "srcRef": 12,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A18",
+   "chainVerdict": "accepted",
+   "fait": "There has been a discernible shift towards normalizing relations between Saudi Arabia and Israel.",
+   "extrait": "Notably, there has been a discernible shift towards normalizing relations between Saudi Arabia and Israel.",
+   "srcRef": 8,
+   "p_yes": 0.9711,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R18",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_analyse",
+   "fait": "The Abraham Accords signify a momentous shift in Middle Eastern geopolitics.",
+   "extrait": "The article posits that the Abraham Accords signify a momentous shift in Middle Eastern geopolitics, with potential ramifications that extend beyond the immediate signatories.",
+   "srcRef": 12,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A19",
+   "chainVerdict": "accepted",
+   "fait": "In the 1967 war, Israel captured the West Bank, Gaza Strip, Golan Heights, and the Sinai Peninsula, including the Suez Canal crossing.",
+   "extrait": "In the 1967 war, Israel captured territories of immense economic, strategic, and symbolic importance: the West Bank, Gaza Strip, Golan Heights, and the Sinai Peninsula, including the Suez Canal crossing.",
+   "srcRef": 9,
+   "p_yes": 0.9713,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R19",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_analyse",
+   "fait": "The Abraham Accords herald a new chapter in the Middle East's history, where diplomatic engagement and economic collaboration may pave the way for a more stable and integrated Middle East, albeit with remaining challenges and uncertainties.",
+   "extrait": "The Accords herald a new chapter in the region's history, where diplomatic engagement and economic collaboration may pave the way for a more stable and integrated Middle East, albeit with remaining challenges and uncertainties.",
+   "srcRef": 12,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A20",
+   "chainVerdict": "accepted",
+   "fait": "In 1973, Arab states declared an oil embargo against countries supporting Israel, a move that had significant global economic consequences.",
+   "extrait": "In 1973, Arab states declared an oil embargo against countries supporting Israel, a move that had significant global economic consequences.",
+   "srcRef": 9,
+   "p_yes": 0.9777,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R20",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_analyse",
+   "fait": "Biden's policy shift toward Riyadh stems from a fundamental transformation of the Middle Eastern geostrategic landscape.",
+   "extrait": "Utilizing official materials from the White House, State Department, and Pentagon, along with statistical data and analytical publications, the research employs the comparative method to demonstrate that Biden's policy shift toward Riyadh stems from a fundamental transformation of the Middle Eastern geostrategic landscape.",
+   "srcRef": 13,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A21",
+   "chainVerdict": "accepted",
+   "fait": "The Arab Peace Initiative, proposed by Saudi Arabia in 2002, called for the normalization of Arab-Israeli relations in exchange for a comprehensive peace settlement, including the establishment of a Palestinian state based on the 1967 borders and a just solution for Palestinian refugees.",
+   "extrait": "A landmark development in this policy trajectory was the Arab Peace Initiative, proposed by Saudi Arabia in 2002. The initiative called for the normalization of Arab-Israeli relations in exchange for a comprehensive peace settlement, including the establishment of a Palestinian state based on the 1967 borders and a just solution for Palestinian refugees.",
+   "srcRef": 9,
+   "p_yes": 0.9831,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R21",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_analyse",
+   "fait": "The escalating military crisis has disrupted regional stability with a powerful wave, paralyzing fragile political balances.",
+   "extrait": "The escalating military crisis has disrupted regional stability with a powerful wave, paralyzing fragile political balances.",
+   "srcRef": 13,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A22",
+   "chainVerdict": "accepted",
+   "fait": "The Abraham Accords were signed in 2020.",
+   "extrait": "The Abraham Accords, signed in 2020, have emerged as a watershed moment in the geopolitical landscape of the Middle East, marking a significant shift in regional dynamics.",
+   "srcRef": 12,
+   "p_yes": 0.9864,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R22",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_analyse",
+   "fait": "The dynamics of events got out of control of the ruling elites, leading to the aggravation of relations between radical forces.",
+   "extrait": "Therefore, the dynamics of events got out of control of the ruling elites, leading to the aggravation of relations between radical forces.",
+   "srcRef": 13,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A23",
+   "chainVerdict": "accepted",
+   "fait": "The deepening U.S.-Saudi partnership in digital technologies marks a shift beyond traditional oil-based cooperation, fostering a new model of engagement between the Gulf states and Washington, supported by American tech leaders.",
+   "extrait": "The deepening U.S.-Saudi partnership in digital technologies marks a shift beyond traditional oil-based cooperation, fostering a new model of engagement between the Gulf states and Washington, supported by American tech leaders.",
+   "srcRef": 13,
+   "p_yes": 0.9777,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R23",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_analyse",
+   "fait": "Conflicts in the Middle East, along with other challenges, present unprecedented strategic dilemmas for Saudi Arabia, Israel, and Washington's allies.",
+   "extrait": "The study establishes that conflicts in the Middle East, along with other challenges, present unprecedented strategic dilemmas for Saudi Arabia, Israel, and Washington's allies.",
+   "srcRef": 13,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A24",
+   "chainVerdict": "accepted",
+   "fait": "The Gaza conflict and Houthi attacks have drawn Washington and Riyadh closer, urging Biden to announce the resumption of military supplies to Saudi Arabia in August 2024.",
+   "extrait": "Despite this volatility, the Gaza conflict and Houthi attacks have drawn Washington and Riyadh closer, urging Biden to announce the resumption of military supplies to Saudi Arabia in August 2024.",
+   "srcRef": 13,
+   "p_yes": 0.9656,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R24",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_analyse",
+   "fait": "Military and technological cooperation are intertwined in U.S. Middle East policy to counterbalance Iran's influence and stabilize the region.",
+   "extrait": "This evolving dynamic underscores a broader transformation in the U.S. Middle East policy, where military and technological cooperation are intertwined to counterbalance Iran's influence and stabilize the region.",
+   "srcRef": 13,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A25",
+   "chainVerdict": "accepted",
+   "fait": "The United States pursues a defense agreement with Riyadh to reinforce its regional security posture.",
+   "extrait": "In response, the United States pursues a defense agreement with Riyadh to reinforce its regional security posture.",
+   "srcRef": 13,
+   "p_yes": 0.9803,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R25",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_analyse",
+   "fait": "The US support of a peaceful environment was a result of the Chinese presence in the region, which the former perceived as a threat to its hegemony.",
+   "extrait": "The US support of a peaceful environment was a result of the Chinese presence in the region, which the former perceived as a threat to its hegemony.",
+   "srcRef": 14,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A26",
+   "chainVerdict": "accepted",
+   "fait": "Support for the creation of an independent Palestine has diminished as the issue has started to be seen as a distraction from the real and immediate threats from emerging regional powers.",
+   "extrait": "Support for the creation of an independent Palestine has diminished as the issue has started to be seen as a distraction from the real and immediate threats from emerging regional powers.",
+   "srcRef": 14,
+   "p_yes": 0.9736,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R26",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_analyse",
+   "fait": "The Abraham Accords has weaknesses perhaps due to its impatient timing, its contradiction with the international community such as the UN, and its disregard of the two-state solution.",
+   "extrait": "There are weaknesses of the Accords perhaps due to its impatient timing, and its contradiction with the international community, such as the UN, and its disregard of the two-state solution.",
+   "srcRef": 14,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A27",
+   "chainVerdict": "accepted",
+   "fait": "Countries such as Iran and Turkey did not welcome the normalization situation between Israel and the Arab states due to the ignorance of the Palestinians' interests.",
+   "extrait": "In the same vein, countries such as Iran and Turkey did not welcome the normalization situation between Israel and the Arab states due to the ignorance of the Palestinians' interests.",
+   "srcRef": 14,
+   "p_yes": 0.9627,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R27",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_analyse",
+   "fait": "The main barrier preventing a large wave of tourism to Israel from Arab countries is the psychological barrier and fear of boycott from the Arab world.",
+   "extrait": "The main barrier that prevents a large wave of tourism to Israel from Arab countries is the psychological barrier and fear of boycott from the Arab world [2].",
+   "srcRef": 15,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A28",
+   "chainVerdict": "accepted",
+   "fait": "In 2018, the number of Egyptian tourists who visited the State of Israel was only about 6,200 tourists.",
+   "extrait": "For example, in 2018, the number of Egyptian tourists who visited the State of Israel was only about 6,200 tourists [2].",
+   "srcRef": 15,
+   "p_yes": 0.9446,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R28",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_analyse",
+   "fait": "The Israeli tourist fears that Arabs will harm him because he is a Jew, and the thought that the two peoples are enemies still prevents Israeli tourists from visiting Arab countries.",
+   "extrait": "On the other hand, which is the side of the Israeli tourist, there is also the psychological barrier that greatly hinders the Israeli tourist from visiting Arab countries. The psychological fear is that the Israeli tourist fears that the Arabs will harm him because he is a Jew and the thought that these two peoples are enemies still prevents the number of Israeli tourists from visiting Arab countries.",
+   "srcRef": 15,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A29",
+   "chainVerdict": "accepted",
+   "fait": "About 400,000 Israeli tourists visited Egypt in one year, and it is likely that the majority visited Sinai.",
+   "extrait": "The number of Egyptian tourists is even smaller compared to about 400,000 Israeli tourists who visited Egypt this year, it is likely that the majority visited Sinai.",
+   "srcRef": 15,
+   "p_yes": 0.8597,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R29",
+   "chainVerdict": "rejected",
+   "rejectStage": "filter",
+   "rejectReason": "llm_analyse",
+   "fait": "International cooperation between Israel and Arab countries in the culture and tourism fields has potential but is not developing as quickly as it could be.",
+   "extrait": "The culture and tourism fields of international cooperation between Israel and Arab countries has potential, but unfortunately is not developing as quickly as it could be.",
+   "srcRef": 15,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "A30",
+   "chainVerdict": "accepted",
+   "fait": "After the signing of recent peace agreements in the last decade with Qatar, the United Arab Emirates, Morocco, Bahrain, and Kuwait, Arab tourists began to visit the State of Israel, which in the past they were afraid to do because there was still a boycott from most Arab countries.",
+   "extrait": "After the signing of the recent peace agreements in the last decade with other Arab countries such as Qatar, the United Arab Emirates, Morocco, Bahrain, Kuwait, the feeling that we suffer less from a boycott and Arab tourists began to visit the State of Israel which in the past they were afraid to do because there was still a boycott from most Arab countries [2].",
+   "srcRef": 15,
+   "p_yes": 0.9367,
+   "aAuditer": "est-ce que l extrait soutient le fait ? (oui/non/pas_un_fait)"
+  },
+  {
+   "auditId": "R30",
+   "chainVerdict": "rejected",
+   "rejectStage": "verifier",
+   "rejectReason": "extract_absent",
+   "fait": "Trump listed the countries whose leaders he spoke with in a conference call on Saturday about efforts to end the war with Iran as Saudi Arabia, The United Arab Emirates (already a Member!), Qatar, Pakistan, Turkiye, Egypt, Jordan, and Bahrain (already a Member!).",
+   "extrait": "Trump listed countries whose leaders he spoke with in a conference call on Saturday about efforts to end the war with Iran. \"Those Countries discussed are Saudi Arabia, The United Arab Emirates (already a Member!), Qatar, Pakistan, Turkiye, Egypt, Jordan, and Bahrain (already a Member!)\"",
+   "srcRef": 1,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "R31",
+   "chainVerdict": "rejected",
+   "rejectStage": "verifier",
+   "rejectReason": "extract_absent",
+   "fait": "Donald Trump said Sunday that he expects Saudi Arabia to join the Abraham Accords 'hopefully soon,' while meeting with Prince Khalid bin Salman, the Saudi defense minister, at his Doral resort outside Miami.",
+   "extrait": "Donald Trump said Sunday that he expects Saudi Arabia to join the Abraham Accords 'hopefully soon,' offering the forecast as he sat down with Prince Khalid bin Salman, the Saudi defense minister, at his Doral resort outside Miami.",
+   "srcRef": 2,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "R32",
+   "chainVerdict": "rejected",
+   "rejectStage": "verifier",
+   "rejectReason": "entity_mismatch",
+   "fait": "Trump linked momentum around the Abraham Accords to the broader conflict with Iran, saying other countries are joining as the Iranian problem gets sorted out, without giving specifics.",
+   "extrait": "He also linked momentum around the Accords to the broader conflict with Iran, saying other countries are joining as the Iranian problem gets sorted out, without giving specifics.",
+   "srcRef": 2,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "R33",
+   "chainVerdict": "rejected",
+   "rejectStage": "verifier",
+   "rejectReason": "entity_mismatch",
+   "fait": "Trump described Iran as badly weakened and claimed that its military and arms-making capacity has been heavily damaged.",
+   "extrait": "He also described Iran as badly weakened and claimed that its military and arms-making capacity has been heavily damaged.",
+   "srcRef": 2,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "R34",
+   "chainVerdict": "rejected",
+   "rejectStage": "verifier",
+   "rejectReason": "extract_absent",
+   "fait": "When asked whether Israel would, or should, restart its bombing campaign against Iran, Trump would not give a view and said the decision is 'up to them,' according to The Jerusalem Post.",
+   "extrait": "At the start of the meeting, Trump was asked whether Israel would, or should, restart its bombing campaign against Iran. He would not give a view and said the decision is 'up to them,' according to The Jerusalem Post.",
+   "srcRef": 2,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "R35",
+   "chainVerdict": "rejected",
+   "rejectStage": "verifier",
+   "rejectReason": "extract_absent",
+   "fait": "The Abraham Accords do not directly address the Palestinian refugee problem or intend to resolve the Israeli-Palestinian conflict.",
+   "extrait": "The Abraham Accords do not directly address the Palestinian refugee problem or intend to resolve the Israeli-Palestinian conflict",
+   "srcRef": 3,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "R36",
+   "chainVerdict": "rejected",
+   "rejectStage": "verifier",
+   "rejectReason": "entity_mismatch",
+   "fait": "According to the World Bank, a modern Palestinian Authority (PA) energy system will likely remain connected technically and politically with the Israeli energy system.",
+   "extrait": "According to the World Bank, a modern Palestinian Authority (PA) energy system will likely remain connected technically and politically with the Israeli energy system.",
+   "srcRef": 6,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "R37",
+   "chainVerdict": "rejected",
+   "rejectStage": "verifier",
+   "rejectReason": "extract_absent",
+   "fait": "The Abraham Accords, signed in 2020, marked a significant turning point in the geopolitical landscape of the Middle East and reshaped how certain Arab countries engaged with Israel.",
+   "extrait": "The Abraham Accords, signed in 2020, marked a significant turning point in the geopolitical landscape of the Middle East and reshaped how certain Arab countries engaged with Israel. The United Arab Emirates and Bahrain became the first Gulf states to break the longstanding Arab consensus by formally normalizing relations with Israel, followed later by Sudan and Morocco.",
+   "srcRef": 9,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "R38",
+   "chainVerdict": "rejected",
+   "rejectStage": "verifier",
+   "rejectReason": "extract_absent",
+   "fait": "The United Arab Emirates and Bahrain became the first Gulf states to break the longstanding Arab consensus by formally normalizing relations with Israel, followed later by Sudan and Morocco.",
+   "extrait": "The Abraham Accords, signed in 2020, marked a significant turning point in the geopolitical landscape of the Middle East and reshaped how certain Arab countries engaged with Israel. The United Arab Emirates and Bahrain became the first Gulf states to break the longstanding Arab consensus by formally normalizing relations with Israel, followed later by Sudan and Morocco.",
+   "srcRef": 9,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "R39",
+   "chainVerdict": "rejected",
+   "rejectStage": "verifier",
+   "rejectReason": "extract_absent",
+   "fait": "In the aftermath of the 1967 war, the Arab League adopted the Khartoum Resolution, which expressed the 'Three No's': no peace with Israel, no recognition of Israel, and no negotiations with Israel.",
+   "extrait": "In the aftermath of the 1967 war, the Arab League adopted the Khartoum Resolution, which expressed the 'Three No's': no peace with Israel, no recognition of Israel, and no negotiations with Israel.",
+   "srcRef": 9,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "R40",
+   "chainVerdict": "rejected",
+   "rejectStage": "verifier",
+   "rejectReason": "entity_mismatch",
+   "fait": "The archetypes' strategic implications cover major actors including the United States, Israel, the Gulf Cooperation Council (Saudi Arabia and United Arab Emirates), Jordan and Egypt, fragile and transitional states (Lebanon, Syria, and Iraq), and non-Arab regional powers (Iran and Turkey).",
+   "extrait": "Each archetype is explored in detail, highlighting strategic implications for major actors including the United States, Israel, the Gulf Cooperation Council (Saudi Arabia and United Arab Emirates), Jordan and Egypt, fragile and transitional states (Lebanon, Syria, and Iraq), and non-Arab regional powers (Iran and Turkey).",
+   "srcRef": 10,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "R41",
+   "chainVerdict": "rejected",
+   "rejectStage": "verifier",
+   "rejectReason": "extract_absent",
+   "fait": "The Abraham Accords catalyzed economic opportunities such as increased trade and joint technological ventures.",
+   "extrait": "The article evaluates the economic opportunities catalyzed by the Accords, such as increased trade and joint technological ventures, which promise to foster a new era of prosperity and interdependence in the region.",
+   "srcRef": 12,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "R42",
+   "chainVerdict": "rejected",
+   "rejectStage": "verifier",
+   "rejectReason": "extract_absent",
+   "fait": "The Abraham Accords, a joint declaration of the United States, Israel, and the United Arab Emirates, was signed alongside a peace agreement, although there has never been a state of war or conflict between Israel and the UAE.",
+   "extrait": "The Abraham Accords – a joint declaration of the United States, Israel, and the United Arab Emirates, was signed alongside a peace agreement, although there has never been a state of war or conflict between Israel and the UAE.",
+   "srcRef": 14,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "R43",
+   "chainVerdict": "rejected",
+   "rejectStage": "verifier",
+   "rejectReason": "extract_absent",
+   "fait": "The State of Israel's 'diagnostic policy' procedure applies to tourists from Arab countries who wish to visit Israel and requires them to send an application before security officials discuss it before their visa is approved.",
+   "extrait": "The State of Israel has the 'diagnostic policy' procedure and it applies to tourists from Arab countries who wish to come and visit the State of Israel. This procedure means that tourists from Arab countries who wish to come to Israel must send an application before the security officials discuss their application before their visa to Israel is approved and this makes it difficult for them to visit the State of Israel because this process takes months and it leads to frustration and despair.",
+   "srcRef": 15,
+   "p_yes": null,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "R44",
+   "chainVerdict": "rejected",
+   "rejectStage": "verifier",
+   "rejectReason": "minicheck",
+   "fait": "Trump implied that Israel's bitter enemy, Iran, should sign on to the Abraham Accords.",
+   "extrait": "Trump even implied that Israel's bitter enemy -- Iran -- should sign on to the accords.",
+   "srcRef": 1,
+   "p_yes": 0.1391,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "R45",
+   "chainVerdict": "rejected",
+   "rejectStage": "verifier",
+   "rejectReason": "minicheck",
+   "fait": "The eruption of the Palestinian-Israeli conflict on October 7, 2023, has introduced a degree of ambiguity concerning the resolution of Saudi-Israeli normalization and the trajectory of the Middle East's geopolitical landscape.",
+   "extrait": "Nevertheless, the eruption of the Palestinian-Israeli conflict on October 7, 2023, has introduced a degree of ambiguity concerning the resolution of this matter and the trajectory of the Middle East's geopolitical landscape.",
+   "srcRef": 8,
+   "p_yes": 0.0121,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "R46",
+   "chainVerdict": "rejected",
+   "rejectStage": "verifier",
+   "rejectReason": "minicheck",
+   "fait": "The scenario analysis of the Middle East is built on three key axes of uncertainty: US engagement, internal state stability, and regional security dynamics.",
+   "extrait": "Building on three key axes of uncertainty—US engagement, internal state stability, and regional security dynamics—the analysis generates eight possible futures, synthesized into four overarching archetypes.",
+   "srcRef": 10,
+   "p_yes": 0.0268,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "R47",
+   "chainVerdict": "rejected",
+   "rejectStage": "verifier",
+   "rejectReason": "minicheck",
+   "fait": "The scenario analysis generates eight possible futures for the Middle East, synthesized into four overarching archetypes.",
+   "extrait": "Building on three key axes of uncertainty—US engagement, internal state stability, and regional security dynamics—the analysis generates eight possible futures, synthesized into four overarching archetypes.",
+   "srcRef": 10,
+   "p_yes": 0.027,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  },
+  {
+   "auditId": "R48",
+   "chainVerdict": "rejected",
+   "rejectStage": "verifier",
+   "rejectReason": "minicheck",
+   "fait": "The 'diagnostic policy' process takes months and leads to frustration and despair among Arab-country tourists wishing to visit Israel.",
+   "extrait": "This procedure means that tourists from Arab countries who wish to come to Israel must send an application before the security officials discuss their application before their visa to Israel is approved and this makes it difficult for them to visit the State of Israel because this process takes months and it leads to frustration and despair.",
+   "srcRef": 15,
+   "p_yes": 0.2024,
+   "aAuditer": "le rejet est-il justifie ? (oui/non)"
+  }
+ ]
+}

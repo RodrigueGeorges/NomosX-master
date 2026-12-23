@@ -140,6 +140,7 @@ async function judgeOneCriterion(
       ...(input.forceModel ? { forceModel: input.forceModel } : {}),
       ...(input.disableThinking ? { disableThinking: input.disableThinking } : {}),
       temperature: 0,
+      timeoutMs: 220_000,
       // 220 truncated every reasoning-model juror: thinking burns the budget
       // before the YES/NO token (measured live 2026-12-15: glm-5.3 content-empty
       // at low budgets, deepseek 202 reasoning tokens on a trivial prompt).
@@ -303,6 +304,12 @@ export interface JurySeat {
   forceModel?: string;
   disableThinking?: boolean;
   label: string;
+  /** Endpoint failover for quota-dead primaries — measured 2026-12-23:
+   *  openrouter free dies on 429 free-models-per-day mid-run while the same
+   *  model keeps serving on NIM (independent quota). Same family, different
+   *  host — independence is preserved because the FAMILY is what matters. */
+  fallbackEndpoint?: string;
+  fallbackModel?: string;
 }
 
 /** User directive 2026-12-15: GLM-5.3, Nemotron 3 Ultra, Qwen4-35B (thinking
@@ -316,7 +323,7 @@ export const DEFAULT_JURY_SEATS: JurySeat[] = [
   // NIM deconcentration (user directive 2026-12-15): nemotron rides OpenRouter,
   // leaving at most 2 seats dependent on the nvidia host. OpenRouter's :free
   // slug proxies the same Nvidia upstream but rate-limits independently.
-  { provider: 'freepool', forceEndpoint: 'openrouter', forceModel: 'nvidia/nemotron-3-ultra-550b-a55b:free', disableThinking: true, label: 'nemotron-3-ultra-or' },
+  { provider: 'freepool', forceEndpoint: 'openrouter', forceModel: 'nvidia/nemotron-3-ultra-550b-a55b:free', disableThinking: true, label: 'nemotron-3-ultra-or', fallbackEndpoint: 'nvidia', fallbackModel: 'nvidia/nemotron-3-ultra-550b-a55b' },
   { provider: 'freepool', forceEndpoint: 'nvidia', forceModel: 'qwen/qwen4-35b-a3b', disableThinking: true, label: 'qwen4-35b-nothink' },
   { provider: 'freepool', forceEndpoint: 'nvidia', forceModel: 'minimaxai/minimax-m3.1-flash', disableThinking: true, label: 'minimax-m3.1-flash' },
 ];
@@ -546,17 +553,27 @@ export async function judgeBinaryCriteriaJury(
         members: [],
       };
     }
-    const settleSeats = (ss: JurySeat[]) => Promise.all(ss.map(seat =>
-      judgeBinaryCriteria({
-        ...input,
-        provider: seat.provider,
-        ...(seat.forceEndpoint ? { forceEndpoint: seat.forceEndpoint } : {}),
-        ...(seat.forceModel ? { forceModel: seat.forceModel } : {}),
-        ...(seat.disableThinking ? { disableThinking: seat.disableThinking } : {}),
-      }).then(r => r ?? {
-        criteria: [], passedCount: 0, total: 8, allPassed: false, costUsd: 0, error: 'no result',
-      } as BinaryJudgeResult),
-    ));
+    const runSeat = (seat: JurySeat, useFallback: boolean) => judgeBinaryCriteria({
+      ...input,
+      provider: seat.provider,
+      ...(useFallback && seat.fallbackEndpoint ? { forceEndpoint: seat.fallbackEndpoint } : seat.forceEndpoint ? { forceEndpoint: seat.forceEndpoint } : {}),
+      ...(useFallback && seat.fallbackModel ? { forceModel: seat.fallbackModel } : seat.forceModel ? { forceModel: seat.forceModel } : {}),
+      ...(seat.disableThinking ? { disableThinking: seat.disableThinking } : {}),
+    }).then(r => r ?? {
+      criteria: [], passedCount: 0, total: 8, allPassed: false, costUsd: 0, error: 'no result',
+    } as BinaryJudgeResult);
+    const settleSeats = (ss: JurySeat[]) => Promise.all(ss.map(async seat => {
+      const primary = await runSeat(seat, false);
+      // endpoint failover: a seat whose every criterion errored on the
+      // primary endpoint retries once on the fallback host before being
+      // declared dead — quota deaths (429 free-models-per-day) must not
+      // silently amputate the jury mid-run.
+      if (seat.fallbackEndpoint && primary.criteria.length === 0) {
+        const retried = await runSeat(seat, true);
+        if (retried.criteria.length > 0) return { ...retried, judgeProvider: (retried.judgeProvider ?? seat.label) + '+fallback' };
+      }
+      return primary;
+    }));
     const settled = await settleSeats(seats);
     let members = dedupeJurors(enforceJuryIndependence(settled, input.producerFamily));
     const firstValid = members.filter(r => !r.error && r.criteria.length > 0).length;
@@ -606,4 +623,65 @@ export async function judgeBinaryCriteriaJury(
     if (validOf(retried) >= validOf(members)) members = retried;
   }
   return { ...aggregateJury(members), members };
+}
+
+/** Jury preflight (user directive 2026-12-23): count the freepool calls a
+ *  jury run requires and probe every seat BEFORE the pipeline spends — a
+ *  quota-dead seat discovered mid-run has already burned the run's budget
+ *  on an artifact the jury cannot examine.
+ *
+ *  Arithmetic: 8 criteria × 1 call each per seat = 8 calls per seat, all
+ *  parallel. With 3 seats that is 24 freepool-endpoint calls worst case,
+ *  +8 per endpoint-failover retry. The probe is 1 call per seat (3 total).
+ *  A run should not launch when fewer than 2 independent families answer. */
+export async function preflightJuryAvailability(
+  seats: JurySeat[] = DEFAULT_JURY_SEATS,
+): Promise<{
+  seats: Array<{ label: string; family: string; ok: boolean; latencyMs: number; error?: string; usedFallback?: boolean }>;
+  independentFamilies: number;
+  requiredCallsPerRun: number;
+  probeCallsSpent: number;
+  launchable: boolean;
+}> {
+  const { callLLM } = await import('../llm/unified-llm');
+  const probe = async (seat: JurySeat, useFallback: boolean) => {
+    const t0 = Date.now();
+    try {
+      const r = await callLLM({
+        task: 'fact_check', temperature: 0, maxTokens: 2000, maxCostUsd: 0.02, timeoutMs: 240_000,
+        provider: seat.provider,
+        ...(useFallback && seat.fallbackEndpoint ? { forceEndpoint: seat.fallbackEndpoint } : seat.forceEndpoint ? { forceEndpoint: seat.forceEndpoint } : {}),
+        ...(useFallback && seat.fallbackModel ? { forceModel: seat.fallbackModel } : seat.forceModel ? { forceModel: seat.forceModel } : {}),
+        ...(seat.disableThinking ? { disableThinking: seat.disableThinking } : {}),
+        messages: [
+          { role: 'system', content: 'Answer with the single word YES.' },
+          { role: 'user', content: 'ping' },
+        ],
+      });
+      return { label: seat.label, family: seatFamily(seat), ok: (r.content ?? '').trim().length > 0, latencyMs: Date.now() - t0, usedFallback: useFallback };
+    } catch (e) {
+      return { label: seat.label, family: seatFamily(seat), ok: false, latencyMs: Date.now() - t0, error: String((e as Error)?.message ?? e).slice(0, 160), usedFallback: useFallback };
+    }
+  };
+  // Serial probes: parallel probing raced on the nvidia host — concurrent
+  // probes made the nemotron fallback fail while the qwen probe held the
+  // endpoint (measured 2026-12-23: solo fallback probe OK in 22s, concurrent
+  // fails). Preflight runs once per run — the serial minute is cheap insurance.
+  const results: Array<{ label: string; family: string; ok: boolean; latencyMs: number; error?: string; usedFallback?: boolean }> = [];
+  for (const seat of seats) {
+    const primary = await probe(seat, false);
+    if (!primary.ok && seat.fallbackEndpoint) {
+      const fb = await probe(seat, true);
+      if (fb.ok) { results.push(fb); continue; }
+    }
+    results.push(primary);
+  }
+  const okFamilies = new Set(results.filter(r => r.ok).map(r => r.family));
+  return {
+    seats: results,
+    independentFamilies: okFamilies.size,
+    requiredCallsPerRun: 8 * seats.length,
+    probeCallsSpent: results.length,
+    launchable: okFamilies.size >= 2,
+  };
 }

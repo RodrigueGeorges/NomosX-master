@@ -1,0 +1,486 @@
+{
+ "mcResults": [
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.2862
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0809
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9793
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0571
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0447
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9768
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.2241
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9785
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9099
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9816
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.017
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9325
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.5409
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9863
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9799
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.7905
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0272
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9848
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9807
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9768
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9664
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.5429
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0338
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.8606
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.044
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0153
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0917
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9798
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9709
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9846
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.7905
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.957
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9814
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0434
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0906
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0191
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0159
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0119
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0448
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0233
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.8397
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0726
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0194
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0075
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0213
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.1402
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0498
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0134
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0496
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.025
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0135
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.1764
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0379
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0159
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0373
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0084
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0754
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0368
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.0163
+  },
+  {
+   "verdict": "not_supported",
+   "p_yes": 0.07
+  }
+ ],
+ "nemResults": [
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  },
+  {
+   "verdict": null,
+   "raw": "All LLM providers failed for task \"fact_check\". Last error: 404 status code (no body)"
+  }
+ ]
+}

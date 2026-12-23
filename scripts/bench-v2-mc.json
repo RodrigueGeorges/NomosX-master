@@ -1,0 +1,234 @@
+[
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.2862
+ },
+ {
+  "verdict": "supported",
+  "p_yes": 0.979
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0571
+ },
+ {
+  "verdict": "supported",
+  "p_yes": 0.9768
+ },
+ {
+  "verdict": "supported",
+  "p_yes": 0.9053
+ },
+ {
+  "verdict": "supported",
+  "p_yes": 0.9785
+ },
+ {
+  "verdict": "supported",
+  "p_yes": 0.9137
+ },
+ {
+  "verdict": "supported",
+  "p_yes": 0.9816
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.017
+ },
+ {
+  "verdict": "supported",
+  "p_yes": 0.9325
+ },
+ {
+  "verdict": "supported",
+  "p_yes": 0.5409
+ },
+ {
+  "verdict": "supported",
+  "p_yes": 0.9863
+ },
+ {
+  "verdict": "supported",
+  "p_yes": 0.9799
+ },
+ {
+  "verdict": "supported",
+  "p_yes": 0.7905
+ },
+ {
+  "verdict": "supported",
+  "p_yes": 0.9588
+ },
+ {
+  "verdict": "supported",
+  "p_yes": 0.9848
+ },
+ {
+  "verdict": "supported",
+  "p_yes": 0.9807
+ },
+ {
+  "verdict": "supported",
+  "p_yes": 0.9768
+ },
+ {
+  "verdict": "supported",
+  "p_yes": 0.9654
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0338
+ },
+ {
+  "verdict": "supported",
+  "p_yes": 0.8606
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.044
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0152
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0917
+ },
+ {
+  "verdict": "supported",
+  "p_yes": 0.9709
+ },
+ {
+  "verdict": "supported",
+  "p_yes": 0.9846
+ },
+ {
+  "verdict": "supported",
+  "p_yes": 0.9553
+ },
+ {
+  "verdict": "supported",
+  "p_yes": 0.9814
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0418
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0272
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.044
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0194
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0153
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0128
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0515
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0471
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0399
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0241
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0185
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.1275
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0199
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0264
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0196
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0242
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.03
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0258
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0471
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0365
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0067
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0373
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.018
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0761
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0228
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0745
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0266
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0172
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0457
+ },
+ {
+  "verdict": "not_supported",
+  "p_yes": 0.0176
+ }
+]

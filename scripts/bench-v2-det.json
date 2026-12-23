@@ -1,0 +1,397 @@
+[
+ {
+  "id": "n1",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "n5",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "n7",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "n11",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "n13",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "n18",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "n22",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "n23",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "n24",
+  "extractPresent": true,
+  "entityPass": false,
+  "entityMissing": [
+   "October"
+  ]
+ },
+ {
+  "id": "n25",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "n26",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "n27",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "n29",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "n30",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "n31",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "n32",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "n33",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "n34",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "n35",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "n37",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "n38",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "n40",
+  "extractPresent": true,
+  "entityPass": false,
+  "entityMissing": [
+   "Pragmatic"
+  ]
+ },
+ {
+  "id": "n41",
+  "extractPresent": true,
+  "entityPass": false,
+  "entityMissing": [
+   "2020"
+  ]
+ },
+ {
+  "id": "n42",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "n45",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "n47",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "n49",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "n50",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "alt1",
+  "extractPresent": true,
+  "entityPass": false,
+  "entityMissing": [
+   "2021"
+  ]
+ },
+ {
+  "id": "alt2",
+  "extractPresent": true,
+  "entityPass": false,
+  "entityMissing": [
+   "Oman"
+  ]
+ },
+ {
+  "id": "alt3",
+  "extractPresent": true,
+  "entityPass": false,
+  "entityMissing": [
+   "Qatar"
+  ]
+ },
+ {
+  "id": "alt4",
+  "extractPresent": true,
+  "entityPass": false,
+  "entityMissing": [
+   "Saudi Arabia"
+  ]
+ },
+ {
+  "id": "alt5",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "alt6",
+  "extractPresent": true,
+  "entityPass": false,
+  "entityMissing": [
+   "Kurdistan"
+  ]
+ },
+ {
+  "id": "alt7",
+  "extractPresent": true,
+  "entityPass": false,
+  "entityMissing": [
+   "Kuwait"
+  ]
+ },
+ {
+  "id": "alt8",
+  "extractPresent": true,
+  "entityPass": false,
+  "entityMissing": [
+   "Oman"
+  ]
+ },
+ {
+  "id": "alt9",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "alt10",
+  "extractPresent": true,
+  "entityPass": false,
+  "entityMissing": [
+   "Biden's"
+  ]
+ },
+ {
+  "id": "alt11",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "alt12",
+  "extractPresent": true,
+  "entityPass": false,
+  "entityMissing": [
+   "2019"
+  ]
+ },
+ {
+  "id": "alt13",
+  "extractPresent": true,
+  "entityPass": false,
+  "entityMissing": [
+   "2022",
+   "October"
+  ]
+ },
+ {
+  "id": "alt14",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "alt15",
+  "extractPresent": true,
+  "entityPass": false,
+  "entityMissing": [
+   "Jordan's"
+  ]
+ },
+ {
+  "id": "alt16",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "alt17",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "alt18",
+  "extractPresent": true,
+  "entityPass": false,
+  "entityMissing": [
+   "Israeli"
+  ]
+ },
+ {
+  "id": "alt19",
+  "extractPresent": true,
+  "entityPass": false,
+  "entityMissing": [
+   "2022",
+   "October 7, 2022"
+  ]
+ },
+ {
+  "id": "alt20",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "alt21",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "alt22",
+  "extractPresent": true,
+  "entityPass": false,
+  "entityMissing": [
+   "2023"
+  ]
+ },
+ {
+  "id": "alt23",
+  "extractPresent": true,
+  "entityPass": false,
+  "entityMissing": [
+   "Qatar"
+  ]
+ },
+ {
+  "id": "alt24",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "alt25",
+  "extractPresent": true,
+  "entityPass": false,
+  "entityMissing": [
+   "Tunisia"
+  ]
+ },
+ {
+  "id": "alt26",
+  "extractPresent": true,
+  "entityPass": false,
+  "entityMissing": [
+   "2022",
+   "October 7, 2022"
+  ]
+ },
+ {
+  "id": "alt27",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "alt28",
+  "extractPresent": true,
+  "entityPass": true,
+  "entityMissing": []
+ },
+ {
+  "id": "alt29",
+  "extractPresent": true,
+  "entityPass": false,
+  "entityMissing": [
+   "2022"
+  ]
+ },
+ {
+  "id": "alt30",
+  "extractPresent": true,
+  "entityPass": false,
+  "entityMissing": [
+   "Egypt"
+  ]
+ }
+]

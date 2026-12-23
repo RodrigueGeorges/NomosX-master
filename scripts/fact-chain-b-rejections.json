@@ -1,0 +1,408 @@
+[
+ {
+  "fait": "Complex international and regional constraints complicate the Palestinian refugee problem, as do internal political constraints on both Israeli and Palestinian sides.",
+  "srcRef": 3,
+  "extractIdx": 2,
+  "extract": "Complex international and regional constraints complicate the issue, as do internal political constraints on both Israeli and Palestinian sides.",
+  "stage": "filter",
+  "reason": "llm_analyse"
+ },
+ {
+  "fait": "The Abraham Accords will produce, in the long run, a new political vision of the Middle East.",
+  "srcRef": 3,
+  "extractIdx": 4,
+  "extract": "these accords will produce, in the long run, a new political vision of the Middle East",
+  "stage": "filter",
+  "reason": "llm_analyse"
+ },
+ {
+  "fait": "The Abraham Accords may contribute to a solution to the complex issue of the Palestinian refugee problem.",
+  "srcRef": 3,
+  "extractIdx": 5,
+  "extract": "may contribute to a solution to this complex issue",
+  "stage": "filter",
+  "reason": "llm_analyse"
+ },
+ {
+  "fait": "Saudi-Israeli normalization is still possible if the United States plays it smart.",
+  "srcRef": 5,
+  "extractIdx": 2,
+  "extract": "Saudi-Israeli normalization is still possible-if the United States plays it smart",
+  "stage": "filter",
+  "reason": "llm_analyse"
+ },
+ {
+  "fait": "Electrical systems create a cascading flow of institutional effects from the economic to the political and environmental.",
+  "srcRef": 6,
+  "extractIdx": 4,
+  "extract": "Electrical systems create a cascading flow of institutional effects from the economic to the political and environmental.",
+  "stage": "filter",
+  "reason": "llm_analyse"
+ },
+ {
+  "fait": "The PA has the opportunity to build an electricity network blending the strengths of the traditional power system with the resilience of distributed or decentralized energy generation, primarily fueled by solar and wind technologies.",
+  "srcRef": 6,
+  "extractIdx": 5,
+  "extract": "However, for a variety of reasons, ranging from topographical to political, the PA has the opportunity to build an electricity network that blends the strengths of the traditional power system with the distinctive resilience that comes with distributed or decentralized energy generation, primarily fueled by solar and wind technologies.",
+  "stage": "filter",
+  "reason": "llm_analyse"
+ },
+ {
+  "fait": "This energy opportunity is critical not only for the internal political and economic development of the Palestinian people, but also for the peace process with Israel.",
+  "srcRef": 6,
+  "extractIdx": 6,
+  "extract": "This opportunity is critical not only for the internal political and economic development of the Palestinian people, but also for the peace process with Israel.",
+  "stage": "filter",
+  "reason": "orphan_referent"
+ },
+ {
+  "fait": "The PA should welcome the opportunity to construct the components of a democratic, responsive, and deliberative civic architecture as it builds its physical infrastructure.",
+  "srcRef": 6,
+  "extractIdx": 7,
+  "extract": "The PA should welcome the opportunity to construct the various components of a democratic, responsive, and deliberative civic architecture as it builds its physical infrastructure.",
+  "stage": "filter",
+  "reason": "llm_analyse"
+ },
+ {
+  "fait": "In the Palestinian context, decentralized energy approaches can disrupt existing conditions of energy poverty, dependency, and lack of self-determination.",
+  "srcRef": 6,
+  "extractIdx": 8,
+  "extract": "In the Palestinian context, however, they should be viewed in a more constructive fashion, as they can be forces to disrupt the existing conditions of energy poverty, dependency, and lack of self-determination.",
+  "stage": "filter",
+  "reason": "llm_analyse"
+ },
+ {
+  "fait": "The chapter assesses the Middle East through 2029 using scenario planning methodology.",
+  "srcRef": 10,
+  "extractIdx": 1,
+  "extract": "This chapter presents a forward-looking assessment of the Middle East through 2029 using scenario planning methodology.",
+  "stage": "filter",
+  "reason": "llm_objectif"
+ },
+ {
+  "fait": "The scenarios are designed to challenge assumptions, illuminate emerging risks, and inform adaptive policy responses rather than offer predictions.",
+  "srcRef": 10,
+  "extractIdx": 4,
+  "extract": "Rather than offering predictions, the scenarios are designed to challenge assumptions, illuminate emerging risks, and inform adaptive policy responses.",
+  "stage": "filter",
+  "reason": "llm_objectif"
+ },
+ {
+  "fait": "Durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than from ideological rigidity or external dominance.",
+  "srcRef": 10,
+  "extractIdx": 3,
+  "extract": "This chapter underscores that durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than ideological rigidity or external dominance.",
+  "stage": "filter",
+  "reason": "llm_analyse"
+ },
+ {
+  "fait": "The chapter concludes with strategic signposts to guide ongoing monitoring and decision-making in an increasingly fragmented and unpredictable Middle Eastern landscape.",
+  "srcRef": 10,
+  "extractIdx": 8,
+  "extract": "It concludes with strategic signposts to guide ongoing monitoring and decision-making in an increasingly fragmented and unpredictable Middle Eastern landscape.",
+  "stage": "filter",
+  "reason": "llm_objectif"
+ },
+ {
+  "fait": "The Abraham Accords marked a significant shift in regional dynamics in the Middle East.",
+  "srcRef": 12,
+  "extractIdx": 1,
+  "extract": "The Abraham Accords, signed in 2020, have emerged as a watershed moment in the geopolitical landscape of the Middle East, marking a significant shift in regional dynamics.",
+  "stage": "filter",
+  "reason": "llm_analyse"
+ },
+ {
+  "fait": "The economic opportunities generated by the Abraham Accords promise to foster a new era of prosperity and interdependence in the Middle East region.",
+  "srcRef": 12,
+  "extractIdx": 3,
+  "extract": "The article evaluates the economic opportunities catalyzed by the Accords, such as increased trade and joint technological ventures, which promise to foster a new era of prosperity and interdependence in the region.",
+  "stage": "filter",
+  "reason": "llm_analyse"
+ },
+ {
+  "fait": "The Abraham Accords have potential ramifications that extend beyond the immediate signatories.",
+  "srcRef": 12,
+  "extractIdx": 5,
+  "extract": "The article posits that the Abraham Accords signify a momentous shift in Middle Eastern geopolitics, with potential ramifications that extend beyond the immediate signatories.",
+  "stage": "filter",
+  "reason": "llm_analyse"
+ },
+ {
+  "fait": "The Abraham Accords signify a momentous shift in Middle Eastern geopolitics.",
+  "srcRef": 12,
+  "extractIdx": 5,
+  "extract": "The article posits that the Abraham Accords signify a momentous shift in Middle Eastern geopolitics, with potential ramifications that extend beyond the immediate signatories.",
+  "stage": "filter",
+  "reason": "llm_analyse"
+ },
+ {
+  "fait": "The Abraham Accords herald a new chapter in the Middle East's history, where diplomatic engagement and economic collaboration may pave the way for a more stable and integrated Middle East, albeit with remaining challenges and uncertainties.",
+  "srcRef": 12,
+  "extractIdx": 6,
+  "extract": "The Accords herald a new chapter in the region's history, where diplomatic engagement and economic collaboration may pave the way for a more stable and integrated Middle East, albeit with remaining challenges and uncertainties.",
+  "stage": "filter",
+  "reason": "llm_analyse"
+ },
+ {
+  "fait": "Biden's policy shift toward Riyadh stems from a fundamental transformation of the Middle Eastern geostrategic landscape.",
+  "srcRef": 13,
+  "extractIdx": 3,
+  "extract": "Utilizing official materials from the White House, State Department, and Pentagon, along with statistical data and analytical publications, the research employs the comparative method to demonstrate that Biden's policy shift toward Riyadh stems from a fundamental transformation of the Middle Eastern geostrategic landscape.",
+  "stage": "filter",
+  "reason": "llm_analyse"
+ },
+ {
+  "fait": "The escalating military crisis has disrupted regional stability with a powerful wave, paralyzing fragile political balances.",
+  "srcRef": 13,
+  "extractIdx": 6,
+  "extract": "The escalating military crisis has disrupted regional stability with a powerful wave, paralyzing fragile political balances.",
+  "stage": "filter",
+  "reason": "llm_analyse"
+ },
+ {
+  "fait": "The dynamics of events got out of control of the ruling elites, leading to the aggravation of relations between radical forces.",
+  "srcRef": 13,
+  "extractIdx": 7,
+  "extract": "Therefore, the dynamics of events got out of control of the ruling elites, leading to the aggravation of relations between radical forces.",
+  "stage": "filter",
+  "reason": "llm_analyse"
+ },
+ {
+  "fait": "Conflicts in the Middle East, along with other challenges, present unprecedented strategic dilemmas for Saudi Arabia, Israel, and Washington's allies.",
+  "srcRef": 13,
+  "extractIdx": 8,
+  "extract": "The study establishes that conflicts in the Middle East, along with other challenges, present unprecedented strategic dilemmas for Saudi Arabia, Israel, and Washington's allies.",
+  "stage": "filter",
+  "reason": "llm_analyse"
+ },
+ {
+  "fait": "Military and technological cooperation are intertwined in U.S. Middle East policy to counterbalance Iran's influence and stabilize the region.",
+  "srcRef": 13,
+  "extractIdx": 10,
+  "extract": "This evolving dynamic underscores a broader transformation in the U.S. Middle East policy, where military and technological cooperation are intertwined to counterbalance Iran's influence and stabilize the region.",
+  "stage": "filter",
+  "reason": "llm_analyse"
+ },
+ {
+  "fait": "The US support of a peaceful environment was a result of the Chinese presence in the region, which the former perceived as a threat to its hegemony.",
+  "srcRef": 14,
+  "extractIdx": 3,
+  "extract": "The US support of a peaceful environment was a result of the Chinese presence in the region, which the former perceived as a threat to its hegemony.",
+  "stage": "filter",
+  "reason": "llm_analyse"
+ },
+ {
+  "fait": "The Abraham Accords has weaknesses perhaps due to its impatient timing, its contradiction with the international community such as the UN, and its disregard of the two-state solution.",
+  "srcRef": 14,
+  "extractIdx": 5,
+  "extract": "There are weaknesses of the Accords perhaps due to its impatient timing, and its contradiction with the international community, such as the UN, and its disregard of the two-state solution.",
+  "stage": "filter",
+  "reason": "llm_analyse"
+ },
+ {
+  "fait": "The main barrier preventing a large wave of tourism to Israel from Arab countries is the psychological barrier and fear of boycott from the Arab world.",
+  "srcRef": 15,
+  "extractIdx": 5,
+  "extract": "The main barrier that prevents a large wave of tourism to Israel from Arab countries is the psychological barrier and fear of boycott from the Arab world [2].",
+  "stage": "filter",
+  "reason": "llm_analyse"
+ },
+ {
+  "fait": "The Israeli tourist fears that Arabs will harm him because he is a Jew, and the thought that the two peoples are enemies still prevents Israeli tourists from visiting Arab countries.",
+  "srcRef": 15,
+  "extractIdx": 9,
+  "extract": "On the other hand, which is the side of the Israeli tourist, there is also the psychological barrier that greatly hinders the Israeli tourist from visiting Arab countries. The psychological fear is that the Israeli tourist fears that the Arabs will harm him because he is a Jew and the thought that these two peoples are enemies still prevents the number of Israeli tourists from visiting Arab countries.",
+  "stage": "filter",
+  "reason": "llm_analyse"
+ },
+ {
+  "fait": "International cooperation between Israel and Arab countries in the culture and tourism fields has potential but is not developing as quickly as it could be.",
+  "srcRef": 15,
+  "extractIdx": 10,
+  "extract": "The culture and tourism fields of international cooperation between Israel and Arab countries has potential, but unfortunately is not developing as quickly as it could be.",
+  "stage": "filter",
+  "reason": "llm_analyse"
+ },
+ {
+  "fait": "Trump listed the countries whose leaders he spoke with in a conference call on Saturday about efforts to end the war with Iran as Saudi Arabia, The United Arab Emirates (already a Member!), Qatar, Pakistan, Turkiye, Egypt, Jordan, and Bahrain (already a Member!).",
+  "srcRef": 1,
+  "extractIdx": 2,
+  "extract": "Trump listed countries whose leaders he spoke with in a conference call on Saturday about efforts to end the war with Iran. \"Those Countries discussed are Saudi Arabia, The United Arab Emirates (already a Member!), Qatar, Pakistan, Turkiye, Egypt, Jordan, and Bahrain (already a Member!)\"",
+  "stage": "verifier",
+  "reason": "extract_absent"
+ },
+ {
+  "fait": "Donald Trump said Sunday that he expects Saudi Arabia to join the Abraham Accords 'hopefully soon,' while meeting with Prince Khalid bin Salman, the Saudi defense minister, at his Doral resort outside Miami.",
+  "srcRef": 2,
+  "extractIdx": 1,
+  "extract": "Donald Trump said Sunday that he expects Saudi Arabia to join the Abraham Accords 'hopefully soon,' offering the forecast as he sat down with Prince Khalid bin Salman, the Saudi defense minister, at his Doral resort outside Miami.",
+  "stage": "verifier",
+  "reason": "extract_absent"
+ },
+ {
+  "fait": "Trump linked momentum around the Abraham Accords to the broader conflict with Iran, saying other countries are joining as the Iranian problem gets sorted out, without giving specifics.",
+  "srcRef": 2,
+  "extractIdx": 4,
+  "extract": "He also linked momentum around the Accords to the broader conflict with Iran, saying other countries are joining as the Iranian problem gets sorted out, without giving specifics.",
+  "stage": "verifier",
+  "reason": "entity_mismatch",
+  "missing": [
+   "Trump"
+  ]
+ },
+ {
+  "fait": "Trump described Iran as badly weakened and claimed that its military and arms-making capacity has been heavily damaged.",
+  "srcRef": 2,
+  "extractIdx": 7,
+  "extract": "He also described Iran as badly weakened and claimed that its military and arms-making capacity has been heavily damaged.",
+  "stage": "verifier",
+  "reason": "entity_mismatch",
+  "missing": [
+   "Trump"
+  ]
+ },
+ {
+  "fait": "When asked whether Israel would, or should, restart its bombing campaign against Iran, Trump would not give a view and said the decision is 'up to them,' according to The Jerusalem Post.",
+  "srcRef": 2,
+  "extractIdx": 10,
+  "extract": "At the start of the meeting, Trump was asked whether Israel would, or should, restart its bombing campaign against Iran. He would not give a view and said the decision is 'up to them,' according to The Jerusalem Post.",
+  "stage": "verifier",
+  "reason": "extract_absent"
+ },
+ {
+  "fait": "The Abraham Accords do not directly address the Palestinian refugee problem or intend to resolve the Israeli-Palestinian conflict.",
+  "srcRef": 3,
+  "extractIdx": 3,
+  "extract": "The Abraham Accords do not directly address the Palestinian refugee problem or intend to resolve the Israeli-Palestinian conflict",
+  "stage": "verifier",
+  "reason": "extract_absent"
+ },
+ {
+  "fait": "According to the World Bank, a modern Palestinian Authority (PA) energy system will likely remain connected technically and politically with the Israeli energy system.",
+  "srcRef": 6,
+  "extractIdx": 2,
+  "extract": "According to the World Bank, a modern Palestinian Authority (PA) energy system will likely remain connected technically and politically with the Israeli energy system.",
+  "stage": "verifier",
+  "reason": "entity_mismatch",
+  "missing": [
+   "Palestinian Authority PA"
+  ]
+ },
+ {
+  "fait": "The Arab League's position has been one of strict and unwavering non-recognition of Israel, with no formal communication until a fair and just resolution to the Palestinian question is achieved.",
+  "srcRef": 9,
+  "extractIdx": 1,
+  "extract": "The League's position has been one of strict and unwavering non-recognition of Israel, with no formal communication until a fair and just resolution to the Palestinian question is achieved.",
+  "stage": "verifier",
+  "reason": "extract_absent"
+ },
+ {
+  "fait": "The Abraham Accords, signed in 2020, marked a significant turning point in the geopolitical landscape of the Middle East and reshaped how certain Arab countries engaged with Israel.",
+  "srcRef": 9,
+  "extractIdx": 2,
+  "extract": "The Abraham Accords, signed in 2020, marked a significant turning point in the geopolitical landscape of the Middle East and reshaped how certain Arab countries engaged with Israel. The United Arab Emirates and Bahrain became the first Gulf states to break the longstanding Arab consensus by formally normalizing relations with Israel, followed later by Sudan and Morocco.",
+  "stage": "verifier",
+  "reason": "extract_absent"
+ },
+ {
+  "fait": "The United Arab Emirates and Bahrain became the first Gulf states to break the longstanding Arab consensus by formally normalizing relations with Israel, followed later by Sudan and Morocco.",
+  "srcRef": 9,
+  "extractIdx": 2,
+  "extract": "The Abraham Accords, signed in 2020, marked a significant turning point in the geopolitical landscape of the Middle East and reshaped how certain Arab countries engaged with Israel. The United Arab Emirates and Bahrain became the first Gulf states to break the longstanding Arab consensus by formally normalizing relations with Israel, followed later by Sudan and Morocco.",
+  "stage": "verifier",
+  "reason": "extract_absent"
+ },
+ {
+  "fait": "In the aftermath of the 1967 war, the Arab League adopted the Khartoum Resolution, which expressed the 'Three No's': no peace with Israel, no recognition of Israel, and no negotiations with Israel.",
+  "srcRef": 9,
+  "extractIdx": 4,
+  "extract": "In the aftermath of the 1967 war, the Arab League adopted the Khartoum Resolution, which expressed the 'Three No's': no peace with Israel, no recognition of Israel, and no negotiations with Israel.",
+  "stage": "verifier",
+  "reason": "extract_absent"
+ },
+ {
+  "fait": "The archetypes' strategic implications cover major actors including the United States, Israel, the Gulf Cooperation Council (Saudi Arabia and United Arab Emirates), Jordan and Egypt, fragile and transitional states (Lebanon, Syria, and Iraq), and non-Arab regional powers (Iran and Turkey).",
+  "srcRef": 10,
+  "extractIdx": 5,
+  "extract": "Each archetype is explored in detail, highlighting strategic implications for major actors including the United States, Israel, the Gulf Cooperation Council (Saudi Arabia and United Arab Emirates), Jordan and Egypt, fragile and transitional states (Lebanon, Syria, and Iraq), and non-Arab regional powers (Iran and Turkey).",
+  "stage": "verifier",
+  "reason": "entity_mismatch",
+  "missing": [
+   "Gulf Cooperation Council Saudi Arabia"
+  ]
+ },
+ {
+  "fait": "The Abraham Accords catalyzed economic opportunities such as increased trade and joint technological ventures.",
+  "srcRef": 12,
+  "extractIdx": 3,
+  "extract": "The article evaluates the economic opportunities catalyzed by the Accords, such as increased trade and joint technological ventures, which promise to foster a new era of prosperity and interdependence in the region.",
+  "stage": "verifier",
+  "reason": "extract_absent"
+ },
+ {
+  "fait": "The Abraham Accords, a joint declaration of the United States, Israel, and the United Arab Emirates, was signed alongside a peace agreement, although there has never been a state of war or conflict between Israel and the UAE.",
+  "srcRef": 14,
+  "extractIdx": 1,
+  "extract": "The Abraham Accords – a joint declaration of the United States, Israel, and the United Arab Emirates, was signed alongside a peace agreement, although there has never been a state of war or conflict between Israel and the UAE.",
+  "stage": "verifier",
+  "reason": "extract_absent"
+ },
+ {
+  "fait": "The State of Israel's 'diagnostic policy' procedure applies to tourists from Arab countries who wish to visit Israel and requires them to send an application before security officials discuss it before their visa is approved.",
+  "srcRef": 15,
+  "extractIdx": 4,
+  "extract": "The State of Israel has the 'diagnostic policy' procedure and it applies to tourists from Arab countries who wish to come and visit the State of Israel. This procedure means that tourists from Arab countries who wish to come to Israel must send an application before the security officials discuss their application before their visa to Israel is approved and this makes it difficult for them to visit the State of Israel because this process takes months and it leads to frustration and despair.",
+  "stage": "verifier",
+  "reason": "extract_absent"
+ },
+ {
+  "fait": "Trump implied that Israel's bitter enemy, Iran, should sign on to the Abraham Accords.",
+  "srcRef": 1,
+  "extractIdx": 4,
+  "extract": "Trump even implied that Israel's bitter enemy -- Iran -- should sign on to the accords.",
+  "context": "If they don't, they should not be part of this Deal in that it shows bad intention,\" he wrote.",
+  "stage": "verifier",
+  "reason": "minicheck",
+  "p_yes": 0.1391
+ },
+ {
+  "fait": "The eruption of the Palestinian-Israeli conflict on October 7, 2023, has introduced a degree of ambiguity concerning the resolution of Saudi-Israeli normalization and the trajectory of the Middle East's geopolitical landscape.",
+  "srcRef": 8,
+  "extractIdx": 3,
+  "extract": "Nevertheless, the eruption of the Palestinian-Israeli conflict on October 7, 2023, has introduced a degree of ambiguity concerning the resolution of this matter and the trajectory of the Middle East's geopolitical landscape.",
+  "context": "Notably, there has been a discernible shift towards normalizing relations between Saudi Arabia and Israel.",
+  "stage": "verifier",
+  "reason": "minicheck",
+  "p_yes": 0.0121
+ },
+ {
+  "fait": "The scenario analysis of the Middle East is built on three key axes of uncertainty: US engagement, internal state stability, and regional security dynamics.",
+  "srcRef": 10,
+  "extractIdx": 2,
+  "extract": "Building on three key axes of uncertainty—US engagement, internal state stability, and regional security dynamics—the analysis generates eight possible futures, synthesized into four overarching archetypes.",
+  "context": "Abstract                   This chapter presents a forward-looking assessment of the Middle East through 2029 using scenario planning methodology.",
+  "stage": "verifier",
+  "reason": "minicheck",
+  "p_yes": 0.0268
+ },
+ {
+  "fait": "The scenario analysis generates eight possible futures for the Middle East, synthesized into four overarching archetypes.",
+  "srcRef": 10,
+  "extractIdx": 2,
+  "extract": "Building on three key axes of uncertainty—US engagement, internal state stability, and regional security dynamics—the analysis generates eight possible futures, synthesized into four overarching archetypes.",
+  "context": "Abstract                   This chapter presents a forward-looking assessment of the Middle East through 2029 using scenario planning methodology.",
+  "stage": "verifier",
+  "reason": "minicheck",
+  "p_yes": 0.027
+ },
+ {
+  "fait": "The 'diagnostic policy' process takes months and leads to frustration and despair among Arab-country tourists wishing to visit Israel.",
+  "srcRef": 15,
+  "extractIdx": 8,
+  "extract": "This procedure means that tourists from Arab countries who wish to come to Israel must send an application before the security officials discuss their application before their visa to Israel is approved and this makes it difficult for them to visit the State of Israel because this process takes months and it leads to frustration and despair.",
+  "context": "",
+  "stage": "verifier",
+  "reason": "minicheck",
+  "p_yes": 0.2024
+ }
+]
