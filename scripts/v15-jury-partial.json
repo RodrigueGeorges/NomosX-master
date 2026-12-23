@@ -1,0 +1,50 @@
+{
+ "nemotron-3-ultra-or": {
+  "falsifiable_thesis": {
+   "id": "falsifiable_thesis",
+   "label": "Thesis is a falsifiable, dated claim (not a topic)",
+   "passed": false,
+   "reason": "The text contains only topic sentences and hedged observations with no falsifiable, dated claim.",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "scenario_probability": {
+   "id": "scenario_probability",
+   "label": "Central scenario carries a probability and an interval",
+   "passed": false,
+   "reason": "the central scenario block contains only narrative text and analysis, with no probability or interval specified.",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "required_elements": {
+   "id": "required_elements",
+   "label": "The mandatory analytical elements are present (base rate, quantitative core, actor map, tipping points, watch indicators, decision consequences)",
+   "passed": false,
+   "reason": "Missing base rate, quantitative core, and actor map.",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "ranked_sources": {
+   "id": "ranked_sources",
+   "label": "Each substantive section rests on at least one high-authority source",
+   "passed": false,
+   "reason": "The text contains multiple substantive sections that cite only NomosX analysis and internal framing, with no primary or institutional sources to substantiate the evidence, causal chains, or anchoring claims.",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "counter_evidence": {
+   "id": "counter_evidence",
+   "label": "Contrary sources are discussed, not merely cited",
+   "passed": false,
+   "reason": "The text contains no contrary sources or arguments that are discussed and answered; it only cites positions and then offers unsupported NomosX analyses without engaging opposing evidence.",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  }
+ },
+ "qwen4-35b-nothink": {}
+}

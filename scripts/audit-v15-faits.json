@@ -1033,5 +1033,25 @@
    "srcRef": 15,
    "p_yes": 0.9179
   }
- ]
+ ],
+ "finalNote": {
+  "link": "scripts/v15-note-draft.md",
+  "faitSentences": 42,
+  "analyseSentences": 11,
+  "distinctFactsCited": 42,
+  "postValidationRepairs": {
+   "judgeDriven": [
+    "F15 sentence deleted (fabrication: extract does not mention attacks inside Saudi Arabia)",
+    "F37 tense corrected to past assessment",
+    "2 duplicate analysis sentences removed"
+   ],
+   "dateRepairs": [
+    "5 news sentences rewritten with explicit date+past tense, re-verified entity+minicheck",
+    "3 duplicated fact citations removed (F5/F45/F46)",
+    "F9/F10 sentences deleted after rewrite failures (rewriter elaborated titles not in extract)",
+    "F5 de facto ruler replaced by faithful Crown Prince phrasing (judge catch)"
+   ]
+  },
+  "senseControlCaveat": "sense-control ran effectively (nemotron-ultra) during stage C/D validation; for the 6 post-hoc date rewrites the control was fail-open (ultra 404 on account, lightning-30b unreliable, deepseek unreachable, kimi architecturally reserved) — coverage provided instead by the final judge sentence-vs-extract deviation analysis"
+ }
 }

@@ -1,0 +1,47 @@
+{
+ "rewritten": [
+  {
+   "id": "F1",
+   "before": "Trump is connecting a peace deal with Iran to the Abraham Accords. [F1]",
+   "after": "In May 2026, Trump linked a peace deal with Iran to the Abraham Accords."
+  },
+  {
+   "id": "F7",
+   "before": "Miller also deemed any near-term broadening of the Accords highly improbable. [F",
+   "after": "Miller stated in May 2026 that any near-term expansion of the accords appeared h"
+  },
+  {
+   "id": "F2",
+   "before": "Trump stated that simultaneous accession by all these countries to the Accords s",
+   "after": "In May 2026, Trump stated that simultaneous accession by all these countries to "
+  },
+  {
+   "id": "F11",
+   "before": "Mohammed bin Salman skipped the G20 summit amid the intensifying Houthi attacks.",
+   "after": "In December 2026, Mohammed bin Salman was absent from the G20 summit as Houthi a"
+  },
+  {
+   "id": "F4",
+   "before": "Trump reframed his Iran peace effort as a grand bargain spanning the Middle East",
+   "after": "In May 2026, Trump portrayed his Iran peace push as an effort to reach a sweepin"
+  }
+ ],
+ "deletedDuplicates": [
+  "The normalization of relations between Israel and the Arab states was unwelcome to countri",
+  "Saudi Arabia's de facto leader informed Trump in November 2025 that the kingdom could sign",
+  "Trump named Saudi Arabia, the UAE, Qatar, Pakistan, Türkiye, Egypt, Jordan, and Bahrain am"
+ ],
+ "failed": [
+  {
+   "id": "F10",
+   "sentence": "Trump voiced hope that Saudi Arabia would join the Abraham Accords soon. [F10]",
+   "reason": "entity_mismatch:US President Donald Trump"
+  },
+  {
+   "id": "F9",
+   "sentence": "Trump and his top diplomat Marco Rubio gave differing assessments of when an Ira",
+   "reason": "entity_mismatch:Secretary of State"
+  }
+ ],
+ "costUsd": 0.0041252
+}

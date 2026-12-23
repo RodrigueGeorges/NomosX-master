@@ -332,7 +332,7 @@ export const DEFAULT_JURY_SEATS: JurySeat[] = [
   // NIM deconcentration (user directive 2026-12-15): nemotron rides OpenRouter,
   // leaving at most 2 seats dependent on the nvidia host. OpenRouter's :free
   // slug proxies the same Nvidia upstream but rate-limits independently.
-  { provider: 'freepool', forceEndpoint: 'openrouter', forceModel: 'nvidia/nemotron-3-ultra-550b-a55b:free', disableThinking: true, label: 'nemotron-3-ultra-or', fallbackEndpoint: 'nvidia', fallbackModel: 'nvidia/nemotron-3-ultra-550b-a55b' },
+  { provider: 'freepool', forceEndpoint: 'openrouter', forceModel: 'nvidia/nemotron-3-ultra-550b-a55b:free', disableThinking: true, label: 'nemotron-3-ultra-or', fallbackEndpoint: 'nvidia', fallbackModel: 'nvidia/nemotron-3.5-lightning-30b-a3b' },
   { provider: 'freepool', forceEndpoint: 'nvidia', forceModel: 'qwen/qwen4-35b-a3b', disableThinking: true, label: 'qwen4-35b-nothink' },
   // minimax-m3.1-flash REMOVED 2026-12-23: the model exists in the NIM catalog
   // but never answers — every call aborts at the 90s endpoint ceiling even

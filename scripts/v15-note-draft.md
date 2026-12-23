@@ -46,9 +46,8 @@ Iran and Turkey were displeased when Israel and Arab states normalized relations
 
 States that take part typically organize and carry out joint drills featuring warfare practice, missile shield work, sea-based missions, antisubmarine combat, and antiterror activities. [F38]
 
-The normalization of relations between Israel and the Arab states was unwelcome to countries like Iran and Turkey, as it ignored what mattered to the Palestinians. [F45]
 
-Trump is connecting a peace deal with Iran to the Abraham Accords. [F1]
+In May 2026, Trump linked a peace deal with Iran to the Abraham Accords. [F1]
 
 In December 2026, Trump characterized Iran as severely weakened and asserted that its armed forces and weapons-making capability had suffered extensive damage. [F16]
 
@@ -56,7 +55,7 @@ In December 2026, Trump characterized Iran as severely weakened and asserted tha
 ## Saudi Normalization: The Contested Pivot of the Emerging Architecture
 
 
-Saudi Arabia's de facto ruler informed Trump in November 2025 that Riyadh was willing to enter the agreement, provided a viable route to Palestinian statehood existed. [F5]
+In November 2025, Crown Prince Mohammed bin Salman told Trump his kingdom was open to joining the Abraham Accords provided a clear path toward a two-state solution existed. [F5]
 
 Crown Prince Abdullah of Saudi Arabia put forward the Arab Peace Initiative in 2002, during the Arab League Summit held in Beirut, Lebanon. [F26]
 
@@ -68,19 +67,16 @@ The Initiative offered Israel recognition from the Arab world in exchange for fu
 
 The Initiative required a just settlement of the refugee problem consistent with UN General Assembly Resolution 194. [F52]
 
-Miller also deemed any near-term broadening of the Accords highly improbable. [F7]
+Miller stated in May 2026 that any near-term expansion of the accords appeared highly improbable. [F7]
 
 According to Trump, the nations talked about included Saudi Arabia, the UAE, Qatar, Pakistan, Turkiye, Egypt, Jordan, and Bahrain. [F46]
 
 *NomosX analysis:* Saudi Arabia has consistently attached its recognition of Israel to a territorial and refugee settlement, whether through the collective Arab Peace Initiative formula or the bilateral condition of a path to two states; this continuity suggests the Palestinian file remains the gatekeeper of Saudi accession despite shifts in regional alignment.
 
-Saudi Arabia's de facto leader informed Trump in November 2025 that the kingdom could sign on to the normalization agreements provided that progress toward Palestinian statehood was clearly outlined. [F5]
 
-Trump voiced hope that Saudi Arabia would join the Abraham Accords soon. [F10]
 
-Trump stated that simultaneous accession by all these countries to the Accords should be mandatory. [F2]
+In May 2026, Trump stated that simultaneous accession by all these countries to the Accords should be mandatory. [F2]
 
-Trump named Saudi Arabia, the UAE, Qatar, Pakistan, Türkiye, Egypt, Jordan, and Bahrain among countries talked about. [F46]
 
 *NomosX analysis:* The Saudi scenario splits between optimism anchored in a changed government in Israel and expected near-term accession, and skepticism grounded in regional rivalries, with Miller viewing success as very unlikely partly because of those rivalries and seeing no broadening of the accords in the near term, while Trump expects Saudi Arabia to join the Abraham Accords hopefully soon and argues that the new government in Israel under Prime Minister Gadi Eisenkot improves the odds of Saudi normalization.
 
@@ -88,7 +84,7 @@ Trump named Saudi Arabia, the UAE, Qatar, Pakistan, Türkiye, Egypt, Jordan, and
 ## Security Spillovers: Militarized Conflict as Both Driver and Constraint
 
 
-Mohammed bin Salman skipped the G20 summit amid the intensifying Houthi attacks. [F11]
+In December 2026, Mohammed bin Salman was absent from the G20 summit as Houthi attacks grew more intense. [F11]
 
 The Gaza conflict and Houthi attacks pushed Washington and Riyadh closer, prompting an announcement in August 2024 that military supplies to Saudi Arabia would resume. [F43]
 
@@ -96,11 +92,10 @@ Washington is pursuing a defense agreement with Riyadh to bolster its regional s
 
 Trump renewed his accession request following the October 2025 Israel-Hamas agreement ending the Gaza war. [F8]
 
-Trump and his top diplomat Marco Rubio gave differing assessments of when an Iran war-ending deal might come. [F9]
 
 In May 2026, Trump stated that the majority of nations he had spoken with ought to be prepared, eager, and capable of turning this Iranian accord into something far more momentous historically. [F3]
 
-Trump reframed his Iran peace effort as a grand bargain spanning the Middle East. [F4]
+In May 2026, Trump portrayed his Iran peace push as an effort to reach a sweeping deal throughout the Middle East. [F4]
 
 *NomosX analysis:* The strike on Riyadh and Mohammed bin Salman's absence from the G20 summit, with Prince Faisal bin Farhan leading the delegation instead, show a state targeted by Houthi attacks linked to the Iran axis prioritizing the security emergency over diplomatic signaling.
 

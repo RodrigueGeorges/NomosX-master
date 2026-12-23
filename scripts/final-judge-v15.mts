@@ -38,6 +38,7 @@ for (const s of lines) {
     sentence: s.replace(/\s*\[F\d+\]\s*/g, ' ').trim().slice(0, 400),
     citations: facts.map((f: any) => ({
       id: f.id,
+      verifiedFact: String(f.fait ?? '').slice(0, 300),
       extract: String(f.extract ?? '').slice(0, 500),
       // the verification context is part of the evidence: pronoun and actor
       // resolution legitimately lives in the preceding sentence (measured:
@@ -50,7 +51,7 @@ for (const s of lines) {
 console.log(`judge input: ${pairs.length} cited sentences paired with extracts`);
 
 const pairText = pairs.map((p, i) =>
-  `[${i + 1}] SENTENCE: ${p.sentence}\n    EVIDENCE: ${p.citations.map((c: any) => `(${c.id}, published ${c.published}) "${c.extract}" + (c.precedingContext ? " [preceding: " + c.precedingContext + "]" : "")`).join(' | ')}`
+  `[${i + 1}] SENTENCE: ${p.sentence}\n    EVIDENCE: ${p.citations.map((c: any) => `(${c.id}, published ${c.published}) "${c.extract}" + " [verified fact: " + c.verifiedFact + "]" + (c.precedingContext ? " [preceding: " + c.precedingContext + "]" : "")`).join(' | ')}`
 ).join('\n');
 
 const llmMod: any = await import('../lib/llm/unified-llm');
@@ -67,7 +68,7 @@ const verdict = await callLLM({
 - copying of more than 7 consecutive words from the evidence
 - a sentence fusing claims whose evidence does not support the fusion
 - statements about the current state of the world predicated on evidence older than the claim requires
-Then judge overall coherence and scenario honesty.
+IMPORTANT: the [preceding: ...] fragment is the sentence that immediately precedes the extract in the source document — it IS legitimately part of the evidence: pronouns, actors, events and dates it identifies may ground the sentence. Do not flag as invented what the preceding fragment supplies. Then judge overall coherence and scenario honesty.
 Return JSON: {"deviations": [{"n": <sentence number>, "deviation": "<what is wrong>"}], "publishable": true|false, "reason": "<one sentence>", "fatalIssue": "<worst defect or empty>"}
 publishable must be false if ANY deviation is substantive (entity/date/modality/causality).` },
     { role: 'user', content: 'QUESTION: ' + question + '\n\nCITED SENTENCES WITH EVIDENCE:\n' + pairText },
