@@ -1,0 +1,46 @@
+{
+ "jury": {
+  "wallSeconds": 240.8,
+  "passedCount": 0,
+  "total": 8,
+  "allPassed": false,
+  "costUsd": 0,
+  "error": "jury_unavailable: only 1/8 criteria reached vote quorum — verdict retriable",
+  "members": [
+   {
+    "provider": "freepool",
+    "family": "nemotron",
+    "valid": true,
+    "passed": 2,
+    "costUsd": 0,
+    "error": null
+   },
+   {
+    "provider": "freepool",
+    "family": "qwen",
+    "valid": true,
+    "passed": 1,
+    "costUsd": 0,
+    "error": null
+   },
+   {
+    "provider": "?",
+    "family": "?",
+    "valid": false,
+    "passed": 0,
+    "costUsd": 0,
+    "error": "all criterion calls errored"
+   }
+  ]
+ },
+ "finalJudge": {
+  "wallSeconds": 20.7,
+  "family": "kimi",
+  "provider": "kimi",
+  "independenceOk": true,
+  "jsonValid": true,
+  "publishable": false,
+  "reason": "The historical analysis is broadly coherent, but the central scenario of Saudi accession by 2027–2028 is asserted with moderate confidence despite the note admitting that the evidence cannot determine",
+  "costUsd": 0.014814
+ }
+}

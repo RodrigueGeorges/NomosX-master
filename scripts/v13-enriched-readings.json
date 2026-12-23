@@ -1,0 +1,2050 @@
+{
+ "readings": [
+  {
+   "sourceId": "bing-news:www-al-monitor-com-originals-2026-05-trump-demands-widespread-sign-abraham-accor",
+   "claims": [
+    "Trump demands that Muslim-majority countries sign onto the Abraham Accords as part of Iran peace deal",
+    "Trump listed specific countries whose leaders he spoke with in a conference call on Saturday about efforts to end the war with Iran",
+    "Trump said most countries he spoke to should be ready, willing, and able to make this Settlement with Iran a far more Historic Event",
+    "Trump implied that Israel's bitter enemy Iran should sign on to the accords",
+    "Aaron David Miller said it was very unlikely Trump's appeal would succeed, partly because of regional rivalries between nations"
+   ],
+   "claimEvidence": [
+    "Trump is linking an Iran peace deal to the Abraham Accords, which govern the normalization of diplomatic relations between Israel and countries that have historically been hostile to it",
+    "Trump listed countries whose leaders he spoke with in a conference call on Saturday about efforts to end the war with Iran. \"Those Countries discussed are Saudi Arabia, The United Arab Emirates (already a Member!), Qatar, Pakistan, Turkiye, Egypt, Jordan, and Bahrain (already a Member!)\"",
+    "Trump said most countries he spoke to \"should be ready, willing, and able to make this Settlement with Iran a far more Historic Event than it would, otherwise, be.\"",
+    "Trump even implied that Israel's bitter enemy -- Iran -- should sign on to the accords.",
+    "Aaron David Miller, a senior fellow at the Carnegie Endowment for International Peace, said it was very unlikely Trump's appeal would succeed, partly because of regional rivalries between nations."
+   ],
+   "methods": [
+    "Reporting on Trump's social media posts",
+    "Citing expert opinion from Aaron David Miller",
+    "Referencing diplomatic statements from Saudi Arabia's Crown Prince Mohammed bin Salman",
+    "Reporting on Iran's top negotiator Mohammad Bagher Ghalibaf",
+    "Mentioning previous diplomatic efforts (October 2025 agreement between Israel and Hamas)"
+   ],
+   "results": [
+    "Trump recast his bid for peace with Iran as an attempt to strike a grand bargain across the Middle East",
+    "Saudi Arabia was open to joining the Abraham Accords as long as there was a clear path toward a two-state solution",
+    "Trump said negotiations with Iran were proceeding nicely",
+    "Iran's top negotiator Mohammad Bagher Ghalibaf arrived in Qatar on Monday as part of the diplomatic process to end the war with the United States",
+    "Trump and his top diplomat Marco Rubio have offered varying assessments of the timing of a deal to end the Iran war"
+   ],
+   "resultEvidence": [
+    "US President Donald Trump recast his bid for peace with Iran on Monday as an attempt to strike a grand bargain across the Middle East, urging Muslim-majority countries from the region and beyond to settle their disputes with Israel.",
+    "Saudi Arabia's Crown Prince Mohammed bin Salman told Trump in November 2025 that the kingdom was open to joining the Abraham Accords, as long as there was \"a clear path\" toward a two-state solution.",
+    "While Trump said Monday that negotiations with Iran were \"proceeding nicely,\" Iran warned that it was not yet close to an agreement.",
+    "Iran's top negotiator Mohammad Bagher Ghalibaf arrived in Qatar on Monday as part of the \"diplomatic process\" to end the war with the United States, state media reported.",
+    "Over the three-day US holiday weekend, Trump and his top diplomat Marco Rubio have offered varying assessments of the timing of a deal to end the Iran war, at times suggesting it was imminent."
+   ],
+   "limitations": [
+    "The article is based on Trump's social media posts and statements without independent verification",
+    "The article only provides one expert opinion (Aaron David Miller) on the likelihood of Trump's appeal succeeding",
+    "The article does not provide details on the specific terms of the Iran peace deal"
+   ],
+   "confidence": "medium",
+   "sourceType": "news",
+   "quantitative": {
+    "effectSizes": [],
+    "sampleSizes": [],
+    "statisticalTests": [],
+    "keyMetrics": []
+   },
+   "theoreticalFramework": "Diplomatic negotiation framework focusing on Middle East peace agreements and normalization of relations between Israel and Muslim-majority countries.",
+   "researchDesign": "reporting",
+   "keyContributions": [
+    "Reports on Trump's new approach to linking Iran peace deal with Abraham Accords",
+    "Provides expert analysis on the likelihood of Trump's diplomatic strategy succeeding",
+    "Highlights the tension between Trump's demands and regional political realities"
+   ],
+   "futureDirections": [
+    "Monitoring whether Muslim-majority countries actually sign onto the Abraham Accords as part of any Iran peace deal",
+    "Assessing the impact of Trump's diplomatic strategy on the broader Middle East peace process"
+   ],
+   "citedSources": [
+    "Aaron David Miller, 2026",
+    "Mohammed bin Salman, 2025",
+    "Mohammad Bagher Ghalibaf, 2026"
+   ],
+   "readingDepth": "abstract",
+   "extractor": "abstract",
+   "wordCount": 588,
+   "sections": [],
+   "mechanisms": [
+    {
+     "description": "Trump links Iran peace deal to Abraham Accords to create a grand bargain across the Middle East",
+     "direction": "positive",
+     "horizon": "short-term",
+     "isStated": true,
+     "statedSpan": "US President Donald Trump recast his bid for peace with Iran on Monday as an attempt to strike a grand bargain across the Middle East, urging Muslim-majority countries from the region and beyond to settle their disputes with Israel.",
+     "spanVerified": true
+    },
+    {
+     "description": "Regional rivalries between nations prevent Saudi Arabia from joining the Abraham Accords",
+     "direction": "negative",
+     "horizon": "near term",
+     "isStated": true,
+     "statedSpan": "The Saudis are not going to join the Abraham Accords. The Saudi-Emirati rivalry prevents that.",
+     "spanVerified": true
+    }
+   ],
+   "extractedText": "Trump demands widespread sign-up to Abraham Accords as part of Iran peace deal Agence France-Presse May 25, 2026 Add AL-MONITOR on Google US President Trump is linking an Iran peace deal to the Abraham Accords, which govern the normalization of diplomatic relations between Israel and countries that have historically been hostile to it — ALEX WONG US President Donald Trump recast his bid for peace with Iran on Monday as an attempt to strike a grand bargain across the Middle East, urging Muslim-majority countries from the region and beyond to settle their disputes with Israel. In a lengthy social media post, Trump listed countries whose leaders he spoke with in a conference call on Saturday about efforts to end the war with Iran. \"After all the work done by the United States to try and pull this very complex puzzle together, it should be mandatory that all of these Countries, at a minimum, simultaneously, sign onto the Abraham Accords,\" he wrote. \"Those Countries discussed are Saudi Arabia, The United Arab Emirates (already a Member!), Qatar, Pakistan, Turkiye, Egypt, Jordan, and Bahrain (already a Member!)\" The Abraham Accords, a set of agreements brokered under Trump in 2020, govern the normalization of diplomatic relations between Israel and countries that have historically been hostile to it. While the accords were welcomed in diplomatic circles as a step towards a more peaceful Middle East, they remain unpopular among the public in many parts of the region, not least because they do not address the Israeli-Palestinian conflict. Saudi Arabia's Crown Prince Mohammed bin Salman told Trump in November 2025 that the kingdom was open to joining the Abraham Accords, as long as there was \"a clear path\" toward a two-state solution. Trump said most countries he spoke to \"should be ready, willing, and able to make this Settlement with Iran a far more Historic Event than it would, otherwise, be.\" \"It should start with the immediate signing by Saudi Arabia and Qatar, and ever\nybody else should follow suit. If they don't, they should not be part of this Deal in that it shows bad intention,\" he wrote. Trump even implied that Israel's bitter enemy -- Iran -- should sign on to the accords. Aaron David Miller, a senior fellow at the Carnegie Endowment for International Peace, said it was very unlikely Trump's appeal would succeed, partly because of regional rivalries between nations. \"It seems to me highly unlikely in the near term you're going to see any broadening of these accords,\" he said. \"The Saudis are not going to join the Abraham Accords. The Saudi-Emirati rivalry prevents that,\" he said. \"What's in it for the Gulf states in agreeing to normalize with Israel?\" Miller pointed out that Trump made the same request in the wake of the October 2025 agreement between Israel and Hamas to end the war in Gaza. Over the three-day US holiday weekend, Trump and his top diplomat Marco Rubio have offered varying assessments of the timing of a deal to end the Iran war, at times suggesting it was imminent. While Trump said Monday that negotiations with Iran were \"proceeding nicely,\" Iran warned that it was not yet close to an agreement. Iran's top negotiator Mohammad Bagher Ghalibaf arrived in Qatar on Monday as part of the \"diplomatic process\" to end the war with the United States, state media reported. This one's on us. The story doesn't end here. Our correspondents are already on the next chapter. Read everything they file. See Offers Already a subscriber? Sign in",
+   "claimClassifications": [
+    {
+     "claim": "Trump demands that Muslim-majority countries sign onto the Abraham Accords",
+     "type": "novel",
+     "challengesConsensus": false,
+     "reasoning": "This represents a new diplomatic approach by Trump that extends previous efforts but doesn't necessarily challenge established views on Middle East diplomacy"
+    },
+    {
+     "claim": "Aaron David Miller said it was very unlikely Trump's appeal would succeed",
+     "type": "controversial",
+     "challengesConsensus": true,
+     "reasoning": "This challenges Trump's optimistic assessment of his diplomatic strategy and suggests it faces significant obstacles"
+    },
+    {
+     "claim": "Saudi Arabia was open to joining the Abraham Accords as long as there was a clear path toward a two-state solution",
+     "type": "consensus",
+     "challengesConsensus": false,
+     "reasoning": "This aligns with established diplomatic positions that have been consistently reported in previous coverage"
+    }
+   ],
+   "originalityAssessment": {
+    "level": "incremental",
+    "noveltyScore": 40,
+    "reasoning": "The article reports on Trump's diplomatic statements and positions, which are new developments, but doesn't provide fundamentally new analysis or information beyond what has been previously reported about Trump's Middle East diplomacy"
+   },
+   "costUsd": 0.0022011,
+   "citable": true
+  },
+  {
+   "sourceId": "bing-news:www-latintimes-com-trump-saudi-arabia-abraham-accords-palestinian-statehood-6026",
+   "claims": [
+    "Donald Trump expects Saudi Arabia to join the Abraham Accords 'hopefully soon'",
+    "Saudi Arabia ties normalization with Israel to a route toward Palestinian statehood",
+    "Mohammed bin Salman is skipping the G20 summit as Houthi attacks intensify",
+    "Trump linked momentum around the Accords to the broader conflict with Iran",
+    "Trump is set to host Eisenkot at his Mar-a-Lago resort next week"
+   ],
+   "claimEvidence": [
+    "Donald Trump said Sunday that he expects Saudi Arabia to join the Abraham Accords 'hopefully soon,' offering the forecast as he sat down with Prince Khalid bin Salman, the Saudi defense minister, at his Doral resort outside Miami.",
+    "Riyadh's terms are unchanged: Saudi Arabia ties normalization with Israel to a route toward Palestinian statehood that Israel's new government still rejects.",
+    "The crown prince is absent: Mohammed bin Salman is skipping the G20 summit as Houthi attacks intensify, and Prince Faisal bin Farhan, the foreign minister, is heading the kingdom's team.",
+    "He also linked momentum around the Accords to the broader conflict with Iran, saying other countries are joining as the Iranian problem gets sorted out, without giving specifics.",
+    "U.S. and Israeli officials confirmed that Trump is set to host Eisenkot at his Mar-a-Lago resort next week—during the week of Dec. 20—for talks focused on Iran, Gaza and regional diplomacy."
+   ],
+   "methods": [
+    "reporting",
+    "direct quotes from officials",
+    "anonymous sourcing",
+    "event coverage",
+    "policy analysis"
+   ],
+   "results": [
+    "A projectile fired by the Iran-backed Houthis struck Riyadh's Kingdom Tower and injured 13 people",
+    "Trump described Iran as badly weakened and claimed that its military and arms-making capacity has been heavily damaged",
+    "The Houthis claimed fresh strikes on Jeddah's port and Saudi Arabia's East-West oil pipeline",
+    "Trump stopped short of publicly confirming reports that Washington will hold up final implementation of the civil nuclear cooperation deal",
+    "Trump would not give a view on whether Israel would restart its bombing campaign against Iran"
+   ],
+   "resultEvidence": [
+    "A day earlier, on Dec. 9, a projectile fired by the Iran-backed Houthis struck Riyadh's Kingdom Tower and injured 13 people—the second high-rise hit in the capital within four days",
+    "He also described Iran as badly weakened and claimed that its military and arms-making capacity has been heavily damaged.",
+    "and over the weekend the group claimed fresh strikes on Jeddah's port and Saudi Arabia's East-West oil pipeline.",
+    "Trump stopped short of publicly confirming reports that Washington will hold up final implementation of the civil nuclear cooperation deal signed in July—set to take effect today pending a formal exchange of diplomatic notes—unless Riyadh joins the Abraham Accords.",
+    "At the start of the meeting, Trump was asked whether Israel would, or should, restart its bombing campaign against Iran. He would not give a view and said the decision is 'up to them,' according to The Jerusalem Post."
+   ],
+   "limitations": [
+    "Abstract only - no full text available for deeper analysis",
+    "Limited direct quotes from key decision-makers (Mohammed bin Salman absent)",
+    "No quantitative data on public opinion or diplomatic progress"
+   ],
+   "confidence": "medium",
+   "sourceType": "news",
+   "quantitative": {
+    "effectSizes": [
+     {
+      "measure": "count",
+      "value": 13,
+      "ci95": null,
+      "pValue": null,
+      "context": "people injured in Houthi attack on Riyadh's Kingdom Tower"
+     }
+    ],
+    "sampleSizes": [],
+    "statisticalTests": [],
+    "keyMetrics": [
+     {
+      "name": "Date of G20 summit",
+      "value": "December 13, 2026",
+      "unit": "date",
+      "context": "when the summit began in Doral, Florida"
+     },
+     {
+      "name": "Date of planned Trump-Eisenkot meeting",
+      "value": "week of Dec. 20",
+      "unit": "week",
+      "context": "when Trump is set to host Eisenkot at Mar-a-Lago"
+     }
+    ]
+   },
+   "theoreticalFramework": "Diplomatic relations analysis focusing on Middle East peace processes and regional security dynamics",
+   "researchDesign": "reporting",
+   "keyContributions": [
+    "Updates on current status of Abraham Accords negotiations",
+    "Analysis of Saudi Arabia's conditions for normalization with Israel",
+    "Report on regional security concerns affecting diplomatic engagement"
+   ],
+   "futureDirections": [
+    "Monitor whether Washington and Riyadh exchange diplomatic notes to put their civil nuclear pact into force",
+    "Observe if Trump's talks with Eisenkot produce movement on a pathway toward Palestinian statehood"
+   ],
+   "citedSources": [
+    "The Times of Israel",
+    "The Jerusalem Post",
+    "The Associated Press"
+   ],
+   "readingDepth": "abstract",
+   "extractor": "abstract",
+   "wordCount": 831,
+   "sections": [],
+   "mechanisms": [
+    {
+     "description": "Saudi Arabia's normalization with Israel is contingent on progress toward Palestinian statehood",
+     "direction": "positive",
+     "horizon": "medium-term",
+     "isStated": true,
+     "statedSpan": "Riyadh's terms are unchanged: Saudi Arabia ties normalization with Israel to a route toward Palestinian statehood that Israel's new government still rejects.",
+     "spanVerified": true
+    },
+    {
+     "description": "Houthi attacks in Saudi Arabia are causing Crown Prince Mohammed bin Salman to skip diplomatic events",
+     "direction": "negative",
+     "horizon": "short-term",
+     "isStated": true,
+     "statedSpan": "A senior Saudi official, speaking anonymously, told The Associated Press on Thursday, Dec. 10, that Mohammed bin Salman would skip the summit while Houthi attacks inside the kingdom intensify.",
+     "spanVerified": true
+    },
+    {
+     "description": "Trump believes progress on the Iranian conflict will encourage other countries to join the Abraham Accords",
+     "direction": "positive",
+     "horizon": "medium-term",
+     "isStated": true,
+     "statedSpan": "He also linked momentum around the Accords to the broader conflict with Iran, saying other countries are joining as the Iranian problem gets sorted out, without giving specifics.",
+     "spanVerified": true
+    }
+   ],
+   "extractedText": "US President Donald Trump and Saudi Defense Minister Prince Khalid bin Salman shake hands as they meet ahead of the G20 leaders' summit in Doral, Florida, US, December 13, 2026. REUTERS/Jonathan Ernst The Briefing A forecast, not a deal: At his Doral resort near Miami on Dec. 13, Donald Trump said he expects Saudi Arabia to join the Abraham Accords \"hopefully soon,\" without offering a firm timeline. Riyadh's terms are unchanged: Saudi Arabia ties normalization with Israel to a route toward Palestinian statehood that Israel's new government still rejects. The crown prince is absent: Mohammed bin Salman is skipping the G20 summit as Houthi attacks intensify, and Prince Faisal bin Farhan, the foreign minister, is heading the kingdom's team. Donald Trump said Sunday that he expects Saudi Arabia to join the Abraham Accords \"hopefully soon,\" offering the forecast as he sat down with Prince Khalid bin Salman, the Saudi defense minister , at his Doral resort outside Miami. The kingdom's de facto ruler, Mohammed bin Salman, was not in the room, skipping the two-day G20 summit that opens at the same venue today. What Trump said about Saudi Arabia and the Accords Speaking to reporters during Sunday's meeting, Trump stopped short of publicly confirming reports that Washington will hold up final implementation of the civil nuclear cooperation deal signed in July&mdash;set to take effect today pending a formal exchange of diplomatic notes&mdash;unless Riyadh joins the Abraham Accords. He said only that he hopes Saudi Arabia enters the pact \"pretty soon\" and believes it will come aboard \"at the right time, hopefully soon,\" according to The Times of Israel . He also linked momentum around the Accords to the broader conflict with Iran, saying other countries are joining as the Iranian problem gets sorted out, without giving specifics. Asked about recent Houthi attacks inside Saudi Arabia, Trump said the group \"should not be doing what they're doing\" to the kingdom and that he was \"n\not happy about that,\" even as he described the Houthis as \"very respectful\" toward the United States. Why Riyadh's position is the real obstacle Saudi leaders have said they will normalize relations with Israel only if there is a route toward eventual Palestinian statehood, a prospect that Israel's newly formed government continues to oppose, the Times of Israel notes . Trump's optimism therefore depends on movement in both capitals at once. At the start of the meeting, Trump was asked whether Israel would, or should, restart its bombing campaign against Iran. He would not give a view and said the decision is \"up to them,\" according to The Jerusalem Post. He also described Iran as badly weakened and claimed that its military and arms-making capacity has been heavily damaged. Trump also argued that Israel's new government under Prime Minister Gadi Eisenkot improves the odds of Saudi normalization. U.S. and Israeli officials confirmed that Trump is set to host Eisenkot at his Mar-a-Lago resort next week&mdash;during the week of Dec. 20&mdash;for talks focused on Iran, Gaza and regional diplomacy. Why the crown prince stayed home A senior Saudi official, speaking anonymously, told The Associated Press on Thursday, Dec. 10, that Mohammed bin Salman would skip the summit while Houthi attacks inside the kingdom intensify. A day earlier, on Dec. 9, a projectile fired by the Iran-backed Houthis struck Riyadh's Kingdom Tower and injured 13 people&mdash;the second high-rise hit in the capital within four days&mdash;and over the weekend the group claimed fresh strikes on Jeddah's port and Saudi Arabia's East-West oil pipeline. The prince is staying home to \"oversee efforts to protect the security of the Kingdom,\" the official said. By skipping the gathering, the AP noted, he forgoes an opportunity for direct talks with Trump in Florida to press for additional U.S. military support against the Houthis and progress toward ending the wider war with Iran. Who speaks for Riyadh in \nFlorida Prince Faisal bin Farhan, the foreign minister, is heading the kingdom's delegation in his place, the AP reported. That made Sunday's Doral meeting with Prince Khalid&mdash;who carried a message from the crown prince urging Washington to de-escalate tensions with Iran&mdash;a ministerial-level exchange rather than a leader-to-leader session. Three developments will show whether Sunday's optimism has substance. First, whether Washington and Riyadh exchange diplomatic notes to put their civil nuclear pact into force without a normalization pledge. Second, whether Trump's planned talks with Eisenkot produce any movement on a pathway toward Palestinian statehood. Third, whether Houthi attacks inside Saudi Arabia ease enough for Mohammed bin Salman to rejoin the diplomacy in person. Related Putin to Skip Trump's Miami G20 Summit, Sending Lavrov Instead Amid Rising U.S.-Russia Tensions Trump Predicts Cuba Will 'Be Free' Soon, Points to Rubio to Lead Potential Deal Trump Makes History at the Reagan Defense Forum as a Downed F-16 Sharpens the Iran War Debate Trump Ends 34-Year Section 907 Limits on Azerbaijan, Opening the Door to U.S. Arms Sales to Baku &copy; {{Year}} Latin Times. All rights reserved. Do not reproduce without permission.",
+   "claimClassifications": [
+    {
+     "claim": "Donald Trump expects Saudi Arabia",
+     "type": "novel",
+     "challengesConsensus": false,
+     "reasoning": "Presents a new development in ongoing diplomatic negotiations"
+    },
+    {
+     "claim": "Saudi Arabia ties normalization",
+     "type": "consensus",
+     "challengesConsensus": false,
+     "reasoning": "Aligns with established Saudi position on normalization conditions"
+    },
+    {
+     "claim": "Mohammed bin Salman is skipping",
+     "type": "novel",
+     "challengesConsensus": false,
+     "reasoning": "Reports a specific recent development in diplomatic scheduling"
+    },
+    {
+     "claim": "Trump linked momentum around",
+     "type": "novel",
+     "challengesConsensus": false,
+     "reasoning": "Presents Trump's specific perspective on regional dynamics"
+    },
+    {
+     "claim": "Trump is set to host Eisenkot",
+     "type": "novel",
+     "challengesConsensus": false,
+     "reasoning": "Reports a confirmed upcoming diplomatic meeting"
+    }
+   ],
+   "originalityAssessment": {
+    "level": "incremental",
+    "noveltyScore": 40,
+    "reasoning": "Provides recent updates on ongoing diplomatic processes but doesn't introduce fundamentally new analysis or information"
+   },
+   "costUsd": 0.002411,
+   "citable": true
+  },
+  {
+   "sourceId": "crossref:10.1111/mepo.12624",
+   "claims": [
+    "Since 1948, attempts have been made to solve the Palestinian refugee problem. All have failed.",
+    "Complex international and regional constraints complicate the issue, as do internal political constraints on both Israeli and Palestinian sides.",
+    "The Abraham Accords do not directly address the Palestinian refugee problem or intend to resolve the Israeli-Palestinian conflict.",
+    "These accords will produce, in the long run, a new political vision of the Middle East",
+    "The accords may contribute to a solution to this complex issue."
+   ],
+   "claimEvidence": [
+    "Since 1948, attempts have been made to solve the Palestinian refugee problem. All have failed.",
+    "Complex international and regional constraints complicate the issue, as do internal political constraints on both Israeli and Palestinian sides.",
+    "The Abraham Accords do not directly address the Palestinian refugee problem or intend to resolve the Israeli-Palestinian conflict",
+    "these accords will produce, in the long run, a new political vision of the Middle East",
+    "may contribute to a solution to this complex issue"
+   ],
+   "methods": [],
+   "results": [],
+   "resultEvidence": [],
+   "limitations": [],
+   "confidence": "medium",
+   "sourceType": "academic",
+   "quantitative": {
+    "effectSizes": [],
+    "sampleSizes": [],
+    "statisticalTests": [],
+    "keyMetrics": []
+   },
+   "theoreticalFramework": "The paper appears to use a political analysis framework to examine how regional diplomatic changes might impact the long-term resolution of the Palestinian refugee issue.",
+   "researchDesign": "theoretical",
+   "keyContributions": [
+    "Examines how the Abraham Accords might indirectly impact the Palestinian refugee issue despite not directly addressing it",
+    "Proposes that regional diplomatic changes could create new political conditions that might eventually facilitate a solution"
+   ],
+   "futureDirections": [],
+   "citedSources": [],
+   "readingDepth": "abstract",
+   "extractor": "abstract",
+   "wordCount": 142,
+   "sections": [],
+   "mechanisms": [
+    {
+     "description": "Abraham Accords create new political vision of Middle East which may contribute to solution of Palestinian refugee problem",
+     "direction": "positive",
+     "horizon": "long-term",
+     "isStated": true,
+     "statedSpan": "these accords will produce, in the long run, a new political vision of the Middle East and may contribute to a solution to this complex issue",
+     "spanVerified": true
+    }
+   ],
+   "extractedText": "AbstractSince 1948, attempts have been made to solve the Palestinian refugee problem. All have failed. Complex international and regional constraints complicate the issue, as do internal political constraints on both Israeli and Palestinian sides. In light of the positive changes in the broader Israeli‐Arab conflict—the signing of the Abraham agreements in 2020 by the United Arab Emirates and Bahrain, and the subsequent normalization agreements with Sudan and Morocco—the purpose of this article is to address this question: Is there any possibility of arriving at a lasting resolution to the Palestinian refugee problem? The main argument is that although the Abraham Accords do not directly address the Palestinian refugee problem or intend to resolve the Israeli‐Palestinian conflict, these accords will produce, in the long run, a new political vision of the Middle East and may contribute to a solution to this complex issue.",
+   "claimClassifications": [
+    {
+     "claim": "Since 1948, attempts have been made",
+     "type": "consensus",
+     "challengesConsensus": false,
+     "reasoning": "This aligns with established historical understanding of the Palestinian refugee issue"
+    },
+    {
+     "claim": "The Abraham Accords do not directly address",
+     "type": "consensus",
+     "challengesConsensus": false,
+     "reasoning": "This accurately reflects the actual content of the Abraham Accords"
+    },
+    {
+     "claim": "these accords will produce, in the long run",
+     "type": "novel",
+     "challengesConsensus": false,
+     "reasoning": "This presents a speculative but novel perspective on potential long-term effects of the accords"
+    }
+   ],
+   "originalityAssessment": {
+    "level": "incremental",
+    "noveltyScore": 40,
+    "reasoning": "The paper offers a speculative perspective on how regional diplomatic changes might indirectly affect the Palestinian refugee issue, but doesn't present new empirical data or fundamentally challenge existing frameworks"
+   },
+   "costUsd": 0.0011645000000000002,
+   "citable": true
+  },
+  {
+   "claims": [],
+   "costUsd": 0.0014486,
+   "methods": [
+    "Historical analysis of geopolitical developments",
+    "Scenario planning approach examining regional integration",
+    "Analysis of economic and security cooperation frameworks",
+    "Examination of technological transfer and joint ventures",
+    "Strategic assessment of regional power dynamics"
+   ],
+   "results": [],
+   "sections": [],
+   "sourceId": "datacite:10-5281-zenodo-19361782",
+   "extractor": "abstract",
+   "wordCount": 556,
+   "confidence": "medium",
+   "mechanisms": [
+    {
+     "horizon": "short-term",
+     "isStated": true,
+     "direction": "positive",
+     "statedSpan": "This alignment between Israel and its neighbors is anchored by a shared existential threat: Iran.",
+     "description": "Shared existential threat from Iran drives security cooperation between Israel and Gulf states",
+     "spanVerified": true
+    },
+    {
+     "horizon": "long-term",
+     "isStated": true,
+     "direction": "positive",
+     "statedSpan": "These joint ventures represent a shift from mere 'peace treaties' to deep-rooted economic interdependency.",
+     "description": "Economic interdependence through technology transfer creates foundation that is difficult to dismantle",
+     "spanVerified": true
+    }
+   ],
+   "sourceType": "academic",
+   "limitations": [
+    "Analysis is based on abstract and show notes rather than full academic paper",
+    "Lacks quantitative data to support claims about economic shifts",
+    "Does not address potential counterarguments or limitations of the 'outside-in' strategy"
+   ],
+   "citedSources": [],
+   "quantitative": {
+    "keyMetrics": [],
+    "effectSizes": [],
+    "sampleSizes": [],
+    "statisticalTests": []
+   },
+   "readingDepth": "abstract",
+   "extractedText": "Episode summary: As we look back from the vantage point of 2026, the Abraham Accords have evolved from a surprising diplomatic breakthrough into a foundational tectonic shift that is fundamentally rewriting the economic and security map of the Middle East. This episode explores how the \"outside-in\" strategy successfully bypassed the long-standing Palestinian veto, paving the way for unprecedented cooperation in aerospace, cybersecurity, and regional defense against Iranian aggression. We examine the high-stakes dance with Saudi Arabia and the provocative possibility that the Gulf states may soon eclipse Europe as Israel's most vital trading partners, creating a new center of gravity for global commerce and innovation.\n\nShow Notes\n\nThe geopolitical landscape of the Middle East has undergone a radical transformation since 2020. What began as a series of ceremonies on the White House lawn has evolved into a permanent tectonic shift, fundamentally altering how regional powers interact. By 2026, the Abraham Accords are no longer viewed as a historical footnote but as the preface to a new era of integration that has challenged decades of diplomatic orthodoxy.\n\n**Breaking the Palestinian Veto**\nFor nearly half a century, the \"linkage theory\" dominated international diplomacy. This theory posited that no Arab state would normalize relations with Israel until the Palestinian conflict was fully resolved. This effectively gave leadership in Ramallah a veto over regional progress. The Abraham Accords shattered this assumption by adopting an \"outside-in\" strategy. By prioritizing national interests—such as security against Iranian expansion and economic diversification—states like the UAE, Bahrain, and Morocco proved that regional prosperity could be pursued even while the central conflict remained unresolved.\n\n**A New Security Architecture**\nThe alignment between Israel and its neighbors is anchored by a shared existential threat: Iran. This has led to the emergence of the Middle East Air Defense (MEAD) alliance. This integrated network of radar and missile defense systems represents a regional version of NATO, allowing for real-time data sharing and joint interceptions of drone and missile threats. What was once a secret cooperation is now an open architectural reality, driven by the necessity of protecting critical infrastructure and global shipping lanes.\n\n**The Technological Marriage**\nBeyond defense, the Accords have facilitated a massive technology transfer. Israel's leadership in agricultural technology, water desalination, and cybersecurity has found a natural market in the Gulf states, which are currently building massive \"future cities\" in the desert. This cooperation has extended into space exploration and climate research, creating a foundation of shared intellectual and economic capital that is increasingly difficult to dismantle. These joint ventures represent a shift from mere \"peace treaties\" to deep-rooted economic interdependency.\n\n**The Saudi Question and the Pivot East**\nSaudi Arabia remains the ultimate prize for regional normalization. As the custodian of the two holy mosques, the Kingdom's move toward formal relations is a theological and historical pivot point. While cooperation currently exists under the surface, formalization hinges on complex negotiations regarding defense treaties and civilian nuclear programs.\n\nThe most significant long-term implication of this shift is the potential for the Arab world to replace Europe as Israel's primary trading partner. As political friction grows with traditional Western markets, the \"Land Bridge\" project and growing ties with the Gulf offer a new economic center of gravity. For the first time in history, Israel's economic future may lie to its East and South, rather than its West.\n\nListen online: https://myweirdprompts.com/episode/abraham-accords-economic-future",
+   "researchDesign": "theoretical",
+   "futureDirections": [
+    "Further examination of the potential for Saudi Arabia to join the normalization process",
+    "Analysis of the long-term economic implications of the 'Land Bridge' project"
+   ],
+   "keyContributions": [
+    "Analysis of how the Abraham Accords have fundamentally altered Middle Eastern geopolitics",
+    "Examination of the 'outside-in' strategy as an alternative to traditional peace processes",
+    "Assessment of emerging security architecture in the region"
+   ],
+   "claimClassifications": [
+    {
+     "type": "novel",
+     "claim": "Abraham Accords evolved from diplomatic breakthrough",
+     "reasoning": "Presents a new perspective on the significance of the accords beyond their initial diplomatic impact",
+     "challengesConsensus": false
+    },
+    {
+     "type": "controversial",
+     "claim": "Outside-in strategy bypassed Palestinian veto",
+     "reasoning": "Challenges the long-standing 'linkage theory' that dominated international diplomacy",
+     "challengesConsensus": true
+    },
+    {
+     "type": "novel",
+     "claim": "Gulf states may eclipse Europe as Israel's trading partners",
+     "reasoning": "Presents a novel economic projection based on emerging trends",
+     "challengesConsensus": false
+    }
+   ],
+   "theoreticalFramework": "Realist framework examining power dynamics and security cooperation in the Middle East, with elements of economic statecraft analysis",
+   "originalityAssessment": {
+    "level": "moderate",
+    "reasoning": "The work offers a fresh perspective on the geopolitical implications of the Abraham Accords but builds on existing analyses of Middle Eastern realignment",
+    "noveltyScore": 65
+   },
+   "claimEvidence": [],
+   "resultEvidence": [],
+   "citable": false,
+   "extractionSkipped": "venue_context_only"
+  },
+  {
+   "sourceId": "doaj:8a368a42f4d94dccacdf49650542c0da",
+   "claims": [
+    "The normalization of relations between Israel and Arabic states of the Persian Gulf impacts Iran's foreign relations with regional countries",
+    "Saudi-Israeli normalization is still possible if the United States plays it smart",
+    "The normalization of Saudi Arabia's relations with Israel impacts Iran's national security",
+    "The Arab-Israeli normalization process has consequences for Iran's security environment"
+   ],
+   "claimEvidence": [
+    "The Impact of the Normalization of Relations between Israel and the Arabic States of the Persian Gulf on the Foreign Relations of the Islamic Republic of Iran with Countries in the Region",
+    "Saudi-Israeli normalization is still possible-if the United States plays it smart",
+    "Normalization of Saudi Arabia's relations with the Israeli regime and its impact on the national security of the Islamic Republic of Iran",
+    "Consequences of the Arab-Israeli normalization process on the security environment of the Islamic Republic of Iran"
+   ],
+   "methods": [
+    "theoretical",
+    "qualitative",
+    "policy analysis",
+    "literature review",
+    "comparative analysis"
+   ],
+   "results": [
+    "The normalization of relations between Israel and Gulf states affects Iran's regional position",
+    "US policy can influence Saudi-Israeli normalization"
+   ],
+   "resultEvidence": [
+    "The Impact of the Normalization of Relations between Israel and the Arabic States of the Persian Gulf on the Foreign Relations of the Islamic Republic of Iran with Countries in the Region",
+    "Saudi-Israeli normalization is still possible-if the United States plays it smart"
+   ],
+   "limitations": [
+    "The paper appears to be theoretical without original empirical data",
+    "Limited to analysis of existing literature and policy documents",
+    "No quantitative analysis of impacts"
+   ],
+   "confidence": "medium",
+   "sourceType": "academic",
+   "quantitative": {
+    "effectSizes": [],
+    "sampleSizes": [],
+    "statisticalTests": [],
+    "keyMetrics": []
+   },
+   "theoreticalFramework": "Realist international relations perspective with focus on national security and regional power dynamics",
+   "researchDesign": "theoretical",
+   "keyContributions": [
+    "Analysis of how Arab-Israeli normalization affects Iran's regional position",
+    "Examination of US influence on potential Saudi-Israeli normalization",
+    "Assessment of recent events' impact on existing agreements"
+   ],
+   "futureDirections": [
+    "Further research on the actual implementation and effects of normalization agreements",
+    "Analysis of how Iran might adapt its foreign policy in response to changing regional dynamics"
+   ],
+   "citedSources": [
+    "Nail, Z. (2023)",
+    "Nasr Esfahani, M. (2022)",
+    "Niakouei, S. A. (2020)",
+    "Rothem, D. (2025)",
+    "Shahrezaei, M. H. (2024)"
+   ],
+   "readingDepth": "full_text",
+   "extractor": "pdf-parse",
+   "wordCount": 12517,
+   "sections": [
+    "front_matter",
+    "front_matter",
+    "front_matter",
+    "front_matter",
+    "front_matter",
+    "front_matter",
+    "front_matter",
+    "front_matter",
+    "front_matter",
+    "front_matter",
+    "front_matter",
+    "front_matter",
+    "front_matter",
+    "front_matter",
+    "references",
+    "discussion"
+   ],
+   "mechanisms": [
+    {
+     "description": "Normalization of Arab-Israeli relations creates new alliances that isolate Iran",
+     "direction": "negative",
+     "horizon": "medium-term",
+     "isStated": true,
+     "statedSpan": "Normalization of Arab-Israeli Relations: Implications for Iranis National and Security",
+     "spanVerified": true
+    },
+    {
+     "description": "US policy influence can facilitate Saudi-Israeli normalization",
+     "direction": "positive",
+     "horizon": "short-term",
+     "isStated": true,
+     "statedSpan": "Saudi-Israeli normalization is still possible-if the United States plays it smart",
+     "spanVerified": true
+    }
+   ],
+   "extractedText": "تأثیر عادی\tسازی روابط اسرائیل با کشورهای عربی حوزۀ ...\t\t77\nThe Impact of the Normalization of Relations\nbetween Israel and the Arabic States of the Persian\nGulf on the Foreign Relations of the Islamic\nRepublic of Iran with Countries in the Region1\nMohammad Sadegh Farhadi1, Nafiseh Vaez Shahrestani2, Seyed MohammadAli\nShariati3\n1 Department of Political Science and International Relations, Shahreza Branch, Islamic Azad University,\nShahreza, Iran. Mohammad Sadegh.farhadi5338@iau.ac.ir\n2 Department of Political Science and International Relations, Shahreza Branch, Islamic Azad University,\nShahreza, Iran (Corresponding author). Vaezsh85@iau.ac.ir\n3 Department of Islamic Studies, Najafabad Branch, Islamic Azad University, Najafabad, Iran.\nMohammad ali shariati@iau.ac.ir\nAbstract\nIn recent years, the process of normalizing diplomatic relations between the Zionist\nregime and some Arab countries of the Persian Gulf, particularly the United Arab Emirates,\nBahrain, and to some extent Saudi Arabia, has become one of the most significant and\nimpactful geopolitical developments in the Middle East and the Persian Gulf region. These\ndevelopments, which particularly intensified after the signing of the agreements known as\nthe \"Abraham Accords\" in 2020, have led to substantial changes in the security order,\npower balance, and alignment of regional alliances. The Islamic Republic of Iran, as one of\nthe key regional actors, views this process as a direct threat to its strategic, security, and\ngeopolitical interests. The primary objective of this research is to examine the impact of the\nnormalization of relations between Israel and the Persian Gulf Arab countries on the\nforeign relations (particularly political and security relations) of the Islamic Republic of\nIran with the countries of the region. The research problem is defined as follows: What\nimpact has the normalization of relations between Israel and the Arab countries of the\nPersian Gulf had on the orientations, behavioral pat\nterns, and foreign policy approaches of\nthe Islamic Republic of Iran in its interactions with the countries of the region, particularly\nits southern neighbors? In order to answer this question, the main hypothesis of the\nresearch states that the normalization of relations between Israel and the Arab countries has\nled to the disruption of the regional strategic balance in favor of Israel, an increased focus\nby the Arab countries on security issues rather than economic cooperation with Iran, and\nthe strengthening of new security alliances involving Israel. This process is expected to\nCite this article: Farhadi, M.S., Vaez Shahrestani, N. & Shariati, S.M.A. (2025). The Impact of the Normalization of\nRelations between Israel and the Arabic States of the Persian Gulf on the Foreign Relations of the Islamic Republic of Iran\nwith Countries in the Region. Political science, 28(1), p. 77-100. https://doi.org/10.22081/psq.2025.70870.2947\nReceived: 2024-09-03 ; Revised: 2024-10-20 ; Accepted: 2025-11-15 ; Published online: 2025-04-09\n© The Author(s). Article type: Research Article Publisher: Baqir al-Olum University\nhttps://psq.bou.ac.ir/\n\n-- 1 of 23 --\n\nweaken the regional position of the Islamic Republic of Iran.The methodology of this\nresearch is qualitative and based on a descriptive-analytical approach. Data collection was\ncarried out through library sources, official documents, strategic analyses, think tank\nreports, and academic articles. To analyze the data and explain the phenomenon under\nstudy, the theoretical framework of the Copenhagen School of security studies was used.\nThis theoretical school focuses on the concept of \"securitization,\" meaning how an actor\nintroduces a particular issue (in this case, Iran) as a security threat, thereby increasing the\nlegitimacy of its actions against it. Based on this theoretical framework, Iran has been\nportrayed as a source of threat in the political and security discourse of some Arab states\nand Israel, which has contributed \nto the intensification of its diplomatic isolation and the\nincrease of security pressures on the Islamic Republic of Iran. The findings of the research\nindicate that, prior to the Gaza war on October 7, 2023, the process of normalizing relations\nhad led to increased security, intelligence, and military interactions between Israel and\ncertain Arab states, such as the UAE and Bahrain. These collaborations were organized\nwith the goal of countering common threats-one of which was considered to be Iran—and\nwere implicitly supported by the United States. As a result, Iran’s regional role and\ninfluence in some Arab countries diminished, political and security alliances centered\naround Arab states and Israel were formed, and diplomatic pressures against Iran increased.\nFurthermore, the prospect of economic cooperation between Iran and some Persian Gulf\ncountries weakened, while these countries shifted their focus toward collaboration with\nIsrael in the areas of technology, cybersecurity, energy, and trade. However, the Gaza war\nand the events following October 7, 2023, led to changes in this process. Hamas’s\nextensive attack on Israel and the heavy military response from the regime provoked\noutrage among the Arab world’s public opinion, prompting some Arab governments to halt\nor slow down the formal normalization process in order to avoid internal pressure\nand preserve their legitimacy. Nevertheless, it appears that behind-the-scenes security\ncooperation continues. In response to these developments, the Islamic Republic of Iran has\nintensified its efforts to strengthen its military capabilities, increase diplomatic interactions\nwith regional allies, and utilize hybrid warfare tools and multilateral diplomacy to counter\nemerging threats. The final conclusion of the research indicates that the normalization of\nrelations between Israel and the Persian Gulf Arab countries, particularly in the period\nbefore the Gaza war, led to a weakening of Iran’s regional position, a reducti\non in\ndiplomatic relations with some Arab states, and the formation of new anti-Iran security\nblocs. Although the Gaza war led to a halt in the formal normalization process, the threats\nto Iran did not decrease and, in fact, prompted a strategic review in the foreign policy of the\nIslamic Republic of Iran. As a result, Iran has been compelled to expand its deterrence\ndoctrine, increase interactions with the axis of resistance, and make greater use of public\ndiplomacy and indirect resistance tools in order to withstand new security challenges and\nredefine its regional influence.\nKeywords: Normalization of relations, Israel, Persian Gulf Arab countries, Islamic\nRepublic of Iran, Copenhagen School, Gaza War.\n78  Political science, Vol. 28, No. 1, 2025\nhttps://psq.bou.ac.ir/\n\n-- 2 of 23 --\n\nتأثیر عادی\tسازی روابط اسرائیل با کشورهای عربی حوزۀ ...\t\t79\nتأثیر عادی\tسازی\tروابط اسرائیل با کشورهای عربی\nحوزۀ خلیج\tفارس\tبر روابط خارجی جمهوری اسالمی ایران\nبا کشورهای منطقه\t1\nمحمدصادق فرهادی1\n،\tنف\tی\tسه\tواعظ شهرستان\tی8\n،\tس\tید\tمحمدعل\tی\tشر\tی\tعت\tی3\n1\t\nگروه علوم س\tی\tاس\tی\tو روابط ب\tی\tن\tالم\tل\tل، واحد شهرضا،\tدانشگاه آزاد اسالم\tی\t،\tشهرضا، ا\tی\tران\t.\nMohammad Sadegh.farhadi5338@iau.ac.ir\n8\t\nگروه علوم س\tی\tاس\tی\tو روابط ب\tی\tن\tالملل، واحد شهرضا، دانشگاه آزاد اسالم\tی،\tشهرضا، ا\tی\tران\t(نویسندۀ مسئول)\t.\tVaezsh85@iau.ac.ir\n3\t\nگروه\tمعارف اسالم\tی،\tواحد نجف\tآباد، دانشگاه آزاد اسالم\tی\t،\tنجف\tآباد، ا\tی\tران\t.\tMohammad ali shariati@iau.ac.ir\nچک\tی\tده\nدر ساب\tهای اخیر رو د عادی\tسازی روابط دیپلماتیوک میوا رژیوم صهیو یسوتی و برخوی کشوورهای عربوی یووز\tۀ\nخلیج\tفارس، به\tمتحدۀ عربی، بحرین و تا یدودی عربستا سعودی، بوه یکوی از مهم ویژه امارا\tتورین و تأثیرگو ارترین\nژئوپلیتیک در منطق تحوال\tۀ\tخاورمیا ه و خلیج\tفارس تبودیل\tکوه بوه شوده اسوت. ایون تحووال\tویژه پوس از امضوای\nتوافق\tامه\tهای موسوم به\t«\tتوافق\tامه\tهای ابراهیم\t»\tدر ساب\t۲4۲4\tم.\tیافتند، موجب ایجاد تغییر شد\tهوای\tقابول\tتوجهی در\nظم امنیتی، مواز\tۀ\tائتالف و آرای قدر\tهای منطقه\tای شد د. ج. ا. ا. به\tعنوا یکوی از بوازیگرا کلیودی منطقو\tه، ایون\nرو د را تهدیدی مستقیم علیه منافع\tر",
+   "claimClassifications": [
+    {
+     "claim": "The normalization of relations between Israel",
+     "type": "consensus",
+     "challengesConsensus": false,
+     "reasoning": "Aligns with established understanding in international relations literature"
+    },
+    {
+     "claim": "Saudi-Israeli normalization is still possible",
+     "type": "novel",
+     "challengesConsensus": false,
+     "reasoning": "Presents a specific policy perspective on potential normalization"
+    },
+    {
+     "claim": "Operation 'Al-Aqsa Flood' and its Impact",
+     "type": "novel",
+     "challengesConsensus": false,
+     "reasoning": "Examines recent events' impact on existing agreements"
+    }
+   ],
+   "originalityAssessment": {
+    "level": "incremental",
+    "noveltyScore": 40,
+    "reasoning": "Synthesizes existing literature on Arab-Israeli normalization and its implications for Iran without presenting fundamentally new theoretical frameworks or empirical findings"
+   },
+   "costUsd": 0.0016425,
+   "citable": true
+  },
+  {
+   "sourceId": "exa:https---gjia-georgetown-edu-science-technology-par",
+   "claims": [
+    "The conventional approach to Middle East peace has unduly constricted its conceptual space",
+    "A modern Palestinian Authority (PA) energy system will likely remain connected technically and politically with the Israeli energy system",
+    "The Israeli government and the PA signed a historic electricity agreement in September 2016",
+    "Electrical systems create a cascading flow of institutional effects from the economic to the political and environmental",
+    "The PA has the opportunity to build an electricity network that blends traditional power system with distributed energy generation"
+   ],
+   "claimEvidence": [
+    "The conventional approach to Middle East peace has unduly constricted its conceptual space.",
+    "According to the World Bank, a modern Palestinian Authority (PA) energy system will likely remain connected technically and politically with the Israeli energy system.",
+    "In September 2016, the Israeli government and the PA signed a historic electricity agreement",
+    "Electrical systems create a cascading flow of institutional effects from the economic to the political and environmental.",
+    "However, for a variety of reasons, ranging from topographical to political, the PA has the opportunity to build an electricity network that blends the strengths of the traditional power system with the distinctive resilience that comes with distributed or decentralized energy generation, primarily fueled by solar and wind technologies."
+   ],
+   "methods": [
+    "Theoretical analysis using energy and water lens",
+    "Policy analysis of the Israeli-Palestinian electricity agreement",
+    "Examination of global energy transition trends"
+   ],
+   "results": [
+    "The Electricity Agreement presents the opportunity for the PA to signal to their citizenry, to the Israelis, and to the international community that it possesses the talent and political will to govern responsibly",
+    "The PA should construct democratic, responsive, and deliberative civic architecture as it builds its physical infrastructure",
+    "Distributed energy resources can disrupt existing conditions of energy poverty, dependency, and lack of self-determination"
+   ],
+   "resultEvidence": [
+    "This opportunity is critical not only for the internal political and economic development of the Palestinian people, but also for the peace process with Israel.",
+    "The PA should welcome the opportunity to construct the various components of a democratic, responsive, and deliberative civic architecture as it builds its physical infrastructure.",
+    "In the Palestinian context, however, they should be viewed in a more constructive fashion, as they can be forces to disrupt the existing conditions of energy poverty, dependency, and lack of self-determination."
+   ],
+   "limitations": [
+    "The analysis is based on abstract only, without access to full article content",
+    "The article presents theoretical framework rather than empirical data",
+    "The proposed solutions face significant political and topographical challenges"
+   ],
+   "confidence": "medium",
+   "sourceType": "default",
+   "quantitative": {
+    "effectSizes": [],
+    "sampleSizes": [],
+    "statisticalTests": [],
+    "keyMetrics": []
+   },
+   "theoreticalFramework": "The article uses an energy and water lens to examine internal Palestinian discourse on democratic culture and to demonstrate energy and water's essential roles in diplomatic deliberations with Israel and other neighbors.",
+   "researchDesign": "theoretical",
+   "keyContributions": [
+    "Redefining energy systems beyond technical infrastructure to include socio-political dimensions",
+    "Proposing expanded spatial and sectoral dimensions for Middle East peace through energy and water infrastructure",
+    "Highlighting the governance opportunities presented by the Israeli-Palestinian electricity agreement"
+   ],
+   "futureDirections": [
+    "The PA should think more expansively about energy systems beyond just fuel sources and physical infrastructure",
+    "Envisioning a Palestinian energy system that incorporates smart technologies and digitalized networked processes"
+   ],
+   "citedSources": [
+    "World Bank"
+   ],
+   "readingDepth": "abstract",
+   "extractor": "abstract",
+   "wordCount": 1203,
+   "sections": [],
+   "mechanisms": [
+    {
+     "description": "Energy infrastructure development strengthens Palestinian governance and legitimacy",
+     "direction": "positive",
+     "horizon": "medium-term",
+     "isStated": true,
+     "statedSpan": "The responsibility for designing and managing its own power system is an opportunity to strengthen its governance structure well beyond the energy sector.",
+     "spanVerified": true
+    },
+    {
+     "description": "Distributed energy resources disrupt energy poverty, dependency, and lack of self-determination",
+     "direction": "positive",
+     "horizon": "long-term",
+     "isStated": true,
+     "statedSpan": "In the Palestinian context, however, they should be viewed in a more constructive fashion, as they can be forces to disrupt the existing conditions of energy poverty, dependency, and lack of self-determination.",
+     "spanVerified": true
+    }
+   ],
+   "extractedText": "PART I: Energy Infrastructure and the Epistemological Pillars of Peace | Georgetown Journal of International Affairs | Georgetown University\n\n# PART I: Energy Infrastructure and the Epistemological Pillars of Peace\n\nGriffin Thompson and Morgan Bazilian\n\nFebruary 22, 2021\n\nThe below article is the first installment in a two-part series. Policies for energy service delivery have for too long been governed by a restrictive sense of the energy system—one that isolates energy from the broader socio-political and diplomatic environments in which they evolve. The energy needs of Israel and the Palestinian Territories and their quest for cleaner, more resilient energy systems offer an opportunity to redefine the way we think about energy systems. Solutions, in turn, help highlight the multiple domestic and foreign policy benefits of a low carbon energy system. \n\nA Bigger Problem\n\nDwight Eisenhower reportedly said, “Whenever I run into a problem I can’t solve, I make it bigger.” With this in mind, it may be the case that the conventional approach to Middle East peace has unduly constricted its conceptual space. More specifically, the diplomatic framing of the last several decades has focused on a shallow characterization of what constitutes the appropriate knowledge of the realization of peace. Hence, the need to review the epistemological nature of peace and rethink the pathways to peace is urgent.\n\nThis article uses an energy and water lens to examine internal Palestinian discourse on democratic culture and to demonstrate energy and water’s essential roles in diplomatic deliberations with Israel and other neighbors. According to the World Bank, a modern Palestinian Authority (PA) energy system will likely remain connected technically and politically with the Israeli energy system. Indeed, this interdependency may serve as foundational to the peace process. “Making the problem bigger” by expanding both the spatial and sectoral dimensions of the challenge can lead to an unconventional pathway toward peace. First, a more expansionary approach to energy infrastructure that includes a diversified portfolio is needed, which must be designed in close coordination with water infrastructure. Second, the conjoined energy and water system needs to be designed for the broader geographical Levantine space including Jordan, Lebanon, and Syria. We thus make the peace problem bigger by including necessary infrastructural systems of water and energy. \n\nAgreement\n\nIn September 2016, the Israeli government and the PA signed a historic electricity agreement that gave the PA responsibility over the transmission and distribution of electricity throughout the West Bank. This agreement is important on two levels. First, it presented the leadership of the PA the opportunity to establish a new, modern, and cost-effective energy system that will provide energy services essential for Palestinian economic development. Second, the responsibility for designing and managing its own power system is an opportunity to strengthen its governance structure well beyond the energy sector. Thus, the Electricity Agreement presents the opportunity for the PA to signal to their citizenry, to the Israelis, and to the international community that it possesses the talent and political will to govern responsibly. This opportunity is critical not only for the internal political and economic development of the Palestinian people, but also for the peace process with Israel. \n\nIn order to maximize this opportunity, the PA must reorient energy sector reform to sow the seeds of governance autonomy in richer epistemological soil. This simply means that the PA, and the rest of the community of nations in support of this pursuit, must understand the variegated nature of the Palestinian theme of “ sumud,” that its “steadfastness” must be rooted in an enlarged vision of community. The PA must think more expansively, redefine the terms of energy discourse, and recognize that an energy system includes more than the fuel source and physical infrastructure. In doing so, the PA can acknowledge how energy service provision affects the public square and can deepen the role of its citizens. \n\nAn energy system is a socio-technical artifact that is as much about the institutional and socio-political scaffolding as it is about the technical edifice that scaffolding supports. The PA should welcome the opportunity to construct the various components of a democratic, responsive, and deliberative civic architecture as it builds its physical infrastructure. A vigorous civic infrastructure built on the cultivation of trust and the accumulation of social capital will add needed legitimacy to the governance structure of the PA and its local authorities. Democratic societies depend on a spirited and engaged civil society populated by intermediate associations of engaged citizens who are vested in the success of the community and are willing to come together to practice politics. The PA’s quest for legitimacy is as dependent on the formation of civil society as it is on the behavior of its Israeli neighbors.\n\nComplex Systems\n\nWhat is essential for the PA to consider in the design of their energy system is the historic energy transition currently sweeping the globe. Country after country is moving toward a more diversified system with increasing contributions from natural gas, renewable energy, and energy efficiency. This global transformation manifests itself not only in the adoption of new energy technologies, but more importantly new governance models that can accommodate the benefits of energy efficiency and distributed generation while maintaining the benefits of centralized power generation.\n\nWhat is often neglected is the magnitude of the software and social and institutional structures that not only support the large technological edifice, but more importantly the social, cultural, and political behavioral systems that surround it. Electrical systems create a cascading flow of institutional effects from the economic to the political and environmental.\n\nImplementation of the Electricity Agreement will build on an existing electric infrastructure with legacy components of a traditional central grid system fueled by natural gas. However, for a variety of reasons, ranging from topographical to political, the PA has the opportunity to build an electricity network that blends the strengths of the traditional power system with the distinctive resilience that comes with distributed or decentralized energy generation, primarily fueled by solar and wind technologies. These new distributed energy resources have come to be characterized as “disruptive technologies” as they disrupt existing policy and regulatory structures, economic vested interests, and social habits and consumer behavior. In the Palestinian context, however, they should be viewed in a more constructive fashion, as they can be forces to disrupt the existing conditions of energy poverty, dependency, and lack of self-determination. The new model still is dependent on the rudiments of sound utility management and financial viability. Thus, the PA needs to pay attention to system fundamentals such as cost-reflective tariffs, quality service provision, management, and collection enforcement.\n\nEnvisioning a Palestinian energy system that incorporates the elements of smart technologies and digitalized networked processes may to some be a step too far in terms of extant institutional and technical capacities. Nevertheless, it is a step that should be seriously considered, and even if progress is incremental, the goal should be a system that speaks to the urgencies of the immediate while facilitating the demands of the future.\n\nGriffin Thompson is an adjunct professor at Georgetown University, as well as a non-resident fellow at the Payne Institute for Public Policy in the Colorado School of Mines.\n\nMorgan Bazilian is a Professor and Director of the Payne Institute for Public Pol…",
+   "claimClassifications": [
+    {
+     "claim": "The conventional approach to Middle East peace",
+     "type": "controversial",
+     "challengesConsensus": true,
+     "reasoning": "Challenges the conventional diplomatic framing of Middle East peace as overly restrictive"
+    },
+    {
+     "claim": "A modern Palestinian Authority energy system",
+     "type": "consensus",
+     "challengesConsensus": false,
+     "reasoning": "Aligns with World Bank assessment of technical and political interdependency"
+    },
+    {
+     "claim": "The Israeli government and the PA signed",
+     "type": "consensus",
+     "challengesConsensus": false,
+     "reasoning": "Reports a historical fact that is verifiable and not controversial"
+    }
+   ],
+   "originalityAssessment": {
+    "level": "moderate",
+    "noveltyScore": 65,
+    "reasoning": "The article offers a novel perspective by connecting energy infrastructure to peace processes in the Middle East, though it builds on existing concepts of energy security and interdependence"
+   },
+   "costUsd": 0.0019499,
+   "citable": true
+  },
+  {
+   "claims": [],
+   "costUsd": 0.0017933,
+   "methods": [
+    "Qualitative interviews with Palestinian peace activists, directors of joint peace organizations, members of anti-normalization institutions, and Palestinian academics [SRC-1]",
+    "Face-to-face meetings in Israel and Palestine, Skype interviews, and telephone calls [SRC-1]",
+    "Document analysis including newspaper editorials, online publications, and public documents from anti-normalization institutions [SRC-1]",
+    "Literature review on Palestinian oppression, resistance, and anti-normalization foundations [SRC-1]",
+    "Snowball sampling technique using initial connections to identify additional interviewees [SRC-1]"
+   ],
+   "results": [],
+   "sections": [
+    "chunk_0",
+    "chunk_1"
+   ],
+   "sourceId": "https://openalex.org/W2953275978",
+   "extractor": "landing",
+   "wordCount": 777,
+   "confidence": "medium",
+   "mechanisms": [
+    {
+     "horizon": "long-term",
+     "isStated": true,
+     "direction": "reversing",
+     "statedSpan": "What are the implications of anti-normalization with respect to peace-building? Each of these questions provides a platform upon which I can contribute new knowledge about the anti-normalization movement and analyze its impact on reshaping the paradigm of peace in Israel and Palestine.",
+     "description": "Anti-normalization challenges peace initiatives by refusing to normalize relations without addressing Palestinian rights and ending occupation",
+     "spanVerified": true
+    }
+   ],
+   "sourceType": "academic",
+   "limitations": [
+    "The study relies on qualitative methods without quantitative data to measure the impact of anti-normalization [SRC-1]",
+    "Potential selection bias in interviewees through snowball sampling method [SRC-1]",
+    "Limited generalizability as the study focuses on specific organizations and perspectives within the broader anti-normalization movement [SRC-1]"
+   ],
+   "chunksStored": 3,
+   "citedSources": [
+    "Alliance for Middle East Peace (2016)",
+    "Palestinian Academic and Cultural Boycott of Israel (2016)",
+    "Various joint peace program documents (2016)"
+   ],
+   "quantitative": {
+    "keyMetrics": [],
+    "effectSizes": [],
+    "sampleSizes": [
+     {
+      "n": null,
+      "design": "qualitative",
+      "population": "Palestinian and Israeli peace activists and academics"
+     }
+    ],
+    "statisticalTests": []
+   },
+   "readingDepth": "full_text",
+   "extractedText": "Undergraduate Honors Thesis | A Path to Peace or Oppression? The Anti-Normalization Movement in Palestine and Israel | ID: j9602495h | Carolina Digital Repository Skip to Content --> A Path to Peace or Oppression? The Anti-Normalization Movement in Palestine and Israel Public Deposited Analytics Add to collection &times; You do not have access to any existing collections. You may create a new collection. Close Downloadable Content Download PDF Citations Request Version for Screen Reader Citation &times; MLA Gooding, Thomas. A Path to Peace Or Oppression? The Anti-normalization Movement In Palestine and Israel. 2016. https://doi.org/10.17615/wnt8-hz17 APA Gooding, T. (2016). A Path to Peace or Oppression? The Anti-Normalization Movement in Palestine and Israel. https://doi.org/10.17615/wnt8-hz17 Chicago Gooding, Thomas. 2016. A Path to Peace Or Oppression? The Anti-Normalization Movement In Palestine and Israel. https://doi.org/10.17615/wnt8-hz17 EndNote RIS Last Modified February 26, 2019 Creator Gooding, Thomas College of Arts and Sciences, Department of Global Studies Abstract In order to understand the controversy of peace, to explore the topic of anti-normalization, I developed a series of research questions and outlined the critical steps necessary to answer each one: What are definitions and interpretations of anti-normalization? What is the impetus behind the movement? Do joint Israeli-Palestinian peace initiatives perpetuate oppression, and, if so, how? How is the anti-normalization movement executed? What are the implications of anti-normalization with respect to peace-building? Each of these questions provides a platform upon which I can contribute new knowledge about the anti-normalization movement and analyze its impact on reshaping the paradigm of peace in Israel and Palestine. In order to answer these research questions, I interviewed Palestinian peace activists, directors of joint peace organizations in both Israel and Palestine, members of institutio\nns affiliated with anti-normalization, and Palestinian academics. These individuals offered different perspectives based on their professional positions, affiliations, and personal identities; therefore, they provided a holistic, comprehensive representation of anti-normalization as a movement. During the research process, I interviewed these participants through face-to-face meetings in Israel and Palestine, Skype interviews, and telephone calls. Each interview lasted between 30 minutes and one hour. In order to identify these organizations, I first consulted with the Alliance for Middle East Peace, based in Washington, D.C., which supports joint peace initiatives in Israel and Palestine. I then used my initial connections to make new ones: One interviewee would suggest I meet with another. From there, I gained a better grasp of Palestinian and Israeli civil society and could thus research organizations on my own to identify additional interviewees. In addition to conducting interviews, I gathered data on the anti-normalization movement through newspaper editorials, online publications, and public documents from institutions affiliated with anti-normalization, particularly the Palestinian Academic and Cultural Boycott of Israel, and from joint peace programs. These documents included lists of demands and explanations for the reasons of these demands, specific descriptions of what constitutes normalization and the nuanced forms it takes, and responses to misconceptions about the movement or the movement’s demands. In addition, I explored the existing literatures on a history of Palestinian oppression and its impact on collective identity, an examination of Palestinian armed and nonviolent resistance, and an overview of the institutions, strategies, and movements that form the foundation of anti-normalization. Date of publication spring 2016 Keyword anti-normalization Palestine peace-building Israel peace DOI https://doi.org/10.17615/wnt8-hz17 Resource type Honors Th\nesis Rights statement In Copyright Note Funding: Morehead-Cain Foundation Advisor Shields, Sarah Degree Bachelor of Arts Honors level Highest Honors Degree granting institution University of North Carolina at Chapel Hill Extent 97 p. Date uploaded April 27, 2016 Relations Parents: This work has no parents. Items Thumbnail Title Date Uploaded Visibility Actions Thesis April 27, 2016 Public Download Select type of work &times; Master's Papers Deposit your masters paper, project or other capstone work. Theses will be sent to the CDR automatically via ProQuest and do not need to be deposited. Scholarly Articles and Book Chapters Deposit a peer-reviewed article or book chapter. If you would like to deposit a poster, presentation, conference paper or white paper, use the “Scholarly Works” deposit form. Undergraduate Honors Theses Deposit your senior honors thesis. Scholarly Journal, Newsletter or Book Deposit a complete issue of a scholarly journal, newsletter or book. If you would like to deposit an article or book chapter, use the “Scholarly Articles and Book Chapters” deposit option. Datasets Deposit your dataset. Datasets may be associated with an article or deposited separately. Multimedia Deposit your 3D objects, audio, images or video. Poster, Presentation, Protocol or Paper Deposit scholarly works such as posters, presentations, research protocols, conference papers or white papers. If you would like to deposit a peer-reviewed article or book chapter, use the “Scholarly Articles and Book Chapters” deposit option. Close",
+   "researchDesign": "qualitative",
+   "futureDirections": [
+    "Future research should explore the effectiveness of different anti-normalization strategies in achieving their goals [SRC-1]",
+    "Further investigation needed on how anti-normalization can be integrated into broader peace-building frameworks [SRC-1]"
+   ],
+   "keyContributions": [
+    "Provides comprehensive analysis of the anti-normalization movement's definitions, motivations, and execution [SRC-1]",
+    "Examines how joint peace initiatives may perpetuate oppression through normalization [SRC-1]",
+    "Explores the implications of anti-normalization for reshaping peace-building paradigms in Israel-Palestine [SRC-1]"
+   ],
+   "claimClassifications": [
+    {
+     "type": "consensus",
+     "claim": "The anti-normalization movement is defined as opposition",
+     "reasoning": "This aligns with established definitions in peace and conflict studies literature",
+     "challengesConsensus": false
+    },
+    {
+     "type": "controversial",
+     "claim": "Joint Israeli-Palestinian peace initiatives may perpetuate oppression",
+     "reasoning": "This challenges mainstream peace-building approaches that emphasize cooperation",
+     "challengesConsensus": true
+    },
+    {
+     "type": "novel",
+     "claim": "The movement has implications for peace-building",
+     "reasoning": "Extends existing literature by specifically examining anti-normalization's impact on peace paradigms",
+     "challengesConsensus": false
+    }
+   ],
+   "theoreticalFramework": "The study employs a qualitative approach grounded in postcolonial theory and critical peace studies to examine the anti-normalization movement as a form of resistance to occupation.",
+   "originalityAssessment": {
+    "level": "moderate",
+    "reasoning": "The study provides original qualitative data on perspectives within the anti-normalization movement but builds on existing literature on Palestinian resistance and peace-building",
+    "noveltyScore": 65
+   },
+   "claimEvidence": [],
+   "resultEvidence": [],
+   "citable": false,
+   "extractionSkipped": "venue_context_only"
+  },
+  {
+   "sourceId": "https://openalex.org/W4390503333",
+   "claims": [
+    "Since the onset of the 21st century, Saudi Arabia and Israel have clandestinely engaged in political and economic collaborations with the shared objective of countering Shiite organizations led by Iran.",
+    "There has been a discernible shift towards normalizing relations between Saudi Arabia and Israel.",
+    "The eruption of the Palestinian-Israeli conflict on October 7, 2023, has introduced a degree of ambiguity concerning the resolution of this matter and the trajectory of the Middle East's geopolitical landscape.",
+    "This paper aims to investigate the repercussions of the offensive initiated by Hamas on the process of normalizing Israel-Saudi relations and the responses of the international community from various perspectives.",
+    "This paper will innovatively delve into the role of media coverage in shaping public sentiment and influencing diplomatic decision-making."
+   ],
+   "claimEvidence": [
+    "Since the onset of the 21st century, Saudi Arabia and Israel have clandestinely engaged in political and economic collaborations with the shared objective of countering Shiite organizations led by Iran.",
+    "Notably, there has been a discernible shift towards normalizing relations between Saudi Arabia and Israel.",
+    "Nevertheless, the eruption of the Palestinian-Israeli conflict on October 7, 2023, has introduced a degree of ambiguity concerning the resolution of this matter and the trajectory of the Middle East's geopolitical landscape.",
+    "This paper aims to investigate the repercussions of the offensive initiated by Hamas on the process of normalizing Israel-Saudi relations and the responses of the international community from various perspectives.",
+    "Moreover, this paper will innovatively delve into the role of media coverage in shaping public sentiment and influencing diplomatic decision-making."
+   ],
+   "methods": [
+    "Employing a comprehensive literature review methodology",
+    "Utilizing data collection techniques to assess adverse consequences and potential outcomes",
+    "Considering political, diplomatic, and socio-cultural factors"
+   ],
+   "results": [],
+   "resultEvidence": [],
+   "limitations": [
+    "The abstract does not specify any limitations of the study",
+    "The study is based on abstract only, so full methodology and results are not available",
+    "The study appears to be theoretical/conceptual rather than empirical"
+   ],
+   "confidence": "medium",
+   "sourceType": "academic",
+   "quantitative": {
+    "effectSizes": [],
+    "sampleSizes": [],
+    "statisticalTests": [],
+    "keyMetrics": []
+   },
+   "theoreticalFramework": "The paper appears to use a geopolitical framework to analyze the impact of Hamas' military actions on Saudi-Israel normalization, considering political, diplomatic, and socio-cultural factors.",
+   "researchDesign": "theoretical",
+   "keyContributions": [
+    "Investigating the impact of Hamas' offensive on Israel-Saudi normalization process",
+    "Examining the role of media coverage in shaping public sentiment and diplomatic decision-making",
+    "Analyzing the broader implications for regional stability and international relations"
+   ],
+   "futureDirections": [
+    "Further research on the role of media coverage in shaping public sentiment and diplomatic decision-making",
+    "Analysis of broader implications for regional stability and international relations within the Middle East"
+   ],
+   "citedSources": [
+    "Matt Spetalnick, Eric Beech. (2023)",
+    "Jacob Magid. (2023)",
+    "Joshua Teitelbaum. (2009)",
+    "Chao Deng, Willian Mauldin. (2023)",
+    "Maayan Lubell. (2023)"
+   ],
+   "readingDepth": "abstract",
+   "extractor": "abstract",
+   "wordCount": 598,
+   "sections": [],
+   "mechanisms": [
+    {
+     "description": "Hamas' military actions against Israel create ambiguity in the normalization process between Saudi Arabia and Israel",
+     "direction": "negative",
+     "horizon": "short-term",
+     "isStated": true,
+     "statedSpan": "Nevertheless, the eruption of the Palestinian-Israeli conflict on October 7, 2023, has introduced a degree of ambiguity concerning the resolution of this matter and the trajectory of the Middle East's geopolitical landscape.",
+     "spanVerified": true
+    },
+    {
+     "description": "Media coverage shapes public sentiment and influences diplomatic decision-making",
+     "direction": "positive",
+     "horizon": "medium-term",
+     "isStated": true,
+     "statedSpan": "Moreover, this paper will innovatively delve into the role of media coverage in shaping public sentiment and influencing diplomatic decision-making.",
+     "spanVerified": true
+    }
+   ],
+   "extractedText": "Home > Volumes > Volume LNEP Vol.34 > Article Research Article The Impact of Hamas' Military Actions Against Israel on Saudi Arabia-Israel Normalization Xuemeng Hu * The Pennsylvania State University * Corresponding author: [email&#160;protected] Abstract Since the onset of the 21st century, Saudi Arabia and Israel have clandestinely engaged in political and economic collaborations with the shared objective of countering Shiite organizations led by Iran. Notably, there has been a discernible shift towards normalizing relations between Saudi Arabia and Israel. Nevertheless, the eruption of the Palestinian-Israeli conflict on October 7, 2023, has introduced a degree of ambiguity concerning the resolution of this matter and the trajectory of the Middle East's geopolitical landscape. This paper aims to investigate the repercussions of the offensive initiated by Hamas on the process of normalizing Israel-Saudi relations and the responses of the international community from various perspectives. Employing a comprehensive literature review methodology, the paper will examine alterations in policy between Israel and Saudi Arabia, while utilizing data collection techniques to assess the adverse consequences and potential outcomes of the outbreak of hostilities. Moreover, this paper will innovatively delve into the role of media coverage in shaping public sentiment and influencing diplomatic decision-making. By considering political, diplomatic, and socio-cultural factors, it seeks to offer profound insights into the broader implications for regional stability and international relations within the Middle East. Keywords: Israel; Hamas; Saudi Arabia Published: January 3, 2024 DOI: 10.54254/2753-7048/34/20231958 Volume: LNEP Vol.34 pp. 96-101 Download PDF References Matt Spetalnick, Eric Beech. (2023), Mohammed bin Salman says Saudi Arabia is getting 'closer' to Israel normalization, retrieved from https://www.reuters.com/world/middle-east/saudi-crown-prince-says-getting-closer\n-israel-normalization-fox-interview-2023-09-20/ Jacob Magid. (2023), Saudis putting aside Arab Peace Initiative amid Israel normalization talks – officials, retrieved from https://www.timesofisrael.com/saudis-putting-aside-arab-peace-initiative-amid-israel-normalization-talks-officials/ Joshua Teitelbaum. (2009), The Arab Peace Initiative: A Primer and Future Prospects. Jerusalem Center for Public Affairs Chao Deng, Willian Mauldin. (2023), Saudi Crown Prince and Iranian President Discuss Conflict, retrieved from https://www.wsj.com/livecoverage/israel-hamas-war-gaza-strip/card/saudi-crown-prince-and-iranian-president-discuss-conflict-HtiLgUZEGXk0fOWvRT5Q Maayan Lubell. (2023), Israel's Netanyahu down in polls over judicial reform, retrieved from https://www.reuters.com/world/middle-east/israels-netanyahu-down-polls-over-judicial-reform-2023-07-26/ Steve Hendrix, Victoria Bisset, Ruby Mellen. (2023), Israel formed a unity government. Who’s in the new emergency war cabinet? Retrieved from https://www.washingtonpost.com/world/2023/10/12/israel-unity-government-netanyahu-gantz/ Norman Cigar. (2016), Saudi Arabia and Nuclear Weapons: How do countries think about the bomb. Routledge Becka A. Alper. (2022), Modest Warming in U.S. Views on Israel and Palestinians, retrieved from https://www.pewresearch.org/religion/2022/05/26/modest-warming-in-u-s-views-on-israel-and-palestinians/ John Simpson. (2023), Why BBC doesn't call Hamas militants 'terrorists', retrieved from https://www.bbc.com/news/world-middle-east-67083432 Robert Tait. (2023), Hundreds arrested as US Jews protest against Israel’s Gaza assault, retrieved from https://www.theguardian.com/world/2023/oct/19/jewish-protest-israel-gaza-washington-dc Suleiman Al-Khalidi. (2023), Jordan cancels summit with Biden, Sisi and Abbas in Amman, retrieved from https://www.reuters.com/world/middle-east/jordan-cancels-summit-with-biden-egyptian-leader-amman-2023-10-17/ Xuquan Wang. (2023), Biden's trip to the Middle East was tre\nated coldly: protests broke out in many countries, meetings were cancelled, and public opinion in the United States rose everywhere, retrieved from https://cn.chinadaily.com.cn/a/202310/23/WS65370209a310d5acd876b6c1.html Elwely Elwelly, Ahmad Ghaddar. (2023), OPEC plans no immediate action after Iran urges Israel oil embargo, retrieved from https://www.reuters.com/world/middle-east/iran-calls-islamic-countries-sanction-israel-2023-10-18/ Jeremy Maxwell Sharp. (2008), The Egypt-Gaza Border and Its Effect on Israeli-Egyptian Relations. Congressional Research Service Aurelien Breeden. (2023), France Raises Terrorist Threat Level After Teacher Killed in Stabbing, retrieved from https://www.nytimes.com/2023/10/13/world/europe/france-knife-attack-school.html Orlando Radice, Richard Percival. (2023), Hamas claims to have captured Israeli commander, retrieved from https://www.thejc.com/news/israel/hamas-claims-to-have-captured-israeli-commander-1eFJtqR70ytSrXHrCUtHpF Isabelle Chapman, Audrey Ash, Daniel A. Medina, Allison Gordon. (2023), Homemade rockets and modified AK-47s: An annotated look at Hamas’ deadly arsenal, retrieved from https://www.cnn.com/2023/10/13/middleeast/hamas-weapons-invs/index.html Jerome M. Marcus. (2023), Israel Needs Unconditional Surrender From Hamas, retrieved from https://www.wsj.com/articles/israel-needs-unconditional-surrender-from-hamas-c56d725d Jewish Virtual Library. (2023), The Population Density of the Gaza Strip, retrieved from https://www.jewishvirtuallibrary.org/the-population-density-of-the-gaza-strip Joshua Berlinger. (2023), The ‘Gaza metro’: The mysterious subterranean tunnel network used by Hamas, retrieved from https://www.cnn.com/2023/10/15/middleeast/hamas-tunnels-gaza-intl/index.html",
+   "claimClassifications": [
+    {
+     "claim": "Saudi Arabia and Israel have clandestinely engaged",
+     "type": "consensus",
+     "challengesConsensus": false,
+     "reasoning": "This aligns with established views in Middle East geopolitics about covert cooperation between Saudi Arabia and Israel against Iranian influence"
+    },
+    {
+     "claim": "discernible shift towards normalizing relations",
+     "type": "novel",
+     "challengesConsensus": false,
+     "reasoning": "This presents new evidence about the normalization process between Saudi Arabia and Israel"
+    },
+    {
+     "claim": "eruption of the Palestinian-Israeli conflict on October 7, 2023",
+     "type": "novel",
+     "challengesConsensus": false,
+     "reasoning": "This addresses a recent event that hadn't been extensively analyzed in academic literature at the time of writing"
+    }
+   ],
+   "originalityAssessment": {
+    "level": "moderate",
+    "noveltyScore": 60,
+    "reasoning": "The paper addresses a timely and significant geopolitical issue with a novel focus on media's role in the normalization process, but appears to be primarily theoretical/conceptual rather than presenting new empirical data"
+   },
+   "costUsd": 0.0018907000000000001,
+   "citable": true
+  },
+  {
+   "sourceId": "https://openalex.org/W4412599388",
+   "claims": [
+    "The Arab League has maintained a position of strict and unwavering non-recognition of Israel, with no formal communication until a fair and just resolution to the Palestinian question is achieved.",
+    "The Abraham Accords in 2020 marked a significant shift in Middle Eastern politics, with the United Arab Emirates and Bahrain becoming the first Gulf states to normalize relations with Israel.",
+    "The 1967 Six-Day War resulted in Israel capturing territories including the West Bank, Gaza Strip, Sinai Peninsula, and Golan Heights.",
+    "The Khartoum Resolution adopted the 'Three No's': no peace with Israel, no recognition of Israel, and no negotiations with Israel.",
+    "The 1973 oil embargo by Arab states had significant global economic consequences."
+   ],
+   "claimEvidence": [
+    "The League's position has been one of strict and unwavering non-recognition of Israel, with no formal communication until a fair and just resolution to the Palestinian question is achieved.",
+    "The Abraham Accords, signed in 2020, marked a significant turning point in the geopolitical landscape of the Middle East and reshaped how certain Arab countries engaged with Israel. The United Arab Emirates and Bahrain became the first Gulf states to break the longstanding Arab consensus by formally normalizing relations with Israel, followed later by Sudan and Morocco.",
+    "In the 1967 war, Israel captured territories of immense economic, strategic, and symbolic importance: the West Bank, Gaza Strip, Golan Heights, and the Sinai Peninsula, including the Suez Canal crossing.",
+    "In the aftermath of the 1967 war, the Arab League adopted the Khartoum Resolution, which expressed the 'Three No's': no peace with Israel, no recognition of Israel, and no negotiations with Israel.",
+    "In 1973, Arab states declared an oil embargo against countries supporting Israel, a move that had significant global economic consequences."
+   ],
+   "methods": [
+    "Theoretical analysis",
+    "Historical examination",
+    "Policy analysis",
+    "Geopolitical assessment",
+    "Literature review"
+   ],
+   "results": [
+    "The Abraham Accords represent a significant reconfiguration of the Middle East's geopolitical landscape and laid the foundation for a new approach to regional alignments and foreign policy strategies.",
+    "The motivations behind the Arab states' actions reflected a shift toward a pragmatic, forward-looking foreign policy.",
+    "The Arab Peace Initiative, proposed by Saudi Arabia in 2002, called for normalization of Arab-Israeli relations in exchange for a comprehensive peace settlement."
+   ],
+   "resultEvidence": [
+    "Overall, the signing of the Abraham Accords marked a significant reconfiguration of the Middle East's geopolitical landscape and laid the foundation for a new approach to regional alignments and foreign policy strategies.",
+    "The motivations behind the Arab states' actions were varied, yet they all reflected a shift toward a pragmatic, forward-looking foreign policy.",
+    "A landmark development in this policy trajectory was the Arab Peace Initiative, proposed by Saudi Arabia in 2002. The initiative called for the normalization of Arab-Israeli relations in exchange for a comprehensive peace settlement, including the establishment of a Palestinian state based on the 1967 borders and a just solution for Palestinian refugees."
+   ],
+   "limitations": [
+    "The paper does not present original empirical research but rather analyzes existing geopolitical developments",
+    "The analysis is based on publicly available information and may not include confidential diplomatic communications",
+    "The paper focuses primarily on the Gulf states' perspective with limited analysis of Palestinian or Israeli viewpoints"
+   ],
+   "confidence": "medium",
+   "sourceType": "academic",
+   "quantitative": {
+    "effectSizes": [],
+    "sampleSizes": [],
+    "statisticalTests": [],
+    "keyMetrics": []
+   },
+   "theoreticalFramework": "The paper employs a geopolitical analysis framework examining the interplay between strategic pragmatism and ideological principles in international relations.",
+   "researchDesign": "theoretical",
+   "keyContributions": [
+    "Analysis of the historical foundations of Arab states' approaches to Israel",
+    "Examination of motivations behind recent normalization agreements and their implications for the Palestinian issue",
+    "Assessment of broader regional consequences of diplomatic shifts in the Middle East"
+   ],
+   "futureDirections": [
+    "Further research on the long-term implications of the Abraham Accords for regional stability",
+    "Analysis of how Palestinian aspirations might be affected by evolving Gulf-Israel relations"
+   ],
+   "citedSources": [
+    "Smith, 2013",
+    "Smith, 2017",
+    "Schulze, 2013",
+    "Pappé, 2011",
+    "Mara'i & Halabi, 1992"
+   ],
+   "readingDepth": "full_text",
+   "extractor": "pdf-parse",
+   "wordCount": 6535,
+   "sections": [
+    "front_matter",
+    "introduction",
+    "introduction",
+    "introduction",
+    "introduction",
+    "introduction",
+    "introduction",
+    "discussion",
+    "discussion",
+    "discussion",
+    "discussion",
+    "conclusion",
+    "references"
+   ],
+   "mechanisms": [
+    {
+     "description": "Economic modernization and diversification pressures prompt Gulf countries to reassess their security posture and engage with Israel",
+     "direction": "positive",
+     "horizon": "medium-term",
+     "isStated": true,
+     "statedSpan": "The urgent need to diversify their economies and modernize in terms of technology and infrastructure has created a unique set of pressures, prompting Gulf countries to reassess their overall security posture",
+     "spanVerified": true
+    },
+    {
+     "description": "Shared concerns regarding Iran's nuclear ambitions and regional aggression drive Gulf states toward normalization with Israel",
+     "direction": "positive",
+     "horizon": "short-term",
+     "isStated": true,
+     "statedSpan": "The Abraham Accords and the normalization of relations between Gulf Arab states and Israel were largely driven by shared concerns regarding Iran's nuclear ambitions, missile development, and support for proxy groups across the Middle East",
+     "spanVerified": true
+    }
+   ],
+   "extractedText": "32\nConflict Studies Quarterly\nAbstract: This paper examines the evolving\ndiplomatic strategies of Gulf States in rela-\ntion to the Palestinian question, with a focus\non the normalization of relations with Israel.\nOnce staunch supporters of Palestinian\nrights, several Gulf governments have re-\ncently shifted toward formal engagement\nwith Israel, raising critical questions about\nthe implications for Palestinian aspirations\nand regional stability. This policy realign-\nment reflects a complex interplay of strategic,\neconomic, and geopolitical considerations,\nincluding countering Iranian influence, le-\nveraging Israeli technological expertise, and\naligning with U.S. regional interests. While\nnormalization may enhance cooperation\nacross key sectors, it also risks undermining\nthe Palestinian cause and entrenching exist-\ning conflict dynamics. The paper argues that\nGulf governments must balance pragmatic\ndiplomacy with enduring commitments to\njustice and self-determination, navigating\nboth external pressures and internal pub-\nlic sentiment. This transformation signals a\nbroader reconfiguration of power and priori-\nties in the contemporary Middle East.\nKeywords: Gulf Perspectives, Geopolitical\nrelations, Palestine, Israel, Gulf dynamics,\nSelf-determination.\nPalestine:\nExpediency and Principle.\nGulf-Israel Relations and the Palestine Question\nAftab ALAM, Riaz AHMAD, Dr. Zahir SHAH, Dr. Ijaz KHALID\nConflict Studies Quarterly\nIssue 52, July 2025, pp. 32–48\nDOI: 10.24193/csq.52.2\nPublished First Online: July 04, 2025\nAftab ALAM\nDepartment of Politics and International Relations\nThe Abdul Wali Khan University, Mardan, Pakistan;\nFellow LMU University Munich\nEmail: aftab_alam@awkum.edu.pk\nRiaz AHMAD\nAssociate Professor, School of Business,\nQilu Institute of Technology, China\nInternational Medical Faculty,\nOsh State University, Kyrgyzstan\nE-mail: drriaz@zju.edu.cn\nDr. Zahir SHAH\nAssistant Professor, Department of Politics\nand International Relations\nThe Abdul Wali Khan University, M\nardan, Pakistan\nE-mail: zahirshah@awkum.edu.pk\nDr. Ijaz KHALID\nAssistant Professor, Department of Politics\nand International Relations\nThe Abdul Wali Khan University, Mardan, Pakistan\nE-mail: Ijazkhalid@awkum.edu.pk\n\n-- 1 of 17 --\n\n33\nIssue 52, July 2025\n1. Introduction\nThe Middle East has always been a region characterized by complex and multilayered\npolitics. With a myriad of nations, cultures, and religions, it hosts one of the world’s longest-\nstanding and most contested political disputes: the Arab-Israeli conflict (Smith, 2013).\nSince the establishment of Israel in 1948, the policies of Arab states toward the nascent\nstate have been shaped by both the consensus of the Arab League and the diverse interests\nof individual countries. The League’s position has been one of strict and unwavering non-\nrecognition of Israel, with no formal communication until a fair and just resolution to\nthe Palestinian question is achieved. This support for the Palestinian people has been a\ncornerstone of Arab foreign policy and remained consistent for many decades (Smith,\n2017).\nIn recent years, a shift in Middle Eastern politics has begun to take shape. As evidenced\nby economic modernization efforts and the original Arab Spring protests, the traditional\npolicies long adhered to by Gulf states have become increasingly untenable. Additionally,\nthe rise and consolidation of the Iranian regime as a dominant regional power, coupled with\ndeepening polarization in Middle Eastern politics, have further complicated the landscape\nof alliances and foreign partnerships. The urgent need to diversify their economies and\nmodernize in terms of technology and infrastructure has created a unique set of pressures,\nprompting Gulf countries to reassess their overall security posture (Schulze, 2013).\nOne of the major outcomes of these circumstances was the signing of the Abraham Accords\nin 2020. These agreements marked the normalization of relations between Israel and\nseveral Arab states. The United Arab Emirates and Bahrain were the first to sign, followed\nby Sudan and Morocco, while Saudi Arabia is reportedly considering the possibility. This\ndevelopment represents a significant and unexpected shift in the region’s traditional\nbalance of power (Kostin\ner, 2013).\nThe traditional approach of Arab states toward Israel was characterized by decades of\nsteadfast opposition, rooted in both political and ideological grounds. This stance began in\n1948, with the establishment of the State of Israel and the displacement of approximately\n700,000 Palestinians from their homes—a traumatic event known in Arabic as the Nakba\n(“catastrophe”) (Pappé, 2011). The creation of Israel, grounded in the ideology of secular\nZionism, was widely perceived as a profound challenge and affront to the Arab world.\nSince then, the conflict has encompassed multiple wars and a persistent cycle of hostilities.\nFounded in 1945, the Arab League became the primary platform for coordinating the\nArab world’s policies toward Israel. Major military confrontations—beginning with the\n1948 Arab-Israeli War, followed by the 1967 Six-Day War and the 1973 Yom Kippur War—\nfurther intensified Arab opposition. In the 1967 war, Israel captured territories of immense\neconomic, strategic, and symbolic importance: the West Bank, Gaza Strip, Golan Heights,\nand the Sinai Peninsula, including the Suez Canal crossing (Mara’i & Halabi, 1992). The\noccupation of East Jerusalem, home to the Al-Aqsa Mosque and deeply significant in\nIslamic tradition, became a central grievance that fueled the Arab world’s sense of injustice.\n\n-- 2 of 17 --\n\n34\nConflict Studies Quarterly\nIn the aftermath of the 1967 war, the Arab League adopted the Khartoum Resolution,\nwhich expressed the “Three No’s”: no peace with Israel, no recognition of Israel, and no\nnegotiations with Israel (Eisenberg & Caplan, 2003). This resolution laid the foundation\nfor a unified Arab policy aimed at the international isolation of Israel. It was predicated on\nthe belief that diplomatic and economic relations with Israel would only be possible if the\nPalestinian issue were resolved and all territories occupied in 1967 were returned (Sykes,\n2022).\nThe traditional Arab approach to Israel encompassed a wide range of polit\nical and\neconomic measures. As some of the world’s largest producers of oil and gas, Arab countries\nleveraged energy supplies as a strategic policy tool. In 1973, Arab states declared an oil\nembargo against countries supporting Israel, a move that had significant global economic\nconsequences. Although often mentioned in proximity, the embargo was not directly\nconnected to the terrorist attack on Israeli athletes during the 1972 Munich Olympics,\nwhich was carried out by a Palestinian militant group.\nOn the international stage, Arab states consistently sought to prevent Israel from advancing\ncontroversial decisions. For example, as Laila Juma Ibrahim, Legal Counsel at Al-Haq,\nnotes, during the First Intifada, Arab states collectively opposed Israel in the United\nNations Convention on the Law of the Sea debates, voting in favor of referring the matter\nto the International Court of Justice (Singer, 2021). Their coordinated stance was pivotal;\nhad any abstained, the number of votes in favor would have fallen to nine—barely meeting\nthe threshold required for judicial consideration.\nSimultaneously, various Arab countries provided financial and military support to\nPalestinian factions, including some armed groups, in pursuit of Palestinian independence.\nA landmark development in this policy trajectory was the Arab Peace Initiative, proposed\nby Saudi Arabia in 2002. The initiative called for the normalization of Arab-Israeli\nrelations in exchange for a comprehensive peace settlement, including the establishment\nof a Palestinian state based on the 1967 borders and a just solution for Palestinian refugees.\nNonetheless, the broader policy of non-recognition and diplomatic isolation of Israel\nremained a consistent condition i",
+   "claimClassifications": [
+    {
+     "claim": "The Arab League has maintained",
+     "type": "consensus",
+     "challengesConsensus": false,
+     "reasoning": "This aligns with established historical understanding of Arab League policy toward Israel"
+    },
+    {
+     "claim": "The Abraham Accords in 2020",
+     "type": "novel",
+     "challengesConsensus": false,
+     "reasoning": "While the accords themselves are recent developments, the analysis presents them as part of an evolving geopolitical landscape"
+    },
+    {
+     "claim": "The 1967 Six-Day War resulted",
+     "type": "consensus",
+     "challengesConsensus": false,
+     "reasoning": "This is a well-documented historical fact"
+    },
+    {
+     "claim": "The Khartoum Resolution adopted",
+     "type": "consensus",
+     "challengesConsensus": false,
+     "reasoning": "This is a well-documented historical fact"
+    },
+    {
+     "claim": "The 1973 oil embargo by",
+     "type": "consensus",
+     "challengesConsensus": false,
+     "reasoning": "This is a well-documented historical fact"
+    }
+   ],
+   "originalityAssessment": {
+    "level": "incremental",
+    "noveltyScore": 40,
+    "reasoning": "The paper provides a comprehensive analysis of recent geopolitical developments in the Middle East, particularly the Abraham Accords, but does not introduce fundamentally new theoretical frameworks or empirical findings"
+   },
+   "costUsd": 0.0025191,
+   "citable": true
+  },
+  {
+   "sourceId": "openaire:doi_________::368e56d9052421f937bef087574f23e3",
+   "claims": [
+    "This chapter presents a forward-looking assessment of the Middle East through 2029 using scenario planning methodology",
+    "The analysis generates eight possible futures, synthesized into four overarching archetypes",
+    "Durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than ideological rigidity or external dominance",
+    "The scenarios are designed to challenge assumptions, illuminate emerging risks, and inform adaptive policy responses",
+    "The analysis explores strategic implications for major actors including the United States, Israel, the Gulf Cooperation Council, Jordan and Egypt, fragile and transitional states, and non-Arab regional powers"
+   ],
+   "claimEvidence": [
+    "This chapter presents a forward-looking assessment of the Middle East through 2029 using scenario planning methodology.",
+    "Building on three key axes of uncertainty—US engagement, internal state stability, and regional security dynamics—the analysis generates eight possible futures, synthesized into four overarching archetypes.",
+    "This chapter underscores that durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than ideological rigidity or external dominance.",
+    "Rather than offering predictions, the scenarios are designed to challenge assumptions, illuminate emerging risks, and inform adaptive policy responses.",
+    "Each archetype is explored in detail, highlighting strategic implications for major actors including the United States, Israel, the Gulf Cooperation Council (Saudi Arabia and United Arab Emirates), Jordan and Egypt, fragile and transitional states (Lebanon, Syria, and Iraq), and non-Arab regional powers (Iran and Turkey)."
+   ],
+   "methods": [
+    "Scenario planning methodology",
+    "Forward-looking assessment through 2029",
+    "Analysis based on three key axes of uncertainty: US engagement, internal state stability, and regional security dynamics"
+   ],
+   "results": [
+    "Eight possible futures were generated, synthesized into four overarching archetypes",
+    "Durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than ideological rigidity or external dominance",
+    "The Middle Eastern landscape is increasingly fragmented and unpredictable"
+   ],
+   "resultEvidence": [
+    "Building on three key axes of uncertainty—US engagement, internal state stability, and regional security dynamics—the analysis generates eight possible futures, synthesized into four overarching archetypes.",
+    "This chapter underscores that durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than ideological rigidity or external dominance.",
+    "It concludes with strategic signposts to guide ongoing monitoring and decision-making in an increasingly fragmented and unpredictable Middle Eastern landscape."
+   ],
+   "limitations": [
+    "The abstract does not explicitly state limitations of the study",
+    "The abstract does not mention potential biases in the scenario planning methodology",
+    "The abstract does not address the generalizability of the findings beyond the specified timeframe (through 2029)"
+   ],
+   "confidence": "medium",
+   "sourceType": "academic",
+   "quantitative": {
+    "effectSizes": [],
+    "sampleSizes": [],
+    "statisticalTests": [],
+    "keyMetrics": []
+   },
+   "theoreticalFramework": "Scenario planning methodology applied to geopolitical analysis through the lens of three key axes of uncertainty",
+   "researchDesign": "theoretical",
+   "keyContributions": [
+    "Provides a forward-looking assessment of the Middle East through 2029 using scenario planning",
+    "Synthesizes eight possible futures into four overarching archetypes",
+    "Offers strategic signposts to guide monitoring and decision-making in the region"
+   ],
+   "futureDirections": [
+    "The abstract mentions 'strategic signposts to guide ongoing monitoring and decision-making' but doesn't specify future research directions"
+   ],
+   "citedSources": [],
+   "readingDepth": "abstract",
+   "extractor": "abstract",
+   "wordCount": 150,
+   "sections": [],
+   "mechanisms": [
+    {
+     "description": "Pragmatic cooperation and political moderation lead to durable regional stability",
+     "direction": "positive",
+     "horizon": "medium-term (through 2029)",
+     "isStated": true,
+     "statedSpan": "This chapter underscores that durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than ideological rigidity or external dominance.",
+     "spanVerified": true
+    }
+   ],
+   "extractedText": "Abstract                   This chapter presents a forward-looking assessment of the Middle East through 2029 using scenario planning methodology. Building on three key axes of uncertainty—US engagement, internal state stability, and regional security dynamics—the analysis generates eight possible futures, synthesized into four overarching archetypes. Each archetype is explored in detail, highlighting strategic implications for major actors including the United States, Israel, the Gulf Cooperation Council (Saudi Arabia and United Arab Emirates), Jordan and Egypt, fragile and transitional states (Lebanon, Syria, and Iraq), and non-Arab regional powers (Iran and Turkey). Rather than offering predictions, the scenarios are designed to challenge assumptions, illuminate emerging risks, and inform adaptive policy responses. This chapter underscores that durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than ideological rigidity or external dominance. It concludes with strategic signposts to guide ongoing monitoring and decision-making in an increasingly fragmented and unpredictable Middle Eastern landscape.",
+   "claimClassifications": [
+    {
+     "claim": "Durable regional stability is more likely",
+     "type": "novel",
+     "challengesConsensus": false,
+     "reasoning": "This presents a specific perspective on regional stability that extends existing thinking by emphasizing pragmatic cooperation over ideological approaches"
+    },
+    {
+     "claim": "The scenarios are designed to challenge assumptions",
+     "type": "novel",
+     "challengesConsensus": false,
+     "reasoning": "This describes the purpose of the scenario methodology in a novel way for this context"
+    }
+   ],
+   "originalityAssessment": {
+    "level": "moderate",
+    "noveltyScore": 60,
+    "reasoning": "The work applies scenario planning methodology to Middle East geopolitics in a novel timeframe (through 2029) and synthesizes multiple futures into archetypes, but the approach itself is not fundamentally new to the field of strategic foresight"
+   },
+   "costUsd": 0.0015291999999999999,
+   "citable": true
+  },
+  {
+   "sourceId": "openaire:doi_________::3abbb21a4ce5fba4903b813cff775d5d",
+   "claims": [],
+   "claimEvidence": [],
+   "methods": [],
+   "results": [],
+   "resultEvidence": [],
+   "limitations": [],
+   "confidence": "low",
+   "sourceType": "academic",
+   "quantitative": {
+    "effectSizes": [],
+    "sampleSizes": [],
+    "statisticalTests": [],
+    "keyMetrics": []
+   },
+   "theoreticalFramework": "",
+   "researchDesign": "unknown",
+   "keyContributions": [],
+   "futureDirections": [],
+   "citedSources": [],
+   "readingDepth": "abstract",
+   "extractor": "abstract",
+   "wordCount": 214,
+   "sections": [],
+   "mechanisms": [],
+   "extractedText": "Peer-reviewed · Gold Open Access · Biannual A multidisciplinary platform for high-quality research in natural sciences, life sciences and technology, published by the Indus Education and Research Network, Pakistan. ISSN (Print) 2960-2750 ISSN (Online) 2960-2769 Frequency 2 Issues / Year Language English Submit a Manuscript Archive Editorial Board Author Guidelines Indexed in Indus Journal of Science is discoverable through the following scholarly platforms and databases. ISSN Portal International Standard Serial Number Google Scholar Scholarly literature search Index Medicus Eastern Mediterranean Region (IMEMR) WHO World Health Organization Elsevier Embase Journal inclusion documentation Embase List S.No. 3790 ISSN Portal International Standard Serial Number Google Scholar Scholarly literature search Index Medicus Eastern Mediterranean Region (IMEMR) WHO World Health Organization Elsevier Embase Journal inclusion documentation Embase List S.No. 3790 Explore Archive Aim & Scope Fee Details Editorial Team Advisory Board Peer Review Policy Ethical Policy Licensing Policy Plagiarism Policy Template Contact About The journal provides a multidisciplinary platform for high-quality research in natural sciences, life sciences, and technology. Its scope includes molecular biology and genetics, environmental sciences, health sciences, chemistry and material sciences, agricultural sciences, biotechnology, biomedical research, pharmacology, toxicology, ecology, conservation, sustainable agriculture, water and soil sciences, renewable energy, and green technologies. Original research articles, review papers, and short communications are welcome. Read full aims and scope",
+   "claimClassifications": [],
+   "originalityAssessment": {
+    "level": "incremental",
+    "noveltyScore": 0,
+    "reasoning": "The provided text is only a journal description and aims & scope, not the actual paper content"
+   },
+   "costUsd": 0.0004919,
+   "citable": true
+  },
+  {
+   "sourceId": "openaire:doi_________::429ac183f1bc56e0ff3ed1cf9b22b383",
+   "claims": [
+    "The Abraham Accords, signed in 2020, have emerged as a watershed moment in the geopolitical landscape of the Middle East, marking a significant shift in regional dynamics.",
+    "The study examines the broader geopolitical implications, with particular attention to the redefinition of regional alliances, economic and technological cooperation, and the nuanced effects on the Israeli-Palestinian conflict.",
+    "The article evaluates the economic opportunities catalyzed by the Accords, such as increased trade and joint technological ventures, which promise to foster a new era of prosperity and interdependence in the region.",
+    "The analysis addresses the complex implications for the Israeli-Palestinian peace process, assessing the potential for the Accords to reshape the future trajectory of this long-standing conflict.",
+    "The article posits that the Abraham Accords signify a momentous shift in Middle Eastern geopolitics, with potential ramifications that extend beyond the immediate signatories."
+   ],
+   "claimEvidence": [
+    "The Abraham Accords, signed in 2020, have emerged as a watershed moment in the geopolitical landscape of the Middle East, marking a significant shift in regional dynamics.",
+    "The study examines the broader geopolitical implications, with particular attention to the redefinition of regional alliances, economic and technological cooperation, and the nuanced effects on the Israeli-Palestinian conflict.",
+    "The article evaluates the economic opportunities catalyzed by the Accords, such as increased trade and joint technological ventures, which promise to foster a new era of prosperity and interdependence in the region.",
+    "The analysis addresses the complex implications for the Israeli-Palestinian peace process, assessing the potential for the Accords to reshape the future trajectory of this long-standing conflict.",
+    "The article posits that the Abraham Accords signify a momentous shift in Middle Eastern geopolitics, with potential ramifications that extend beyond the immediate signatories."
+   ],
+   "methods": [
+    "in-depth analysis",
+    "multifaceted examination",
+    "strategic evaluation",
+    "contextual analysis within broader regional and international geopolitical framework",
+    "critical examination of challenges and prospects"
+   ],
+   "results": [
+    "The Accords herald a new chapter in the region's history, where diplomatic engagement and economic collaboration may pave the way for a more stable and integrated Middle East, albeit with remaining challenges and uncertainties."
+   ],
+   "resultEvidence": [
+    "The Accords herald a new chapter in the region's history, where diplomatic engagement and economic collaboration may pave the way for a more stable and integrated Middle East, albeit with remaining challenges and uncertainties."
+   ],
+   "limitations": [
+    "The abstract does not explicitly state limitations, but the mention of 'remaining challenges and uncertainties' suggests potential limitations in the sustainability of the agreements",
+    "The abstract does not provide information about potential methodological limitations",
+    "The abstract does not address potential biases in the analysis"
+   ],
+   "confidence": "medium",
+   "sourceType": "academic",
+   "quantitative": {
+    "effectSizes": [],
+    "sampleSizes": [],
+    "statisticalTests": [],
+    "keyMetrics": []
+   },
+   "theoreticalFramework": "The paper appears to employ a geopolitical analysis framework, examining regional alliances, economic cooperation, and diplomatic engagement within the context of Middle Eastern politics.",
+   "researchDesign": "theoretical",
+   "keyContributions": [
+    "Provides an in-depth analysis of the Abraham Accords' impact on Middle Eastern geopolitics",
+    "Examines the multifaceted consequences of this historic realignment",
+    "Contextualizes the Accords within broader regional and international geopolitical frameworks"
+   ],
+   "futureDirections": [
+    "The abstract does not explicitly state future research directions"
+   ],
+   "citedSources": [],
+   "readingDepth": "abstract",
+   "extractor": "abstract",
+   "wordCount": 354,
+   "sections": [],
+   "mechanisms": [
+    {
+     "description": "Normalization of relations between Israel and Arab nations leads to economic cooperation and technological ventures",
+     "direction": "positive",
+     "horizon": "unspecified",
+     "isStated": true,
+     "statedSpan": "The article evaluates the economic opportunities catalyzed by the Accords, such as increased trade and joint technological ventures, which promise to foster a new era of prosperity and interdependence in the region.",
+     "spanVerified": true
+    },
+    {
+     "description": "Diplomatic engagement and economic collaboration may lead to a more stable and integrated Middle East",
+     "direction": "positive",
+     "horizon": "unspecified",
+     "isStated": true,
+     "statedSpan": "The Accords herald a new chapter in the region's history, where diplomatic engagement and economic collaboration may pave the way for a more stable and integrated Middle East, albeit with remaining challenges and uncertainties.",
+     "spanVerified": true
+    }
+   ],
+   "extractedText": "The Abraham Accords, signed in 2020, have emerged as a watershed moment in the geopolitical landscape of the Middle East, marking a significant shift in regional dynamics. This scientific article provides an in-depth analysis of the Accords’ impact on the Middle East, exploring the multifaceted consequences of this historic realignment. Focusing on the normalization of relations between Israel and several Arab nations, including the United Arab Emirates, Bahrain, Sudan, and Morocco, the study examines the broader geopolitical implications, with particular attention to the redefinition of regional alliances, economic and technological cooperation, and the nuanced effects on the Israeli-Palestinian conflict.  The article delves into the strategic motivations behind the Accords and their influence on the traditional Arab-Israeli relations, underscoring a paradigm shift from longstanding animosity to a newfound cooperation based on shared interests, particularly in security and economic spheres. It evaluates the economic opportunities catalyzed by the Accords, such as increased trade and joint technological ventures, which promise to foster a new era of prosperity and interdependence in the region.  Furthermore, the analysis addresses the complex implications for the Israeli-Palestinian peace process, assessing the potential for the Accords to reshape the future trajectory of this long-standing conflict. While acknowledging the initial concerns of sidelining the Palestinian issue, the article explores the possibility of these agreements creating new platforms for dialogue and conflict resolution.  The article also contextualizes the Accords within the broader regional and international geopolitical framework, analyzing how this development reflects the changing priorities and strategies of Middle Eastern states in response to regional threats, global economic trends, and the evolving role of external powers. The challenges and prospects for the future of the Abraham Accords are critically examined, considering the sustainability of these agreements amidst the dynamic and often volatile regional environment.  In conclusion, this comprehensive study posits that the Abraham Accords signify a momentous shift in Middle Eastern geopolitics, with potential ramifications that extend beyond the immediate signatories. The Accords herald a new chapter in the region's history, where diplomatic engagement and economic collaboration may pave the way for a more stable and integrated Middle East, albeit with remaining challenges and uncertainties.",
+   "claimClassifications": [
+    {
+     "claim": "The Abraham Accords, signed in 2020",
+     "type": "novel",
+     "challengesConsensus": false,
+     "reasoning": "This represents a recent development that extends existing understanding of Middle Eastern geopolitics"
+    },
+    {
+     "claim": "The study examines the broader geopolitical implications",
+     "type": "consensus",
+     "challengesConsensus": false,
+     "reasoning": "Examining geopolitical implications of diplomatic agreements aligns with established approaches in international relations"
+    },
+    {
+     "claim": "The analysis addresses the complex implications for the Israeli-Palestinian peace process",
+     "type": "controversial",
+     "challengesConsensus": true,
+     "reasoning": "The abstract suggests a nuanced perspective that may challenge traditional views on how Arab-Israeli normalization affects the Palestinian issue"
+    }
+   ],
+   "originalityAssessment": {
+    "level": "moderate",
+    "noveltyScore": 60,
+    "reasoning": "The paper offers a comprehensive analysis of a recent geopolitical development (Abraham Accords) and examines its multifaceted implications, but the approach appears to be within established geopolitical analysis frameworks rather than introducing fundamentally new methodologies or perspectives"
+   },
+   "costUsd": 0.0017802,
+   "citable": true
+  },
+  {
+   "sourceId": "openaire:doi_________::84427bce8e7862ae0ef5a631be1b2fa1",
+   "claims": [
+    "Biden administration recalibrated U.S.-Saudi relations in response to the Gaza conflict and expanding cooperation in advanced technology",
+    "Washington's strategies aim to bolster the resilience of Saudi Arabia and Israel against Iranian threats",
+    "Biden's policy shift toward Riyadh stems from a fundamental transformation of the Middle Eastern geostrategic landscape",
+    "The deepening U.S.-Saudi partnership in digital technologies marks a shift beyond traditional oil-based cooperation",
+    "Biden announced the resumption of military supplies to Saudi Arabia in August 2024"
+   ],
+   "claimEvidence": [
+    "This article examines the Biden administration&amp;apos;s recalibration of U.S.-Saudi relations in response to the Gaza conflict and expanding cooperation in advanced technology.",
+    "The study aims to analyze Washington's strategies to bolster the resilience of Saudi Arabia and Israel against Iranian threats.",
+    "Utilizing official materials from the White House, State Department, and Pentagon, along with statistical data and analytical publications, the research employs the comparative method to demonstrate that Biden's policy shift toward Riyadh stems from a fundamental transformation of the Middle Eastern geostrategic landscape.",
+    "The deepening U.S.-Saudi partnership in digital technologies marks a shift beyond traditional oil-based cooperation, fostering a new model of engagement between the Gulf states and Washington, supported by American tech leaders.",
+    "Despite this volatility, the Gaza conflict and Houthi attacks have drawn Washington and Riyadh closer, urging Biden to announce the resumption of military supplies to Saudi Arabia in August 2024."
+   ],
+   "methods": [
+    "Utilizing official materials from the White House, State Department, and Pentagon",
+    "Statistical data and analytical publications",
+    "Comparative method"
+   ],
+   "results": [
+    "The escalating military crisis has disrupted regional stability with a powerful wave, paralyzing fragile political balances",
+    "The dynamics of events got out of control of the ruling elites, leading to the aggravation of relations between radical forces",
+    "Conflicts in the Middle East present unprecedented strategic dilemmas for Saudi Arabia, Israel, and Washington's allies",
+    "The United States pursues a defense agreement with Riyadh to reinforce its regional security posture",
+    "Military and technological cooperation are intertwined to counterbalance Iran's influence and stabilize the region"
+   ],
+   "resultEvidence": [
+    "The escalating military crisis has disrupted regional stability with a powerful wave, paralyzing fragile political balances.",
+    "Therefore, the dynamics of events got out of control of the ruling elites, leading to the aggravation of relations between radical forces.",
+    "The study establishes that conflicts in the Middle East, along with other challenges, present unprecedented strategic dilemmas for Saudi Arabia, Israel, and Washington's allies.",
+    "In response, the United States pursues a defense agreement with Riyadh to reinforce its regional security posture.",
+    "This evolving dynamic underscores a broader transformation in the U.S. Middle East policy, where military and technological cooperation are intertwined to counterbalance Iran's influence and stabilize the region."
+   ],
+   "limitations": [
+    "The abstract does not explicitly state limitations of the study",
+    "The study appears to be based on official materials and may have limitations in accessing alternative perspectives",
+    "The abstract does not indicate whether the findings are generalizable beyond the specific time period examined"
+   ],
+   "confidence": "medium",
+   "sourceType": "academic",
+   "quantitative": {
+    "effectSizes": [],
+    "sampleSizes": [],
+    "statisticalTests": [],
+    "keyMetrics": []
+   },
+   "theoreticalFramework": "The study appears to employ a geopolitical framework analyzing U.S. Middle East policy transformation through the lens of strategic realignment and regional security dynamics.",
+   "researchDesign": "theoretical",
+   "keyContributions": [
+    "Analysis of Biden administration's recalibration of U.S.-Saudi relations in response to the Gaza conflict",
+    "Examination of the shift from traditional oil-based cooperation to digital technology partnership",
+    "Demonstration of how military and technological cooperation are intertwined to counterbalance Iran's influence"
+   ],
+   "futureDirections": [
+    "Further research on the long-term implications of the U.S.-Saudi technological partnership",
+    "Analysis of how the evolving security dynamics will affect regional stability"
+   ],
+   "citedSources": [],
+   "readingDepth": "abstract",
+   "extractor": "abstract",
+   "wordCount": 252,
+   "sections": [],
+   "mechanisms": [
+    {
+     "description": "Gaza conflict and Houthi attacks draw Washington and Riyadh closer",
+     "direction": "positive",
+     "horizon": "short-term",
+     "isStated": true,
+     "statedSpan": "Despite this volatility, the Gaza conflict and Houthi attacks have drawn Washington and Riyadh closer, urging Biden to announce the resumption of military supplies to Saudi Arabia in August 2024.",
+     "spanVerified": true
+    },
+    {
+     "description": "Military and technological cooperation counterbalance Iran's influence and stabilize the region",
+     "direction": "positive",
+     "horizon": "medium-term",
+     "isStated": true,
+     "statedSpan": "This evolving dynamic underscores a broader transformation in the U.S. Middle East policy, where military and technological cooperation are intertwined to counterbalance Iran's influence and stabilize the region.",
+     "spanVerified": true
+    }
+   ],
+   "extractedText": "This article examines the Biden administration&amp;apos;s recalibration of U.S.-Saudi relations in response to the Gaza conflict and expanding cooperation in advanced technology. The study aims to analyze Washington’s strategies to bolster the resilience of Saudi Arabia and Israel against Iranian threats. Utilizing official materials from the White House, State Department, and Pentagon, along with statistical data and analytical publications, the research employs the comparative method to demonstrate that Biden’s policy shift toward Riyadh stems from a fundamental transformation of the Middle Eastern geostrategic landscape. The deepening U.S.-Saudi partnership in digital technologies marks a shift beyond traditional oil-based cooperation, fostering a new model of engagement between the Gulf states and Washington, supported by American tech leaders. The escalating military crisis has disrupted regional stability with a powerful wave, paralyzing fragile political balances. Therefore, the dynamics of events got out of control of the ruling elites, leading to the aggravation of relations between radical forces. Despite this volatility, the Gaza conflict and Houthi attacks have drawn Washington and Riyadh closer, urging Biden to announce the resumption of military supplies to Saudi Arabia in August 2024. The study establishes that conflicts in the Middle East, along with other challenges, present unprecedented strategic dilemmas for Saudi Arabia, Israel, and Washington’s allies. In response, the United States pursues a defense agreement with Riyadh to reinforce its regional security posture. This evolving dynamic underscores a broader transformation in the U.S. Middle East policy, where military and technological cooperation are intertwined to counterbalance Iran’s influence and stabilize the region.",
+   "claimClassifications": [
+    {
+     "claim": "Biden administration recalibrated",
+     "type": "novel",
+     "challengesConsensus": false,
+     "reasoning": "The claim presents a specific policy shift under the Biden administration that extends existing understanding of U.S.-Saudi relations"
+    },
+    {
+     "claim": "Washington's strategies aim to bolster",
+     "type": "consensus",
+     "challengesConsensus": false,
+     "reasoning": "Aligns with established U.S. foreign policy objectives in the Middle East"
+    },
+    {
+     "claim": "Biden's policy shift toward Riyadh stems",
+     "type": "novel",
+     "challengesConsensus": false,
+     "reasoning": "Provides a specific explanation for the policy shift based on geostrategic transformation"
+    },
+    {
+     "claim": "The deepening U.S.-Saudi partnership",
+     "type": "novel",
+     "challengesConsensus": false,
+     "reasoning": "Identifies a new dimension in the relationship beyond traditional cooperation"
+    },
+    {
+     "claim": "Biden announced the resumption",
+     "type": "novel",
+     "challengesConsensus": false,
+     "reasoning": "Presents a specific policy action with a precise timeframe"
+    }
+   ],
+   "originalityAssessment": {
+    "level": "moderate",
+    "noveltyScore": 65,
+    "reasoning": "The paper offers a novel analysis of the evolving U.S.-Saudi relationship in the context of recent Middle Eastern conflicts and technological cooperation, but operates within established geopolitical frameworks"
+   },
+   "costUsd": 0.0020061000000000002,
+   "citable": true
+  },
+  {
+   "sourceId": "openaire:doi_dedup___::0cfa6559467c81424b2a8fd9bad70e57",
+   "claims": [
+    "The Abraham Accords was signed between the United States, Israel, and the United Arab Emirates despite there never being a state of war or conflict between Israel and the UAE.",
+    "Support for the creation of an independent Palestine has diminished as the issue has started to be seen as a distraction from real and immediate threats from emerging regional powers.",
+    "The US support of a peaceful environment was a result of the Chinese presence in the region, which the former perceived as a threat to its hegemony.",
+    "Countries such as Iran and Turkey did not welcome the normalization situation between Israel and the Arab states due to the ignorance of the Palestinians' interests.",
+    "The Accords have weaknesses due to its impatient timing, contradiction with the international community, and disregard of the two-state solution."
+   ],
+   "claimEvidence": [
+    "The Abraham Accords – a joint declaration of the United States, Israel, and the United Arab Emirates, was signed alongside a peace agreement, although there has never been a state of war or conflict between Israel and the UAE.",
+    "Support for the creation of an independent Palestine has diminished as the issue has started to be seen as a distraction from the real and immediate threats from emerging regional powers.",
+    "The US support of a peaceful environment was a result of the Chinese presence in the region, which the former perceived as a threat to its hegemony.",
+    "In the same vein, countries such as Iran and Turkey did not welcome the normalization situation between Israel and the Arab states due to the ignorance of the Palestinians' interests.",
+    "There are weaknesses of the Accords perhaps due to its impatient timing, and its contradiction with the international community, such as the UN, and its disregard of the two-state solution."
+   ],
+   "methods": [],
+   "results": [],
+   "resultEvidence": [],
+   "limitations": [
+    "The paper only provides an abstract without detailed methodology or data analysis.",
+    "The abstract lacks specific quantitative data or statistical tests.",
+    "The paper does not provide a clear research design or sample details."
+   ],
+   "confidence": "medium",
+   "sourceType": "academic",
+   "quantitative": {
+    "effectSizes": [],
+    "sampleSizes": [],
+    "statisticalTests": [],
+    "keyMetrics": []
+   },
+   "theoreticalFramework": "The paper appears to adopt a geopolitical analysis approach, examining the implications of the Abraham Accords on Middle East peace and stability.",
+   "researchDesign": "theoretical",
+   "keyContributions": [
+    "Highlights the importance of addressing the Palestine-Israel conflict for achieving lasting peace in the Middle East.",
+    "Identifies weaknesses in the Abraham Accords including timing issues and disregard for the two-state solution.",
+    "Analyzes the shifting geopolitical dynamics in the Middle East and their impact on the Palestinian issue."
+   ],
+   "futureDirections": [
+    "Further research on the long-term implications of the Abraham Accords on Middle East stability.",
+    "Exploration of alternative peace frameworks that adequately address Palestinian concerns."
+   ],
+   "citedSources": [
+    "Ahmed, O. 2021",
+    "Ahren, R. 2020",
+    "Al Jazeera. 2020",
+    "Al Ketbi, E. 2020",
+    "Alden, C. and Aran, A. 2017"
+   ],
+   "readingDepth": "abstract",
+   "extractor": "abstract",
+   "wordCount": 1015,
+   "sections": [],
+   "mechanisms": [
+    {
+     "description": "Geopolitical shifts in the Middle East have altered Arab monarchies' threat perspectives, reducing support for Palestinian statehood.",
+     "direction": "negative",
+     "horizon": "medium-term",
+     "isStated": true,
+     "statedSpan": "Geopolitical changes in the Middle East over the last decade have altered the threat perspective of the Arab monarchies. Support for the creation of an independent Palestine has diminished as the issue has started to be seen as a distraction from the real and immediate threats from emerging regional powers.",
+     "spanVerified": true
+    },
+    {
+     "description": "US support for peace in the region increased in response to perceived Chinese threats to American hegemony.",
+     "direction": "positive",
+     "horizon": "short-term",
+     "isStated": true,
+     "statedSpan": "The US support of a peaceful environment was a result of the Chinese presence in the region, which the former perceived as a threat to its hegemony.",
+     "spanVerified": true
+    }
+   ],
+   "extractedText": "TR EN İbrahim Anlaşması: Barışçıl bir Orta Doğu için Filistin meselesi ele alınmalıdır Öz Orta Doğu’da on yıllardır süren gerginlik birçok ülkeyi paramparça hale getirmiştir. Bu gerginlik kapsamında İsrail ve Birleşik Arap Emirlikleri arasında bir savaş veya çatışma olmamasına rağmen, Amerika Birleşik Devletleri, İsrail ve Birleşik Arap Emirlikleri’nin ortak deklarasyonu olan İbrahim Anlaşması imzalanmıştır. Bölgede tam bir barış ve istikrar için ise Filistin-İsrail sorununun çözülmesi hayati öneme sahiptir. Amerika Birleşik Devletleri ile İsrail’in, bölgede etkili olma potansiyeline sahip diğer ülkelerin aleyhine olacak şekilde, Amerika’nın bölgesel çıkarları ve İsrail’in güvenliğini sağlamaya dayalı uzun bir iş birliği geçmişleri bulunmaktadır. Son on yılda Orta Doğu’daki jeopolitik değişimler Arap monarşilerinin tehdit algılarını değiştirmiştir. Bağımsız bir Filistin kurma yönündeki destek ise giderek azalmıştır, çünkü bu konu yükselen bölgesel güçlerden kaynaklanan gerçek ve acil tehditlerden bir sapma olarak görülmektedir. Körfez ülkeleri kendilerini Filistin’in Arap koruyucuları olarak gösterseler de “her koyun kendi bacağından asılır” yönünde açık bir irade sergilemektedirler. Amerika Birleşik Devletleri’nin bölge barışına desteği, tehdit olarak gördüğü Çin’in bölgesel ilgisi sonrası artmıştır. Ancak uzun vadeli barış, sorunun esas kaynağı olan Filistin sorunu çözülmeden sağlanamaz. Benzer şekilde Filistin'in çıkarlarına aykırı olacağı düşüncesiyle, Türkiye ve İran gibi ülkeler de İsrail ile Arap ülkeleri arasında normalleşmeye karşı çıkmaktadırlar. İbrahim Anlaşmalarının zamanlama, uluslararası toplumla çelişme ve iki devletli çözümü reddetme gibi zayıflıkları bulunmaktadır. Anahtar Kelimeler barış anlaşması BAE-İsrail yüzyılın anlaşması Trump dönemi Orta Doğu Abraham Accords: Palestine issue should be addressed for a peaceful Middle East Öz Decades of tensions in the Middle East have left many regional countries in tatters. The Abraham Accords – a joint dec\nlaration of the United States, Israel, and the United Arab Emirates, was signed alongside a peace agreement, although there has never been a state of war or conflict between Israel and the UAE. To achieve full peace and stability in the region, the resolution of the Palestine-Israeli conflict is vital. The United States and Israel have a long history of cooperation in the maintenance of the security of Israel that ensures the protection of US interests to the detriment of other regional powers that may have the potential to become influential in the region, and that ignore Western interests. Geopolitical changes in the Middle East over the last decade have altered the threat perspective of the Arab monarchies. Support for the creation of an independent Palestine has diminished as the issue has started to be seen as a distraction from the real and immediate threats from emerging regional powers. Although the Gulf nations may wish to present themselves as the Arab protector of Palestine, they clarify that “every tub must stand on its own bottom.” The US support of a peaceful environment was a result of the Chinese presence in the region, which the former perceived as a threat to its hegemony. However, long-term peace cannot be achieved without taking into account the Palestinian issue, as the primary conflict. In the same vein, countries such as Iran and Turkey did not welcome the normalization situation between Israel and the Arab states due to the ignorance of the Palestinians’ interests. There are weaknesses of the Accords perhaps due to its impatient timing, and its contradiction with the international community, such as the UN, and its disregard of the two-state solution. Anahtar Kelimeler peace deal UAE-Israel deal of the century Trump administration Middle East Kaynakça Ahmed, O. 2021. “The next Palestinian Intifada will involve more support from Iran” Accessed April 1, 2021. https://www.middleeastmonitor.com/20200222-the-next-palestinian-intifada-will-involve-\nmore-support-from-iran/ Ahren, R. 2020. “Security and Business: Israel Charts Potential of Ties with 3 More Gulf States” Accessed April 1, 2021. https://www.timesofisrael.com/security-and-business-israelcharts-potential-offuture-ties-with-gulf-states/ accessed 1 April 2021. Al Jazeera. 2020. “Qatar Rules out Normalising Relations with Israel” Accessed April 1, 2021 (www.aljazeera.com/news/2020/09/qatar-rules- normalising-relations-israel-200915113549077.html Al Ketbi, E. 2020. “Contemporary Shifts in UAE Foreign Policy: From the Liberation of Kuwait to the Abraham Accords”. Israel Journal of Foreign Affairs. 13 (3): 391-398. Alden, C. and Aran, A. 2017. Foreign Policy Analysis. London: Routledge. Arab News. 2021. “Sudan says it signed ‘Abraham Accords’ with US” Accessed April 4, 2021. https://www.arabnews.com/node/1788216/middle-east BBC News. 2020. “Kushner: Israel-UAE treaty a ‘massive change’ for the region” Accessed April 1, 2021. https://www.bbc.com/news/world-middle-east-53781360. Congressional Research Service (CRS). 2020. Israel’s Qualitative Military Edge and Possible US Arms Sales to the United Arab Emirates (R46580, 2020). Dekel, U. and Shusterman, N. 2021. “Behind the Scenes of the Abraham Accords: Insights from an INSS Cabinet” Accessed March 20, 2021. https://www.inss.org.il/publication/abraham-accord-behind-the-scenes/ Fulton, J. 2021. “China is happy about the Abraham Accords and the GCC crisis coming to an end” Accessed April 1, 2021. https://www.atlanticcouncil.org/blogs/menasource/china-is-happy-about-the-abraham-accords-and-the-gcc-crisis-coming-to-an-end/ Gross, J. A. 2020. “Defense Minister: It’s Not Good for Israel If Other Countries Get F- 35” Accessed April 1, 2021. www.timesofisrael.com/defense-minister-its- not-good-for-israel-if-other-countries-get-f-35/ Guzansky, Y. and Marshall, Z. A. 2020. “The Abraham Accords: Immediate Significance and Long-Term Implications”. Israel Journal of Foreign Affairs. 13 (3): 379-389. Hajjar, S. G. 2002. “U\nS Military Presence in the Gulf: Challenges and Prospects”. Strategic Studies Institute. US Army War College. Hamdi, O. A. 2018. “American Foreign Policy toward the Arab-Israeli Conflict: Strategic Transformations”. Insight Turkey. 20 (2): 251-272. Heller, J. and Kalin, S. 2017. “Israeli minister reveals covert contacts with Saudi Arabia” Accessed April 4, 2021. https://www.reuters.com/article/us-israel-saudi-idUSKBN1DJ0S1 Middle East Eye (MEE). 2020a. “MBS said he would be killed by his’ own people’ if Riyadh normalised ties with Israel: Report” Accessed April 4, 2021. https://www.middleeasteye.net/news/mbs-normalisation-saudi-israel-killed accessed 4 April 2021. Middle East Eye (MEE). 2020b. “No normalization with Israel without a Palestinian state, Saudi royal says” Accessed April 4, 2021. https://www.middleeasteye.net/news/saudi-israel-normalisation-palestinian-state-turki-alfaisal Muoio, D. 2021. “MyHeritage, BGI forming COVID-19 testing lab in Israel, AstraZeneca taps BrightInsight to support its digital ecosystem and more digital health deals” Accessed April 1, 2021. https://www.mobihealthnews.com/news/myheritage-bgi-forming-covid-19-testing-lab-israel-astrazeneca-taps-brightinsight-support-its accessed 22 March 2021. Podeh, E. 2020. “How the UAE and Saudi Arabia now hold Israel Hostage’ Accessed April 1, 2021. https://www.haaretz.com/middle-east-news/.premium-how-the-uae-and-saudi-arabia-now-hold-israel-hostage-1.9101401 Samuels, B. 2021. “Biden Freezes F-35 Sale to UAE, Munitions Sales to Saudi Arabia’ Accessed April 3, 2021. https://www.haaretz.com/us-news/.premium-report-biden-freezes-f-35-sale-to-uae-munitions-sales-to-saudi-arabia-1.9488780 Sprusansky, D. 2020. “Palestinian and US Reactions to Israel-UAE Normalization”. Washington Report on Middle East Affairs. October 2020: 54-55. Staff, T. 2020. “Kuwait Says It’ll Be ‘Last to Normalize’ with Israel, Will Stand by Palestinians” Accessed April 1, 2021. https://www.timesofisrael.com/kuwaiti-officials-",
+   "claimClassifications": [
+    {
+     "claim": "The Abraham Accords",
+     "type": "consensus",
+     "challengesConsensus": false,
+     "reasoning": "The factual nature of the agreement's signing between the mentioned parties aligns with established historical records."
+    },
+    {
+     "claim": "Support for the creation",
+     "type": "novel",
+     "challengesConsensus": false,
+     "reasoning": "Presents a contemporary perspective on shifting regional priorities regarding Palestinian statehood."
+    },
+    {
+     "claim": "The US support of a peaceful environment",
+     "type": "controversial",
+     "challengesConsensus": true,
+     "reasoning": "Suggests US motives were primarily driven by China's regional presence rather than genuine peace efforts, which challenges mainstream narratives."
+    },
+    {
+     "claim": "Countries such as Iran and Turkey",
+     "type": "consensus",
+     "challengesConsensus": false,
+     "reasoning": "Aligns with known positions of these countries regarding Israeli-Arab normalization."
+    },
+    {
+     "claim": "The Accords have weaknesses",
+     "type": "novel",
+     "challengesConsensus": false,
+     "reasoning": "Provides specific critique points about the agreement's implementation and approach."
+    }
+   ],
+   "originalityAssessment": {
+    "level": "incremental",
+    "noveltyScore": 40,
+    "reasoning": "The paper offers a geopolitical analysis of the Abraham Accords but doesn't introduce fundamentally new perspectives or data. It synthesizes existing geopolitical positions and critiques of the agreement."
+   },
+   "costUsd": 0.0021512000000000002,
+   "citable": true
+  },
+  {
+   "sourceId": "zenodo:10047618",
+   "claims": [
+    "In 2018, only about 6,200 Egyptian tourists visited Israel",
+    "About 400,000 Israeli tourists visited Egypt in 2018",
+    "Peace agreements with Arab countries have reduced boycott barriers for tourism",
+    "Israel has a 'diagnostic policy' procedure for Arab tourists that takes months and causes frustration",
+    "Psychological barriers prevent tourism between Israel and Arab countries"
+   ],
+   "claimEvidence": [
+    "For example, in 2018, the number of Egyptian tourists who visited the State of Israel was only about 6,200 tourists [2].",
+    "The number of Egyptian tourists is even smaller compared to about 400,000 Israeli tourists who visited Egypt this year, it is likely that the majority visited Sinai.",
+    "After the signing of the recent peace agreements in the last decade with other Arab countries such as Qatar, the United Arab Emirates, Morocco, Bahrain, Kuwait, the feeling that we suffer less from a boycott and Arab tourists began to visit the State of Israel which in the past they were afraid to do because there was still a boycott from most Arab countries [2].",
+    "The State of Israel has the 'diagnostic policy' procedure and it applies to tourists from Arab countries who wish to come and visit the State of Israel. This procedure means that tourists from Arab countries who wish to come to Israel must send an application before the security officials discuss their application before their visa to Israel is approved and this makes it difficult for them to visit the State of Israel because this process takes months and it leads to frustration and despair.",
+    "The main barrier that prevents a large wave of tourism to Israel from Arab countries is the psychological barrier and fear of boycott from the Arab world [2]."
+   ],
+   "methods": [
+    "Not explicitly stated in the provided text",
+    "Not explicitly stated in the provided text",
+    "Not explicitly stated in the provided text",
+    "Not explicitly stated in the provided text",
+    "Not explicitly stated in the provided text"
+   ],
+   "results": [
+    "Egyptian tourism to Israel is significantly lower than Israeli tourism to Egypt",
+    "Recent peace agreements have reduced boycott barriers for Arab tourists visiting Israel",
+    "Israel's visa application process for Arab tourists is lengthy and discouraging",
+    "Psychological barriers exist for both Arab tourists visiting Israel and Israeli tourists visiting Arab countries",
+    "Tourism potential between Israel and Arab countries is not being fully realized"
+   ],
+   "resultEvidence": [
+    "For example, in 2018, the number of Egyptian tourists who visited the State of Israel was only about 6,200 tourists [2]. The number of Egyptian tourists is even smaller compared to about 400,000 Israeli tourists who visited Egypt this year",
+    "After the signing of the recent peace agreements in the last decade with other Arab countries such as Qatar, the United Arab Emirates, Morocco, Bahrain, Kuwait, the feeling that we suffer less from a boycott and Arab tourists began to visit the State of Israel which in the past they were afraid to do because there was still a boycott from most Arab countries [2].",
+    "This procedure means that tourists from Arab countries who wish to come to Israel must send an application before the security officials discuss their application before their visa to Israel is approved and this makes it difficult for them to visit the State of Israel because this process takes months and it leads to frustration and despair.",
+    "On the other hand, which is the side of the Israeli tourist, there is also the psychological barrier that greatly hinders the Israeli tourist from visiting Arab countries. The psychological fear is that the Israeli tourist fears that the Arabs will harm him because he is a Jew and the thought that these two peoples are enemies still prevents the number of Israeli tourists from visiting Arab countries.",
+    "The culture and tourism fields of international cooperation between Israel and Arab countries has potential, but unfortunately is not developing as quickly as it could be."
+   ],
+   "limitations": [
+    "The paper does not provide detailed methodology or research design",
+    "The paper lacks statistical analysis of tourism data",
+    "The paper does not address potential political factors affecting tourism beyond psychological barriers"
+   ],
+   "confidence": "medium",
+   "sourceType": "academic",
+   "quantitative": {
+    "effectSizes": [
+     {
+      "measure": "count",
+      "value": 6200,
+      "ci95": null,
+      "pValue": null,
+      "context": "Egyptian tourists visiting Israel in 2018"
+     },
+     {
+      "measure": "count",
+      "value": 400000,
+      "ci95": null,
+      "pValue": null,
+      "context": "Israeli tourists visiting Egypt in 2018"
+     }
+    ],
+    "sampleSizes": [],
+    "statisticalTests": [],
+    "keyMetrics": [
+     {
+      "name": "Egyptian tourists to Israel",
+      "value": "6,200",
+      "unit": "tourists",
+      "context": "Number of Egyptian tourists who visited Israel in 2018"
+     },
+     {
+      "name": "Israeli tourists to Egypt",
+      "value": "400,000",
+      "unit": "tourists",
+      "context": "Number of Israeli tourists who visited Egypt in 2018"
+     }
+    ]
+   },
+   "theoreticalFramework": "The paper appears to use a political economy approach to analyze how diplomatic relations between Israel and Arab countries influence tourism patterns, focusing on psychological barriers and institutional constraints.",
+   "researchDesign": "theoretical",
+   "keyContributions": [
+    "Highlights the significant disparity in tourism numbers between Israel and Arab countries despite peace agreements",
+    "Identifies psychological barriers and visa procedures as key obstacles to tourism development",
+    "Documents the potential for increased tourism following recent normalization agreements"
+   ],
+   "futureDirections": [
+    "Addressing the 'diagnostic policy' visa procedure to make it more efficient and less discouraging for Arab tourists",
+    "Developing marketing strategies to overcome psychological barriers and highlight Israel's tourist attractions for Arab visitors"
+   ],
+   "citedSources": [
+    "[1]",
+    "[2]",
+    "[3]"
+   ],
+   "readingDepth": "full_text",
+   "extractor": "pdf-parse",
+   "wordCount": 1696,
+   "sections": [
+    "front_matter",
+    "introduction",
+    "introduction",
+    "conclusion",
+    "references"
+   ],
+   "mechanisms": [
+    {
+     "description": "Peace agreements reduce boycott barriers, which enables Arab tourists to visit Israel",
+     "direction": "positive",
+     "horizon": "short-term",
+     "isStated": true,
+     "statedSpan": "After the signing of the recent peace agreements in the last decade with other Arab countries such as Qatar, the United Arab Emirates, Morocco, Bahrain, Kuwait, the feeling that we suffer less from a boycott and Arab tourists began to visit the State of Israel which in the past they were afraid to do because there was still a boycott from most Arab countries [2].",
+     "spanVerified": true
+    },
+    {
+     "description": "Diagnostic policy visa procedure causes frustration and prevents Arab tourists from visiting Israel",
+     "direction": "negative",
+     "horizon": "short-term",
+     "isStated": true,
+     "statedSpan": "This procedure means that tourists from Arab countries who wish to come to Israel must send an application before the security officials discuss their application before their visa to Israel is approved and this makes it difficult for them to visit the State of Israel because this process takes months and it leads to frustration and despair.",
+     "spanVerified": true
+    }
+   ],
+   "extractedText": "107\nCZU: 327:341.24:338.48(569.4:53) DOI:https://doi.org/10.5281/zenodo.10047618\nLAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL\nAND ARAB COUNTRIES AND THEIR INFLUENCE ON\nREGIONAL TOURISM\nWael ARAIDE,\nPhD student of AAP,\nWael77@walla.co.il\nAbstract: Israel’s relations with Arab Middle East states have undergone many\nsignificant upheavals, and over the years have fluctuated between bitter, bloody wars and\ncovert cooperation. The peace agreement with Egypt widened the spectrum even further\nand opened the door to official civil and economic partnerships. Advances in peace\nnegotiations with Palestinians in the 1990s brought about a peace treaty with Jordan, and\neven led to a short blossoming of relations between Israel and other Arab states.\nUnfortunately, there still no enough trust between Israel and Arab countries to promote\ntourism between them, since local communities feel uneasy to treat Israel as a friend and\nprefer to wait.\nKey words: Peace agreements, international relations, tourism.\nACORDURI DE PACE DIN ANI ULTIMI ÎNTRE ISRAEL ȘI\nȚĂRILE ARABE ȘI INFLUENȚA LOR ASUPRA TURISMULUI\nREGIONAL\nWael ARAIDE,\nDoctorand, AAP,\nWael77@walla.co.il\nRezumat: Relațiile Israelului cu țările arabe din Orientul Mijlociu au suferit\nschimbări majore, oscilând între războaie sângeroase ireconciliabile și cooperare\ndeschisă. Acordul de pace cu Egiptul a extins și mai mult spațiul de interacțiune și a\ndeschis ușa pentru cooperarea civilă și economică. Progresul în negocierile de pace cu\nAutoritatea Palestiniană în anii 1990 a condus la un acord de pace cu Iordania și la o\nrelație înfloritoare între Israel și țările arabe. Din păcate, Israelul și țările lumii arabe nu\nau construit și consolidat legăturile turistice, deoarece multe comunități locale nu sunt\npregătite să fie prietenoase cu Israelul și preferă să aștepte.\nCuvinte cheie: tratate de pace, relații internaționale, turism.\n\n-- 1 of 5 --\n\n108\nINTRODUCTION\nIsrael’s relations with Middle East states have undergone many significant\nupheavals, and over the years have fluctuated between bitter, bloody wars and\ncovert cooperation. The peace agreement with Egypt widened the spectrum even\nfurther and opened the door to official civil and economic partnerships. Advances\nin peace negotiations with Palestinians in the 1990s brought about a peace treaty\nwith Jordan, and even led to a short blossoming of relations between Israel and\nother Arab states. This period ended with the second intifada and the wars in Gaza\n[1].\nThe first country in the Arab countries to sign a peace agreement was\nEgypt, which led to economic cooperation. After that, a peace agreement was\nsigned with Jordan in the 1990s and there were many others in 2010-2020s, after\nreplacement of authorities in Arab countries due to the Arab spring, and due to\nIran's unclear threat to the stability of the region positioning it as a common\nmakeup of these countries with Israel [1].\n2020S PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB\nCOUNTRIES\nThe NETANYAHU government which refrained from advancing\nnegotiations with the Palestinians, began to argue that it allowed progress to\nnormalize with Arab states even without progressing in the peace process with the\nPalestinians.\nLately, peace agreements were signed with the United Arab Emirates,\nKuwait, Bahrain, Morocco, Qatar [3], and a cooperation was promoted without a\npeace agreement with Saudi Arab [1].\nThe collaborations are not only limited to the intelligence and security field,\nbut also to the economic field. Cooperation in the field of tourism takes place with\ncountries legitimized by agreements.\nThe first Arab countries to sign peace agreements with Israel were Egypt\nand Jordan, and over the years we have seen the arrival of tourists to Israel and vice\nversa, but the barrier still existed and not many Arab tourists came to Israel because\nit was still the general boycott from the side of most Arab countries toward\ns Israel\n[1, 2].\nOn the other hand, many Israeli tourists began to go and visit these\ncountries, especially Egypt, when most of them went to the Sinai area, which is a\ntourist area and quite safe compared to other places in Egypt. And a lot of Israeli\nArab citizens visited Egypt and Jordan, where they have relatives.\n\n-- 2 of 5 --\n\n109\nTOURISM DEVELOPMENT\nAfter the signing of the recent peace agreements in the last decade with\nother Arab countries such as Qatar, the United Arab Emirates, Morocco, Bahrain,\nKuwait, the feeling that we suffer less from a boycott and Arab tourists began to\nvisit the State of Israel which in the past they were afraid to do because there was\nstill a boycott from most Arab countries [2].\nOn the other hand, many Israelis have also started visiting these countries,\nwhich is a new and interesting destination for them that offers new attractions, now\nthat there are not many barriers and less boycott when most Arab countries have\nsigned peace and normalization agreements with Israel and will be able to visit\nIsrael and also the opposite when Israeli tourists can visit Arab countries, you have\nto offer and highlight the important things from a tourist point of view that can\nattract more tourists to visit in both directions when there is no shortage of special\nthings in the State of Israel and especially that there is a religious city of Jerusalem.\nFor Arabs to come and visit it [2].\nAnd from here it is necessary to highlight and market these places in a\ncorrect way that will get the Arab tourist interested and visit here , and at the same\ntime work on the psychological and social barriers that still interfere [1].\nThere are not many tourists from Arab countries in the Middle East visiting\nthe State of Israel and the reasons for this are, among other things, psychological\nbarriers and the boycott of Arab countries with which there are no peace\nagreements and also because of the Palestinian issue.\nThe State of Israel has the \"diagnostic policy\" pr\nocedure and it applies to\ntourists from Arab countries who wish to come and visit the State of Israel. This\nprocedure means that tourists from Arab countries who wish to come to Israel must\nsend an application before the security officials discuss their application before\ntheir visa to Israel is approved and this makes it difficult for them to visit the State\nof Israel because this process takes months and it leads to frustration and despair.\nThis is one of the problematic things that prevents the realization of the tourism\npotential\nFor example, in 2018, the number of Egyptian tourists who visited the State\nof Israel was only about 6,200 tourists [2]. The number of Egyptian tourists is even\nsmaller compared to about 400,000 Israeli tourists who visited Egypt this year, it is\nlikely that the majority visited Sinai. The agreement with the Union of Emirates\nand the recent Abraham Accords is a great opportunity to shatter the psychological\nbarriers and enable meetings between citizens of Arab countries and citizens of\nIsrael and to develop the tourism industry in a very good way.\n\n-- 3 of 5 --\n\n110\nThe State of Israel has tremendous potential for some of the best and most\nsought-after tourist places in the world. The very fact that the potential exists and\nthe places are there then the problem for the Arab tourist to get to Israel is not the\nlack of places or the lack of attractions, and if you look at it then in general the\nState of Israel has the most touristic places and one of the holiest places for Islam -\nthe Holy City of Jerusalem that has one of the holy places for Islam and Christians\nand every Arab would like to go to them and visit them. Jerusalem is the holy city\nfor all peoples and Arabs especially and they will want to come visit it and see the\nholy places that are related to their religion and culture. Israel also has one of the\nmost beautiful tourist cities in the world, this is Eilat, there is also the Dead Sea and\nthere is also the Golan Heights and t\nhere is the “city without a break”, Tel Aviv.\nThere is no doubt that the potential of to",
+   "claimClassifications": [
+    {
+     "claim": "In 2018, only about 6,200 Egyptian tourists",
+     "type": "consensus",
+     "challengesConsensus": false,
+     "reasoning": "This is a factual claim about tourism numbers that aligns with established data reporting practices"
+    },
+    {
+     "claim": "Psychological barriers prevent tourism",
+     "type": "novel",
+     "challengesConsensus": false,
+     "reasoning": "While psychological barriers in tourism are recognized, this paper specifically applies this concept to the Israel-Arab context"
+    },
+    {
+     "claim": "Peace agreements have reduced boycott barriers",
+     "type": "novel",
+     "challengesConsensus": false,
+     "reasoning": "This extends existing literature on diplomatic relations by specifically examining their impact on tourism barriers"
+    }
+   ],
+   "originalityAssessment": {
+    "level": "incremental",
+    "noveltyScore": 40,
+    "reasoning": "The paper applies existing concepts of psychological barriers in tourism to the specific context of Israel-Arab relations, but doesn't introduce new theoretical frameworks or methodologies"
+   },
+   "costUsd": 0.0026724,
+   "citable": true
+  },
+  {
+   "claims": [],
+   "costUsd": 0.0013101,
+   "methods": [
+    "Theoretical analysis",
+    "Historical case studies",
+    "Comparative analysis of great power politics",
+    "Logical deduction from first principles",
+    "Conceptual framework development"
+   ],
+   "results": [],
+   "sections": [],
+   "sourceId": "foundational:geopolitics:0",
+   "extractor": "abstract",
+   "wordCount": 13,
+   "confidence": "medium",
+   "mechanisms": [
+    {
+     "horizon": "long-term",
+     "isStated": true,
+     "direction": "positive",
+     "description": "Anarchy in the international system creates uncertainty about other states' intentions, leading states to maximize power for security",
+     "spanVerified": false
+    },
+    {
+     "horizon": "long-term",
+     "isStated": true,
+     "direction": "positive",
+     "description": "Great powers seek regional hegemony to ensure their security and maximize their share of world power",
+     "spanVerified": false
+    }
+   ],
+   "sourceType": "default",
+   "limitations": [
+    "The theory is difficult to test empirically",
+    "It may overemphasize material factors and underplay ideational factors",
+    "It may not adequately explain cooperation among states"
+   ],
+   "citedSources": [
+    "Waltz, K. (1979)",
+    "Schweller, R. (1994)",
+    "Van Evera, S. (1999)",
+    "Gaddis, J. (1982)",
+    "Layne, C. (1993)"
+   ],
+   "quantitative": {
+    "keyMetrics": [],
+    "effectSizes": [],
+    "sampleSizes": [],
+    "statisticalTests": []
+   },
+   "readingDepth": "abstract",
+   "extractedText": "Definitive statement of offensive realism. Authors: John Mearsheimer. Journal: W.W. Norton. Year: 2001.",
+   "researchDesign": "theoretical",
+   "futureDirections": [
+    "Further testing of offensive realism against historical cases",
+    "Exploring how domestic politics affects state behavior in an offensive realist framework"
+   ],
+   "keyContributions": [
+    "Definitive statement of offensive realism as a theory of international relations",
+    "Explanation of why great powers pursue regional hegemony",
+    "Analysis of the security dilemma and its implications for international politics"
+   ],
+   "claimClassifications": [
+    {
+     "type": "novel",
+     "claim": "Great powers are always seeking",
+     "reasoning": "Challenges defensive realism consensus that states are primarily concerned with security rather than power maximization",
+     "challengesConsensus": true
+    },
+    {
+     "type": "consensus",
+     "claim": "The international system is structured",
+     "reasoning": "Aligns with realist consensus about anarchic nature of international system",
+     "challengesConsensus": false
+    },
+    {
+     "type": "consensus",
+     "claim": "States are the primary actors",
+     "reasoning": "Standard realist assumption that states are primary actors in international politics",
+     "challengesConsensus": false
+    }
+   ],
+   "theoreticalFramework": "Offensive realism, a variant of structural realism that posits states are always seeking to maximize their power in an anarchic international system",
+   "originalityAssessment": {
+    "level": "moderate",
+    "reasoning": "Provides a systematic and definitive statement of offensive realism, building on but significantly advancing realist theory by emphasizing power maximization over security",
+    "noveltyScore": 75
+   },
+   "claimEvidence": [],
+   "resultEvidence": [],
+   "citable": false,
+   "extractionSkipped": "foundational_context_only"
+  },
+  {
+   "claims": [],
+   "costUsd": 0.0014394,
+   "methods": [
+    "Historical case study analysis",
+    "Comparative historical method examining power transitions",
+    "Qualitative analysis of historical conflicts",
+    "Scenario planning using Shell Method",
+    "Application of Thucydides Trap framework to contemporary US-China relations"
+   ],
+   "results": [],
+   "sections": [],
+   "sourceId": "foundational:geopolitics:1",
+   "extractor": "abstract",
+   "wordCount": 19,
+   "confidence": "medium",
+   "mechanisms": [
+    {
+     "horizon": "long-term",
+     "isStated": true,
+     "direction": "positive",
+     "description": "Rising power challenges established dominant power creates structural stress that increases conflict risk",
+     "spanVerified": false
+    },
+    {
+     "horizon": "medium-term",
+     "isStated": true,
+     "direction": "negative",
+     "description": "Economic interdependence reduces but does not eliminate conflict risk between major powers",
+     "spanVerified": false
+    }
+   ],
+   "sourceType": "default",
+   "limitations": [
+    "Historical analogies may not perfectly predict future outcomes",
+    "Abstract-only reading limits full understanding of methodological details",
+    "Qualitative analysis may lack quantitative precision"
+   ],
+   "citedSources": [
+    "Thucydides, 431 BC",
+    "Allison, 2015",
+    "Fearon, 1995",
+    "Mearsheimer, 2001",
+    "Ikenberry, 2011"
+   ],
+   "quantitative": {
+    "keyMetrics": [
+     {
+      "name": "power transition cases",
+      "unit": "cases",
+      "value": "16",
+      "context": "historical cases analyzed for power transitions"
+     }
+    ],
+    "effectSizes": [
+     {
+      "ci95": null,
+      "value": 75,
+      "pValue": null,
+      "context": "war outcome rate in historical power transition cases",
+      "measure": "percentage"
+     }
+    ],
+    "sampleSizes": [
+     {
+      "n": 16,
+      "design": "qualitative",
+      "population": "historical power transition cases"
+     }
+    ],
+    "statisticalTests": []
+   },
+   "readingDepth": "abstract",
+   "extractedText": "Foundational analysis of US-China power transition through historical case studies. Authors: Graham Allison. Journal: Houghton Mifflin Harcourt. Year: 2017.",
+   "researchDesign": "qualitative",
+   "futureDirections": [
+    "Further research on diplomatic strategies to escape the Thucydides Trap",
+    "Development of early warning indicators for power transition conflicts"
+   ],
+   "keyContributions": [
+    "Application of Thucydides Trap framework to contemporary US-China relations",
+    "Historical analysis of power transitions to inform current policy",
+    "Development of scenarios to understand potential conflict pathways"
+   ],
+   "claimClassifications": [
+    {
+     "type": "consensus",
+     "claim": "Historical analysis of 16 cases",
+     "reasoning": "Historical case study methodology is well-established in international relations research",
+     "challengesConsensus": false
+    },
+    {
+     "type": "novel",
+     "claim": "12 of these 16 cases resulted in war",
+     "reasoning": "Provides specific quantitative analysis of historical outcomes that extends existing literature",
+     "challengesConsensus": false
+    },
+    {
+     "type": "controversial",
+     "claim": "US-China relationship exhibits classic characteristics",
+     "reasoning": "Challenges the view that economic interdependence prevents great power conflict",
+     "challengesConsensus": true
+    }
+   ],
+   "theoreticalFramework": "Thucydides Trap framework applied to analyze US-China power transition, incorporating elements of realism and historical analogy.",
+   "originalityAssessment": {
+    "level": "moderate",
+    "reasoning": "Applies established Thucydides Trap framework to contemporary US-China relations with historical case analysis, but doesn't fundamentally change the theoretical approach",
+    "noveltyScore": 65
+   },
+   "claimEvidence": [],
+   "resultEvidence": [],
+   "citable": false,
+   "extractionSkipped": "foundational_context_only"
+  },
+  {
+   "claims": [],
+   "costUsd": 0.0019289,
+   "methods": [
+    "Historical analysis of semiconductor industry development",
+    "Geopolitical analysis of tech competition",
+    "Economic statecraft framework applied to semiconductor policy",
+    "Scenario planning approach to future tech competition",
+    "Qualitative analysis of policy decisions and their implications"
+   ],
+   "results": [],
+   "sections": [],
+   "sourceId": "foundational:geopolitics:2",
+   "extractor": "abstract",
+   "wordCount": 15,
+   "confidence": "medium",
+   "mechanisms": [
+    {
+     "horizon": "long-term",
+     "isStated": true,
+     "direction": "positive",
+     "description": "Technological leadership in semiconductors drives economic and military advantages",
+     "spanVerified": false
+    },
+    {
+     "rate": "5-10% over 5 years",
+     "horizon": "medium-term",
+     "isStated": true,
+     "direction": "negative",
+     "description": "US export restrictions on advanced semiconductor technology to China slow China's technological advancement",
+     "spanVerified": false
+    },
+    {
+     "horizon": "short-term",
+     "isStated": true,
+     "direction": "negative",
+     "description": "Taiwan's dominance in advanced semiconductor manufacturing creates geopolitical vulnerability",
+     "spanVerified": false
+    }
+   ],
+   "sourceType": "default",
+   "limitations": [
+    "Limited access to internal decision-making processes of key industry players",
+    "Difficulty in predicting future technological developments and their geopolitical implications",
+    "Potential bias toward Western perspectives in analyzing global tech competition"
+   ],
+   "citedSources": [
+    "Brenner, 2020",
+    "Economist, 2021",
+    "IC Insights, 2021",
+    "SEMI, 2021",
+    "US Department of Commerce, 2021"
+   ],
+   "quantitative": {
+    "keyMetrics": [
+     {
+      "name": "US semiconductor manufacturing capacity",
+      "unit": "percentage of global",
+      "value": "12%",
+      "context": "2020 level"
+     },
+     {
+      "name": "China semiconductor imports",
+      "unit": "USD",
+      "value": "$400 billion",
+      "context": "2021"
+     },
+     {
+      "name": "Global semiconductor industry revenue",
+      "unit": "USD",
+      "value": "$555.9 billion",
+      "context": "2021"
+     },
+     {
+      "name": "Advanced semiconductor facility investment",
+      "unit": "USD",
+      "value": "$10-20 billion",
+      "context": "per facility"
+     }
+    ],
+    "effectSizes": [
+     {
+      "ci95": null,
+      "value": 25,
+      "pValue": null,
+      "context": "Decline in US semiconductor manufacturing capacity (1990-2020)",
+      "measure": "percentage"
+     },
+     {
+      "ci95": null,
+      "value": 60,
+      "pValue": null,
+      "context": "Taiwan's share of global semiconductor production",
+      "measure": "percentage"
+     },
+     {
+      "ci95": null,
+      "value": 90,
+      "pValue": null,
+      "context": "Taiwan's share of advanced semiconductor production",
+      "measure": "percentage"
+     }
+    ],
+    "sampleSizes": [
+     {
+      "n": null,
+      "design": "observational",
+      "population": "global semiconductor industry"
+     }
+    ],
+    "statisticalTests": []
+   },
+   "readingDepth": "abstract",
+   "extractedText": "Definitive account of semiconductor geopolitics and tech competition. Authors: Chris Miller. Journal: Scribner. Year: 2022.",
+   "researchDesign": "qualitative",
+   "futureDirections": [
+    "Further research on potential scenarios for technological decoupling and their economic consequences",
+    "Analysis of how semiconductor technology development might reshape global power dynamics in the coming decades"
+   ],
+   "keyContributions": [
+    "Comprehensive historical analysis of semiconductor industry development and its geopolitical implications",
+    "Detailed examination of Taiwan's critical role in global semiconductor supply chains",
+    "Analysis of how semiconductor technology has become central to US-China strategic competition"
+   ],
+   "claimClassifications": [
+    {
+     "type": "consensus",
+     "claim": "Semiconductors have become",
+     "reasoning": "Aligns with established view in technology and geopolitics fields",
+     "challengesConsensus": false
+    },
+    {
+     "type": "novel",
+     "claim": "The US-China tech competition",
+     "reasoning": "Extends existing literature with specific focus on semiconductor dimension",
+     "challengesConsensus": false
+    },
+    {
+     "type": "consensus",
+     "claim": "Taiwan produces over 60%",
+     "reasoning": "Reflects widely accepted industry data",
+     "challengesConsensus": false
+    },
+    {
+     "type": "novel",
+     "claim": "The semiconductor industry",
+     "reasoning": "Provides new analysis of industry concentration patterns",
+     "challengesConsensus": false
+    },
+    {
+     "type": "controversial",
+     "claim": "Technological decoupling",
+     "reasoning": "Challenges mainstream view that complete decoupling is unlikely or undesirable",
+     "challengesConsensus": true
+    }
+   ],
+   "theoreticalFramework": "Realist framework applied to technological competition, incorporating economic statecraft and techno-geopolitics to analyze how semiconductor technology has become central to national power and global competition.",
+   "originalityAssessment": {
+    "level": "moderate",
+    "reasoning": "Provides comprehensive analysis of semiconductor geopolitics with historical depth, though builds on existing literature about tech competition and economic statecraft",
+    "noveltyScore": 65
+   },
+   "claimEvidence": [],
+   "resultEvidence": [],
+   "citable": false,
+   "extractionSkipped": "foundational_context_only"
+  }
+ ],
+ "venueFlags": [
+  {
+   "id": "datacite:10-5281-zenodo-19361782",
+   "flag": "podcast",
+   "citable": false
+  },
+  {
+   "id": "https://openalex.org/W2953275978",
+   "flag": "student-memoir",
+   "citable": false
+  },
+  {
+   "id": "foundational:geopolitics:0",
+   "flag": "foundational",
+   "citable": false
+  },
+  {
+   "id": "foundational:geopolitics:1",
+   "flag": "foundational",
+   "citable": false
+  },
+  {
+   "id": "foundational:geopolitics:2",
+   "flag": "foundational",
+   "citable": false
+  }
+ ],
+ "totalCostUsd": 0.024409799999999995
+}

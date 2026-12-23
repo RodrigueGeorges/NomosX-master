@@ -1,0 +1,37 @@
+{
+ "facts": 459,
+ "measured": 341,
+ "tally": {
+  "supported": 177,
+  "not_supported": 164,
+  "unclear": 0
+ },
+ "supportedRate": 51.9,
+ "unsupportedRatio": 0.613,
+ "coverageComplete": false,
+ "unverified": 93,
+ "unverifiableNoDoc": 23,
+ "passageStats": {
+  "rounds": [
+   434,
+   282,
+   261
+  ],
+  "supportedAtRound": [
+   152,
+   21,
+   4
+  ],
+  "meanPassagesPerClaim": 2.05,
+  "fullTextClaims": 82,
+  "abstractOnlyClaims": 352
+ },
+ "durationMinutes": 422.4,
+ "batchesFailed": 0,
+ "rejectedExported": 40,
+ "comparison": {
+  "baseline": "52.7% supported on truncated head-text, single 700-char passage",
+  "delta": -0.8,
+  "flipNote": "the original fact set was not persisted in the first run — exact per-fact flip counting is impossible by construction; the rate delta on the same workload is the honest comparison"
+ }
+}

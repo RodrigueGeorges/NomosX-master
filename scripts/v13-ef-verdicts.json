@@ -1,0 +1,1002 @@
+[
+ {
+  "claim": "contains no verified terms of the Iran deal  NomosX analysis: What is notably absent from the artifact: any cited figure on Arab public opinion and any post-2020 tourism data for Gulf signatories.",
+  "srcRef": 1,
+  "extractIdx": null,
+  "verdict": "not_supported",
+  "score": null,
+  "document": "",
+  "documentOffset": -1,
+  "extractLength": 0
+ },
+ {
+  "claim": "The UAE and Bahrain normalized relations with Israel without any prior Palestinian settlement  NomosX analysis: Arab collective conditionality on Israel collapsed sequentially between 1967 and 2020 — a processual, interpretive characterization whose citation is stripped; the terminal fact above is t",
+  "srcRef": 9,
+  "extractIdx": null,
+  "verdict": "not_supported",
+  "score": null,
+  "document": "",
+  "documentOffset": -1,
+  "extractLength": 0
+ },
+ {
+  "claim": "The normalization process increased security interactions between Israel and certain Arab states before the Gaza war  The normalization process increased intelligence interactions between Israel and certain Arab states before the Gaza war  The normalization process increased military interactions be",
+  "srcRef": 5,
+  "extractIdx": null,
+  "verdict": "not_supported",
+  "score": null,
+  "document": "",
+  "documentOffset": -1,
+  "extractLength": 0
+ },
+ {
+  "claim": "Normalization triggers a genuine regional peace dynamic in which the Accords create new platforms that resolve the Israeli-Palestinian conflict (the optimistic reading of ).",
+  "srcRef": 12,
+  "extractIdx": null,
+  "verdict": "not_supported",
+  "score": null,
+  "document": "",
+  "documentOffset": -1,
+  "extractLength": 0
+ },
+ {
+  "claim": "If Israel's government publicly commits to a statehood timetable and Saudi accession follows with a binding Palestinian framework attached, the decoupling thesis collapses and the optimistic reading of  revives.",
+  "srcRef": 12,
+  "extractIdx": null,
+  "verdict": "not_supported",
+  "score": null,
+  "document": "",
+  "documentOffset": -1,
+  "extractLength": 0
+ },
+ {
+  "claim": "contains no verified terms of the Iran peace deal   contains one expert dissenting from the grand-bargain framing   NomosX analysis: The claim that the entire grand-bargain driver is Trump's social-media framing is an aggregate, evaluative characterization whose citation is stripped except for the d",
+  "srcRef": 1,
+  "extractIdx": null,
+  "verdict": "not_supported",
+  "score": null,
+  "document": "",
+  "documentOffset": -1,
+  "extractLength": 0
+ },
+ {
+  "claim": "frames normalization as strengthening anti-Iran alignment   contests the grand bargain's feasibility    contests the grand bargain's feasibility   NomosX analysis: The framing of these positions as cross-type conflicts presented as explicit tension rather than consensus is an editorial characterizat",
+  "srcRef": 5,
+  "extractIdx": null,
+  "verdict": "not_supported",
+  "score": null,
+  "document": "",
+  "documentOffset": -1,
+  "extractLength": 0
+ },
+ {
+  "claim": "reflects an Iranian-security-studies standpoint.",
+  "srcRef": 5,
+  "extractIdx": null,
+  "verdict": "not_supported",
+  "score": null,
+  "document": "",
+  "documentOffset": -1,
+  "extractLength": 0
+ },
+ {
+  "claim": "relies on US official materials.",
+  "srcRef": 13,
+  "extractIdx": null,
+  "verdict": "not_supported",
+  "score": null,
+  "document": "",
+  "documentOffset": -1,
+  "extractLength": 0
+ },
+ {
+  "claim": "is promotional podcast content.",
+  "srcRef": 4,
+  "extractIdx": null,
+  "verdict": "not_supported",
+  "score": null,
+  "document": "",
+  "documentOffset": -1,
+  "extractLength": 0
+ },
+ {
+  "claim": "NomosX note:  is a podcast source (Quality 74, no verbatim extracts); its 'MEAD' alliance and 'Palestinian veto' framing cannot be cited as fact and must be treated as contextual interpretation.",
+  "srcRef": 4,
+  "extractIdx": null,
+  "verdict": "not_supported",
+  "score": null,
+  "document": "",
+  "documentOffset": -1,
+  "extractLength": 0
+ },
+ {
+  "claim": "The research hypothesizes normalization disrupted the regional strategic balance in favor of Israel and strengthened new security alliances involving Israel  Before October 7, 2023, normalization increased security, intelligence and military interactions between Israel and certain Arab states  Iran ",
+  "srcRef": 5,
+  "extractIdx": null,
+  "verdict": "not_supported",
+  "score": null,
+  "document": "",
+  "documentOffset": -1,
+  "extractLength": 0
+ },
+ {
+  "claim": "An IR theorist notes the source uses Copenhagen School framing selectively — securitization cuts both ways: Iran securitizes the Accords as existential threat too, which the analysis omits, and post-Oct-7 dynamics complicate the clean pre-2023 finding .",
+  "srcRef": 5,
+  "extractIdx": null,
+  "verdict": "not_supported",
+  "score": null,
+  "document": "",
+  "documentOffset": -1,
+  "extractLength": 0
+ },
+ {
+  "claim": "Increased Israel-Arab security and military interactions after 2020, before October 7  Iran framed as shared threat legitimizing alignment [SRC-5, SRC-13:E2] Deepened anti-Iran security architecture that further demotes the Palestinian file in state discourse Multiple independent source types conver",
+  "srcRef": 5,
+  "extractIdx": null,
+  "verdict": "not_supported",
+  "score": null,
+  "document": "",
+  "documentOffset": -1,
+  "extractLength": 0
+ },
+ {
+  "claim": "A US-Mideast diplomat notes the grand bargain rests on Trump's social-media framing with no verified terms , no independent confirmation, and one expert calling it unlikely — this is aspiration reported as mechanism.",
+  "srcRef": 1,
+  "extractIdx": null,
+  "verdict": "not_supported",
+  "score": null,
+  "document": "",
+  "documentOffset": -1,
+  "extractLength": 0
+ },
+ {
+  "claim": "Anti-normalization movement context  has no verbatim extracts and cannot carry the claim alone — but the tourism data does.",
+  "srcRef": 7,
+  "extractIdx": null,
+  "verdict": "not_supported",
+  "score": null,
+  "document": "",
+  "documentOffset": -1,
+  "extractLength": 0
+ },
+ {
+  "claim": "An energy-policy expert notes the source  predates the Abraham Accords entirely (2021) and makes no claim linking PA grid integration to Gulf-Israel normalization — the collision's causal bridge is constructed by the analyst, not found in evidence.",
+  "srcRef": 6,
+  "extractIdx": null,
+  "verdict": "not_supported",
+  "score": null,
+  "document": "",
+  "documentOffset": -1,
+  "extractLength": 0
+ },
+ {
+  "claim": "The UAE and Bahrain normalized relations with Israel without any prior Palestinian settlement  NomosX analysis: Arab collective conditionality on Israel collapsed sequentially between 1967 and 2020 — a processual, interpretive characterization whose citation is stripped; the terminal fact above is t",
+  "srcRef": 9,
+  "extractIdx": null,
+  "verdict": "not_supported",
+  "score": null,
+  "document": "",
+  "documentOffset": -1,
+  "extractLength": 0
+ },
+ {
+  "claim": "The normalization process increased security interactions between Israel and certain Arab states before the Gaza war  The normalization process increased intelligence interactions between Israel and certain Arab states before the Gaza war  The normalization process increased military interactions be",
+  "srcRef": 5,
+  "extractIdx": null,
+  "verdict": "not_supported",
+  "score": null,
+  "document": "",
+  "documentOffset": -1,
+  "extractLength": 0
+ },
+ {
+  "claim": "The data demonstrates a sequential collapse of conditionality: the 1967 Khartoum Resolution's 'Three No's' — no peace, no recognition, no negotiations  — gave way to the 2002 Arab Peace Initiative's conditional offer of full normalization in exchange for a comprehensive settlement including a Palestinian state on 1967 borders , which the 2020 Abraham Accords then bypassed entirely as the UAE and Bahrain became the first Gulf states to normalize, followed by Sudan and Morocco .",
+  "srcRef": 9,
+  "extractIdx": 4,
+  "verdict": "not_supported",
+  "score": 0.039,
+  "document": "in the aftermath of the 1967 war, the arab league adopted the khartoum resolution, which expressed the “three no’s”: no peace with israel, no recognition of israel, and no negotiations with israel (eisenberg & caplan, 2003).",
+  "documentOffset": 5634,
+  "extractLength": 197
+ },
+ {
+  "claim": "The literature interprets the reordering as pragmatic and interest-based   The literature attributes the reordering to shared threat perception of Iran   Security interactions between Israel and certain Arab states intensified after 2020  NomosX analysis: The intensification is described as demonstrable, a characterization treated as analytical emphasis here.",
+  "srcRef": 9,
+  "extractIdx": 7,
+  "verdict": "not_supported",
+  "score": 0.0219,
+  "document": "The motivations behind the Arab states' actions were varied, yet they all reflected a shift toward a pragmatic, forward-looking foreign policy.",
+  "documentOffset": -1,
+  "extractLength": 143
+ },
+ {
+  "claim": "This analysis proposes that the resulting security architecture is structurally unstable precisely because it is built over the unresolved file it bypassed: October 7, 2023 introduced ambiguity into the Saudi-Israel track , showing that the dissolved diplomatic veto returns as kinetic risk.",
+  "srcRef": 8,
+  "extractIdx": 3,
+  "verdict": "not_supported",
+  "score": 0.0152,
+  "document": "nevertheless, the eruption of the palestinian-israeli conflict on october 7, 2023, has introduced a degree of ambiguity concerning the resolution of this matter and the trajectory of the middle east's geopolitical landscape. this paper aims to investigate the repercussions of the offensive initiated by hamas on the process of normalizing israel-saudi relations and the responses of the international community from various perspectives.",
+  "documentOffset": 566,
+  "extractLength": 224
+ },
+ {
+  "claim": "Saudi Arabia's terms are documented and unchanged — Crown Prince Mohammed bin Salman told Trump in November 2025 the kingdom is open to joining the Abraham Accords as long as there is 'a clear path' toward a two-state solution , and reporting from December 2026 confirms normalization remains tied to a statehood route that Israel's government rejects .",
+  "srcRef": 1,
+  "extractIdx": 7,
+  "verdict": "not_supported",
+  "score": 0.0637,
+  "document": "saudi arabia's crown prince mohammed bin salman told trump in november 2025 that the kingdom was open to joining the abraham accords, as long as there was \"a clear path\" toward a two-state solution. trump said most countries he spoke to \"should be ready, willing, and able to make this settlement with iran a far more historic event than it would, otherwise, be.\" \"it should start with the immediate signing by saudi arabia and qatar, and ever ybody else should follow suit.",
+  "documentOffset": 1557,
+  "extractLength": 198
+ },
+ {
+  "claim": "This projection carries moderate confidence: Trump's own named expert, Aaron David Miller, assessed the grand-bargain appeal as very unlikely to succeed , Iran stated it was not close to agreement , and the corpus contains no evidence that Israel's government will accept a statehood path — three conditions that could each stall the central scenario and leave the Accords expanding only among minor states.",
+  "srcRef": 1,
+  "extractIdx": 5,
+  "verdict": "not_supported",
+  "score": 0.0393,
+  "document": "aaron david miller, a senior fellow at the carnegie endowment for international peace, said it was very unlikely trump's appeal would succeed, partly because of regional rivalries between nations. \"it seems to me highly unlikely in the near term you're going to see any broadening of these accords,\" he said.",
+  "documentOffset": 2215,
+  "extractLength": 196
+ },
+ {
+  "claim": "The historical sequence is documented in one thorough academic source: the Khartoum 'Three No's' of 1967 , the 2002 Arab Peace Initiative conditioning full normalization on a comprehensive peace with a Palestinian state on 1967 borders , and the 2020 UAE-Bahrain break with that consensus, followed by Sudan and Morocco .",
+  "srcRef": 9,
+  "extractIdx": 4,
+  "verdict": "not_supported",
+  "score": 0.0293,
+  "document": "in the aftermath of the 1967 war, the arab league adopted the khartoum resolution, which expressed the “three no’s”: no peace with israel, no recognition of israel, and no negotiations with israel (eisenberg & caplan, 2003).",
+  "documentOffset": 5634,
+  "extractLength": 197
+ },
+ {
+  "claim": "The current negotiation state is anchored in dated news reporting: Trump is linking an Iran peace deal to the Abraham Accords  and listed Saudi Arabia, UAE, Qatar, Pakistan, Turkiye, Egypt, Jordan and Bahrain as countries in a conference call on ending the Iran war ; MbS's November 2025 condition of 'a clear path' toward a two-state solution ; and December 2026 reporting that Saudi terms are unchanged and that Israel's government still rejects the statehood route .",
+  "srcRef": 1,
+  "extractIdx": 1,
+  "verdict": "not_supported",
+  "score": 0.0276,
+  "document": "trump is linking an iran peace deal to the abraham accords, which govern the normalization of diplomatic relations between israel and countries that have historically been hostile to it — alex wong us president donald trump recast his bid for peace with iran on monday as an attempt to strike a grand bargain across the middle east, urging muslim-majority countries from the region and beyond to settle their disputes with israel.",
+  "documentOffset": 151,
+  "extractLength": 185
+ },
+ {
+  "claim": "The coercive backdrop is concrete: a Houthi projectile struck Riyadh's Kingdom Tower on December 9, injuring 13 people, the second high-rise hit in four days , with fresh claimed strikes on Jeddah's port and the East-West oil pipeline .",
+  "srcRef": 2,
+  "extractIdx": 6,
+  "verdict": "not_supported",
+  "score": 0.1546,
+  "document": "a day earlier, on dec. 9, a projectile fired by the iran-backed houthis struck riyadh's kingdom tower and injured 13 people&mdash;the second high-rise hit in the capital within four days&mdash;and over the weekend the group claimed fresh strikes on jeddah's port and saudi arabia's east-west oil pipeline.",
+  "documentOffset": 3339,
+  "extractLength": 180
+ },
+ {
+  "claim": "The societal-embedding deficit is quantified: roughly 6,200 Egyptian tourists visited Israel in 2018 versus about 400,000 Israelis visiting Egypt [SRC-15:E1, SRC-15:E2], with Israel's 'diagnostic policy' security screening for Arab tourists taking months .",
+  "srcRef": 15,
+  "extractIdx": 4,
+  "verdict": "not_supported",
+  "score": 0.017,
+  "document": "The State of Israel has the 'diagnostic policy' procedure and it applies to tourists from Arab countries who wish to come and visit the State of Israel. This procedure means that tourists from Arab countries who wish to come to Israel must send an application before the security officials discuss their application before their visa to Israel is approved and this makes it difficult for them to visit the State of Israel because this process takes months and it leads to frustration and despair.",
+  "documentOffset": -1,
+  "extractLength": 496
+ },
+ {
+  "claim": "The Khartoum Resolution expressed 'no peace with Israel, no recognition of Israel, and no negotiations with Israel' ; the 2002 Arab Peace Initiative called for normalization in exchange for a comprehensive peace settlement ; the UAE and Bahrain became the first Gulf states to normalize in 2020, followed by Sudan and Morocco .",
+  "srcRef": 9,
+  "extractIdx": 4,
+  "verdict": "not_supported",
+  "score": 0.1082,
+  "document": "in the aftermath of the 1967 war, the arab league adopted the khartoum resolution, which expressed the “three no’s”: no peace with israel, no recognition of israel, and no negotiations with israel (eisenberg & caplan, 2003).",
+  "documentOffset": 5634,
+  "extractLength": 197
+ },
+ {
+  "claim": "MbS told Trump in November 2025 the kingdom is open to joining the Abraham Accords as long as there is 'a clear path' toward a two-state solution ; Riyadh's terms are unchanged, tied to a statehood route Israel's new government still rejects .",
+  "srcRef": 1,
+  "extractIdx": 7,
+  "verdict": "not_supported",
+  "score": 0.0168,
+  "document": "saudi arabia's crown prince mohammed bin salman told trump in november 2025 that the kingdom was open to joining the abraham accords, as long as there was \"a clear path\" toward a two-state solution. trump said most countries he spoke to \"should be ready, willing, and able to make this settlement with iran a far more historic event than it would, otherwise, be.\" \"it should start with the immediate signing by saudi arabia and qatar, and ever ybody else should follow suit.",
+  "documentOffset": 1557,
+  "extractLength": 198
+ },
+ {
+  "claim": "Saudi conditional-normalization mechanism: the strongest remaining Arab power preserves the 2002 API conditionality  as bilateral leverage, making its decision the branch point for the entire architecture.",
+  "srcRef": 9,
+  "extractIdx": 8,
+  "verdict": "not_supported",
+  "score": 0.021,
+  "document": "a landmark development in this policy trajectory was the arab peace initiative, proposed by saudi arabia in 2002. the initiative called for the normalization of arab-israeli relations in exchange for a comprehensive peace settlement, including the establishment of a palestinian state based on the 1967 borders and a just solution for palestinian refugees. nonetheless, the broader policy of non-recognition and diplomatic isolation of israel remained a consistent condition in the arab world.",
+  "documentOffset": 7520,
+  "extractLength": 356
+ },
+ {
+  "claim": "Dual-pressure mechanism: Washington's bundling of Saudi accession into an Iran-linked grand bargain  plus Houthi-inflicted war costs together compress Riyadh's payoff from holding the condition.",
+  "srcRef": 1,
+  "extractIdx": 1,
+  "verdict": "not_supported",
+  "score": 0.0168,
+  "document": "trump is linking an iran peace deal to the abraham accords, which govern the normalization of diplomatic relations between israel and countries that have historically been hostile to it — alex wong us president donald trump recast his bid for peace with iran on monday as an attempt to strike a grand bargain across the middle east, urging muslim-majority countries from the region and beyond to settle their disputes with israel.",
+  "documentOffset": 151,
+  "extractLength": 185
+ },
+ {
+  "claim": "Trump expects Saudi Arabia to join 'hopefully soon' ; the US grand bargain explicitly links Iran settlement to Accords sign-up ; the strategic deepening and attack costs raising accession's payoff .",
+  "srcRef": 2,
+  "extractIdx": 1,
+  "verdict": "not_supported",
+  "score": 0.0108,
+  "document": "donald trump said sunday that he expects saudi arabia to join the abraham accords \"hopefully soon,\" offering the forecast as he sat down with prince khalid bin salman, the saudi defense minister , at his doral resort outside miami.",
+  "documentOffset": 748,
+  "extractLength": 230
+ },
+ {
+  "claim": "October 7, 2023 introduced ambiguity into the Saudi-Israel normalization track ; durable regional stability is more likely from pragmatic cooperation and political moderation than ideological rigidity or external dominance .",
+  "srcRef": 8,
+  "extractIdx": 3,
+  "verdict": "not_supported",
+  "score": 0.0197,
+  "document": "nevertheless, the eruption of the palestinian-israeli conflict on october 7, 2023, has introduced a degree of ambiguity concerning the resolution of this matter and the trajectory of the middle east's geopolitical landscape. this paper aims to investigate the repercussions of the offensive initiated by hamas on the process of normalizing israel-saudi relations and the responses of the international community from various perspectives.",
+  "documentOffset": 566,
+  "extractLength": 224
+ },
+ {
+  "claim": "Palestinian diplomatic positioning undergoes a structural downgrade: the Arab Peace Initiative's collective shield  is fully replaced by a bilateral bargaining chip that has been spent, leaving the Palestinian Authority with functional, infrastructure-level relevance only.",
+  "srcRef": 9,
+  "extractIdx": 8,
+  "verdict": "not_supported",
+  "score": 0.0202,
+  "document": "a landmark development in this policy trajectory was the arab peace initiative, proposed by saudi arabia in 2002. the initiative called for the normalization of arab-israeli relations in exchange for a comprehensive peace settlement, including the establishment of a palestinian state based on the 1967 borders and a just solution for palestinian refugees. nonetheless, the broader policy of non-recognition and diplomatic isolation of israel remained a consistent condition in the arab world.",
+  "documentOffset": 7520,
+  "extractLength": 356
+ },
+ {
+  "claim": "October 7, 2023 demonstrated what fills the resulting vacuum : kinetic spoiler capacity substitutes for diplomatic leverage, and the scenario literature projects a fragmented, unpredictable landscape through 2029 in which stability depends on pragmatic cooperation and moderation .",
+  "srcRef": 8,
+  "extractIdx": 3,
+  "verdict": "not_supported",
+  "score": 0.016,
+  "document": "nevertheless, the eruption of the palestinian-israeli conflict on october 7, 2023, has introduced a degree of ambiguity concerning the resolution of this matter and the trajectory of the middle east's geopolitical landscape. this paper aims to investigate the repercussions of the offensive initiated by hamas on the process of normalizing israel-saudi relations and the responses of the international community from various perspectives.",
+  "documentOffset": 566,
+  "extractLength": 224
+ },
+ {
+  "claim": "Israeli-Saudi normalization without statehood would likely trigger escalatory responses from Iran-aligned actors — the Houthi strikes on Riyadh's towers, Jeddah's port and the East-West pipeline [SRC-2:E6, SRC-2:E8] are the current template for that coercion — while societal integration stays thin: normalization remains an elite bargain, with the tourism asymmetry (6,200 versus 400,000)  as the empirical ceiling of people-to-people normalization unless Israel's multi-month security screening for Arab visitors  is dismantled.",
+  "srcRef": 15,
+  "extractIdx": 1,
+  "verdict": "not_supported",
+  "score": 0.0242,
+  "document": "for example, in 2018, the number of egyptian tourists who visited the state of israel was only about 6,200 tourists [2]. the number of egyptian tourists is even smaller compared to about 400,000 israeli tourists who visited egypt this year, it is likely that the majority visited sinai.",
+  "documentOffset": 6447,
+  "extractLength": 120
+ },
+ {
+  "claim": "The US grand-bargain framework must remain active — Trump's linking of the Iran deal to Accords expansion  must persist even if Iran negotiations stall, since bilateral US pressure alone can still deliver Saudi accession .",
+  "srcRef": 1,
+  "extractIdx": 1,
+  "verdict": "not_supported",
+  "score": 0.0219,
+  "document": "trump is linking an iran peace deal to the abraham accords, which govern the normalization of diplomatic relations between israel and countries that have historically been hostile to it — alex wong us president donald trump recast his bid for peace with iran on monday as an attempt to strike a grand bargain across the middle east, urging muslim-majority countries from the region and beyond to settle their disputes with israel.",
+  "documentOffset": 151,
+  "extractLength": 185
+ },
+ {
+  "claim": "Saudi domestic politics must not harden the statehood condition beyond its current 'clear path' formulation  — a major Palestinian casualty event or internal Saudi succession shock could do so.",
+  "srcRef": 1,
+  "extractIdx": 7,
+  "verdict": "not_supported",
+  "score": 0.0298,
+  "document": "saudi arabia's crown prince mohammed bin salman told trump in november 2025 that the kingdom was open to joining the abraham accords, as long as there was \"a clear path\" toward a two-state solution. trump said most countries he spoke to \"should be ready, willing, and able to make this settlement with iran a far more historic event than it would, otherwise, be.\" \"it should start with the immediate signing by saudi arabia and qatar, and ever ybody else should follow suit.",
+  "documentOffset": 1557,
+  "extractLength": 198
+ },
+ {
+  "claim": "And Iran-aligned proxies must retain strike capacity against Gulf infrastructure  — paradoxically, the pressure that drives Saudi alignment.",
+  "srcRef": 2,
+  "extractIdx": 8,
+  "verdict": "not_supported",
+  "score": 0.0331,
+  "document": "and over the weekend the group claimed fresh strikes on jeddah's port and saudi arabia's east-west oil pipeline. the prince is staying home to \"oversee efforts to protect the security of the kingdom,\" the official said.",
+  "documentOffset": 3532,
+  "extractLength": 112
+ },
+ {
+  "claim": "If the Iran settlement collapses entirely and Miller's assessment  proves correct, the bundling driver weakens and the timeline extends but the bilateral US-Saudi track  remains as the fallback driver.",
+  "srcRef": 1,
+  "extractIdx": 5,
+  "verdict": "not_supported",
+  "score": 0.0274,
+  "document": "aaron david miller, a senior fellow at the carnegie endowment for international peace, said it was very unlikely trump's appeal would succeed, partly because of regional rivalries between nations. \"it seems to me highly unlikely in the near term you're going to see any broadening of these accords,\" he said.",
+  "documentOffset": 2215,
+  "extractLength": 196
+ },
+ {
+  "claim": "The pressure mechanisms are documented on both flanks: US strategic deepening with a defense agreement on offer [SRC-13:E5, SRC-13:E8] and Houthi strikes raising the material cost of resistance .",
+  "srcRef": 2,
+  "extractIdx": 6,
+  "verdict": "not_supported",
+  "score": 0.0122,
+  "document": "a day earlier, on dec. 9, a projectile fired by the iran-backed houthis struck riyadh's kingdom tower and injured 13 people&mdash;the second high-rise hit in the capital within four days&mdash;and over the weekend the group claimed fresh strikes on jeddah's port and saudi arabia's east-west oil pipeline.",
+  "documentOffset": 3339,
+  "extractLength": 180
+ },
+ {
+  "claim": "MbS already signaled openness conditional only on a 'clear path'  — a negotiable formulation, not a refusal.",
+  "srcRef": 1,
+  "extractIdx": 7,
+  "verdict": "supported",
+  "score": 0.9353,
+  "document": "saudi arabia's crown prince mohammed bin salman told trump in november 2025 that the kingdom was open to joining the abraham accords, as long as there was \"a clear path\" toward a two-state solution. trump said most countries he spoke to \"should be ready, willing, and able to make this settlement with iran a far more historic event than it would, otherwise, be.\" \"it should start with the immediate signing by saudi arabia and qatar, and ever ybody else should follow suit.",
+  "documentOffset": 1557,
+  "extractLength": 198
+ },
+ {
+  "claim": "If Israel's government categorically rejects any statehood path  and Riyadh treats its condition as reputational red line, accession stalls indefinitely and the Accords remain a partial architecture vulnerable to Iranian framing of Gulf regimes as abandoning Palestine .",
+  "srcRef": 2,
+  "extractIdx": 2,
+  "verdict": "not_supported",
+  "score": 0.0122,
+  "document": "riyadh's terms are unchanged: saudi arabia ties normalization with israel to a route toward palestinian statehood that israel's new government still rejects. the crown prince is absent: mohammed bin salman is skipping the g20 summit as houthi attacks intensify, and prince faisal bin farhan, the foreign minister, is heading the kingdom's team.",
+  "documentOffset": 403,
+  "extractLength": 157
+ },
+ {
+  "claim": "The corpus contains no mechanism connecting Accords membership to statehood progress; the academic literature finds the Accords do not directly address the Palestinian problem or intend to resolve the conflict , and their noted weaknesses include disregard of the two-state solution .",
+  "srcRef": 3,
+  "extractIdx": 3,
+  "verdict": "not_supported",
+  "score": 0.0373,
+  "document": "the abraham accords do not directly address the palestinian refugee problem or intend to resolve the israeli‐palestinian conflict",
+  "documentOffset": 661,
+  "extractLength": 129
+ },
+ {
+  "claim": "The observed pattern runs the other way: Houthi attacks drew Washington and Riyadh closer, prompting the resumption of military supplies in August 2024 .",
+  "srcRef": 13,
+  "extractIdx": 5,
+  "verdict": "not_supported",
+  "score": 0.1556,
+  "document": "despite this volatility, the gaza conflict and houthi attacks have drawn washington and riyadh closer, urging biden to announce the resumption of military supplies to saudi arabia in august 2024. the study establishes that conflicts in the middle east, along with other challenges, present unprecedented strategic dilemmas for saudi arabia, israel, and washington’s allies.",
+  "documentOffset": 1125,
+  "extractLength": 195
+ },
+ {
+  "claim": "Coercion appears self-defeating at the state level even while raising civilian harm .",
+  "srcRef": 2,
+  "extractIdx": 6,
+  "verdict": "not_supported",
+  "score": 0.1274,
+  "document": "a day earlier, on dec. 9, a projectile fired by the iran-backed houthis struck riyadh's kingdom tower and injured 13 people&mdash;the second high-rise hit in the capital within four days&mdash;and over the weekend the group claimed fresh strikes on jeddah's port and saudi arabia's east-west oil pipeline.",
+  "documentOffset": 3339,
+  "extractLength": 180
+ },
+ {
+  "claim": "MbS skipping the G20 as attacks intensified  could signal coercion raising domestic costs; if attacks escalate to catastrophic economic damage, the accession calculus could shift despite the historical pattern.",
+  "srcRef": 2,
+  "extractIdx": 3,
+  "verdict": "not_supported",
+  "score": 0.0121,
+  "document": "the crown prince is absent: mohammed bin salman is skipping the g20 summit as houthi attacks intensify, and prince faisal bin farhan, the foreign minister, is heading the kingdom's team. donald trump said sunday that he expects saudi arabia to join the abraham accords \"hopefully soon,\" offering the forecast as he sat down with prince khalid bin salman, the saudi defense minister , at his doral resort outside miami.",
+  "documentOffset": 561,
+  "extractLength": 186
+ },
+ {
+  "claim": "Saudi Arabia formally signing the Abraham Accords or a US-Saudi defense agreement, with or without a statehood clause (2027-2028 window) The text of any Saudi statehood condition: binding timetable versus declaratory 'path' language Iran war settlement conclusion or collapse — Trump-Rubio timing statements versus Iranian denials  Escalation or cessation of Houthi strikes on Saudi ports, pipelines and urban towers [SRC-2:E6, SRC-2:E8] Any formal Israeli government act rejecting or accepting a two-state framework Post-2020 tourism and visa data for Gulf nationals visiting Israel — a test of whether the Egypt-treaty ceiling  transfers to Accords states Three dated triggers would reverse the central scenario.",
+  "srcRef": 1,
+  "extractIdx": 8,
+  "verdict": "not_supported",
+  "score": 0.0216,
+  "document": "while trump said monday that negotiations with iran were \"proceeding nicely,\" iran warned that it was not yet close to an agreement. iran's top negotiator mohammad bagher ghalibaf arrived in qatar on monday as part of the \"diplomatic process\" to end the war with the united states, state media reported.",
+  "documentOffset": 3039,
+  "extractLength": 132
+ },
+ {
+  "claim": "And if a concluded Iran settlement  includes Iran itself in a regional arrangement — Trump implied even Iran should sign the accords  — the anti-Iran architecture loses its organizing threat and the entire alignment logic requires reanalysis.",
+  "srcRef": 1,
+  "extractIdx": 1,
+  "verdict": "not_supported",
+  "score": 0.0237,
+  "document": "trump is linking an iran peace deal to the abraham accords, which govern the normalization of diplomatic relations between israel and countries that have historically been hostile to it — alex wong us president donald trump recast his bid for peace with iran on monday as an attempt to strike a grand bargain across the middle east, urging muslim-majority countries from the region and beyond to settle their disputes with israel.",
+  "documentOffset": 151,
+  "extractLength": 185
+ },
+ {
+  "claim": "Saudi Arabia signs the Abraham Accords by end-2027 with only declaratory statehood language Saudi Arabia formally restates the statehood condition as non-negotiable and declines a US defense agreement by end-2027 A binding two-state timetable is attached to any US-Saudi-Israeli package by end-2028 Wants US security guarantees and technology access while minimizing reputational cost of abandoning the Arab statehood position The last surviving normalization-for-statehood condition; veto over Accords' credibility as a regional rather than Gulf-minor architecture non-binding: verbal openness conditioned on a 'clear path' to two states  Wants a grand bargain bundling an Iran settlement with broad Accords expansion Defense agreement, arms resumption, and civil nuclear deal on offer to Riyadh [SRC-13:E8, SRC-1] non-binding: public demand for regional sign-up tied to Iran settlement  Wants Saudi accession and a favorable Iran settlement while rejecting a statehood route Veto over the statehood",
+  "srcRef": 1,
+  "extractIdx": 7,
+  "verdict": "not_supported",
+  "score": 0.0349,
+  "document": "saudi arabia's crown prince mohammed bin salman told trump in november 2025 that the kingdom was open to joining the abraham accords, as long as there was \"a clear path\" toward a two-state solution. trump said most countries he spoke to \"should be ready, willing, and able to make this settlement with iran a far more historic event than it would, otherwise, be.\" \"it should start with the immediate signing by saudi arabia and qatar, and ever ybody else should follow suit.",
+  "documentOffset": 1557,
+  "extractLength": 198
+ },
+ {
+  "claim": "Link 3 (Saudi statehood condition): triangulated across two dated news sources [SRC-1:E7, SRC-2:E2] and the historical API context  — the only chain link with cross-source-type corroboration.",
+  "srcRef": 9,
+  "extractIdx": 8,
+  "verdict": "not_supported",
+  "score": 0.0304,
+  "document": "a landmark development in this policy trajectory was the arab peace initiative, proposed by saudi arabia in 2002. the initiative called for the normalization of arab-israeli relations in exchange for a comprehensive peace settlement, including the establishment of a palestinian state based on the 1967 borders and a just solution for palestinian refugees. nonetheless, the broader policy of non-recognition and diplomatic isolation of israel remained a consistent condition in the arab world.",
+  "documentOffset": 7520,
+  "extractLength": 356
+ },
+ {
+  "claim": "Link 4 (dual pressure): concrete dated facts on both flanks — Houthi strikes [SRC-2:E6, E8] and the August 2024 US arms resumption .",
+  "srcRef": 13,
+  "extractIdx": 5,
+  "verdict": "not_supported",
+  "score": 0.0353,
+  "document": "despite this volatility, the gaza conflict and houthi attacks have drawn washington and riyadh closer, urging biden to announce the resumption of military supplies to saudi arabia in august 2024. the study establishes that conflicts in the middle east, along with other challenges, present unprecedented strategic dilemmas for saudi arabia, israel, and washington’s allies.",
+  "documentOffset": 1125,
+  "extractLength": 195
+ },
+ {
+  "claim": "It rests on a cost-benefit compression mechanism the corpus documents only at its inputs: no source states Saudi decision calculus, the grand bargain's feasibility is contested within its own source [SRC-1:E5, SRC-1:E8], and Trump's 'hopefully soon'  is a prediction by an interested party, not evidence.",
+  "srcRef": 2,
+  "extractIdx": 1,
+  "verdict": "not_supported",
+  "score": 0.0219,
+  "document": "donald trump said sunday that he expects saudi arabia to join the abraham accords \"hopefully soon,\" offering the forecast as he sat down with prince khalid bin salman, the saudi defense minister , at his doral resort outside miami.",
+  "documentOffset": 748,
+  "extractLength": 230
+ },
+ {
+  "claim": "Link 6's spoiler-cycle recurrence generalizes from one observed case .",
+  "srcRef": 8,
+  "extractIdx": 3,
+  "verdict": "not_supported",
+  "score": 0.0419,
+  "document": "nevertheless, the eruption of the palestinian-israeli conflict on october 7, 2023, has introduced a degree of ambiguity concerning the resolution of this matter and the trajectory of the middle east's geopolitical landscape. this paper aims to investigate the repercussions of the offensive initiated by hamas on the process of normalizing israel-saudi relations and the responses of the international community from various perspectives.",
+  "documentOffset": 566,
+  "extractLength": 224
+ },
+ {
+  "claim": "No public-opinion data on normalization in Arab states — the regime-society distinction rests on 2018 tourism figures alone .",
+  "srcRef": 15,
+  "extractIdx": 1,
+  "verdict": "not_supported",
+  "score": 0.0157,
+  "document": "for example, in 2018, the number of egyptian tourists who visited the state of israel was only about 6,200 tourists [2]. the number of egyptian tourists is even smaller compared to about 400,000 israeli tourists who visited egypt this year, it is likely that the majority visited sinai.",
+  "documentOffset": 6447,
+  "extractLength": 120
+ },
+ {
+  "claim": "No source documenting the Palestinian Authority's own diplomatic strategy under normalization pressure — the PA appears only through its energy interdependency  and the anti-normalization movement [SRC-7, no verbatim extracts].",
+  "srcRef": 6,
+  "extractIdx": 2,
+  "verdict": "not_supported",
+  "score": 0.0382,
+  "document": "according to the world bank, a modern palestinian authority (pa) energy system will likely remain connected technically and politically with the israeli energy system. indeed, this interdependency may serve as foundational to the peace process.",
+  "documentOffset": 1629,
+  "extractLength": 167
+ },
+ {
+  "claim": "Cross-type corroboration exists for the Saudi condition: news [SRC-1:E7, SRC-2:E2] confirms the academic-history conditionality .",
+  "srcRef": 9,
+  "extractIdx": 8,
+  "verdict": "not_supported",
+  "score": 0.0264,
+  "document": "a landmark development in this policy trajectory was the arab peace initiative, proposed by saudi arabia in 2002. the initiative called for the normalization of arab-israeli relations in exchange for a comprehensive peace settlement, including the establishment of a palestinian state based on the 1967 borders and a just solution for palestinian refugees. nonetheless, the broader policy of non-recognition and diplomatic isolation of israel remained a consistent condition in the arab world.",
+  "documentOffset": 7520,
+  "extractLength": 356
+ },
+ {
+  "claim": "Arab collective conditionality on Israel collapsed in a documented sequence — 1967 Khartoum 'Three No's' , the 2002 conditional Arab Peace Initiative , unconditional 2020 normalization by the UAE, Bahrain, Sudan and Morocco  — converting the Palestinian file from collective precondition to bilateral chip.",
+  "srcRef": 9,
+  "extractIdx": 4,
+  "verdict": "not_supported",
+  "score": 0.0266,
+  "document": "in the aftermath of the 1967 war, the arab league adopted the khartoum resolution, which expressed the “three no’s”: no peace with israel, no recognition of israel, and no negotiations with israel (eisenberg & caplan, 2003).",
+  "documentOffset": 5634,
+  "extractLength": 197
+ },
+ {
+  "claim": "Saudi Arabia holds the last statehood condition: normalization remains tied to a statehood route Israel's government rejects , a formulation MbS first stated to Trump in November 2025 .",
+  "srcRef": 2,
+  "extractIdx": 2,
+  "verdict": "not_supported",
+  "score": 0.0219,
+  "document": "riyadh's terms are unchanged: saudi arabia ties normalization with israel to a route toward palestinian statehood that israel's new government still rejects. the crown prince is absent: mohammed bin salman is skipping the g20 summit as houthi attacks intensify, and prince faisal bin farhan, the foreign minister, is heading the kingdom's team.",
+  "documentOffset": 403,
+  "extractLength": 157
+ },
+ {
+  "claim": "Normalization is an elite bargain without societal embedding: 2018 Egyptian tourism to Israel was roughly 6,200 versus about 400,000 Israelis to Egypt [SRC-15:E1, SRC-15:E2], and Israel's multi-month security screening for Arab visitors  suppresses integration — though these data predate the Accords.",
+  "srcRef": 15,
+  "extractIdx": 4,
+  "verdict": "not_supported",
+  "score": 0.0153,
+  "document": "The State of Israel has the 'diagnostic policy' procedure and it applies to tourists from Arab countries who wish to come and visit the State of Israel. This procedure means that tourists from Arab countries who wish to come to Israel must send an application before the security officials discuss their application before their visa to Israel is approved and this makes it difficult for them to visit the State of Israel because this process takes months and it leads to frustration and despair.",
+  "documentOffset": -1,
+  "extractLength": 496
+ },
+ {
+  "claim": "The architecture's stability depends on the file it bypasses: October 7, 2023 introduced ambiguity into the Saudi-Israel normalization track , and the Accords do not directly address the Palestinian problem or intend to resolve the Israeli-Palestinian conflict .",
+  "srcRef": 8,
+  "extractIdx": 3,
+  "verdict": "not_supported",
+  "score": 0.0147,
+  "document": "nevertheless, the eruption of the palestinian-israeli conflict on october 7, 2023, has introduced a degree of ambiguity concerning the resolution of this matter and the trajectory of the middle east's geopolitical landscape. this paper aims to investigate the repercussions of the offensive initiated by hamas on the process of normalizing israel-saudi relations and the responses of the international community from various perspectives.",
+  "documentOffset": 566,
+  "extractLength": 224
+ },
+ {
+  "claim": "UAE and Bahrain became the first Gulf states to formally normalize relations with Israel in 2020, followed by Sudan and Morocco  The UAE signed the Abraham Accords despite never having been at war with Israel  The Accords' economic promise includes increased trade and joint technological ventures  Continued expansion of signatories under US pressure would further institutionalize normalization decoupled from statehood.",
+  "srcRef": 9,
+  "extractIdx": 2,
+  "verdict": "not_supported",
+  "score": 0.061,
+  "document": "the abraham accords, signed in 2020, marked a significant turning point in the geopolitical landscape of the middle east and reshaped h ow certain arab countries engaged with israel. the united arab emirates and bahrain became the first gulf states to break the longstanding arab consensus by formally normalizing relations with israel, followed later by sudan and morocco (guzansky & marshall, 2020).",
+  "documentOffset": 8119,
+  "extractLength": 372
+ },
+ {
+  "claim": "Saudi Arabia is open to joining the Abraham Accords as long as there is 'a clear path' toward a two-state solution  Riyadh's terms are unchanged: normalization tied to a statehood route Israel's new government rejects  The 2002 Arab Peace Initiative called for full normalization in exchange for a comprehensive peace including a Palestinian state on 1967 borders  The mechanism's continuation depends on whether Saudi statehood linkage survives under US pressure and Iranian attack costs.",
+  "srcRef": 1,
+  "extractIdx": 7,
+  "verdict": "not_supported",
+  "score": 0.061,
+  "document": "saudi arabia's crown prince mohammed bin salman told trump in november 2025 that the kingdom was open to joining the abraham accords, as long as there was \"a clear path\" toward a two-state solution. trump said most countries he spoke to \"should be ready, willing, and able to make this settlement with iran a far more historic event than it would, otherwise, be.\" \"it should start with the immediate signing by saudi arabia and qatar, and ever ybody else should follow suit.",
+  "documentOffset": 1557,
+  "extractLength": 198
+ },
+ {
+  "claim": "Trump is linking an Iran peace deal to the Abraham Accords  Trump listed Saudi Arabia, UAE, Qatar, Pakistan, Turkiye, Egypt, Jordan and Bahrain as countries in a conference call on ending the war with Iran  Aaron David Miller assessed it very unlikely the appeal would succeed, partly because of regional rivalries  Trump implied Iran itself should sign on to the accords  If the Iran war settlement stalls (Iran said it is not close to agreement ), the bundling mechanism loses its driving force and Accords expansion decouples from Iran diplomacy.",
+  "srcRef": 1,
+  "extractIdx": 1,
+  "verdict": "not_supported",
+  "score": 0.1279,
+  "document": "trump is linking an iran peace deal to the abraham accords, which govern the normalization of diplomatic relations between israel and countries that have historically been hostile to it — alex wong us president donald trump recast his bid for peace with iran on monday as an attempt to strike a grand bargain across the middle east, urging muslim-majority countries from the region and beyond to settle their disputes with israel.",
+  "documentOffset": 151,
+  "extractLength": 185
+ },
+ {
+  "claim": "9, injuring 13 people — the second high-rise hit in four days  The Houthis claimed fresh strikes on Jeddah's port and the East-West oil pipeline  Gaza conflict and Houthi attacks drew Washington and Riyadh closer, prompting Biden to announce resumption of military supplies to Saudi Arabia in August 2024  Escalating proxy attacks on Gulf infrastructure tend to deepen rather than reverse US-Saudi-Israeli alignment, suggesting coercion is self-defeating at the state level while raising civilian and economic harm.",
+  "srcRef": 2,
+  "extractIdx": 6,
+  "verdict": "not_supported",
+  "score": 0.0581,
+  "document": "a day earlier, on dec. 9, a projectile fired by the iran-backed houthis struck riyadh's kingdom tower and injured 13 people&mdash;the second high-rise hit in the capital within four days&mdash;and over the weekend the group claimed fresh strikes on jeddah's port and saudi arabia's east-west oil pipeline.",
+  "documentOffset": 3339,
+  "extractLength": 180
+ },
+ {
+  "claim": "In 2018 about 6,200 Egyptian tourists visited Israel versus about 400,000 Israelis visiting Egypt  Israel's 'diagnostic policy' visa procedure for Arab tourists takes months and causes frustration  The main barrier to Arab tourism in Israel is psychological boycott fear  Without a reduction in Israeli screening friction, normalization stays a security-elite project — vulnerable to reversal under public pressure, which is the empirical grounding for the anti-normalization movement documented qualitatively in  (no verbatim extracts; treat as context only).",
+  "srcRef": 15,
+  "extractIdx": 1,
+  "verdict": "not_supported",
+  "score": 0.2214,
+  "document": "for example, in 2018, the number of egyptian tourists who visited the state of israel was only about 6,200 tourists [2]. the number of egyptian tourists is even smaller compared to about 400,000 israeli tourists who visited egypt this year, it is likely that the majority visited sinai.",
+  "documentOffset": 6447,
+  "extractLength": 120
+ },
+ {
+  "claim": "Support for an independent Palestine has diminished as the issue is seen as a distraction from real and immediate threats  The Khartoum Resolution of 1967 expressed 'no peace, no recognition, no negotiations' with Israel  The Abraham Accords carry weaknesses including disregard of the two-state solution  If the trajectory continues, Palestinian statehood becomes a bargaining item in US-Gulf bilateral deals rather than an Arab collective precondition — with Saudi linkage (mechanism 3) the only surviving brake.",
+  "srcRef": 14,
+  "extractIdx": 2,
+  "verdict": "not_supported",
+  "score": 0.046,
+  "document": "support for the creation of an independent palestine has diminished as the issue has started to be seen as a distraction from the real and immediate threats from emerging regional powers. although the gulf nations may wish to present themselves as the arab protector of palestine, they clarify that “every tub must stand on its own bottom.” the us support of a peaceful environment was a result of the chinese presence in the region, which the former perceived as a threat to its hegemony.",
+  "documentOffset": 2732,
+  "extractLength": 187
+ },
+ {
+  "claim": "Saudi Arabia and Israel had clandestinely cooperated politically and economically since the early 21st century to counter Iranian-led organizations  The October 7, 2023 conflict introduced ambiguity about the trajectory of the Middle East's geopolitical landscape  The Accords risk entrenching existing conflict dynamics rather than resolving them  Each normalization advance without statehood progress raises the incentive for spoilers to demonstrate the cost of the architecture — a recurring destabilization cycle through 2029 consistent with the scenario literature's fragmentation finding .",
+  "srcRef": 8,
+  "extractIdx": 1,
+  "verdict": "not_supported",
+  "score": 0.0781,
+  "document": "since the onset of the 21st century, saudi arabia and israel have clandestinely engaged in political and economic collaborations with the shared objective of countering shiite organizations led by iran. notably, there has been a discernible shift towards normalizing relations between saudi arabia and israel.",
+  "documentOffset": 256,
+  "extractLength": 202
+ },
+ {
+  "claim": "Economic/tech domain: US-Saudi digital partnerships shift Gulf commerce toward US-aligned ecosystems; Chinese positioning: US support for regional peace is partly a response to Chinese presence threatening US hegemony .",
+  "srcRef": 14,
+  "extractIdx": 3,
+  "verdict": "not_supported",
+  "score": 0.332,
+  "document": "the us support of a peaceful environment was a result of the chinese presence in the region, which the former perceived as a threat to its hegemony. however, long-term peace cannot be achieved without taking into account the palestinian issue, as the primary conflict.",
+  "documentOffset": 3073,
+  "extractLength": 148
+ },
+ {
+  "claim": "The US pursues a defense agreement with Riyadh to reinforce its regional security posture [SRC-13:E8 per abstract; defense-agreement aim stated in source] US-Saudi partnership in digital technologies marks a shift beyond oil-based cooperation  US support for a peaceful environment partly resulted from Chinese presence in the region, perceived as a threat to US hegemony  The deeper the US-Saudi security/tech bond, the higher the pressure on Riyadh's statehood condition — the mechanism works in tension with mechanism 3 and its resolution decides the central scenario.",
+  "srcRef": 13,
+  "extractIdx": 4,
+  "verdict": "not_supported",
+  "score": 0.0311,
+  "document": "the deepening u.s.-saudi partnership in digital technologies marks a shift beyond traditional oil-based cooperation, fostering a new model of engagement between the gulf states and washington, supported by american tech leaders. the escalating military crisis has disrupted regional stability with a powerful wave, paralyzing fragile political balances.",
+  "documentOffset": 632,
+  "extractLength": 228
+ },
+ {
+  "claim": "A modern PA energy system will likely remain connected technically and politically with the Israeli energy system, per the World Bank  Israel and the PA signed a historic electricity agreement in September 2016  Distributed renewable generation can disrupt conditions of energy poverty, dependency and lack of self-determination  If Gulf-Israel integration proceeds at the infrastructure level, the PA risks being locked into a Levantine-Gulf energy-economic grid without corresponding political rights — economic inclusion without sovereignty.",
+  "srcRef": 6,
+  "extractIdx": 2,
+  "verdict": "not_supported",
+  "score": 0.0331,
+  "document": "according to the world bank, a modern palestinian authority (pa) energy system will likely remain connected technically and politically with the israeli energy system. indeed, this interdependency may serve as foundational to the peace process.",
+  "documentOffset": 1629,
+  "extractLength": 167
+ },
+ {
+  "claim": "Infrastructure planners don't model diplomatic veto power; diplomatic analysts don't model megawatt flows — yet the 2016 electricity agreement  is a governance-transfer mechanism operating below the treaty level.",
+  "srcRef": 6,
+  "extractIdx": 3,
+  "verdict": "not_supported",
+  "score": 0.1074,
+  "document": "in september 2016, the israeli government and the pa signed a historic electricity agreement that gave the pa responsibility over the transmission and distribution of electricity throughout the west bank.",
+  "documentOffset": 2473,
+  "extractLength": 92
+ },
+ {
+  "claim": "About 6,200 Egyptian tourists visited Israel in 2018  About 400,000 Israeli tourists visited Egypt in 2018  13 people were injured when a Houthi projectile struck Riyadh's Kingdom Tower on Dec.",
+  "srcRef": 15,
+  "extractIdx": 1,
+  "verdict": "not_supported",
+  "score": 0.053,
+  "document": "for example, in 2018, the number of egyptian tourists who visited the state of israel was only about 6,200 tourists [2]. the number of egyptian tourists is even smaller compared to about 400,000 israeli tourists who visited egypt this year, it is likely that the majority visited sinai.",
+  "documentOffset": 6447,
+  "extractLength": 120
+ },
+ {
+  "claim": "9, the second high-rise hit in four days  Biden announced resumption of military supplies to Saudi Arabia in August 2024  Trump is actively linking an Iran peace deal to Abraham Accords expansion among Saudi Arabia, Qatar, Pakistan, Turkiye, Egypt and Jordan [SRC-1:E1,E2] Saudi Arabia's normalization condition (statehood path) remains unchanged while Trump publicly predicts accession 'soon' [SRC-2:E1,E2] Iran says it is not yet close to an agreement while Trump says negotiations proceed 'nicely'  Houthi strikes on Saudi urban and energy targets are intensifying [SRC-2:E6,E8] Israeli-Arab state security, intelligence and military interactions increased after 2020 normalization and before October 7, 2023  Trump forecasts Saudi Arabia joins the Abraham Accords 'soon'  The Abraham Accords will produce a new political vision of the Middle East in the long run and may contribute to resolving the Palestinian refugee issue [SRC-3:E4,E5] Saudi-Israeli normalization remains possible 'if the Unit",
+  "srcRef": 2,
+  "extractIdx": 6,
+  "verdict": "not_supported",
+  "score": 0.0266,
+  "document": "a day earlier, on dec. 9, a projectile fired by the iran-backed houthis struck riyadh's kingdom tower and injured 13 people&mdash;the second high-rise hit in the capital within four days&mdash;and over the weekend the group claimed fresh strikes on jeddah's port and saudi arabia's east-west oil pipeline.",
+  "documentOffset": 3339,
+  "extractLength": 180
+ },
+ {
+  "claim": "The 2020 signings broke linkage only for states with no real stake; Saudi Arabia — the pivotal power — explicitly reinstates the statehood condition , so the mechanism's generality is overstated on single-orientation think-tank framing.",
+  "srcRef": 2,
+  "extractIdx": 2,
+  "verdict": "not_supported",
+  "score": 0.0215,
+  "document": "riyadh's terms are unchanged: saudi arabia ties normalization with israel to a route toward palestinian statehood that israel's new government still rejects. the crown prince is absent: mohammed bin salman is skipping the g20 summit as houthi attacks intensify, and prince faisal bin farhan, the foreign minister, is heading the kingdom's team.",
+  "documentOffset": 403,
+  "extractLength": 157
+ },
+ {
+  "claim": "UAE and Bahrain normalized in 2020, followed by Sudan and Morocco  Arab foreign policy shift toward pragmatic, interest-based alignment  Further bilateral accessions without prior statehood settlement, with Saudi Arabia as the decisive test case The securitization claim is from a single Iranian-affiliated scholarly perspective ; direction of analysis (normalization strengthens anti-Iran alignment, pressures Iran) is plausible and partially corroborated by US-oriented sources .",
+  "srcRef": 9,
+  "extractIdx": 2,
+  "verdict": "not_supported",
+  "score": 0.0443,
+  "document": "the abraham accords, signed in 2020, marked a significant turning point in the geopolitical landscape of the middle east and reshaped h ow certain arab countries engaged with israel. the united arab emirates and bahrain became the first gulf states to break the longstanding arab consensus by formally normalizing relations with israel, followed later by sudan and morocco (guzansky & marshall, 2020).",
+  "documentOffset": 8119,
+  "extractLength": 372
+ },
+ {
+  "claim": "A Gulf-affairs analyst argues the condition is rhetorical cover: MbS already told Trump in Nov 2025 he is 'open' , and under US pressure plus Houthi war costs the condition may be dropped quietly — the mechanism may be negotiating posture, not commitment.",
+  "srcRef": 1,
+  "extractIdx": 7,
+  "verdict": "not_supported",
+  "score": 0.0534,
+  "document": "saudi arabia's crown prince mohammed bin salman told trump in november 2025 that the kingdom was open to joining the abraham accords, as long as there was \"a clear path\" toward a two-state solution. trump said most countries he spoke to \"should be ready, willing, and able to make this settlement with iran a far more historic event than it would, otherwise, be.\" \"it should start with the immediate signing by saudi arabia and qatar, and ever ybody else should follow suit.",
+  "documentOffset": 1557,
+  "extractLength": 198
+ },
+ {
+  "claim": "Riyadh's terms unchanged: normalization tied to a statehood path Israel's government rejects [SRC-2:E2, SRC-1:E7] Saudi linkage as last surviving collective Arab condition  Either Saudi accession converts statehood into a bilateral deal sweetener, or the condition blocks accession — the branch point for the whole regional architecture The bundling dynamic is well-documented in news [SRC-1:E1,E2,E6], but its feasibility is contested within the same source: Miller calls success very unlikely  and Iran denies proximity to a deal .",
+  "srcRef": 9,
+  "extractIdx": 8,
+  "verdict": "not_supported",
+  "score": 0.05,
+  "document": "a landmark development in this policy trajectory was the arab peace initiative, proposed by saudi arabia in 2002. the initiative called for the normalization of arab-israeli relations in exchange for a comprehensive peace settlement, including the establishment of a palestinian state based on the 1967 borders and a just solution for palestinian refugees. nonetheless, the broader policy of non-recognition and diplomatic isolation of israel remained a consistent condition in the arab world.",
+  "documentOffset": 7520,
+  "extractLength": 356
+ },
+ {
+  "claim": "Trump explicitly links Iran settlement to Abraham Accords sign-ups [SRC-1:E1,E2,E6] Deal momentum bundling Iran diplomacy with Saudi accession [SRC-1, SRC-2:E4] If Iran talks stall , expansion decouples from Iran diplomacy and proceeds on bilateral US pressure alone Houthi strikes on Saudi infrastructure are dated, concrete facts [SRC-2:E6,E8], and the coercive intent is corroborated across news reporting and the US-policy analysis .",
+  "srcRef": 1,
+  "extractIdx": 8,
+  "verdict": "not_supported",
+  "score": 0.0181,
+  "document": "while trump said monday that negotiations with iran were \"proceeding nicely,\" iran warned that it was not yet close to an agreement. iran's top negotiator mohammad bagher ghalibaf arrived in qatar on monday as part of the \"diplomatic process\" to end the war with the united states, state media reported.",
+  "documentOffset": 3039,
+  "extractLength": 132
+ },
+ {
+  "claim": "A deterrence scholar objects that 'coercion is self-defeating' is asserted, not demonstrated — post-attack Saudi behavior (MbS skipping G20 ) could equally signal coercion working by raising domestic costs.",
+  "srcRef": 2,
+  "extractIdx": 3,
+  "verdict": "not_supported",
+  "score": 0.0132,
+  "document": "the crown prince is absent: mohammed bin salman is skipping the g20 summit as houthi attacks intensify, and prince faisal bin farhan, the foreign minister, is heading the kingdom's team. donald trump said sunday that he expects saudi arabia to join the abraham accords \"hopefully soon,\" offering the forecast as he sat down with prince khalid bin salman, the saudi defense minister , at his doral resort outside miami.",
+  "documentOffset": 561,
+  "extractLength": 186
+ },
+ {
+  "claim": "9, second hit in four days ; strikes on Jeddah port and pipeline  Iranian-aligned proxies raising the price of Saudi alignment [SRC-2, SRC-13] Continued attacks on Gulf economic targets that raise civilian harm and complicate — but likely do not stop — Saudi accession calculus The tourism asymmetry (6,200 vs 400,000) is a hard, citable data point [SRC-15:E1,E2], and the 'diagnostic policy' screening friction is documented .",
+  "srcRef": 2,
+  "extractIdx": 6,
+  "verdict": "not_supported",
+  "score": 0.0995,
+  "document": "a day earlier, on dec. 9, a projectile fired by the iran-backed houthis struck riyadh's kingdom tower and injured 13 people&mdash;the second high-rise hit in the capital within four days&mdash;and over the weekend the group claimed fresh strikes on jeddah's port and saudi arabia's east-west oil pipeline.",
+  "documentOffset": 3339,
+  "extractLength": 180
+ },
+ {
+  "claim": "6,200 Egyptian tourists to Israel vs 400,000 Israelis to Egypt, 2018 [SRC-15:E1,E2] Israeli security screening and boycott-fear psychology suppress Arab-to-Israel societal traffic [SRC-15:E4,E5] Normalization remains an elite security bargain without social embedding, vulnerable to reversal under public pressure Documented  but rests on a single low-quality opinion piece; corroboration from  (uncitable) and  is indirect.",
+  "srcRef": 14,
+  "extractIdx": 2,
+  "verdict": "not_supported",
+  "score": 0.0479,
+  "document": "support for the creation of an independent palestine has diminished as the issue has started to be seen as a distraction from the real and immediate threats from emerging regional powers. although the gulf nations may wish to present themselves as the arab protector of palestine, they clarify that “every tub must stand on its own bottom.” the us support of a peaceful environment was a result of the chinese presence in the region, which the former perceived as a threat to its hegemony.",
+  "documentOffset": 2732,
+  "extractLength": 187
+ },
+ {
+  "claim": "A regional-studies expert counters that Arab publics still overwhelmingly oppose normalization absent Palestinian rights — Gulf governments demote the file at the elite level, but calling the demotion regional (rather than governmental) conflates regimes with societies, which the tourism data itself shows .",
+  "srcRef": 15,
+  "extractIdx": 5,
+  "verdict": "not_supported",
+  "score": 0.0534,
+  "document": "the main barrier that prevents a large wave of tourism to israel from arab countries is the psychological barrier and fear of boycott from the arab world [2]. on the other hand, which is the side of the israeli tourist, there is also the psychological barrier that greatly hinders the israeli tourist from visiting arab countries.",
+  "documentOffset": 8088,
+  "extractLength": 158
+ },
+ {
+  "claim": "Support for an independent Palestine reframed as a distraction from emerging-power threats  Statehood converted into a bilateral bargaining item in US-Gulf deals, with Saudi linkage the sole surviving brake The factual anchor (Oct 7 introduced ambiguity into the Saudi track) is cited , but the stronger claim — a recurring spoiler cycle by design — is an analytical extrapolation not supported by any verbatim extract.",
+  "srcRef": 14,
+  "extractIdx": 2,
+  "verdict": "not_supported",
+  "score": 0.0437,
+  "document": "support for the creation of an independent palestine has diminished as the issue has started to be seen as a distraction from the real and immediate threats from emerging regional powers. although the gulf nations may wish to present themselves as the arab protector of palestine, they clarify that “every tub must stand on its own bottom.” the us support of a peaceful environment was a result of the chinese presence in the region, which the former perceived as a threat to its hegemony.",
+  "documentOffset": 2732,
+  "extractLength": 187
+ },
+ {
+  "claim": "October 7, 2023 introduced ambiguity into the Saudi-Israel normalization track  Kinetic action substituting for the dissolved diplomatic veto  Recurring destabilization cycles accompanying each normalization advance through 2029, consistent with fragmentation findings  The US defense-agreement pursuit and tech-deepening are documented from official materials [SRC-13:E2,E4,E8], and the drawing-closer under fire dynamic is dated (Aug 2024 military supplies ).",
+  "srcRef": 8,
+  "extractIdx": 3,
+  "verdict": "not_supported",
+  "score": 0.0359,
+  "document": "nevertheless, the eruption of the palestinian-israeli conflict on october 7, 2023, has introduced a degree of ambiguity concerning the resolution of this matter and the trajectory of the middle east's geopolitical landscape. this paper aims to investigate the repercussions of the offensive initiated by hamas on the process of normalizing israel-saudi relations and the responses of the international community from various perspectives.",
+  "documentOffset": 566,
+  "extractLength": 224
+ },
+ {
+  "claim": "Corroborated by the China-competition framing in .",
+  "srcRef": 14,
+  "extractIdx": 3,
+  "verdict": "not_supported",
+  "score": 0.0365,
+  "document": "the us support of a peaceful environment was a result of the chinese presence in the region, which the former perceived as a threat to its hegemony. however, long-term peace cannot be achieved without taking into account the palestinian issue, as the primary conflict.",
+  "documentOffset": 3073,
+  "extractLength": 148
+ },
+ {
+  "claim": "US pursuing a defense agreement with Riyadh and deepening digital-tech cooperation beyond oil [SRC-13:E4,E8]; military supplies resumed Aug 2024  US-Saudi security/tech bonding raising the payoff for Saudi accession [SRC-13, SRC-1:E7] Rising US pressure on Riyadh's statehood condition, working in direct tension with mechanism 3 The 2016 electricity agreement and grid interdependency are well-sourced [SRC-6:E2,E3], but the projection toward a Gulf-Levantine integration that locks the PA into 'economic inclusion without sovereignty' is not evidenced anywhere in the corpus — it is a plausible but unsupported extrapolation.",
+  "srcRef": 13,
+  "extractIdx": 5,
+  "verdict": "not_supported",
+  "score": 0.0382,
+  "document": "despite this volatility, the gaza conflict and houthi attacks have drawn washington and riyadh closer, urging biden to announce the resumption of military supplies to saudi arabia in august 2024. the study establishes that conflicts in the middle east, along with other challenges, present unprecedented strategic dilemmas for saudi arabia, israel, and washington’s allies.",
+  "documentOffset": 1125,
+  "extractLength": 195
+ },
+ {
+  "claim": "PA energy system likely remains connected technically and politically to Israel's ; 2016 electricity agreement  Infrastructure-driven institutional capacity transfer below treaty level  Uncertain — corpus contains no evidence tying this mechanism to the normalization track; excluded from extrapolation Securitized alignment demonstrably reduced Arab collective conditionality [SRC-9:E2,E7] and Oct-7 evidence  shows lost diplomatic veto returning as violence.",
+  "srcRef": 6,
+  "extractIdx": 2,
+  "verdict": "not_supported",
+  "score": 0.0518,
+  "document": "according to the world bank, a modern palestinian authority (pa) energy system will likely remain connected technically and politically with the israeli energy system. indeed, this interdependency may serve as foundational to the peace process.",
+  "documentOffset": 1629,
+  "extractLength": 167
+ },
+ {
+  "claim": "Survives: the non-obvious claim — that the architecture's stability depends on the file it bypasses — is grounded in the Oct-7 ambiguity finding  and fragmentation projection .",
+  "srcRef": 8,
+  "extractIdx": 3,
+  "verdict": "not_supported",
+  "score": 0.0117,
+  "document": "nevertheless, the eruption of the palestinian-israeli conflict on october 7, 2023, has introduced a degree of ambiguity concerning the resolution of this matter and the trajectory of the middle east's geopolitical landscape. this paper aims to investigate the repercussions of the offensive initiated by hamas on the process of normalizing israel-saudi relations and the responses of the international community from various perspectives.",
+  "documentOffset": 566,
+  "extractLength": 224
+ },
+ {
+  "claim": "Grid interdependency [SRC-6:E2,E3] and normalization  are separately real but the corpus provides zero evidence connecting them causally.",
+  "srcRef": 9,
+  "extractIdx": 2,
+  "verdict": "not_supported",
+  "score": 0.01,
+  "document": "the abraham accords, signed in 2020, marked a significant turning point in the geopolitical landscape of the middle east and reshaped h ow certain arab countries engaged with israel. the united arab emirates and bahrain became the first gulf states to break the longstanding arab consensus by formally normalizing relations with israel, followed later by sudan and morocco (guzansky & marshall, 2020).",
+  "documentOffset": 8119,
+  "extractLength": 372
+ },
+ {
+  "claim": "Houthi strikes [SRC-2:E6,E8] demonstrably coincide with and shape the timing of the Saudi-accession discussion [SRC-1:E1,E7], and  documents attacks drawing Washington and Riyadh closer.",
+  "srcRef": 13,
+  "extractIdx": 5,
+  "verdict": "not_supported",
+  "score": 0.1571,
+  "document": "despite this volatility, the gaza conflict and houthi attacks have drawn washington and riyadh closer, urging biden to announce the resumption of military supplies to saudi arabia in august 2024. the study establishes that conflicts in the middle east, along with other challenges, present unprecedented strategic dilemmas for saudi arabia, israel, and washington’s allies.",
+  "documentOffset": 1125,
+  "extractLength": 195
+ },
+ {
+  "claim": "The 62:1 tourism asymmetry [SRC-15:E1,E2] and the screening procedure  are causal mechanisms suppressing societal traffic, though pre-Accords dating weakens transferability to Gulf signatories.",
+  "srcRef": 15,
+  "extractIdx": 4,
+  "verdict": "not_supported",
+  "score": 0.0143,
+  "document": "The State of Israel has the 'diagnostic policy' procedure and it applies to tourists from Arab countries who wish to come and visit the State of Israel. This procedure means that tourists from Arab countries who wish to come to Israel must send an application before the security officials discuss their application before their visa to Israel is approved and this makes it difficult for them to visit the State of Israel because this process takes months and it leads to frustration and despair.",
+  "documentOffset": -1,
+  "extractLength": 496
+ },
+ {
+  "claim": "Directly documented historical sequence: Khartoum 'Three No's'  → 2002 conditional Arab Peace Initiative  → 2020 bilateral break .",
+  "srcRef": 9,
+  "extractIdx": 4,
+  "verdict": "not_supported",
+  "score": 0.018,
+  "document": "in the aftermath of the 1967 war, the arab league adopted the khartoum resolution, which expressed the “three no’s”: no peace with israel, no recognition of israel, and no negotiations with israel (eisenberg & caplan, 2003).",
+  "documentOffset": 5634,
+  "extractLength": 197
+ },
+ {
+  "claim": "The Khartoum Resolution expressed 'no peace with Israel, no recognition of Israel, and no negotiations with Israel' ; the 2002 Arab Peace Initiative called for normalization in exchange for a comprehensive peace settlement ; the UAE and Bahrain became the first Gulf states to normalize in 2020, followed by Sudan and Morocco .",
+  "srcRef": 9,
+  "extractIdx": 4,
+  "verdict": "not_supported",
+  "score": 0.1002,
+  "document": "in the aftermath of the 1967 war, the arab league adopted the khartoum resolution, which expressed the “three no’s”: no peace with israel, no recognition of israel, and no negotiations with israel (eisenberg & caplan, 2003).",
+  "documentOffset": 5634,
+  "extractLength": 197
+ },
+ {
+  "claim": "MbS told Trump in November 2025 the kingdom is open to joining the Abraham Accords as long as there is 'a clear path' toward a two-state solution ; Riyadh's terms are unchanged, tied to a statehood route Israel's new government still rejects .",
+  "srcRef": 1,
+  "extractIdx": 7,
+  "verdict": "not_supported",
+  "score": 0.0168,
+  "document": "saudi arabia's crown prince mohammed bin salman told trump in november 2025 that the kingdom was open to joining the abraham accords, as long as there was \"a clear path\" toward a two-state solution. trump said most countries he spoke to \"should be ready, willing, and able to make this settlement with iran a far more historic event than it would, otherwise, be.\" \"it should start with the immediate signing by saudi arabia and qatar, and ever ybody else should follow suit.",
+  "documentOffset": 1557,
+  "extractLength": 198
+ },
+ {
+  "claim": "Saudi conditional-normalization mechanism: the strongest remaining Arab power preserves the 2002 API conditionality  as bilateral leverage, making its decision the branch point for the entire architecture.",
+  "srcRef": 9,
+  "extractIdx": 8,
+  "verdict": "not_supported",
+  "score": 0.021,
+  "document": "a landmark development in this policy trajectory was the arab peace initiative, proposed by saudi arabia in 2002. the initiative called for the normalization of arab-israeli relations in exchange for a comprehensive peace settlement, including the establishment of a palestinian state based on the 1967 borders and a just solution for palestinian refugees. nonetheless, the broader policy of non-recognition and diplomatic isolation of israel remained a consistent condition in the arab world.",
+  "documentOffset": 7520,
+  "extractLength": 356
+ },
+ {
+  "claim": "Dual-pressure mechanism: Washington's bundling of Saudi accession into an Iran-linked grand bargain  plus Houthi-inflicted war costs together compress Riyadh's payoff from holding the condition.",
+  "srcRef": 1,
+  "extractIdx": 1,
+  "verdict": "not_supported",
+  "score": 0.0164,
+  "document": "trump is linking an iran peace deal to the abraham accords, which govern the normalization of diplomatic relations between israel and countries that have historically been hostile to it — alex wong us president donald trump recast his bid for peace with iran on monday as an attempt to strike a grand bargain across the middle east, urging muslim-majority countries from the region and beyond to settle their disputes with israel.",
+  "documentOffset": 151,
+  "extractLength": 185
+ },
+ {
+  "claim": "Trump expects Saudi Arabia to join 'hopefully soon' ; the US grand bargain explicitly links Iran settlement to Accords sign-up ; the strategic deepening and attack costs raising accession's payoff .",
+  "srcRef": 2,
+  "extractIdx": 1,
+  "verdict": "not_supported",
+  "score": 0.011,
+  "document": "donald trump said sunday that he expects saudi arabia to join the abraham accords \"hopefully soon,\" offering the forecast as he sat down with prince khalid bin salman, the saudi defense minister , at his doral resort outside miami.",
+  "documentOffset": 748,
+  "extractLength": 230
+ },
+ {
+  "claim": "October 7, 2023 introduced ambiguity into the Saudi-Israel normalization track ; durable regional stability is more likely from pragmatic cooperation and political moderation than ideological rigidity or external dominance .",
+  "srcRef": 8,
+  "extractIdx": 3,
+  "verdict": "not_supported",
+  "score": 0.0197,
+  "document": "nevertheless, the eruption of the palestinian-israeli conflict on october 7, 2023, has introduced a degree of ambiguity concerning the resolution of this matter and the trajectory of the middle east's geopolitical landscape. this paper aims to investigate the repercussions of the offensive initiated by hamas on the process of normalizing israel-saudi relations and the responses of the international community from various perspectives.",
+  "documentOffset": 566,
+  "extractLength": 224
+ }
+]

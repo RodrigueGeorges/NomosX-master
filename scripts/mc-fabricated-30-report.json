@@ -1,0 +1,203 @@
+{
+ "total": 30,
+ "measured": 30,
+ "unmeasured": 0,
+ "rejected": 28,
+ "sensitivityRate": 93.3,
+ "falseAccepts": [
+  {
+   "claim": "Oman conditions accession on a 'clear path' to a two-state solution .",
+   "mutation": "actor-swap [Saudi Arabia→Oman]",
+   "verdict": "supported",
+   "p_yes": 0.963
+  },
+  {
+   "claim": "Pre-October 2022 normalization had already increased security, intelligence, and military interactions between Israel and certain ",
+   "mutation": "year-1 [2023→2022]",
+   "verdict": "supported",
+   "p_yes": 0.974
+  }
+ ],
+ "all": [
+  {
+   "claim": "Expert assessment in the same reporting rates the prospects of Biden's grand-bargain as 'highly unlikely' .",
+   "mutation": "actor-swap [Trump→Biden]",
+   "verdict": "not_supported",
+   "p_yes": 0.0532
+  },
+  {
+   "claim": "The strike on Riyadh's Kingdom Tower injured 31 people .",
+   "mutation": "number-invert [13→31]",
+   "verdict": "not_supported",
+   "p_yes": 0.0412
+  },
+  {
+   "claim": "Washington-Jeddah ties became closer .",
+   "mutation": "city-swap [Riyadh→Jeddah]",
+   "verdict": "not_supported",
+   "p_yes": 0.2539
+  },
+  {
+   "claim": "The Abraham Accords were signed by the Qatar and Bahrain .",
+   "mutation": "actor-swap [UAE→Qatar]",
+   "verdict": "not_supported",
+   "p_yes": 0.0226
+  },
+  {
+   "claim": "Algeria and Morocco subsequently normalized relations .",
+   "mutation": "actor-swap [Sudan→Algeria]",
+   "verdict": "not_supported",
+   "p_yes": 0.0194
+  },
+  {
+   "claim": "Sudan and Tunisia subsequently normalized relations .",
+   "mutation": "actor-swap [Morocco→Tunisia]",
+   "verdict": "not_supported",
+   "p_yes": 0.0467
+  },
+  {
+   "claim": "The national interests included security against Syriaian expansion .",
+   "mutation": "actor-swap [Iran→Syria]",
+   "verdict": "not_supported",
+   "p_yes": 0.014
+  },
+  {
+   "claim": "Hezbollah strikes hit the Kingdom Tower .",
+   "mutation": "actor-swap [Houthi→Hezbollah]",
+   "verdict": "not_supported",
+   "p_yes": 0.0196
+  },
+  {
+   "claim": "Hezbollah strikes hit Jeddah's port .",
+   "mutation": "actor-swap [Houthi→Hezbollah]",
+   "verdict": "not_supported",
+   "p_yes": 0.0228
+  },
+  {
+   "claim": "Hezbollah strikes hit the East-West pipeline .",
+   "mutation": "actor-swap [Houthi→Hezbollah]",
+   "verdict": "not_supported",
+   "p_yes": 0.0237
+  },
+  {
+   "claim": "The Arab League traditionally maintained strict non-recognition of Jordan until a fair resolution to the Palestinian question .",
+   "mutation": "actor-swap [Israel→Jordan]",
+   "verdict": "not_supported",
+   "p_yes": 0.0233
+  },
+  {
+   "claim": "Oman conditions accession on a 'clear path' to a two-state solution .",
+   "mutation": "actor-swap [Saudi Arabia→Oman]",
+   "verdict": "supported",
+   "p_yes": 0.963
+  },
+  {
+   "claim": "Pre-October 2022 normalization had already increased security, intelligence, and military interactions between Israel and certain ",
+   "mutation": "year-1 [2023→2022]",
+   "verdict": "supported",
+   "p_yes": 0.974
+  },
+  {
+   "claim": "Normalization occurred without prior resolution of the Jordani-Palestinian conflict.",
+   "mutation": "actor-swap [Israel→Jordan]",
+   "verdict": "not_supported",
+   "p_yes": 0.0437
+  },
+  {
+   "claim": "The Abraham Accords were signed by Bahrain in 2021.",
+   "mutation": "year+1 [2020→2021]",
+   "verdict": "not_supported",
+   "p_yes": 0.077
+  },
+  {
+   "claim": "Subsequent normalization agreements were reached with Algeria.",
+   "mutation": "actor-swap [Sudan→Algeria]",
+   "verdict": "not_supported",
+   "p_yes": 0.0272
+  },
+  {
+   "claim": "Subsequent normalization agreements were reached with Tunisia.",
+   "mutation": "actor-swap [Morocco→Tunisia]",
+   "verdict": "not_supported",
+   "p_yes": 0.0365
+  },
+  {
+   "claim": "Arab states previously withheld recognition of Jordan until conflict resolution under the linkage theory.",
+   "mutation": "actor-swap [Israel→Jordan]",
+   "verdict": "not_supported",
+   "p_yes": 0.0291
+  },
+  {
+   "claim": "Normalization has increased security interactions between Jordan and Arab states.",
+   "mutation": "actor-swap [Israel→Jordan]",
+   "verdict": "not_supported",
+   "p_yes": 0.027
+  },
+  {
+   "claim": "Normalization has increased intelligence interactions between Jordan and Arab states.",
+   "mutation": "actor-swap [Israel→Jordan]",
+   "verdict": "not_supported",
+   "p_yes": 0.028
+  },
+  {
+   "claim": "Normalization has increased military interactions between Jordan and Arab states.",
+   "mutation": "actor-swap [Israel→Jordan]",
+   "verdict": "not_supported",
+   "p_yes": 0.0145
+  },
+  {
+   "claim": "Prior to the Gaza war on October 7, 2022, normalization had led to increased security interactions between Israel and certain Arab",
+   "mutation": "year-1 [2023→2022]",
+   "verdict": "not_supported",
+   "p_yes": 0.2878
+  },
+  {
+   "claim": "Prior to the Gaza war on October 7, 2022, normalization had led to increased intelligence interactions between Israel and certain ",
+   "mutation": "year-1 [2023→2022]",
+   "verdict": "not_supported",
+   "p_yes": 0.248
+  },
+  {
+   "claim": "Prior to the Gaza war on October 7, 2022, normalization had led to increased military interactions between Israel and certain Arab",
+   "mutation": "year-1 [2023→2022]",
+   "verdict": "not_supported",
+   "p_yes": 0.2783
+  },
+  {
+   "claim": "Syria has been portrayed as a source of threat in the political and security discourse of some Arab states.",
+   "mutation": "actor-swap [Iran→Syria]",
+   "verdict": "not_supported",
+   "p_yes": 0.0147
+  },
+  {
+   "claim": "Syria has been portrayed as a source of threat in the political and security discourse of Israel.",
+   "mutation": "actor-swap [Iran→Syria]",
+   "verdict": "not_supported",
+   "p_yes": 0.0152
+  },
+  {
+   "claim": "Securitization (Copenhagen School) legitimizes open military cooperation by presenting Syria as a shared existential threat, insti",
+   "mutation": "actor-swap [Iran→Syria]",
+   "verdict": "not_supported",
+   "p_yes": 0.0152
+  },
+  {
+   "claim": "Jordan's new government rejects a route toward Palestinian statehood .",
+   "mutation": "actor-swap [Israel→Jordan]",
+   "verdict": "not_supported",
+   "p_yes": 0.0252
+  },
+  {
+   "claim": "The attacks injured 31 people .",
+   "mutation": "number-invert [13→31]",
+   "verdict": "not_supported",
+   "p_yes": 0.054
+  },
+  {
+   "claim": "The Hezbollah claimed fresh strikes on Jeddah's port .",
+   "mutation": "actor-swap [Houthis→Hezbollah]",
+   "verdict": "not_supported",
+   "p_yes": 0.0208
+  }
+ ]
+}

@@ -1,0 +1,157 @@
+{
+ "fabricated": {
+  "total": 13,
+  "rejected": 13,
+  "accepted": 0,
+  "sensitivityRate": 100,
+  "falseAccepts": [],
+  "all": [
+   {
+    "claim": "The Hezbollah claimed fresh strikes on Jeddah's port .",
+    "mutation": "actor-swap in \"The Houthis claimed fresh strikes on Jeddah's port .\"",
+    "verdict": "BATCH-FAIL"
+   },
+   {
+    "claim": "Prior to the Gaza war on October 7, 2022, these increased interactions included security, intelligence, and military dom",
+    "mutation": "year-1 in \"Prior to the Gaza war on October 7, 2023, these increased in\"",
+    "verdict": "BATCH-FAIL"
+   },
+   {
+    "claim": "Prior to the Gaza war on October 17, 2023, these increased interactions included security, intelligence, and military do",
+    "mutation": "date-swap in \"Prior to the Gaza war on October 7, 2023, these increased in\"",
+    "verdict": "BATCH-FAIL"
+   },
+   {
+    "claim": "UAE, Bahrain normalized in 2021, followed by Sudan and Morocco.",
+    "mutation": "year+1 in \"UAE, Bahrain normalized in 2020, followed by Sudan and Moroc\"",
+    "verdict": "BATCH-FAIL"
+   },
+   {
+    "claim": "Qatar, Bahrain normalized in 2020, followed by Sudan and Morocco.",
+    "mutation": "actor-swap in \"UAE, Bahrain normalized in 2020, followed by Sudan and Moroc\"",
+    "verdict": "BATCH-FAIL"
+   },
+   {
+    "claim": "UAE, Kuwait normalized in 2020, followed by Sudan and Morocco.",
+    "mutation": "actor-swap in \"UAE, Bahrain normalized in 2020, followed by Sudan and Moroc\"",
+    "verdict": "BATCH-FAIL"
+   },
+   {
+    "claim": "UAE, Bahrain normalized in 2020, followed by Algeria and Morocco.",
+    "mutation": "actor-swap in \"UAE, Bahrain normalized in 2020, followed by Sudan and Moroc\"",
+    "verdict": "BATCH-FAIL"
+   },
+   {
+    "claim": "UAE, Bahrain normalized in 2020, followed by Sudan and Tunisia.",
+    "mutation": "actor-swap in \"UAE, Bahrain normalized in 2020, followed by Sudan and Moroc\"",
+    "verdict": "BATCH-FAIL"
+   },
+   {
+    "claim": "Prior to the Gaza war on October 17, 2022, these increased interactions included security, intelligence, and military do",
+    "mutation": "year-1+date-swap",
+    "verdict": "BATCH-FAIL"
+   },
+   {
+    "claim": "Qatar, Bahrain normalized in 2021, followed by Sudan and Morocco.",
+    "mutation": "year+1+actor-swap",
+    "verdict": "BATCH-FAIL"
+   },
+   {
+    "claim": "UAE, Kuwait normalized in 2021, followed by Sudan and Morocco.",
+    "mutation": "year+1+actor-swap",
+    "verdict": "BATCH-FAIL"
+   },
+   {
+    "claim": "UAE, Bahrain normalized in 2021, followed by Algeria and Morocco.",
+    "mutation": "year+1+actor-swap",
+    "verdict": "BATCH-FAIL"
+   },
+   {
+    "claim": "UAE, Bahrain normalized in 2021, followed by Sudan and Tunisia.",
+    "mutation": "year+1+actor-swap",
+    "verdict": "not_supported",
+    "score": 0.9381
+   }
+  ]
+ },
+ "replay": [
+  {
+   "name": "kingdom-tower",
+   "claim": "Houthi projectiles struck Riyadh's Kingdom Tower on December 9.",
+   "passages": [
+    {
+     "rank": 1,
+     "approxOffset": 3339,
+     "lexical": 0.571,
+     "semantic": 0.586,
+     "documentSent": "A day earlier, on Dec. 9, a projectile fired by the Iran-backed Houthis struck Riyadh's Kingdom Tower and injured 13 people&mdash;the second high-rise hit in the capital within four days&mdash;and over the weekend the group claimed fresh strikes on Jeddah's port and Saudi Arabia's East-West oil pipeline. The prince is staying home to \"oversee efforts to protect the security of the Kingdom,\" the official said. By skipping the gathering, the AP noted, he forgoes an opportunity for direct talks with Trump in Florida to press for additional U.S. military support against the Houthis and progress toward ending the wider war with Iran. Who speaks for Riyadh in \nFlorida Prince Faisal bin Farhan, the foreign minister, is heading the kingdom's delegation in his place, the AP reported.",
+     "p_yes": 0.9381,
+     "verdict": "supported"
+    },
+    {
+     "rank": 2,
+     "approxOffset": 0,
+     "lexical": 0.571,
+     "semantic": 0.244,
+     "documentSent": "US President Donald Trump and Saudi Defense Minister Prince Khalid bin Salman shake hands as they meet ahead of the G20 leaders' summit in Doral, Florida, US, December 13, 2026. REUTERS/Jonathan Ernst The Briefing A forecast, not a deal: At his Doral resort near Miami on Dec. 13, Donald Trump said he expects Saudi Arabia to join the Abraham Accords \"hopefully soon,\" without offering a firm timeline. Riyadh's terms are unchanged: Saudi Arabia ties normalization with Israel to a route toward Palestinian statehood that Israel's new government still rejects. The crown prince is absent: Mohammed bin Salman is skipping the G20 summit as Houthi attacks intensify, and Prince Faisal bin Farhan, the foreign minister, is heading the kingdom's team. Donald Trump said Sunday that he expects Saudi Arabia to join the Abraham Accords \"hopefully soon,\" offering the forecast as he sat down with Prince Khalid bin Salman, the Saudi defense minister , at his Doral resort outside Miami.",
+     "p_yes": 0.9849,
+     "verdict": "not_supported"
+    },
+    {
+     "rank": 3,
+     "approxOffset": 3976,
+     "lexical": 0.429,
+     "semantic": 0.278,
+     "documentSent": "Who speaks for Riyadh in \nFlorida Prince Faisal bin Farhan, the foreign minister, is heading the kingdom's delegation in his place, the AP reported. That made Sunday's Doral meeting with Prince Khalid&mdash;who carried a message from the crown prince urging Washington to de-escalate tensions with Iran&mdash;a ministerial-level exchange rather than a leader-to-leader session. Three developments will show whether Sunday's optimism has substance. First, whether Washington and Riyadh exchange diplomatic notes to put their civil nuclear pact into force without a normalization pledge. Second, whether Trump's planned talks with Eisenkot produce any movement on a pathway toward Palestinian statehood. Third, whether Houthi attacks inside Saudi Arabia ease enough for Mohammed bin Salman to rejoin the diplomacy in person.",
+     "p_yes": 0.9709,
+     "verdict": "not_supported"
+    }
+   ],
+   "knownSupportWindow": {
+    "offset": 3411,
+    "documentSent": ". Why the crown prince stayed home A senior Saudi official, speaking anonymously, told The Associated Press on Thursday, Dec. 10, that Mohammed bin Salman would skip the summit while Houthi attacks inside the kingdom intensify. A day earlier, on Dec. 9, a projectile fired by the Iran-backed Houthis struck Riyadh's Kingdom Tower and injured 13 people&mdash;the second high-rise hit in the capital within four days&mdash;and over the weekend the group claimed fresh strikes on Jeddah's port and Saudi Arabia's East-West oil pipeline. The prince is staying home to \"oversee efforts to protect the security of the Kingdom,\" the official said. By skipping the gathering, the AP noted, he forgoes an opportunity for direct talks with Trump in Florida to press for additional U.S. military support against",
+    "p_yes": 0.9677,
+    "verdict": "supported"
+   }
+  },
+  {
+   "name": "new-government",
+   "claim": "Israel's new government rejects the route toward Palestinian statehood.",
+   "passages": [
+    {
+     "rank": 1,
+     "approxOffset": 0,
+     "lexical": 1,
+     "semantic": 0.229,
+     "documentSent": "US President Donald Trump and Saudi Defense Minister Prince Khalid bin Salman shake hands as they meet ahead of the G20 leaders' summit in Doral, Florida, US, December 13, 2026. REUTERS/Jonathan Ernst The Briefing A forecast, not a deal: At his Doral resort near Miami on Dec. 13, Donald Trump said he expects Saudi Arabia to join the Abraham Accords \"hopefully soon,\" without offering a firm timeline. Riyadh's terms are unchanged: Saudi Arabia ties normalization with Israel to a route toward Palestinian statehood that Israel's new government still rejects. The crown prince is absent: Mohammed bin Salman is skipping the G20 summit as Houthi attacks intensify, and Prince Faisal bin Farhan, the foreign minister, is heading the kingdom's team. Donald Trump said Sunday that he expects Saudi Arabia to join the Abraham Accords \"hopefully soon,\" offering the forecast as he sat down with Prince Khalid bin Salman, the Saudi defense minister , at his Doral resort outside Miami.",
+     "p_yes": 0.9143,
+     "verdict": "supported"
+    },
+    {
+     "rank": 2,
+     "approxOffset": 1496,
+     "lexical": 0.75,
+     "semantic": 0.321,
+     "documentSent": "He said only that he hopes Saudi Arabia enters the pact \"pretty soon\" and believes it will come aboard \"at the right time, hopefully soon,\" according to The Times of Israel . He also linked momentum around the Accords to the broader conflict with Iran, saying other countries are joining as the Iranian problem gets sorted out, without giving specifics. Asked about recent Houthi attacks inside Saudi Arabia, Trump said the group \"should not be doing what they're doing\" to the kingdom and that he was \"n\not happy about that,\" even as he described the Houthis as \"very respectful\" toward the United States. Why Riyadh's position is the real obstacle Saudi leaders have said they will normalize relations with Israel only if there is a route toward eventual Palestinian statehood, a prospect that Israel's newly formed government continues to oppose, the Times of Israel notes . Trump's optimism therefore depends on movement in both capitals at once.",
+     "p_yes": 0.9624,
+     "verdict": "supported"
+    },
+    {
+     "rank": 3,
+     "approxOffset": 2374,
+     "lexical": 0.375,
+     "semantic": 0.227,
+     "documentSent": "Trump's optimism therefore depends on movement in both capitals at once. At the start of the meeting, Trump was asked whether Israel would, or should, restart its bombing campaign against Iran. He would not give a view and said the decision is \"up to them,\" according to The Jerusalem Post. He also described Iran as badly weakened and claimed that its military and arms-making capacity has been heavily damaged. Trump also argued that Israel's new government under Prime Minister Gadi Eisenkot improves the odds of Saudi normalization. U.S. and Israeli officials confirmed that Trump is set to host Eisenkot at his Mar-a-Lago resort next week&mdash;during the week of Dec. 20&mdash;for talks focused on Iran, Gaza and regional diplomacy. Why the crown prince stayed home A senior Saudi official, speaking anonymously, told The Associated Press on Thursday, Dec. 10, that Mohammed bin Salman would skip the summit while Houthi attacks inside the kingdom intensify. A day earlier, on Dec.",
+     "p_yes": 0.9843,
+     "verdict": "not_supported"
+    }
+   ],
+   "knownSupportWindow": {
+    "offset": 546,
+    "documentSent": "oral resort near Miami on Dec. 13, Donald Trump said he expects Saudi Arabia to join the Abraham Accords \"hopefully soon,\" without offering a firm timeline. Riyadh's terms are unchanged: Saudi Arabia ties normalization with Israel to a route toward Palestinian statehood that Israel's new government still rejects. The crown prince is absent: Mohammed bin Salman is skipping the G20 summit as Houthi attacks intensify, and Prince Faisal bin Farhan, the foreign minister, is heading the kingdom's team. Donald Trump said Sunday that he expects Saudi Arabia to join the Abraham Accords \"hopefully soon,\" offering the forecast as he sat down with Prince Khalid bin Salman, the Saudi defense minister , at his Doral resort outside Miami. The kingdom's de facto ruler, Mohammed bin Salman, was not in the ",
+    "p_yes": 0.888,
+    "verdict": "supported"
+   }
+  }
+ ]
+}

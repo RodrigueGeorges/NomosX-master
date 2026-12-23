@@ -1,0 +1,53 @@
+{
+ "decomposition": {
+  "citedSentences": 142,
+  "atomicFacts": 252,
+  "replaced": 154,
+  "failed": false,
+  "costNote": "bounded producer pass",
+  "minutes": 2.5
+ },
+ "postDecompCensus": {
+  "citedFacts": 268,
+  "withExtractRef": 222
+ },
+ "caps": {
+  "uniqueFacts": 241,
+  "shareStripped": 25,
+  "volumeStripped": 161,
+  "perSource": {
+   "1": 62,
+   "2": 42,
+   "3": 3,
+   "4": 2,
+   "5": 19,
+   "6": 13,
+   "7": 2,
+   "8": 13,
+   "9": 41,
+   "10": 3,
+   "12": 5,
+   "13": 23,
+   "14": 16,
+   "15": 22
+  }
+ },
+ "minicheck": {
+  "checked": 83,
+  "pairsOffered": 83,
+  "publishedClaims": 94,
+  "supported": 39,
+  "not_supported": 44,
+  "unclear": 0,
+  "unverified": 0,
+  "unverifiableNoDoc": 0,
+  "unverifiableNoExtract": 11,
+  "unsupportedRatio": 0.5851063829787234,
+  "durationMs": 951200,
+  "batchesFailed": 0,
+  "coverageComplete": true,
+  "maxUnsupportedRatio": 0.1,
+  "budgetExhausted": false
+ },
+ "verificationMinutes": 15.9
+}

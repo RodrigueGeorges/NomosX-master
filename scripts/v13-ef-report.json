@@ -1,0 +1,36 @@
+{
+ "question": "How does the normalization of relations between Arab states and Israel affect regional security architectures and Palest",
+ "analystMinutes": 4,
+ "analystCostUsd": null,
+ "citedFacts": 150,
+ "factsWithExtractRef": 124,
+ "extractRefs": {
+  "valid": 124,
+  "invalid": 0,
+  "missing": 26
+ },
+ "caps": {
+  "uniqueFacts": 0,
+  "shareStripped": 0,
+  "volumeStripped": 0,
+  "perSource": {}
+ },
+ "minicheck": {
+  "checked": 81,
+  "pairsOffered": 81,
+  "publishedClaims": 100,
+  "supported": 1,
+  "not_supported": 80,
+  "unclear": 0,
+  "unverified": 0,
+  "unverifiableNoDoc": 0,
+  "unverifiableNoExtract": 19,
+  "unsupportedRatio": 0.99,
+  "durationMs": 1717122,
+  "batchesFailed": 0,
+  "coverageComplete": true,
+  "maxUnsupportedRatio": 0.1,
+  "budgetExhausted": false
+ },
+ "verificationMinutes": 32.7
+}
