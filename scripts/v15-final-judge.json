@@ -1,17 +1,12 @@
 {
- "wallSeconds": 54,
+ "wallSeconds": 32.3,
  "provider": "kimi",
  "model": "kimi-k3.1-pro",
  "jsonValid": true,
- "publishable": false,
- "deviationCount": 1,
- "deviations": [
-  {
-   "n": 19,
-   "deviation": "The description of Mohammed bin Salman as Saudi Arabia's \"de facto ruler\" is absent from the evidence, which identifies him only as crown prince."
-  }
- ],
- "reason": "The sentences otherwise accurately reflect their evidence, but sentence 19 adds an unsupported description of Mohammed bin Salman's governing status.",
- "fatalIssue": "Sentence 19 introduces the unsupported claim that Mohammed bin Salman is Saudi Arabia's de facto ruler.",
- "costUsd": 0.027814000000000002
+ "publishable": true,
+ "deviationCount": 0,
+ "deviations": [],
+ "reason": "All 42 sentences faithfully reflect their cited evidence without substantive entity, date, numerical, modality, causal, or unsupported-fusion discrepancies.",
+ "fatalIssue": "",
+ "costUsd": 0.019454
 }

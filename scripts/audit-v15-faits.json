@@ -1052,6 +1052,12 @@
     "F5 de facto ruler replaced by faithful Crown Prince phrasing (judge catch)"
    ]
   },
-  "senseControlCaveat": "sense-control ran effectively (nemotron-ultra) during stage C/D validation; for the 6 post-hoc date rewrites the control was fail-open (ultra 404 on account, lightning-30b unreliable, deepseek unreachable, kimi architecturally reserved) — coverage provided instead by the final judge sentence-vs-extract deviation analysis"
+  "senseControlCaveat": "sense-control ran effectively (nemotron-ultra) during stage C/D validation; for the 6 post-hoc date rewrites the control was fail-open (ultra 404 on account, lightning-30b unreliable, deepseek unreachable, kimi architecturally reserved) — coverage provided instead by the final judge sentence-vs-extract deviation analysis",
+  "finalJudge": {
+   "publishable": true,
+   "deviationCount": 0,
+   "reason": "All 42 sentences faithfully reflect their cited evidence without substantive entity, date, numerical, modality, causal, or unsupported-fusion discrepancies.",
+   "costUsd": 0.019454
+  }
  }
 }
