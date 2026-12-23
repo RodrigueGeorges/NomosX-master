@@ -202,7 +202,16 @@ export async function judgeBinaryCriteria(input: {
 
   const proseForMono = htmlToProse(input.html);
   if (process.env.NOMOSX_JUDGE_MONO !== '0') {
-    const settledMono = await Promise.all(criteriaIds.map(id => judgeOneCriterion(id, input, proseForMono, contextLines)));
+    // Serialized criteria per seat (measured 2026-12-23): parallel criteria
+    // race on the freepool host — TPM pacing queues them and the timeout
+    // clock aborts queued calls before they transmit, so a parallel seat
+    // loses most of its votes. Serial costs ~70s × 8 per slow seat but every
+    // call genuinely reaches the model. Seats still run in parallel with
+    // each other (distinct families/endpoints in the healthy case).
+    const settledMono: Awaited<ReturnType<typeof judgeOneCriterion>>[] = [];
+    for (const id of criteriaIds) {
+      settledMono.push(await judgeOneCriterion(id, input, proseForMono, contextLines));
+    }
     const monoCost = settledMono.reduce((s, c) => s + (c.costUsd ?? 0), 0);
     const allErrored = settledMono.every(c => c.errored);
     // Errored criteria (provider timeout/exhaustion, unparseable verdict) are
@@ -325,7 +334,13 @@ export const DEFAULT_JURY_SEATS: JurySeat[] = [
   // slug proxies the same Nvidia upstream but rate-limits independently.
   { provider: 'freepool', forceEndpoint: 'openrouter', forceModel: 'nvidia/nemotron-3-ultra-550b-a55b:free', disableThinking: true, label: 'nemotron-3-ultra-or', fallbackEndpoint: 'nvidia', fallbackModel: 'nvidia/nemotron-3-ultra-550b-a55b' },
   { provider: 'freepool', forceEndpoint: 'nvidia', forceModel: 'qwen/qwen4-35b-a3b', disableThinking: true, label: 'qwen4-35b-nothink' },
-  { provider: 'freepool', forceEndpoint: 'nvidia', forceModel: 'minimaxai/minimax-m3.1-flash', disableThinking: true, label: 'minimax-m3.1-flash' },
+  // minimax-m3.1-flash REMOVED 2026-12-23: the model exists in the NIM catalog
+  // but never answers — every call aborts at the 90s endpoint ceiling even
+  // solo with a 300s request budget (probe log scripts/minimax-probe.log).
+  // A dead seat is not a neutral seat: its 8 serialized failures would occupy
+  // the shared nvidia TPM pacing lane and starve the live families. Until a
+  // third independent family is servable, the jury runs at quorum-2.
+
 ];
 
 /** The effective model family a seat will vote from — deterministic when the

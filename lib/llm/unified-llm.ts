@@ -1197,7 +1197,15 @@ async function callFreepoolInner(request: LLMRequest, signal?: AbortSignal): Pro
     // atomic (no burst over quota) while different endpoints serve calls in
     // parallel. The cascade still walks endpoints in rotated order — a call
     // only queues behind calls that will actually hit the same endpoint.
-    const epTimeoutMs = Number(process.env.NOMOSX_FREEPOOL_ENDPOINT_TIMEOUT_MS) || 90_000;
+    // The endpoint ceiling yields to an explicit per-request budget when the
+    // caller asked for more — measured 2026-12-23: NIM's slow seats (qwen
+    // 59-90s jitter, nemotron 17-80s) straddle the 90s default, and the TPM
+    // pacing wait INSIDE the envelope pushed genuinely-answerable calls past
+    // the ceiling. A jury that says timeoutMs: 220s means it.
+    const epTimeoutMs = Math.max(
+      Number(process.env.NOMOSX_FREEPOOL_ENDPOINT_TIMEOUT_MS) || 90_000,
+      request.timeoutMs ?? 0,
+    );
     const epSignal = signal
       ? AbortSignal.any([signal, AbortSignal.timeout(epTimeoutMs)])
       : AbortSignal.timeout(epTimeoutMs);
