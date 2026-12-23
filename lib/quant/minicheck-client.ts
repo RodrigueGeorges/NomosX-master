@@ -11,7 +11,7 @@
 import axios from "axios";
 import { quantServiceUrl, quantAuthHeaders } from "./figaro-client";
 
-const TIMEOUT_MS = 120_000;
+const TIMEOUT_MS = 280_000; // RAM-starved host: single inference measured at 60s, contention doubles it — the client must outlast the service or timed-out requests pile up server-side
 const MAX_PAIRS = 30;
 
 export interface MiniCheckVerdict {

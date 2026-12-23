@@ -1,0 +1,81 @@
+{
+ "wallSeconds": 195.1,
+ "provider": "kimi",
+ "model": "kimi-k3.1-pro",
+ "jsonValid": true,
+ "publishable": false,
+ "deviationCount": 17,
+ "deviations": [
+  {
+   "n": 1,
+   "deviation": "The superlative assessment that the Accords were 'one of the most consequential shifts in modern Middle Eastern diplomacy' is not supported by the extract, which only calls their signing a major outcome."
+  },
+  {
+   "n": 7,
+   "deviation": "'Full normalization' adds intensity not present in the evidence, which says normalization without the qualifier 'full'."
+  },
+  {
+   "n": 9,
+   "deviation": "The evidence says the United States was central to Gulf–Israel security cooperation; it does not specifically support 'American mediation' underpinning that cooperation."
+  },
+  {
+   "n": 10,
+   "deviation": "The opening claim that 'successive administrations have deepened this logic' is broader than the cited evidence, which concerns Biden-administration actions only."
+  },
+  {
+   "n": 11,
+   "deviation": "Copies more than seven consecutive words from F5, including 'an attempt to strike a grand bargain across the Middle East'."
+  },
+  {
+   "n": 13,
+   "deviation": "Changes Trump's conditional statement that countries 'should be ready, willing, and able' into an assertion that they 'were ready, willing, and able'."
+  },
+  {
+   "n": 15,
+   "deviation": "Copies more than seven consecutive words from F11: 'arrived in Qatar on Monday as part of the'."
+  },
+  {
+   "n": 18,
+   "deviation": "Copies the evidence's wording for more than seven consecutive words: 'Israel's new government under Prime Minister Gadi Eisenkot improves the odds of Saudi normalization'."
+  },
+  {
+   "n": 23,
+   "deviation": "The entity name 'MEAD alliance' is absent from the evidence, which describes an integrated network without identifying it by that name or calling it an alliance."
+  },
+  {
+   "n": 25,
+   "deviation": "Copies more than seven consecutive words from F54, including 'defense technologies and intelligence capabilities' followed by 'strengthening their national security'."
+  },
+  {
+   "n": 28,
+   "deviation": "Uses 2023 evidence to assert that tourism and cultural cooperation 'remain underdeveloped' in the later current-state narrative; the extracts do not establish that conditions persisted through 2026."
+  },
+  {
+   "n": 29,
+   "deviation": "The present assertion that Palestinian institutional dependency 'persists' relies on a 2021 projection and does not establish the current situation; the evidence supports a likely future connection, not confirmed continuing dependency."
+  },
+  {
+   "n": 30,
+   "deviation": "The claim that anti-normalization sentiment 'remains organized' is a current-state claim supported only by 2019 evidence."
+  },
+  {
+   "n": 31,
+   "deviation": "Strengthens 'did not welcome' into 'rejected,' which is a stronger characterization of Iran's and Turkey's responses than the evidence supports."
+  },
+  {
+   "n": 33,
+   "deviation": "Turns Trump's argument that an Eisenkot government improves the odds into an unattributed objective conclusion; the cited extract also does not independently establish the 'not sufficient' assessment."
+  },
+  {
+   "n": 41,
+   "deviation": "Claims an 'expert consensus' although the evidence supplies only Aaron David Miller's assessment, not multiple experts or a consensus."
+  },
+  {
+   "n": 42,
+   "deviation": "The sweeping claim that Palestinian diplomatic positioning rests on a 'single, untested pillar' is unsupported by the evidence, which addresses only sources of durable regional stability; it also copies more than seven consecutive words from F59/F61, including 'is more likely to emerge from pragmatic cooperation and political moderation than'."
+  }
+ ],
+ "reason": "The scenario framing is generally cautious and explicitly acknowledges the unresolved Saudi condition, but multiple modality shifts, stale current-state claims, unsupported analytical conclusions, and lengthy verbatim copying prevent publication.",
+ "fatalIssue": "Sentence 41 invents an expert consensus from a single expert's assessment, overstating the evidentiary basis for the central near-term stagnation conclusion.",
+ "costUsd": 0.0529012
+}

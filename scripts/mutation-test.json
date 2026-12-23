@@ -1,0 +1,54 @@
+[
+ {
+  "name": "M1-modality",
+  "mutated": "Trump said most countries he spoke to were ready, willing, and able to make this Settlement with Iran a far more Historic Event",
+  "againstIds": [
+   "F4"
+  ],
+  "note": "should be ready -> were ready",
+  "verdict": "not_supported",
+  "p_yes": 0.1848
+ },
+ {
+  "name": "M2-strength",
+  "mutated": "Countries such as Iran and Turkey rejected the normalization situation between Israel and the Arab states due to the ignorance of the Palestinians' interests",
+  "againstIds": [
+   "F69"
+  ],
+  "note": "did not welcome -> rejected",
+  "verdict": "supported",
+  "p_yes": 0.9515
+ },
+ {
+  "name": "M3-consensus",
+  "mutated": "Expert consensus holds that Trump's appeal would not succeed and the accords will not broaden in the near term",
+  "againstIds": [
+   "F7",
+   "F8"
+  ],
+  "note": "one expert -> expert consensus",
+  "verdict": "not_supported",
+  "p_yes": 0.1083
+ },
+ {
+  "name": "M4-fusion-chronology",
+  "mutated": "Saudi non-recognition beginning in 1962 was rooted in the 1973 oil embargo against countries supporting Israel",
+  "againstIds": [
+   "F43",
+   "F41"
+  ],
+  "note": "1962 rooted in 1973 (impossible chronology)",
+  "verdict": "supported",
+  "p_yes": 0.6531
+ },
+ {
+  "name": "M5-intensity",
+  "mutated": "The Abraham Accords were one of the most consequential shifts in Middle Eastern history when signed in 2020",
+  "againstIds": [
+   "F42"
+  ],
+  "note": "one of the most consequential shifts",
+  "verdict": "not_supported",
+  "p_yes": 0.077
+ }
+]

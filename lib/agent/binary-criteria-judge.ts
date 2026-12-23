@@ -122,7 +122,7 @@ Rules:
 - You did not write this note and owe it nothing. Your job is to find the reason to kill it.
 - OUTPUT CONTRACT: the very first token of your reply is the single word YES or NO. Then exactly one short justification sentence. No JSON, no markdown, no preamble. YES means the criterion is satisfied.`;
 
-async function judgeOneCriterion(
+export async function judgeOneCriterion(
   criterionId: string,
   input: {
     html: string; question: string; producerFamily?: LLMFamily;

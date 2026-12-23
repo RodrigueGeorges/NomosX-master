@@ -111,16 +111,50 @@ function normalizeWithMap(src: string): { norm: string; map: number[] } {
   return { norm: out.trim(), map };
 }
 
+/** Letters+digits-only normalization with position map — user directive
+ *  2026-12-24 (point 4): compare on letters and digits only, then store the
+ *  source's exact text. Punctuation never decides presence; digits and
+ *  letters always do. */
+export function alnumNormalize(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function alnumNormalizeWithMap(src: string): { norm: string; map: number[] } {
+  let out = '';
+  const map: number[] = [];
+  let pendingSpace = false;
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i].toLowerCase();
+    if (/[a-z0-9]/.test(ch)) {
+      if (pendingSpace && out.length > 0) { out += ' '; map.push(i); }
+      pendingSpace = false;
+      out += ch; map.push(i);
+    } else {
+      pendingSpace = true;
+    }
+  }
+  return { norm: out, map };
+}
+
 /** Locate the extract in the source and return the SOURCE'S OWN slice —
  *  user directive: never store the LLM's copy. Returns null when absent.
  *  The slice spans original characters so the stored extract carries the
- *  source's exact typography. */
+ *  source's exact typography. Comparison runs on letters+digits only. */
 export function sliceExtractFromSource(extract: string, sourceText: string): string | null {
-  const { norm, map } = normalizeWithMap(sourceText);
-  const ne = normalizeText(extract);
+  const { norm, map } = alnumNormalizeWithMap(sourceText);
+  const ne = alnumNormalize(extract);
   if (!ne) return null;
-  const idx = norm.indexOf(ne);
-  if (idx < 0) return null;
+  let idx = -1;
+  let from = 0;
+  while (true) {
+    const k = norm.indexOf(ne, from);
+    if (k < 0) return null;
+    const beforeOk = k === 0 || norm[k - 1] === ' ';
+    const afterPos = k + ne.length;
+    const afterOk = afterPos >= norm.length || norm[afterPos] === ' ';
+    if (beforeOk && afterOk) { idx = k; break; }
+    from = k + 1;
+  }
   const startOrig = map[idx];
   const endOrig = map[Math.min(idx + ne.length - 1, map.length - 1)] + 1;
   return sourceText.slice(startOrig, endOrig);

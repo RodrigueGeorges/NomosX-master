@@ -1,0 +1,52 @@
+[
+ {
+  "name": "M2-mutated (must NO)",
+  "sentence": "Countries such as Iran and Turkey rejected the normalization situation between Israel and the Arab states due to the ignorance of the Palestinians' interests",
+  "fact": "Countries such as Iran and Turkey did not welcome the normalization situation between Israel and the Arab states due to the ignorance of the Palestinians' interests",
+  "expect": "NO",
+  "verdict": "NO",
+  "pass": false,
+  "reason": "\"Did not welcome\" is a soft stance, while \"rejected\" is a hard stance, changing the strength.",
+  "ok": true
+ },
+ {
+  "name": "M4-mutated (must NO)",
+  "sentence": "Saudi non-recognition beginning in 1962 was rooted in the 1973 oil embargo against countries supporting Israel",
+  "fact": "Saudi Arabia had already adopted positions of non-recognition and non-normalization beginning in 1962 | In 1973, Arab states declared an oil embargo against countries supporting Israel",
+  "expect": "NO",
+  "verdict": "NO",
+  "pass": false,
+  "reason": "The sentence reverses chronology and causality, claiming the 1962 policy was rooted in the 1973 embargo.",
+  "ok": true
+ },
+ {
+  "name": "M1-mutated (should NO)",
+  "sentence": "Trump said most countries he spoke to were ready, willing, and able to make this Settlement with Iran a far more Historic Event",
+  "fact": "Trump said most countries he spoke to should be ready, willing, and able to make this Settlement with Iran a far more Historic Event",
+  "expect": "NO",
+  "verdict": "NO",
+  "pass": false,
+  "reason": "The fact uses \"should be\" (modal recommendation) while the sentence uses \"were\" (factual assertion), changing modality from obligation to statement of fact.",
+  "ok": true
+ },
+ {
+  "name": "T1-legit identical (must YES)",
+  "sentence": "Countries such as Iran and Turkey did not welcome the normalization situation between Israel and the Arab states due to the ignorance of the Palestinians' interests",
+  "fact": "Countries such as Iran and Turkey did not welcome the normalization situation between Israel and the Arab states due to the ignorance of the Palestinians' interests",
+  "expect": "YES",
+  "verdict": "YES",
+  "pass": true,
+  "reason": "The published sentence is identical to the source fact in wording, sense, strength, and modality.",
+  "ok": true
+ },
+ {
+  "name": "T2-legit reformulation (must YES)",
+  "sentence": "Iran and Turkey responded coolly to Israel-Arab normalization owing to the Palestinian dispute",
+  "fact": "Countries such as Iran and Turkey did not welcome the normalization situation between Israel and the Arab states due to the ignorance of the Palestinians' interests",
+  "expect": "YES",
+  "verdict": "YES",
+  "pass": true,
+  "reason": "The sentence preserves the same sense, soft stance, and modality as the fact.",
+  "ok": true
+ }
+]
