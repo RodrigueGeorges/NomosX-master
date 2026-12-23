@@ -87,6 +87,7 @@ For EACH numbered sentence decide exactly one class:
 - "analyse": a vague, sweeping or purely interpretive claim that NO source text can confirm or refute as written — unscoped consensus talk ("the Arab consensus dissolved"), causal significance judgments without an attributable owner, or evaluative framing floating free of any checkable event.
 - "objectif": the purpose or aim of a study/article ("this article examines…", "the paper aims to…") — a goal is not a result.
 - "sans_contexte": the sentence cannot be understood standalone — unresolved references, missing actors, fragment.
+- "these": a theoretical or evaluative claim that represents the AUTHOR's analysis or opinion — interpretive but attributable ("normalization reshapes regional order", "the accords entrench a peace-first logic"). Use this for interpretive claims a specific author advances, NOT for vague unattributable consensus talk (analyse).
 
 Examples:
 "The UAE normalized relations with Israel in 2020" → fait
@@ -94,11 +95,13 @@ Examples:
 "Long-term peace cannot be achieved without taking the Palestinian issue into account" → fait (a position a text can state or attribute)
 "Support for an independent Palestine diminished" → fait (documentable trend with identifiable scope)
 "The Arab consensus dissolved" → analyse (no actor, no event, no scope — uncheckable as written)
+"The Arab League's position has been one of strict non-recognition of Israel" → fait (the official position of a named organization — checkable even when worded strongly: "strict", "unwavering")
+"The main barrier to tourism is the psychological barrier" → fait when the text states it as a documented finding — a checkable attributed claim, not free-floating interpretation
 "Bilateral security interaction is grounded in a source" → analyse (meta, circular)
 "This article examines the drivers of normalization" → objectif (a stated AIM — compare "the study finds X" which would be fait)
 "The incident injured 13 people" → sans_contexte (which incident?)
 
-Return strict JSON: {"classes": ["fait"|"analyse"|"objectif"|"sans_contexte", ...]} — one per input sentence, in order. Nothing else.`;
+Return strict JSON: {"classes": ["fait"|"analyse"|"objectif"|"sans_contexte"|"these", ...]} — one per input sentence, in order. Nothing else.`;
 
 /** Stage-2 LLM classification in batches of 20 — survivors of stage 1 only.
  *  Unjudged sentences are REJECTED (directive: what the verifier cannot
@@ -129,6 +132,7 @@ export async function classifyFactualityBatches(
     batch.forEach((d, k) => {
       const cls = String(classes[k] ?? '').toLowerCase();
       if (cls === 'fait') out.push({ ...d, pass: true, reason: 'ok', llmClass: cls });
+      else if (cls === 'these') out.push({ ...d, pass: true, reason: 'ok', llmClass: 'these' });
       else if (cls === 'analyse') out.push({ ...d, pass: false, reason: 'llm_analyse', llmClass: cls });
       else if (cls === 'objectif') out.push({ ...d, pass: false, reason: 'llm_objectif', llmClass: cls });
       else if (cls === 'sans_contexte') out.push({ ...d, pass: false, reason: 'llm_sans_contexte', llmClass: cls });
@@ -148,7 +152,7 @@ export async function classifyFactualityBatches(
       ], 2000);
       const parsed = JSON.parse(r.content ?? 'null');
       const cls = String(parsed?.classes?.[0] ?? '').toLowerCase();
-      if (cls === 'fait') { d.pass = true; d.reason = 'ok'; d.llmClass = cls; }
+      if (cls === 'fait' || cls === 'these') { d.pass = true; d.reason = 'ok'; d.llmClass = cls; }
       else if (['analyse', 'objectif', 'sans_contexte'].includes(cls)) {
         d.reason = ('llm_' + cls) as FactualityDecision['reason'];
         d.llmClass = cls;

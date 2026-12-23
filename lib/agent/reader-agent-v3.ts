@@ -264,22 +264,22 @@ function buildMethodsDescriptor(sourceType: string): string {
 function buildResultsDescriptor(sourceType: string): string {
   switch (sourceType) {
     case 'intelligence':
-      return 'max 5 key findings — include threat assessments, confidence levels, and source reliability if stated';
+      return 'up to 8 key findings — include threat assessments, confidence levels, and source reliability if stated';
     case 'ngo':
-      return 'max 5 key findings — include documented violations, casualty figures, evidence quality if stated';
+      return 'up to 8 key findings — include documented violations, casualty figures, evidence quality if stated';
     case 'think-tank':
-      return 'max 5 key findings — include policy recommendations, strategic assessments, projected impacts if stated';
+      return 'up to 8 key findings — include policy recommendations, strategic assessments, projected impacts if stated';
     case 'international-org':
-      return 'max 5 key findings — include official statistics, policy positions, multilateral outcomes if stated';
+      return 'up to 8 key findings — include official statistics, policy positions, multilateral outcomes if stated';
     case 'science-org':
-      return 'max 5 key findings — include experimental results, technological metrics, performance figures if stated';
+      return 'up to 8 key findings — include experimental results, technological metrics, performance figures if stated';
     case 'ai-lab':
-      return 'max 5 key findings — include benchmark scores, model capabilities, safety results if stated';
+      return 'up to 8 key findings — include benchmark scores, model capabilities, safety results if stated';
     case 'news':
       return 'max 5 key facts — include reported events, figures, and statements if stated';
     case 'academic':
     default:
-      return 'max 5 key findings — include effect sizes, p-values, confidence intervals if stated';
+      return 'up to 8 key findings — include effect sizes, p-values, confidence intervals if stated';
   }
 }
 
@@ -512,8 +512,8 @@ async function fetchNewsArticleTextDirect(url: string, timeout = 20000): Promise
         return null;
       }
 
-      // Cap at 8000 chars to stay within LLM context limits
-      if (text.length > 8000) text = text.slice(0, 8000);
+      // directive 2026-12-24: news articles are read in FULL — slicing, not truncation
+      if (text.length > 60000) text = text.slice(0, 60000);
 
       console.log(`[Reader V3] News article extracted: ${text.length} chars from ${url.slice(0, 80)}${attempt > 0 ? ` (attempt ${attempt + 1})` : ''}`);
       return text;
@@ -557,7 +557,7 @@ async function fetchViaJinaReader(url: string, timeout = 30000): Promise<string 
     const text = (await res.text()).trim();
     if (text.length < 300) return null;
     console.log(`[Reader V3] Jina rescue: ${text.length} chars from ${url.slice(0, 80)}`);
-    return text.slice(0, 8000);
+    return text.slice(0, 60000);
   } catch { return null; }
 }
 
@@ -901,8 +901,32 @@ export async function deepExtract(
     }
   }
 
-  // Truncate to fit context window
-  extractionText = extractionText.slice(0, 12000);
+  // Volumetric sliced reading (directive 2026-12-24): the whole text is read
+  // in slices — never truncated away. Extraction volume scales with length:
+  // ~1 extract per 100 words, minimum 5, maximum 30 per source. Priority
+  // content is numbers, dates, decisions, measured results.
+  const totalWords = text.split(/\s+/).filter(Boolean).length;
+  const totalQuota = Math.max(5, Math.min(30, Math.round(totalWords / 100)));
+  const SLICE_CHARS = 11000;
+  const slices: string[] = [];
+  if (extractionText.length <= SLICE_CHARS) {
+    slices.push(extractionText);
+  } else {
+    let rest = extractionText;
+    while (rest.length > SLICE_CHARS) {
+      let cut = rest.lastIndexOf('\n\n', SLICE_CHARS);
+      if (cut < SLICE_CHARS * 0.5) cut = rest.lastIndexOf('. ', SLICE_CHARS);
+      if (cut < SLICE_CHARS * 0.5) cut = SLICE_CHARS;
+      slices.push(rest.slice(0, cut + 1));
+      rest = rest.slice(cut + 1);
+    }
+    if (rest.trim().length > 0) slices.push(rest);
+  }
+  const sliceQuotas = slices.map(sl => {
+    const share = sl.length / Math.max(1, extractionText.length);
+    return Math.max(2, Math.round(totalQuota * share));
+  });
+  extractionText = slices[0];
 
   const domainGuidance = buildDomainGuidance(_currentDomain);
 
@@ -933,7 +957,7 @@ EXTRACT the following with maximum precision. ${quantitativeDescriptor}
 Return JSON:
 {
   "sourceType": "${sourceType}",
-  "claims": [{"text": "max 5 main claims/findings — be specific, include numbers if available", "evidence": "EXACT verbatim span copied from TEXT that this claim is extracted from — no paraphrase, no ellipsis"}],
+  "claims": [{"text": "${sliceQuotas[0]} main claims/findings — be specific, include numbers if available", "evidence": "EXACT verbatim span copied from TEXT that this claim is extracted from — no paraphrase, no ellipsis"}],
   "methods": ["${methodsDescriptor}"],
   "results": [{"text": "${resultsDescriptor}", "evidence": "EXACT verbatim span copied from TEXT supporting this result"}],
   "limitations": ["max 3 — both stated and implied limitations"],
@@ -1042,6 +1066,43 @@ For originalityAssessment: assess whether this work is incremental (extends exis
       .map(verifyPair).filter((x: any): x is { text: string; evidence: string } => x !== null);
     const verifiedResults = (Array.isArray(extracted.results) ? extracted.results : [])
       .map(verifyPair).filter((x: { text: string; evidence: string } | null): x is { text: string; evidence: string } => x !== null);
+    // ── additional slices (volumetric reading): facts-only passes, merged ──
+    for (let si = 1; si < slices.length; si++) {
+      try {
+        const slicePrompt = `You are extracting verifiable facts from one part of a document.
+
+TITLE: ${source.title}
+TEXT (part ${si + 1} of ${slices.length}):
+${slices[si]}
+
+Extract up to ${sliceQuotas[si]} additional claims/findings and results — prioritize numbers, dates, decisions, measured results. Do not repeat content typically found in the opening of the document.
+Return JSON:
+{
+  "claims": [{"text": "specific claim with numbers/dates", "evidence": "EXACT verbatim span copied from TEXT"}],
+  "results": [{"text": "specific result", "evidence": "EXACT verbatim span copied from TEXT"}]
+}
+HARD RULE: every item must carry its verbatim evidence span copied character-for-character. If the TEXT does not state it, it does not exist.`;
+        const sliceResp = await callLLM({
+          messages: [{ role: "user", content: slicePrompt }],
+          temperature: 0.1,
+          jsonMode: true,
+          maxTokens: 3000,
+          enableCache: true,
+          task: 'reader_v3',
+        });
+        const sliceJson = parseJson<any>(sliceResp.content);
+        if (sliceJson) {
+          const sc = (Array.isArray(sliceJson.claims) ? sliceJson.claims : []).map(verifyPair).filter((x: any) => x !== null);
+          const sr = (Array.isArray(sliceJson.results) ? sliceJson.results : []).map(verifyPair).filter((x: any) => x !== null);
+          verifiedClaims.push(...sc);
+          verifiedResults.push(...sr);
+          console.log(`[Reader V3] slice ${si + 1}/${slices.length}: +${sc.length} claims +${sr.length} results for ${source.id}`);
+        }
+      } catch (se) {
+        console.warn(`[Reader V3] slice ${si + 1} extraction failed for ${source.id}: ${(se as Error).message?.slice(0, 100)}`);
+      }
+    }
+
     const droppedClaims = (Array.isArray(extracted.claims) ? extracted.claims.length : 0) - verifiedClaims.length;
     const droppedResults = (Array.isArray(extracted.results) ? extracted.results.length : 0) - verifiedResults.length;
     if (droppedClaims + droppedResults > 0) {
@@ -1090,7 +1151,7 @@ For originalityAssessment: assess whether this work is incremental (extends exis
           spanVerified,
         } as Mechanism;
       }).filter((m: Mechanism) => m.description),
-      extractedText: text.slice(0, 8000),
+      extractedText: text.slice(0, 60000),
       // V3.1: Claim classifications and originality assessment
       claimClassifications: Array.isArray(extracted.claimClassifications)
         ? extracted.claimClassifications.map((c: any) => ({
@@ -1210,7 +1271,7 @@ function ruleBasedExtractionV3(source: any, text?: string): ReadingResultV3 {
     wordCount: content.split(/\s+/).length,
     sections: [],
     mechanisms: [],
-    extractedText: (text || '').slice(0, 8000),
+    extractedText: (text || '').slice(0, 60000),
     error: "Fallback to rule-based extraction",
   };
 }

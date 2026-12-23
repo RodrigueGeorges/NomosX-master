@@ -510,7 +510,7 @@ export function aggregateJury(results: BinaryJudgeResult[]): BinaryJudgeResult {
   const criteria: CriteriaJudgment[] = ids.map(id => {
     const votes = valid.map(r => r.criteria.find(c => c.id === id)).filter((c): c is CriteriaJudgment => !!c);
     const yes = votes.filter(v => v.passed).length;
-    const passed = votes.length >= 2 && yes * 2 > votes.length;
+    const passed = votes.length >= 2 && (votes.length === 2 ? yes === 2 : yes * 2 > votes.length);
     const dissent = votes.find(v => v.passed !== passed) ?? votes[0];
     const sufficiency = votes.length === 0 ? 'no genuine verdict — judges unavailable on this criterion'
       : votes.length === 1 ? 'single genuine verdict — criterion quorum is 2, unverifiable this round' : '';

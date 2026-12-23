@@ -43,33 +43,105 @@ export function normalizeText(s: string): string {
     .replace(/&ndash;/g, '-')
     .replace(/&amp;/g, 'and')
     .replace(/&[a-z]+;/g, ' ')
+    // user directive 2026-12-24: U+2010/U+2011 hyphens, double-hyphen dash style,
+    // single and double quotes unified, space-before-punctuation collapsed —
+    // typography must never decide verification
+    .replace(/[‐‑]/g, '-')
+    .replace(/--/g, '-')
+    .replace(/[‘’‚‛]/g, '"')
+    .replace(/'/g, '"')
+    .replace(/\s+([.,;:!?)"'])/g, '$1')
+    .replace(/[()]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
     .toLowerCase();
 }
 
-/** Control (a): exact extract presence in the source text, normalized. */
+/** Control (a): EXACT extract presence in the source text after
+ *  normalization — no tolerance. The 90% window scan passed a mutated
+ *  "August 2021" at sentence end (user-tested 2026-12-24); typography-only
+ *  differences are already absorbed by normalizeText, anything else is a
+ *  fabrication. */
 export function extractPresentInSource(extract: string, sourceText: string): boolean {
   const ne = normalizeText(extract);
   const ns = normalizeText(sourceText);
   if (!ne || !ns) return false;
-  if (ns.includes(ne)) return true;
-  // sentence-level tolerance: the extract may have been cut at sentence
-  // boundaries with minor edge differences — require 90% of the extract's
-  // words in order (contiguous window scan)
-  const words = ne.split(' ');
-  if (words.length < 6) return ns.includes(ne);
-  const nsw = ns.split(' ');
-  const needed = Math.ceil(words.length * 0.9);
-  outer: for (let i = 0; i + needed <= nsw.length; i++) {
-    let hit = 0, wi = 0;
-    for (let j = i; j < Math.min(i + words.length + 8, nsw.length) && wi < words.length; j++) {
-      if (nsw[j] === words[wi]) { hit++; wi++; }
+  return ns.includes(ne);
+}
+
+/** Normalize while keeping a char-position map back to the ORIGINAL string —
+ *  the basis for slicing the source's own text instead of the LLM's copy. */
+function normalizeWithMap(src: string): { norm: string; map: number[] } {
+  // char-by-char approximation of normalizeText: collapse whitespace runs,
+  // unify the same character classes. Replacements that change length are
+  // handled by mapping every emitted char back to the source position.
+  let out = '';
+  const map: number[] = [];
+  const push = (ch: string, pos: number) => { out += ch; map.push(pos); };
+  let i = 0;
+  let pendingSpace = false;
+  const lower = src.toLowerCase();
+  while (i < src.length) {
+    // html entities
+    const ent = lower.slice(i).match(/^&[a-z]+;/);
+    if (ent) {
+      const e = ent[0];
+      const repl = e === '&mdash;' || e === '&ndash;' ? '-' : (e === '&rsquo;' || e === '&lsquo;' || e === '&rdquo;' || e === '&ldquo;') ? '"' : e === '&amp;' ? 'and' : ' ';
+      for (let k = 0; k < repl.length; k++) push(repl[k], i);
+      i += e.length;
+      continue;
     }
-    if (hit >= needed) return true;
-    continue outer;
+    const ch = src[i];
+    if (/\s/.test(ch) || ch === '(' || ch === ')') { pendingSpace = true; i++; continue; }
+    let c = ch;
+    if (ch === '‐' || ch === '‑' || ch === '—' || ch === '–') c = '-';
+    else if ("'‘’‚‛".includes(ch) || ch === '‘' || ch === '’') c = '"';
+    else c = ch.toLowerCase();
+    // space-before-punctuation collapse: drop a pending space when the next
+    // emitted char is closing punctuation
+    if (pendingSpace) {
+      if (!/[.,;:!?)"']/.test(c) && out.length > 0) push(' ', i);
+      pendingSpace = false;
+    }
+    // double-hyphen dash style: skip a '-' if the previous emitted char is '-'
+    if (c === '-' && out.endsWith('-') && lower[i - 1] === '-') { i++; continue; }
+    push(c, i);
+    i++;
   }
-  return false;
+  return { norm: out.trim(), map };
+}
+
+/** Locate the extract in the source and return the SOURCE'S OWN slice —
+ *  user directive: never store the LLM's copy. Returns null when absent.
+ *  The slice spans original characters so the stored extract carries the
+ *  source's exact typography. */
+export function sliceExtractFromSource(extract: string, sourceText: string): string | null {
+  const { norm, map } = normalizeWithMap(sourceText);
+  const ne = normalizeText(extract);
+  if (!ne) return null;
+  const idx = norm.indexOf(ne);
+  if (idx < 0) return null;
+  const startOrig = map[idx];
+  const endOrig = map[Math.min(idx + ne.length - 1, map.length - 1)] + 1;
+  return sourceText.slice(startOrig, endOrig);
+}
+
+/** Two-piece extracts (user: R30): when the extract does not match
+ *  contiguously, try splitting at sentence boundaries and locate each piece.
+ *  Returns the located pieces (source slices) or null. */
+export function sliceExtractPieces(extract: string, sourceText: string): string[] | null {
+  const whole = sliceExtractFromSource(extract, sourceText);
+  if (whole) return [whole];
+  const pieces = extract.split(/(?<=[.!?]["']?)\s+/).map(p => p.trim()).filter(p => p.length > 15);
+  if (pieces.length < 2) return null;
+  const located: string[] = [];
+  for (const piece of pieces) {
+    // grow pieces that are too short to locate reliably with the next piece
+    const sl = sliceExtractFromSource(piece, sourceText);
+    if (!sl) return null;
+    located.push(sl);
+  }
+  return located;
 }
 
 /** Alias table — canonical entity equivalences for the entity check. */
