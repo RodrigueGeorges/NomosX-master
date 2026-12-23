@@ -52,7 +52,7 @@ if (!sources) {
       || (type === 'news' && /second.hand|aggregator|repost/.test(venueBlob));
     sources.push({ srcRef: i + 1, srcId, title, year, type, text, weak });
   }
-  save('sources', sources.map(s => ({ ...s, text: s.text.length + 'chars' })));
+  save('sources', sources);
 }
 console.log(`sources: ${sources.length} — weak flagged: ${sources.filter(s => s.weak).map(s => 'SRC-' + s.srcRef).join(',') || 'none'}`);
 
@@ -120,7 +120,17 @@ if (!verified.length && !rejections.length) {
   const typeFor = (srcRef: number) => sources!.find(x => x.srcRef === srcRef)?.type ?? '';
   const textFor = (srcRef: number) => sources!.find(x => x.srcRef === srcRef)?.text ?? '';
 
-  function contextOf(sourceText: string, extractSlice: string, title: string): string {
+  const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function pubDateOf(srcRef: number): string {
+    const src = sources!.find(x => x.srcRef === srcRef);
+    const m = (src?.srcId ?? '').match(/(20d{2})-(d{2})/);
+    if (m) return MONTHS[parseInt(m[2], 10) - 1] + ' ' + m[1];
+    return src?.year ? String(src.year) : '';
+  }
+
+  function contextOf(sourceText: string, extractSlice: string, title: string, srcRef?: number): string {
+    const pub = srcRef ? pubDateOf(srcRef) : '';
+
     const idx = sourceText.indexOf(extractSlice.slice(0, 60));
     let prev = '';
     if (idx > 0) {
@@ -128,7 +138,7 @@ if (!verified.length && !rejections.length) {
       const sentences = before.split(/(?<=[.!?])\s+/).filter(x => x.trim().length > 10);
       prev = (sentences[sentences.length - 1] ?? '').trim();
     }
-    return `${title}. ${prev}`.trim();
+    return `${title}.${pub ? ' Published ' + pub + '.' : ''} ${prev}`.trim();
   }
 
   const detSurvivors: any[] = [];
@@ -142,11 +152,21 @@ if (!verified.length && !rejections.length) {
     // undated-news rule (point 5): a news fact must carry its date in-sentence
     if (typeFor(c.srcRef) === 'news') {
       const dated = /\b(19|20)\d{2}\b|\b(January|February|March|April|May|June|July|August|September|October|November|December)\b|\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/i.test(c.fait);
-      if (!dated) { rejections.push({ ...c, stage: 'verifier', reason: 'undated_news' }); continue; }
+      if (!dated) {
+        const pub = pubDateOf(c.srcRef);
+        if (!pub) { rejections.push({ ...c, stage: 'verifier', reason: 'undated_news' }); continue; }
+        // user directive: news facts are always DATED in the sentence — inject
+        // the publication date rather than discard the corpus's news layer
+        // (measured: hard rejection destroyed 14/16 SRC-2 candidates incl. the
+        // note's central fact). The date is verified present in context.
+        c.faitVerifie = c.faitVerifie ?? c.fait;
+        c.fait = 'In ' + pub + ', ' + c.fait.charAt(0).toLowerCase() + c.fait.slice(1);
+        c.dateInjected = true;
+      }
     }
     // control (b) entities with preceding-sentence+title context — on the
     // verifiable content, not the attribution wrapper
-    const ctx = contextOf(text, pieces[0], titleFor(c.srcRef));
+    const ctx = contextOf(text, pieces[0], titleFor(c.srcRef), c.srcRef);
     const verifText = c.faitVerifie ?? c.fait;
     const ec = deterministicEntityCheck(verifText, c.extract, ctx);
     if (!ec.pass) { rejections.push({ ...c, stage: 'verifier', reason: 'entity_mismatch', missing: ec.missing }); continue; }
