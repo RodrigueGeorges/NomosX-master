@@ -1,0 +1,45 @@
+{
+ "stageA": {
+  "candidates": 217,
+  "perSource": {
+   "SRC-1": 14,
+   "SRC-2": 16,
+   "SRC-3": 10,
+   "SRC-4": 14,
+   "SRC-5": 14,
+   "SRC-6": 19,
+   "SRC-7": 10,
+   "SRC-8": 6,
+   "SRC-9": 53,
+   "SRC-10": 8,
+   "SRC-12": 7,
+   "SRC-13": 10,
+   "SRC-14": 11,
+   "SRC-15": 25
+  }
+ },
+ "stageB": {
+  "verifiedFacts": 83,
+  "verifiedTheses": 2,
+  "distinctSources": 13,
+  "rejectionsByReason": {
+   "llm_sans_contexte": 12,
+   "orphan_referent": 5,
+   "llm_objectif": 14,
+   "llm_analyse": 66,
+   "extract_absent": 30,
+   "entity_mismatch": 5
+  }
+ },
+ "stageC": {
+  "draftChars": 9877
+ },
+ "stageD": {
+  "cited": 43,
+  "supported": 8,
+  "unsupportedRate": 81.4
+ },
+ "stageE": {},
+ "costUsd": 0.0131,
+ "wallMin": 33
+}

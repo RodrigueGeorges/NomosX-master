@@ -1,0 +1,344 @@
+{
+ "verdicts": [
+  {
+   "verdict": "supported",
+   "p_yes": 0.9724
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9674
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9795
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9522
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9768
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9748
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9705
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9812
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9185
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9462
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9746
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.977
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9592
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.8872
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9678
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9738
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9684
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9797
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.972
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9641
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9508
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9797
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9698
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9669
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.969
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9632
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9632
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9759
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.97
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9827
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9795
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9664
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9748
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9856
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.972
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9853
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9807
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9873
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9734
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9836
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9873
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9842
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.98
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9782
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9891
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9649
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9777
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9784
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9744
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9624
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9809
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9789
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9879
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9797
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9836
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9649
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9724
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9763
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9446
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9724
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9446
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9844
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9826
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9784
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9759
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9823
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9798
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9826
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9417
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9656
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9817
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9774
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9787
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9707
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9536
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.955
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9667
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9774
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9724
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9643
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9615
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.955
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9803
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9724
+  },
+  {
+   "verdict": "supported",
+   "p_yes": 0.9252
+  }
+ ]
+}

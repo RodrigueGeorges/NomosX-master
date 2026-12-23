@@ -46,7 +46,7 @@ export function normalizeText(s: string): string {
     // user directive 2026-12-24: U+2010/U+2011 hyphens, double-hyphen dash style,
     // single and double quotes unified, space-before-punctuation collapsed —
     // typography must never decide verification
-    .replace(/[‐‑]/g, '-')
+    .replace(/[‐‑‒–—―]/g, '-')
     .replace(/--/g, '-')
     .replace(/[‘’‚‛]/g, '"')
     .replace(/'/g, '"')

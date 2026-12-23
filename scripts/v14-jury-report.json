@@ -1,0 +1,48 @@
+{
+ "preflight": {
+  "seats": [
+   {
+    "label": "nemotron-3-ultra-or",
+    "family": "nemotron",
+    "ok": true,
+    "latencyMs": 11626,
+    "usedFallback": true
+   },
+   {
+    "label": "qwen4-35b-nothink",
+    "family": "qwen",
+    "ok": true,
+    "latencyMs": 72888,
+    "usedFallback": false
+   }
+  ],
+  "independentFamilies": 2,
+  "requiredCallsPerRun": 16,
+  "probeCallsSpent": 2,
+  "launchable": true
+ },
+ "jury": {
+  "wallSeconds": 1132.8,
+  "passedCount": 0,
+  "total": 8,
+  "allPassed": false,
+  "costUsd": 0,
+  "error": "jury_unavailable: only 2/8 criteria reached vote quorum — verdict retriable",
+  "members": [
+   {
+    "provider": "freepool+fallback",
+    "family": "nemotron",
+    "valid": true,
+    "passed": 4,
+    "error": null
+   },
+   {
+    "provider": "freepool",
+    "family": "qwen",
+    "valid": true,
+    "passed": 1,
+    "error": null
+   }
+  ]
+ }
+}

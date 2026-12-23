@@ -290,11 +290,14 @@ stats.stageC = { draftChars: draft.text.length };
 console.log('══ STAGE D — final verification of cited sentences ══');
 let dResult: any = load('d-result');
 if (!dResult) {
-  const citedSentences: Array<{ sentence: string; factId: string }> = [];
+  const citedSentences: Array<{ sentence: string; factId: string; factIds?: string[] }> = [];
   const sentences = draft.text.split(/(?<=[.!?])\s+/);
   for (const s of sentences) {
-    const m = s.match(/\[F(\d+)\]/);
-    if (m) citedSentences.push({ sentence: s.replace(/\s*\[F\d+\]\s*/g, ' ').trim(), factId: 'F' + m[1] });
+    if (s.trim().startsWith('#')) continue; // headers are not factual sentences
+    const ms = [...s.matchAll(/\[F(\d+)\]/g)];
+    if (!ms.length) continue;
+    const ids = [...new Set(ms.map(m => 'F' + m[1]))];
+    citedSentences.push({ sentence: s.replace(/\s*\[F\d+\]\s*/g, ' ').trim(), factId: ids[0], factIds: ids });
   }
   const { normalizeText: nt, deterministicEntityCheck: dec2 } = await import('../lib/agent/fact-verifier');
   // longest shared consecutive-word sequence (point 6 — deterministic)
@@ -316,16 +319,21 @@ if (!dResult) {
   const { minicheckCheck: mc2 } = await import('../lib/quant/minicheck-client');
   const pYes2 = (r: any) => { const m = String(r?.raw ?? '').match(/p_yes=([0-9.]+)/); return m ? parseFloat(m[1]) : null; };
   const dRows: any[] = citedSentences.map(cs => {
-    const fact = verified.find(v => v.id === cs.factId);
-    if (!fact) return { ...cs, verdict: null, reason: 'unknown_fact_id', supported: false };
-    const overlap = consecutiveOverlap(cs.sentence, fact.extract);
-    const ec = dec2(cs.sentence, fact.extract, fact.context ?? '');
-    return { ...cs, fact, overlap, entityPass: ec.pass, entityMissing: ec.missing, verdict: null };
+    const ids = cs.factIds ?? [cs.factId];
+    const facts = ids.map((id: string) => verified.find(v => v.id === id)).filter(Boolean);
+    if (!facts.length) return { ...cs, verdict: null, reason: 'unknown_fact_id', supported: false };
+    // multi-cited sentences are verified against the UNION of their facts —
+    // the citation claims all of them, so evidence may legitimately be split
+    const unionExtract = facts.map((f: any) => f.extract).join(' ');
+    const unionContext = facts.map((f: any) => f.context ?? '').join(' ');
+    const overlap = Math.max(...facts.map((f: any) => consecutiveOverlap(cs.sentence, f.extract)));
+    const ec = dec2(cs.sentence, unionExtract, unionContext);
+    return { ...cs, fact: facts[0], facts, unionExtract, unionContext, overlap, entityPass: ec.pass, entityMissing: ec.missing, verdict: null };
   });
   const mcTargets = dRows.map((r, i) => ({ r, i })).filter(x => x.r.entityPass && !x.r.reason);
   const mcRes2: Array<any> = mcTargets.map(() => ({ verdict: null, p_yes: null }));
   async function mcSlice2(idxs: number[]): Promise<void> {
-    const mc = await mc2(idxs.map(k => ({ claim: mcTargets[k].r.sentence, document: (mcTargets[k].r.fact.context + ' ' + mcTargets[k].r.fact.extract).slice(0, 1400) })));
+    const mc = await mc2(idxs.map(k => ({ claim: mcTargets[k].r.sentence, document: ((mcTargets[k].r.unionContext ?? mcTargets[k].r.fact.context) + ' ' + (mcTargets[k].r.unionExtract ?? mcTargets[k].r.fact.extract)).slice(0, 1400) })));
     if (mc?.results && mc.results.length >= idxs.length) {
       idxs.forEach((k, j) => { mcRes2[k] = { verdict: mc.results[j]?.label ?? null, p_yes: pYes2(mc.results[j]) }; });
       return;
