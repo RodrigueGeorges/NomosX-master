@@ -334,7 +334,7 @@ if (!dResult) {
     supported: supportedCount,
     total: dRows.length,
     unsupportedRate: dRows.length ? +((1 - supportedCount / dRows.length) * 100).toFixed(1) : null,
-    rows: dRows.map(r => ({ sentence: r.sentence.slice(0, 160), factId: r.factId, supported: r.supported, reason: r.reason ?? null, overlap: r.overlap ?? null, p_yes: r.mc?.p_yes ?? null })),
+    rows: dRows.map(r => ({ sentence: r.sentence, factId: r.factId, supported: r.supported, reason: r.reason ?? null, overlap: r.overlap ?? null, p_yes: r.mc?.p_yes ?? null })),
   };
   save('d-result', dResult);
 }

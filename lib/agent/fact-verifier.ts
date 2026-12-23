@@ -182,7 +182,8 @@ function aliasForms(token: string): string[] {
  *  multiword proper-noun sequences. Common sentence-initial words are excluded. */
 export function extractEntities(claim: string): string[] {
   const entities: string[] = [];
-  const c = claim.replace(/\[SRC-\d+(:\w+)?\]/g, ' ');
+  const c = claim.replace(/\[SRC-\d+(:\w+)?\]/g, ' ')
+    .replace(/\*\*?|__?/g, ''); // markdown emphasis is not entity content
   // numbers and dates
   const numRe = /\b\d{4}\b|\b\d{1,2}(?:\.\d+)?(?:\s*(?:percent|%|billion|million|trillion))?\b/g;
   for (const m of c.matchAll(numRe)) {
@@ -214,7 +215,7 @@ export function extractEntities(claim: string): string[] {
         if (/^[A-Z]/.test(nw) || /^(of|de|bin|al|el|the)$/i.test(nw)) { seq += ' ' + nw; j++; }
         else break;
       }
-      const clean = seq.replace(/\s+(of|de|bin|al|el|the)$/i, '');
+      const clean = seq.replace(/\s+(of|de|bin|al|el|the)$/i, '').replace(/'s$/i, '').replace(/s'$/i, 's');
       if (/-/.test(clean)) {
         // hyphenated compounds: check each capitalized part separately —
         // "MEAD-type" must not fail when the extract says plain "MEAD",
