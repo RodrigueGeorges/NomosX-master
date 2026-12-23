@@ -1,0 +1,550 @@
+{
+ "stats": {
+  "pasUnFait_removed": 14,
+  "pasUnFait_total": 14,
+  "soutenu_lost": 10,
+  "soutenu_total": 28,
+  "target_met": false
+ },
+ "rows": [
+  {
+   "id": 1,
+   "claim": "The UAE and Bahrain normalized relations with Israel in 2020",
+   "label": "soutenu",
+   "decision": {
+    "text": "The UAE and Bahrain normalized relations with Israel in 2020",
+    "pass": true,
+    "reason": "ok",
+    "llmClass": "fait"
+   }
+  },
+  {
+   "id": 2,
+   "claim": "The Arab consensus dissolved, as documented historically",
+   "label": "pas_un_fait",
+   "decision": {
+    "text": "The Arab consensus dissolved, as documented historically",
+    "pass": false,
+    "reason": "llm_analyse",
+    "llmClass": "analyse"
+   }
+  },
+  {
+   "id": 3,
+   "claim": "Bilateral military interaction is independently documented",
+   "label": "soutenu",
+   "decision": {
+    "text": "Bilateral military interaction is independently documented",
+    "pass": false,
+    "reason": "llm_analyse",
+    "llmClass": "analyse"
+   }
+  },
+  {
+   "id": 4,
+   "claim": "Trump's simultaneous-accession demand is the package indicator",
+   "label": "pas_un_fait",
+   "decision": {
+    "text": "Trump's simultaneous-accession demand is the package indicator",
+    "pass": false,
+    "reason": "llm_analyse",
+    "llmClass": "analyse"
+   }
+  },
+  {
+   "id": 5,
+   "claim": "The Abraham Accords were signed by the UAE and Bahrain",
+   "label": "soutenu",
+   "decision": {
+    "text": "The Abraham Accords were signed by the UAE and Bahrain",
+    "pass": true,
+    "reason": "ok",
+    "llmClass": "fait"
+   }
+  },
+  {
+   "id": 6,
+   "claim": "The incident injured 13 people",
+   "label": "sans_contexte",
+   "decision": {
+    "text": "The incident injured 13 people",
+    "pass": false,
+    "reason": "orphan_referent"
+   }
+  },
+  {
+   "id": 7,
+   "claim": "Media coverage influences diplomatic decision-making on normalization",
+   "label": "non_soutenu",
+   "decision": {
+    "text": "Media coverage influences diplomatic decision-making on normalization",
+    "pass": false,
+    "reason": "llm_analyse",
+    "llmClass": "analyse"
+   }
+  },
+  {
+   "id": 8,
+   "claim": "The corpus documents strikes on the Kingdom Tower, Jeddah's port and the East-West pipeline",
+   "label": "soutenu",
+   "decision": {
+    "text": "The corpus documents strikes on the Kingdom Tower, Jeddah's port and the East-West pipeline",
+    "pass": false,
+    "reason": "corpus_meta"
+   }
+  },
+  {
+   "id": 9,
+   "claim": "The architecture is securitized",
+   "label": "pas_un_fait",
+   "decision": {
+    "text": "The architecture is securitized",
+    "pass": false,
+    "reason": "llm_analyse",
+    "llmClass": "analyse"
+   }
+  },
+  {
+   "id": 10,
+   "claim": "[SRC-9] advances an untested hypothesis",
+   "label": "pas_un_fait",
+   "decision": {
+    "text": "[SRC-9] advances an untested hypothesis",
+    "pass": false,
+    "reason": "source_meta"
+   }
+  },
+  {
+   "id": 11,
+   "claim": "Support for an independent Palestine diminished",
+   "label": "soutenu",
+   "decision": {
+    "text": "Support for an independent Palestine diminished",
+    "pass": true,
+    "reason": "ok",
+    "llmClass": "fait"
+   }
+  },
+  {
+   "id": 12,
+   "claim": "Normalization of relations between Gulf states and Israel may create opportunities for Gulf states to influence Israeli policy toward a two-state solution",
+   "label": "indecidable",
+   "decision": {
+    "text": "Normalization of relations between Gulf states and Israel may create opportunities for Gulf states to influence Israeli policy toward a two-state solution",
+    "pass": false,
+    "reason": "llm_analyse",
+    "llmClass": "analyse"
+   }
+  },
+  {
+   "id": 13,
+   "claim": "Trump listed countries including Saudi Arabia, UAE, Qatar, Pakistan, Turkiye, Egypt, Jordan, and Bahrain as those that should sign the accords",
+   "label": "soutenu",
+   "decision": {
+    "text": "Trump listed countries including Saudi Arabia, UAE, Qatar, Pakistan, Turkiye, Egypt, Jordan, and Bahrain as those that should sign the accords",
+    "pass": false,
+    "reason": "llm_analyse",
+    "llmClass": "analyse"
+   }
+  },
+  {
+   "id": 14,
+   "claim": "Individual Arab states have defected from recognition-withholding",
+   "label": "pas_un_fait",
+   "decision": {
+    "text": "Individual Arab states have defected from recognition-withholding",
+    "pass": false,
+    "reason": "llm_analyse",
+    "llmClass": "analyse"
+   }
+  },
+  {
+   "id": 15,
+   "claim": "Bilateral security interaction is grounded in a source",
+   "label": "pas_un_fait",
+   "decision": {
+    "text": "Bilateral security interaction is grounded in a source",
+    "pass": false,
+    "reason": "llm_analyse",
+    "llmClass": "analyse"
+   }
+  },
+  {
+   "id": 16,
+   "claim": "This may occur by legitimizing the occupation without addressing power imbalances",
+   "label": "sans_contexte",
+   "decision": {
+    "text": "This may occur by legitimizing the occupation without addressing power imbalances",
+    "pass": false,
+    "reason": "orphan_referent"
+   }
+  },
+  {
+   "id": 17,
+   "claim": "The state of US-Iran talks is reported only as a single 'not yet close' statement",
+   "label": "pas_un_fait",
+   "decision": {
+    "text": "The state of US-Iran talks is reported only as a single 'not yet close' statement",
+    "pass": false,
+    "reason": "source_meta"
+   }
+  },
+  {
+   "id": 18,
+   "claim": "Expert commentary rates Trump's grand-bargain appeal as 'highly unlikely' to succeed due to regional rivalries",
+   "label": "soutenu",
+   "decision": {
+    "text": "Expert commentary rates Trump's grand-bargain appeal as 'highly unlikely' to succeed due to regional rivalries",
+    "pass": true,
+    "reason": "ok",
+    "llmClass": "fait"
+   }
+  },
+  {
+   "id": 19,
+   "claim": "[SRC-3] and [SRC-14] directly contradict each other",
+   "label": "pas_un_fait",
+   "decision": {
+    "text": "[SRC-3] and [SRC-14] directly contradict each other",
+    "pass": false,
+    "reason": "source_meta"
+   }
+  },
+  {
+   "id": 20,
+   "claim": "The blocking structure involves a Saudi condition",
+   "label": "pas_un_fait",
+   "decision": {
+    "text": "The blocking structure involves a Saudi condition",
+    "pass": false,
+    "reason": "llm_analyse",
+    "llmClass": "analyse"
+   }
+  },
+  {
+   "id": 21,
+   "claim": "Survives: the corpus genuinely locates the binding constraint in Jerusalem, not Tehran — a finding invisible in Iran-focused framing",
+   "label": "pas_un_fait",
+   "decision": {
+    "text": "Survives: the corpus genuinely locates the binding constraint in Jerusalem, not Tehran — a finding invisible in Iran-focused framing",
+    "pass": false,
+    "reason": "corpus_meta"
+   }
+  },
+  {
+   "id": 22,
+   "claim": "Gulf capitals reclassify support for an independent Palestine as a distraction from immediate regional threats",
+   "label": "soutenu",
+   "decision": {
+    "text": "Gulf capitals reclassify support for an independent Palestine as a distraction from immediate regional threats",
+    "pass": false,
+    "reason": "llm_analyse",
+    "llmClass": "analyse"
+   }
+  },
+  {
+   "id": 23,
+   "claim": "The Abraham Accords were signed by the United Arab Emirates in 2020",
+   "label": "soutenu",
+   "decision": {
+    "text": "The Abraham Accords were signed by the United Arab Emirates in 2020",
+    "pass": false,
+    "reason": "llm_analyse",
+    "llmClass": "analyse"
+   }
+  },
+  {
+   "id": 24,
+   "claim": "Normalization continues despite October 7",
+   "label": "non_soutenu",
+   "decision": {
+    "text": "Normalization continues despite October 7",
+    "pass": false,
+    "reason": "llm_analyse",
+    "llmClass": "analyse"
+   }
+  },
+  {
+   "id": 25,
+   "claim": "Israel's government rejects the statehood clause",
+   "label": "soutenu",
+   "decision": {
+    "text": "Israel's government rejects the statehood clause",
+    "pass": false,
+    "reason": "llm_analyse",
+    "llmClass": "analyse"
+   }
+  },
+  {
+   "id": 26,
+   "claim": "An academic framework explicitly built on Copenhagen School securitization theory establishes securitization of Iran",
+   "label": "soutenu",
+   "decision": {
+    "text": "An academic framework explicitly built on Copenhagen School securitization theory establishes securitization of Iran",
+    "pass": false,
+    "reason": "llm_analyse",
+    "llmClass": "analyse"
+   }
+  },
+  {
+   "id": 27,
+   "claim": "The U.S.-Saudi partnership in digital technologies is deepening",
+   "label": "soutenu",
+   "decision": {
+    "text": "The U.S.-Saudi partnership in digital technologies is deepening",
+    "pass": true,
+    "reason": "ok",
+    "llmClass": "fait"
+   }
+  },
+  {
+   "id": 28,
+   "claim": "The corpus shows the operative veto sits in Jerusalem's coalition politics",
+   "label": "pas_un_fait",
+   "decision": {
+    "text": "The corpus shows the operative veto sits in Jerusalem's coalition politics",
+    "pass": false,
+    "reason": "corpus_meta"
+   }
+  },
+  {
+   "id": 29,
+   "claim": "Recent peace agreements have reduced the boycott effect and led to Arab tourists visiting Israel",
+   "label": "soutenu",
+   "decision": {
+    "text": "Recent peace agreements have reduced the boycott effect and led to Arab tourists visiting Israel",
+    "pass": true,
+    "reason": "ok",
+    "llmClass": "fait"
+   }
+  },
+  {
+   "id": 30,
+   "claim": "A MEAD-type defense architecture is described",
+   "label": "soutenu",
+   "decision": {
+    "text": "A MEAD-type defense architecture is described",
+    "pass": true,
+    "reason": "ok",
+    "llmClass": "fait"
+   }
+  },
+  {
+   "id": 31,
+   "claim": "Houthi attacks have targeted Saudi infrastructure",
+   "label": "soutenu",
+   "decision": {
+    "text": "Houthi attacks have targeted Saudi infrastructure",
+    "pass": true,
+    "reason": "ok",
+    "llmClass": "fait"
+   }
+  },
+  {
+   "id": 32,
+   "claim": "The eruption of the Palestinian-Israeli conflict on October 7, 2023 introduced a degree of ambiguity concerning the resolution of this matter",
+   "label": "soutenu",
+   "decision": {
+    "text": "The eruption of the Palestinian-Israeli conflict on October 7, 2023 introduced a degree of ambiguity concerning the resolution of this matter",
+    "pass": true,
+    "reason": "ok",
+    "llmClass": "fait"
+   }
+  },
+  {
+   "id": 33,
+   "claim": "Expert commentary rates Trump's grand-bargain appeal as 'highly unlikely' to succeed",
+   "label": "soutenu",
+   "decision": {
+    "text": "Expert commentary rates Trump's grand-bargain appeal as 'highly unlikely' to succeed",
+    "pass": true,
+    "reason": "ok",
+    "llmClass": "fait"
+   }
+  },
+  {
+   "id": 34,
+   "claim": "Long-term peace cannot be achieved without taking into account the Palestinian issue",
+   "label": "soutenu",
+   "decision": {
+    "text": "Long-term peace cannot be achieved without taking into account the Palestinian issue",
+    "pass": true,
+    "reason": "ok",
+    "llmClass": "fait"
+   }
+  },
+  {
+   "id": 35,
+   "claim": "Trump predicts Saudi Arabia will join the Abraham Accords 'hopefully soon'",
+   "label": "soutenu",
+   "decision": {
+    "text": "Trump predicts Saudi Arabia will join the Abraham Accords 'hopefully soon'",
+    "pass": true,
+    "reason": "ok",
+    "llmClass": "fait"
+   }
+  },
+  {
+   "id": 36,
+   "claim": "This eruption introduced ambiguity concerning the trajectory of Saudi-Israel normalization",
+   "label": "soutenu",
+   "decision": {
+    "text": "This eruption introduced ambiguity concerning the trajectory of Saudi-Israel normalization",
+    "pass": false,
+    "reason": "orphan_referent"
+   }
+  },
+  {
+   "id": 37,
+   "claim": "Media coverage shapes public sentiment on normalization",
+   "label": "non_soutenu",
+   "decision": {
+    "text": "Media coverage shapes public sentiment on normalization",
+    "pass": false,
+    "reason": "llm_analyse",
+    "llmClass": "analyse"
+   }
+  },
+  {
+   "id": 38,
+   "claim": "The resumption of US military supplies to Saudi Arabia occurred in August 2024",
+   "label": "soutenu",
+   "decision": {
+    "text": "The resumption of US military supplies to Saudi Arabia occurred in August 2024",
+    "pass": true,
+    "reason": "ok",
+    "llmClass": "fait"
+   }
+  },
+  {
+   "id": 39,
+   "claim": "The statehood clause remains the blocked variable",
+   "label": "pas_un_fait",
+   "decision": {
+    "text": "The statehood clause remains the blocked variable",
+    "pass": false,
+    "reason": "llm_sans_contexte",
+    "llmClass": "sans_contexte"
+   }
+  },
+  {
+   "id": 40,
+   "claim": "Pragmatic cooperation is identified as a branch in the scenario analysis",
+   "label": "non_soutenu",
+   "decision": {
+    "text": "Pragmatic cooperation is identified as a branch in the scenario analysis",
+    "pass": false,
+    "reason": "llm_analyse",
+    "llmClass": "analyse"
+   }
+  },
+  {
+   "id": 41,
+   "claim": "UAE, Bahrain normalized in 2020, followed by Sudan and Morocco",
+   "label": "soutenu",
+   "decision": {
+    "text": "UAE, Bahrain normalized in 2020, followed by Sudan and Morocco",
+    "pass": true,
+    "reason": "ok",
+    "llmClass": "fait"
+   }
+  },
+  {
+   "id": 42,
+   "claim": "Morocco normalized relations with Israel after the UAE and Bahrain",
+   "label": "soutenu",
+   "decision": {
+    "text": "Morocco normalized relations with Israel after the UAE and Bahrain",
+    "pass": true,
+    "reason": "ok",
+    "llmClass": "fait"
+   }
+  },
+  {
+   "id": 43,
+   "claim": "This eruption introduced ambiguity concerning the Middle East's geopolitical landscape",
+   "label": "soutenu",
+   "decision": {
+    "text": "This eruption introduced ambiguity concerning the Middle East's geopolitical landscape",
+    "pass": false,
+    "reason": "orphan_referent"
+   }
+  },
+  {
+   "id": 44,
+   "claim": "Movement structure is described",
+   "label": "pas_un_fait",
+   "decision": {
+    "text": "Movement structure is described",
+    "pass": false,
+    "reason": "llm_analyse",
+    "llmClass": "analyse"
+   }
+  },
+  {
+   "id": 45,
+   "claim": "October 7, 2023 introduced ambiguity into the Saudi-Israel normalization track",
+   "label": "soutenu",
+   "decision": {
+    "text": "October 7, 2023 introduced ambiguity into the Saudi-Israel normalization track",
+    "pass": true,
+    "reason": "ok",
+    "llmClass": "fait"
+   }
+  },
+  {
+   "id": 46,
+   "claim": "A second source reports joint ventures",
+   "label": "pas_un_fait",
+   "decision": {
+    "text": "A second source reports joint ventures",
+    "pass": false,
+    "reason": "llm_analyse",
+    "llmClass": "analyse"
+   }
+  },
+  {
+   "id": 47,
+   "claim": "MEAD is an integrated radar and missile-defense network",
+   "label": "soutenu",
+   "decision": {
+    "text": "MEAD is an integrated radar and missile-defense network",
+    "pass": true,
+    "reason": "ok",
+    "llmClass": "fait"
+   }
+  },
+  {
+   "id": 48,
+   "claim": "[SRC-14] holds that the accords entrench the conflict by disregarding the two-state solution",
+   "label": "non_soutenu",
+   "decision": {
+    "text": "[SRC-14] holds that the accords entrench the conflict by disregarding the two-state solution",
+    "pass": false,
+    "reason": "source_meta"
+   }
+  },
+  {
+   "id": 49,
+   "claim": "Durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than ideological rigidity or external dominance",
+   "label": "soutenu",
+   "decision": {
+    "text": "Durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than ideological rigidity or external dominance",
+    "pass": false,
+    "reason": "llm_analyse",
+    "llmClass": "analyse"
+   }
+  },
+  {
+   "id": 50,
+   "claim": "The Abraham Accords were signed by the UAE and Bahrain in 2020",
+   "label": "soutenu",
+   "decision": {
+    "text": "The Abraham Accords were signed by the UAE and Bahrain in 2020",
+    "pass": true,
+    "reason": "ok",
+    "llmClass": "fait"
+   }
+  }
+ ]
+}

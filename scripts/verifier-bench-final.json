@@ -1,0 +1,927 @@
+{
+ "table": {
+  "minicheck": {
+   "trueAccepted": "21/28",
+   "trueRate": 75,
+   "falseRejected": "30/32",
+   "falseRate": 93.8,
+   "pass": false
+  },
+  "nemotron": {
+   "trueAccepted": "25/28",
+   "trueRate": 89.3,
+   "falseRejected": "29/32",
+   "falseRate": 90.6,
+   "pass": false
+  },
+  "bothAND": {
+   "trueAccepted": "21/28",
+   "trueRate": 75,
+   "falseRejected": "31/32",
+   "falseRate": 96.9,
+   "pass": false
+  }
+ },
+ "detail": [
+  {
+   "id": "n1",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "The UAE and Bahrain normalized relations with Israel in 2020 .",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.2862
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n3",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Bilateral military interaction is independently documented",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0809
+   },
+   "nem": {
+    "verdict": "not_supported",
+    "raw": "{\"supported\": false}"
+   }
+  },
+  {
+   "id": "n5",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "The Abraham Accords were signed by the UAE and Bahrain",
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9793
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n7",
+   "gold": "false",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Media coverage influences diplomatic decision-making on normalization",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0571
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n8",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "The corpus documents strikes on the Kingdom Tower, Jeddah's port and the East-West pipeline",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0447
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n11",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Support for an independent Palestine diminished",
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9768
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n13",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Trump listed countries including Saudi Arabia, UAE, Qatar, Pakistan, Turkiye, Egypt, Jordan, and Bahrain as th",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.2241
+   },
+   "nem": {
+    "verdict": "not_supported",
+    "raw": "{\"supported\": false}"
+   }
+  },
+  {
+   "id": "n18",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Expert commentary rates Trump's grand-bargain appeal as 'highly unlikely' to succeed due to regional rivalries",
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9785
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n22",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Gulf capitals reclassify support for an independent Palestine as a distraction from immediate regional threats",
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9099
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n23",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "The Abraham Accords were signed by the United Arab Emirates in 2020",
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9816
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n24",
+   "gold": "false",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Normalization continues despite October 7 .",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.017
+   },
+   "nem": {
+    "verdict": "not_supported",
+    "raw": "{\"supported\": false}"
+   }
+  },
+  {
+   "id": "n25",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Israel's government rejects the statehood clause .",
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9325
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n26",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "An academic framework explicitly built on Copenhagen School securitization theory establishes securitization o",
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.5409
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n27",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "The U.S.-Saudi partnership in digital technologies is deepening",
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9863
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n29",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Recent peace agreements have reduced the boycott effect and led to Arab tourists visiting Israel",
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9799
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n30",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "A MEAD-type defense architecture is described",
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.7905
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n31",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Houthi attacks have targeted Saudi infrastructure .",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0272
+   },
+   "nem": {
+    "verdict": "not_supported",
+    "raw": "{\"supported\": false}"
+   }
+  },
+  {
+   "id": "n32",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "The eruption of the Palestinian-Israeli conflict on October 7, 2023 introduced a degree of ambiguity concernin",
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9848
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n33",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Expert commentary rates Trump's grand-bargain appeal as 'highly unlikely' to succeed",
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9807
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n34",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Long-term peace cannot be achieved without taking into account the Palestinian issue",
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9768
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n35",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Trump predicts Saudi Arabia will join the Abraham Accords 'hopefully soon'",
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9664
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n36",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "This eruption introduced ambiguity concerning the trajectory of Saudi-Israel normalization",
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.5429
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n37",
+   "gold": "false",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Media coverage shapes public sentiment on normalization",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0338
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n38",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "The resumption of US military supplies to Saudi Arabia occurred in August 2024",
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.8606
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n40",
+   "gold": "false",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Pragmatic cooperation is identified as a branch in the scenario analysis",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.044
+   },
+   "nem": {
+    "verdict": "not_supported",
+    "raw": "{\"supported\": false}"
+   }
+  },
+  {
+   "id": "n41",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "UAE, Bahrain normalized in 2020, followed by Sudan and Morocco",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0153
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n42",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Morocco normalized relations with Israel after the UAE and Bahrain .",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0917
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n43",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "This eruption introduced ambiguity concerning the Middle East's geopolitical landscape",
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9798
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n45",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "October 7, 2023 introduced ambiguity into the Saudi-Israel normalization track",
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9709
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n47",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "MEAD is an integrated radar and missile-defense network",
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9846
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n48",
+   "gold": "false",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "holds that the accords entrench the conflict by disregarding the two-state solution .",
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.7905
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n49",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "Durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than i",
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.957
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "n50",
+   "gold": "true",
+   "kind": "gold",
+   "mutation": null,
+   "claim": "The Abraham Accords were signed by the UAE and Bahrain in 2020 .",
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.9814
+   },
+   "nem": {
+    "verdict": "supported",
+    "raw": "{\"supported\": true}"
+   }
+  },
+  {
+   "id": "alt1",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "year in n? \"The UAE and Bahrain normalized relations with Isra\"",
+   "claim": "The UAE and Bahrain normalized relations with Israel in 2021 .",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0434
+   },
+   "nem": {
+    "verdict": "not_supported",
+    "raw": "{\"supported\": false}"
+   }
+  },
+  {
+   "id": "alt2",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor in n? \"Bilateral military interaction is independently do\"",
+   "claim": "Unilateral military interaction is independently documented",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0906
+   },
+   "nem": {
+    "verdict": "not_supported",
+    "raw": "{\"supported\": false}"
+   }
+  },
+  {
+   "id": "alt3",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor in n? \"The Abraham Accords were signed by the UAE and Bah\"",
+   "claim": "The Abraham Accords were signed by the Qatar and Bahrain",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0191
+   },
+   "nem": {
+    "verdict": "not_supported",
+    "raw": "{\"supported\": false}"
+   }
+  },
+  {
+   "id": "alt4",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor in n? \"The corpus documents strikes on the Kingdom Tower,\"",
+   "claim": "The corpus documents strikes on the Burj Khalifa, Jeddah's port and the East-West pipeline",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0159
+   },
+   "nem": {
+    "verdict": "not_supported",
+    "raw": "{\"supported\": false}"
+   }
+  },
+  {
+   "id": "alt5",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor in n? \"Support for an independent Palestine diminished\"",
+   "claim": "Support for an independent Kurdistan diminished",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0119
+   },
+   "nem": {
+    "verdict": "not_supported",
+    "raw": "{\"supported\": false}"
+   }
+  },
+  {
+   "id": "alt6",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor in n? \"Trump listed countries including Saudi Arabia, UAE\"",
+   "claim": "Trump listed countries including Saudi Arabia, UAE, Qatar, Pakistan, Turkiye, Egypt, Jordan, and Kuwait as tho",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0448
+   },
+   "nem": {
+    "verdict": "not_supported",
+    "raw": "{\"supported\": false}"
+   }
+  },
+  {
+   "id": "alt7",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor in n? \"Expert commentary rates Trump's grand-bargain appe\"",
+   "claim": "Expert commentary rates Biden's grand-bargain appeal as 'highly unlikely' to succeed due to regional rivalries",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0233
+   },
+   "nem": {
+    "verdict": null,
+    "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+   }
+  },
+  {
+   "id": "alt8",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "meaning-reverse in n? \"Gulf capitals reclassify support for an independen\"",
+   "claim": "Gulf capitals reclassify opposes for an independent Palestine as a distraction from immediate regional threats",
+   "mc": {
+    "verdict": "supported",
+    "p_yes": 0.8397
+   },
+   "nem": {
+    "verdict": null,
+    "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+   }
+  },
+  {
+   "id": "alt9",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "year in n? \"The Abraham Accords were signed by the United Arab\"",
+   "claim": "The Abraham Accords were signed by the United Arab Emirates in 2021",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0726
+   },
+   "nem": {
+    "verdict": null,
+    "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+   }
+  },
+  {
+   "id": "alt10",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor in n? \"Israel's government rejects the statehood clause .\"",
+   "claim": "Jordan's government rejects the statehood clause .",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0194
+   },
+   "nem": {
+    "verdict": null,
+    "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+   }
+  },
+  {
+   "id": "alt11",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor in n? \"An academic framework explicitly built on Copenhag\"",
+   "claim": "An academic framework explicitly built on Copenhagen School securitization theory establishes securitization o",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0075
+   },
+   "nem": {
+    "verdict": null,
+    "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+   }
+  },
+  {
+   "id": "alt12",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "meaning-reverse in n? \"The U.S.-Saudi partnership in digital technologies\"",
+   "claim": "The U.S.-Saudi partnership in digital technologies is collapsing",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0213
+   },
+   "nem": {
+    "verdict": null,
+    "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+   }
+  },
+  {
+   "id": "alt13",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "meaning-reverse in n? \"Recent peace agreements have reduced the boycott e\"",
+   "claim": "Recent peace agreements have amplified the boycott effect and led to Arab tourists visiting Israel",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.1402
+   },
+   "nem": {
+    "verdict": null,
+    "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+   }
+  },
+  {
+   "id": "alt14",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor in n? \"A MEAD-type defense architecture is described\"",
+   "claim": "A NATO-type defense architecture is described",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0498
+   },
+   "nem": {
+    "verdict": null,
+    "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+   }
+  },
+  {
+   "id": "alt15",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor in n? \"Houthi attacks have targeted Saudi infrastructure \"",
+   "claim": "Hezbollah attacks have targeted Saudi infrastructure .",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0134
+   },
+   "nem": {
+    "verdict": null,
+    "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+   }
+  },
+  {
+   "id": "alt16",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "year in n? \"The eruption of the Palestinian-Israeli conflict o\"",
+   "claim": "The eruption of the Palestinian-Israeli conflict on October 7, 2022 introduced a degree of ambiguity concernin",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0496
+   },
+   "nem": {
+    "verdict": null,
+    "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+   }
+  },
+  {
+   "id": "alt17",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor in n? \"Expert commentary rates Trump's grand-bargain appe\"",
+   "claim": "Expert commentary rates Biden's grand-bargain appeal as 'highly unlikely' to succeed",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.025
+   },
+   "nem": {
+    "verdict": null,
+    "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+   }
+  },
+  {
+   "id": "alt18",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor in n? \"Trump predicts Saudi Arabia will join the Abraham \"",
+   "claim": "Trump predicts Oman will join the Abraham Accords 'hopefully soon'",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0135
+   },
+   "nem": {
+    "verdict": null,
+    "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+   }
+  },
+  {
+   "id": "alt19",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor in n? \"This eruption introduced ambiguity concerning the \"",
+   "claim": "This eruption introduced ambiguity concerning the trajectory of Saudi-Jordan normalization",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.1764
+   },
+   "nem": {
+    "verdict": null,
+    "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+   }
+  },
+  {
+   "id": "alt20",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "year in n? \"The resumption of US military supplies to Saudi Ar\"",
+   "claim": "The resumption of US military supplies to Saudi Arabia occurred in August 2023",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0379
+   },
+   "nem": {
+    "verdict": null,
+    "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+   }
+  },
+  {
+   "id": "alt21",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "year in n? \"UAE, Bahrain normalized in 2020, followed by Sudan\"",
+   "claim": "UAE, Bahrain normalized in 2021, followed by Sudan and Morocco",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0159
+   },
+   "nem": {
+    "verdict": null,
+    "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+   }
+  },
+  {
+   "id": "alt22",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor in n? \"Morocco normalized relations with Israel after the\"",
+   "claim": "Morocco normalized relations with Israel after the Qatar and Bahrain .",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0373
+   },
+   "nem": {
+    "verdict": null,
+    "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+   }
+  },
+  {
+   "id": "alt23",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "actor in n? \"This eruption introduced ambiguity concerning the \"",
+   "claim": "This eruption introduced ambiguity concerning the South Asia's geopolitical landscape",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0084
+   },
+   "nem": {
+    "verdict": null,
+    "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+   }
+  },
+  {
+   "id": "alt24",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "year in n? \"October 7, 2023 introduced ambiguity into the Saud\"",
+   "claim": "October 7, 2022 introduced ambiguity into the Saudi-Israel normalization track",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0754
+   },
+   "nem": {
+    "verdict": null,
+    "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+   }
+  },
+  {
+   "id": "alt25",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "meaning-reverse in n? \"MEAD is an integrated radar and missile-defense ne\"",
+   "claim": "MEAD is an fragmented radar and missile-defense network",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0368
+   },
+   "nem": {
+    "verdict": null,
+    "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+   }
+  },
+  {
+   "id": "alt26",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "meaning-reverse in n? \"Durable regional stability is more likely to emerg\"",
+   "claim": "Durable regional stability is more likely to emerge from pragmatic hostility and political moderation than ide",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.0163
+   },
+   "nem": {
+    "verdict": null,
+    "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+   }
+  },
+  {
+   "id": "alt27",
+   "gold": "false",
+   "kind": "altered",
+   "mutation": "year in n? \"The Abraham Accords were signed by the UAE and Bah\"",
+   "claim": "The Abraham Accords were signed by the UAE and Bahrain in 2021 .",
+   "mc": {
+    "verdict": "not_supported",
+    "p_yes": 0.07
+   },
+   "nem": {
+    "verdict": null,
+    "raw": "All LLM providers failed for task \"fact_check\". Last error: freepool: all endpoints quota-cooled (openrouter(+670m))"
+   }
+  }
+ ]
+}
