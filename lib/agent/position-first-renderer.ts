@@ -59,8 +59,8 @@ function replaceCitations(text: string, sourceCount?: number): string {
     // MUST run before the bare-SRC pass: without it, "(?!\])" backtracks
     // "SRC-19]" to "SRC-1" + orphan "9]" — observed live as
     // "[SRC-7, <sup>1</sup>9]" corrupting the rendered rationale.
-    .replace(/\[SRC-\d+(?:\s*,\s*SRC-\d+)*\]/g, (m) =>
-      (m.match(/SRC-\d+/g) ?? []).map(r => `[${r}]`).join(''))
+    .replace(/\[SRC-\d+(?::E\d+)?(?:\s*,\s*(?:SRC-\d+(?::E\d+)?|E\d+))*\]/g, (m) =>
+      (m.match(/SRC-\d+(?::E\d+)?/g) ?? []).map(r => `[${r}]`).join(''))
     .replace(/\(SRC-(\d+)(?:\s*,\s*SRC-(\d+))*\)/g, (match, ...nums) => {
       const refs = match.match(/SRC-(\d+)/g) || [];
       return refs.map(r => `[${r}]`).join('');

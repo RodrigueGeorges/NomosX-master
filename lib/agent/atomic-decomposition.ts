@@ -59,9 +59,20 @@ export async function decomposeCitedSentences(
   let totalFacts = 0;
 
   // Batches of 8 — bounded output size, bounded cost, retryable units.
+  // Failure semantics (directive 2026-12-23): one retry, then the citation is
+  // REMOVED — the sentence survives as uncited analysis. "Originals kept"
+  // let unverifiable bundled prose sail through verification-decorated.
   const BATCH = 8;
-  for (let i = 0; i < sentences.length; i += BATCH) {
-    const batch = sentences.slice(i, i + BATCH);
+  const stripToAnalysis = (s: string) => {
+    const m = s.match(/\[SRC-(\d+)/);
+    results.push({
+      original: s,
+      facts: [],
+      analysisFragments: [s.replace(/\[SRC-\d+(?::E\d+)?\]/g, '').trim()],
+    });
+    void m;
+  };
+  const attempt = async (batch: string[]): Promise<any> => {
     const userMsg = batch.map((s, k) => `[${k + 1}] ${s}`).join('\n');
     const r = await callLLM({
       task: 'analyst_brief', // producer-family editorial work — pinned glm, never a judge seat
@@ -70,44 +81,53 @@ export async function decomposeCitedSentences(
       temperature: 0.1,
       messages: [
         { role: 'system', content: DECOMPOSE_SYSTEM },
-        { role: 'user', content: `Decompose these ${batch.length} cited sentences. Return items in order.\n\n${userMsg}` },
+        { role: 'user', content: `Decompose these ${batch.length} cited sentences. Return items in order.
+
+${userMsg}` },
       ],
     });
-    let parsed: any;
-    try {
-      parsed = JSON.parse(r.content);
-    } catch {
-      // Fail-open per batch: keep originals rather than dropping content —
-      // the gate's atomic-fact check and MiniCheck still judge what remains.
-      console.warn(`${label} batch ${Math.floor(i / BATCH) + 1} JSON parse failed — originals kept`);
-      for (const s of batch) {
-        const m = s.match(/\[SRC-(\d+)\]/);
-        results.push({ original: s, facts: [{ text: s, srcRef: m ? parseInt(m[1], 10) : 0 }], analysisFragments: [] });
-        totalFacts++;
+    return JSON.parse(r.content);
+  };
+  for (let i = 0; i < sentences.length; i += BATCH) {
+    const batch = sentences.slice(i, i + BATCH);
+    let parsed: any = null;
+    for (let tryN = 0; tryN < 2 && parsed === null; tryN++) {
+      try {
+        parsed = await attempt(batch);
+      } catch (err) {
+        console.warn(`${label} batch ${Math.floor(i / BATCH) + 1} attempt ${tryN + 1} failed: ${String(err).slice(0, 100)}`);
       }
+    }
+    if (parsed === null) {
+      // both attempts failed — citations withdrawn, sentences become analysis
+      console.warn(`${label} batch ${Math.floor(i / BATCH) + 1}: citations withdrawn after retry`);
+      for (const s of batch) stripToAnalysis(s);
       continue;
     }
     const items: any[] = Array.isArray(parsed?.items) ? parsed.items : [];
     for (let k = 0; k < batch.length; k++) {
       const item = items[k];
       if (!item || !Array.isArray(item.facts) || item.facts.length === 0) {
-        const m = batch[k].match(/\[SRC-(\d+)\]/);
-        results.push({ original: batch[k], facts: [{ text: batch[k], srcRef: m ? parseInt(m[1], 10) : 0 }], analysisFragments: [] });
-        totalFacts++;
+        // no decomposition returned for this sentence — citation withdrawn
+        stripToAnalysis(batch[k]);
         continue;
       }
       const facts: AtomicFact[] = item.facts
         .filter((f: any) => typeof f?.text === 'string' && f.text.trim().length >= 10)
         .map((f: any) => ({
           text: f.text.trim(),
-          srcRef: typeof f.srcRef === 'number' ? f.srcRef : parseInt((f.text.match(/\[SRC-(\d+)\]/) ?? [])[1] ?? '0', 10),
+          srcRef: typeof f.srcRef === 'number' ? f.srcRef : parseInt((f.text.match(/\[SRC-(\d+)/) ?? [])[1] ?? '0', 10),
         }));
+      if (!facts.length) {
+        stripToAnalysis(batch[k]);
+        continue;
+      }
       results.push({
         original: batch[k],
-        facts: facts.length ? facts : [{ text: batch[k], srcRef: 0 }],
+        facts,
         analysisFragments: Array.isArray(item.analysisFragments) ? item.analysisFragments.filter((a: any) => typeof a === 'string') : [],
       });
-      totalFacts += Math.max(1, facts.length);
+      totalFacts += facts.length;
     }
   }
   console.log(`${label} ${sentences.length} cited sentences → ${totalFacts} atomic facts`);
@@ -149,13 +169,25 @@ export async function applyAtomicDecomposition(
     const dec = await decomposeCitedSentences(sentences, { label });
     const replacementByOriginal = new Map<string, string>();
     for (const d of dec.sentences) {
+      // Facts are standalone sentences: join with '. ' and guarantee terminal
+      // punctuation — a space join re-merges the atomized facts into run-on
+      // bundles the verifier correctly rejects as unverifiable (measured
+      // 2026-12-23: verbatim extract-aligned facts failing at 92% purely from
+      // the join).
+      const asSentence = (t: string) => {
+        const s = t.trim();
+        return /[.!?]["'»)]?$/.test(s) ? s : s + '.';
+      };
       const factsText = d.facts.map(f => {
         // guarantee the citation tag is present exactly once per fact
         const hasTag = /\[SRC-\d+(?::E\d+)?\]/.test(f.text);
-        return hasTag ? f.text : `${f.text} [SRC-${f.srcRef}]`;
+        return asSentence(hasTag ? f.text : `${f.text} [SRC-${f.srcRef}]`);
       }).join(' ');
       const analysisText = d.analysisFragments.length
-        ? ' ' + d.analysisFragments.map(a => `NomosX analysis: ${a.replace(/\[SRC-\d+(?::E\d+)?\]/g, '').trim()}`).join(' ')
+        ? ' ' + d.analysisFragments.map(a => {
+            const clean = a.replace(/\[SRC-\d+(?::E\d+)?\]/g, '').replace(/^NomosX analysis:\s*/i, '').trim();
+            return asSentence(`NomosX analysis: ${clean}`);
+          }).join(' ')
         : '';
       replacementByOriginal.set(d.original, (factsText + analysisText).trim());
     }
