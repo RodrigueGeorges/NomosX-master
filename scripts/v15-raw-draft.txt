@@ -1,0 +1,95 @@
+{
+  "sections": [
+    {
+      "title": "From Collective Denial to Normalization: The Structural Reversal of Arab-Israeli Relations",
+      "items": [
+        {"type": "fait", "id": "F47", "texte": "The Arab League long upheld a strict, unchanging policy of refusing to recognize Israel."},
+        {"type": "fait", "id": "F48", "texte": "The League's Khartoum Resolution codified three refusals: no peace, no recognition, and no negotiations with Israel."},
+        {"type": "fait", "id": "F25", "texte": "As early as 1962, Saudi Arabia had committed itself to positions of neither recognizing nor normalizing ties with Israel."},
+        {"type": "fait", "id": "F34", "texte": "For decades, Arab states' posture toward Israel rested on firm political and ideological opposition."},
+        {"type": "fait", "id": "F23", "texte": "In 1973, Arab states imposed an oil embargo on nations backing Israel."},
+        {"type": "fait", "id": "F50", "texte": "The 1973 embargo was orchestrated by the Organization of Arab Petroleum Exporting Countries."},
+        {"type": "fait", "id": "F24", "texte": "The 2020 Abraham Accords formalized normalized relations between Israel and several Arab states."},
+        {"type": "fait", "id": "F28", "texte": "The UAE and Bahrain normalized ties with Israel in 2020, with Sudan and Morocco following soon after."},
+        {"type": "fait", "id": "F33", "texte": "Gulf-Israel relations evolved dramatically from non-recognition and hostility to formal normalization under the Accords."},
+        {"type": "fait", "id": "F40", "texte": "Observers describe the 2020 Accords as a watershed reshaping Middle Eastern geopolitics."},
+        {"type": "analyse", "appuis": ["F47", "F48", "F24", "F33"], "texte": "The trajectory from collective non-recognition to bilateral normalization represents an inversion of the Arab-Israeli conflict's traditional architecture: the unified Arab negotiating front embodied in the League's refusals was replaced by state-by-state arrangements, dissolving the leverage that had made Arab recognition conditional on a comprehensive settlement."},
+        {"type": "analyse", "appuis": ["F23", "F50", "F24"], "texte": "The oil embargo and the Accords bookend two opposite uses of Arab leverage: an earlier era in which energy pressure was deployed against Israel's supporters, and a later one in which economic partnership with Israel is itself the strategic asset pursued."}
+      ]
+    },
+    {
+      "title": "The Iran Factor as the Engine of Regional Realignment",
+      "items": [
+        {"type": "fait", "id": "F30", "texte": "Washington promoted the Accords to knit key allies together against Iran and other regional threats."},
+        {"type": "fait", "id": "F29", "texte": "The United States has played a central role in security cooperation between Gulf states and Israel."},
+        {"type": "fait", "id": "F21", "texte": "Since the start of this century, Saudi Arabia and Israel have quietly cooperated politically and economically to counter Iran-led Shiite organizations."},
+        {"type": "fait", "id": "F22", "texte": "A clear movement toward Saudi-Israeli normalization has been observable."},
+        {"type": "fait", "id": "F36", "texte": "Normalization gave Gulf states access to Israeli defense technology and intelligence, reinforcing their national security."},
+        {"type": "fait", "id": "F38", "texte": "Joint military exercises among participating states include combat simulations, missile defense, naval operations, antisubmarine warfare, and counterterrorism."},
+        {"type": "fait", "id": "F45", "texte": "Iran and Turkey rejected the normalization trend because it sidelined Palestinian interests."},
+        {"type": "fait", "id": "F1", "texte": "In May 2026, Trump tied an Iran peace deal to the Abraham Accords."},
+        {"type": "fait", "id": "F12", "texte": "In December 2026, Trump connected momentum around the Accords to the wider conflict with Iran."},
+        {"type": "fait", "id": "F16", "texte": "By December 2026, Trump characterized Iran as badly weakened, its military and arms production heavily damaged."},
+        {"type": "analyse", "appuis": ["F30", "F21", "F36", "F38"], "texte": "Counter-Iran alignment, rather than resolution of the Israeli-Palestinian question, functions as the organizing principle of the new security architecture: clandestine Saudi-Israeli coordination preceded formal normalization, and once formalized, it translated directly into defense procurement, intelligence sharing, and interoperable military training."},
+        {"type": "analyse", "appuis": ["F45", "F1", "F12", "F16"], "texte": "Linking an Iran settlement to universal accession to the Accords effectively subordinates the Palestinian file to the Iranian one, which is precisely the ordering that Iran and Turkey publicly reject; a weakening of Iran's position could either accelerate this linkage or, conversely, remove the urgency that binds Arab states to it."}
+      ]
+    },
+    {
+      "title": "Saudi Normalization: The Contested Pivot of the Emerging Architecture",
+      "items": [
+        {"type": "fait", "id": "F5", "texte": "Crown Prince Mohammed bin Salman told Trump in November 2025 that Saudi Arabia would join the Accords if a clear path to a two-state solution existed."},
+        {"type": "fait", "id": "F26", "texte": "Saudi Crown Prince Abdullah proposed the Arab Peace Initiative at the 2002 Arab League Summit in Beirut."},
+        {"type": "fait", "id": "F27", "texte": "The Initiative demanded Israel's complete withdrawal from all territories occupied after the 1967 war."},
+        {"type": "fait", "id": "F49", "texte": "The Six-Day War of 1967 saw Israel capture the West Bank, Gaza, Sinai, and the Golan Heights."},
+        {"type": "fait", "id": "F51", "texte": "The Initiative offered Israel recognition from the Arab world in exchange for full withdrawal from occupied territories."},
+        {"type": "fait", "id": "F52", "texte": "The Initiative required a just settlement of the refugee problem consistent with UN General Assembly Resolution 194."},
+        {"type": "fait", "id": "F56", "texte": "Palestinians viewed the Arab Peace Initiative as setting the minimum requirements for a two-state agreement."},
+        {"type": "fait", "id": "F10", "texte": "In December 2026, Trump expected Saudi accession to the Accords 'hopefully soon'."},
+        {"type": "fait", "id": "F13", "texte": "Trump argued that Israel's new government under Prime Minister Gadi Eisenkot raises the chances of Saudi normalization."},
+        {"type": "fait", "id": "F6", "texte": "In May 2026, analyst Aaron David Miller judged Trump's appeal very unlikely to succeed, citing regional rivalries."},
+        {"type": "fait", "id": "F7", "texte": "Miller also deemed any near-term broadening of the Accords highly improbable."},
+        {"type": "fait", "id": "F2", "texte": "In May 2026, Trump said simultaneous accession by all these countries to the Accords should be mandatory."},
+        {"type": "fait", "id": "F46", "texte": "Trump enumerated Saudi Arabia, the UAE, Qatar, Pakistan, Turkey, Egypt, Jordan, and Bahrain as countries under discussion."},
+        {"type": "analyse", "appuis": ["F5", "F26", "F51", "F56"], "texte": "Saudi Arabia has consistently attached its recognition of Israel to a territorial and refugee settlement, whether through the collective Arab Peace Initiative formula or the bilateral condition of a path to two states; this continuity suggests the Palestinian file remains the gatekeeper of Saudi accession despite shifts in regional alignment."},
+        {"type": "analyse", "appuis": ["F6", "F7", "F10", "F13"], "texte": "Two concurrent scenarios emerge for the Saudi pivot: optimism anchored in a changed Israeli government and expected near-term accession, versus skepticism grounded in regional rivalries. Evidence that would discriminate between them includes concrete movement on a two-state framework and Israeli government positions on withdrawal, since the stated Saudi condition has been a clear path to Palestinian statehood rather than leadership change alone."}
+      ]
+    },
+    {
+      "title": "Security Spillovers: Militarized Conflict as Both Driver and Constraint",
+      "items": [
+        {"type": "fait", "id": "F14", "texte": "In December 2026, a Houthi projectile hit Riyadh's Kingdom Tower, wounding 13 people."},
+        {"type": "fait", "id": "F15", "texte": "Houthi attacks inside Saudi Arabia have escalated."},
+        {"type": "fait", "id": "F11", "texte": "Mohammed bin Salman skipped the G20 summit amid the intensifying Houthi attacks."},
+        {"type": "fait", "id": "F17", "texte": "Foreign Minister Prince Faisal bin Farhan led the Saudi delegation in the crown prince's absence."},
+        {"type": "fait", "id": "F43", "texte": "The Gaza conflict and Houthi attacks pushed Washington and Riyadh closer, prompting an announcement in August 2024 that military supplies to Saudi Arabia would resume."},
+        {"type": "fait", "id": "F44", "texte": "Washington is pursuing a defense agreement with Riyadh to bolster its regional security posture."},
+        {"type": "fait", "id": "F8", "texte": "Trump renewed his accession request following the October 2025 Israel-Hamas agreement ending the Gaza war."},
+        {"type": "fait", "id": "F9", "texte": "Trump and his top diplomat Marco Rubio gave differing assessments of when an Iran war-ending deal might come."},
+        {"type": "fait", "id": "F3", "texte": "Trump said most countries he consulted should be ready, willing, and able to make the Iran settlement a more historic event."},
+        {"type": "fait", "id": "F4", "texte": "Trump reframed his Iran peace effort as a grand bargain spanning the Middle East."},
+        {"type": "analyse", "appuis": ["F14", "F15", "F11", "F17"], "texte": "Direct strikes on the Saudi capital signal that normalization-adjacent alignment carries immediate costs: a state courted as the Accords' next signatory is absorbing attacks linked to the Iran axis, and its leadership's absence from a global summit reflects the priority of the security emergency over diplomatic signaling."},
+        {"type": "analyse", "appuis": ["F43", "F44", "F36"], "texte": "Militarized conflict is simultaneously a constraint and an accelerant: Houthi and Gaza escalation draws Washington and Riyadh into deeper defense ties, which converges with the Accords' logic of pooled security capabilities, even as the same violence hardens the political conditions Saudi Arabia has set for normalization."}
+      ]
+    },
+    {
+      "title": "Economic Statecraft and the Marginalized Palestinian Bargaining Position",
+      "items": [
+        {"type": "fait", "id": "F31", "texte": "The UAE hosts free zones including Dubai Internet City and Masdar City, Abu Dhabi's clean-tech hub."},
+        {"type": "fait", "id": "F32", "texte": "Gulf states pursue diversification agendas such as Saudi Vision 2030, the UAE Centennial 2071, and Qatar National Vision 2030."},
+        {"type": "fait", "id": "F53", "texte": "Saudi Vision 2030, the UAE Centennial 2071, and Kuwait's Vision 2035 all aim at diversified knowledge-based economies."},
+        {"type": "fait", "id": "F55", "texte": "Saudi Arabia's flagship NEOM project is a post-fossil megacity run entirely on renewable energy."},
+        {"type": "fait", "id": "F37", "texte": "The UAE and Bahrain see Israel as a valued partner for scientific innovation and educational collaboration."},
+        {"type": "fait", "id": "F57", "texte": "Gulf development strategies paired with normalization span diversification, technology, trade, investment, tourism, and cultural exchange."},
+        {"type": "fait", "id": "F18", "texte": "Every attempt to resolve the Palestinian refugee problem since 1948 has failed."},
+        {"type": "fait", "id": "F54", "texte": "Saudi Arabia, the UAE, and Qatar have steadily provided billions of dollars for Palestinian refugees, salaries, and essential public services."},
+        {"type": "fait", "id": "F20", "texte": "Israel and the Palestinian Authority signed a landmark electricity agreement in September 2016."},
+        {"type": "fait", "id": "F19", "texte": "A modern Palestinian energy system will likely stay technically and politically tied to Israel's."},
+        {"type": "fait", "id": "F41", "texte": "The Biden administration recalibrated U.S.-Saudi relations in light of the Gaza conflict and growing cooperation in advanced technology."},
+        {"type": "fait", "id": "F42", "texte": "Deepening U.S.-Saudi digital-technology partnership marks a move beyond oil-centered cooperation."},
+        {"type": "analyse", "appuis": ["F32", "F37", "F57", "F55"], "texte": "Economic logic has replaced the boycott-era logic as the Gulf's frame for engaging Israel: diversification plans value Israel as an innovation partner, making commercial integration a self-reinforcing pillar of the security architecture independent of Palestinian-Israeli negotiations."},
+        {"type": "analyse", "appuis": ["F54", "F18", "F5", "F56"], "texte": "The Palestinian position is squeezed between two Gulf roles: as principal financial patrons of Palestinian refugees and public services, and as states whose normalization appetite grows. With the refugee problem unresolved since 1948 and the Arab Peace Initiative's terms defined by Palestinians as minimum requirements, Gulf financial leverage could either underwrite a settlement or substitute for one."},
+        {"type": "analyse", "appuis": ["F19", "F20", "F41", "F42"], "texte": "Structural dependence in energy, and technology-driven realignments led from Washington, indicate that Palestinian institutional infrastructure is embedded in networks whose direction is set by Israeli-Gulf-American interests, constraining Palestinian diplomatic autonomy regardless of formal normalization timelines."}
+      ]
+    }
+  ]
+}

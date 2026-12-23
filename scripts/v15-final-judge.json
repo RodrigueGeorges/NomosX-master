@@ -1,0 +1,29 @@
+{
+ "wallSeconds": 81.2,
+ "provider": "kimi",
+ "model": "kimi-k3.1-pro",
+ "jsonValid": true,
+ "publishable": false,
+ "deviationCount": 4,
+ "deviations": [
+  {
+   "n": 23,
+   "deviation": "The evidence lists the territories Israel captured but does not identify the Six-Day War or date the capture to 1967; those details are added."
+  },
+  {
+   "n": 26,
+   "deviation": "The evidence attributes the quotation only to an unidentified 'he,' so naming Miller is unsupported by the extract."
+  },
+  {
+   "n": 32,
+   "deviation": "The evidence says Houthi attacks intensified but does not locate them inside Saudi Arabia."
+  },
+  {
+   "n": 42,
+   "deviation": "The sentence shifts the evidence's past assessment ('was viewed') into a present claim about how the UAE and Bahrain currently see Israel."
+  }
+ ],
+ "reason": "Several sentences add unsupported details or attribution, and one converts a past assessment into a current-state claim.",
+ "fatalIssue": "Sentence 32 unsupportedly locates the intensifying Houthi attacks inside Saudi Arabia.",
+ "costUsd": 0.0329912
+}

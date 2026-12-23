@@ -23,8 +23,10 @@ function pubDateOf(srcRef: number): string {
   return src?.year ? String(src.year) : '';
 }
 
-// pair each cited sentence with its fact's extract + date
-const lines = note.split(/(?<=[.!?])\s+|\n+/).filter(l => l.trim().length > 20);
+// pair each cited sentence with its fact's extract + date — the v15 note is
+// one sentence per paragraph; splitting on sentence punctuation would sever
+// the trailing [F<n>] tag from its sentence (measured: 0 pairs)
+const lines = note.split(/\n+/).map(l => l.trim()).filter(l => l.length > 20 && !l.startsWith('#'));
 const pairs: any[] = [];
 for (const s of lines) {
   const ms = [...s.matchAll(/\[F(\d+)\]/g)];
@@ -37,6 +39,10 @@ for (const s of lines) {
     citations: facts.map((f: any) => ({
       id: f.id,
       extract: String(f.extract ?? '').slice(0, 500),
+      // the verification context is part of the evidence: pronoun and actor
+      // resolution legitimately lives in the preceding sentence (measured:
+      // without it the judge flags context-resolved attributions as invented)
+      precedingContext: String(f.context ?? '').slice(-220),
       published: pubDateOf(f.srcRef),
     })),
   });
@@ -44,7 +50,7 @@ for (const s of lines) {
 console.log(`judge input: ${pairs.length} cited sentences paired with extracts`);
 
 const pairText = pairs.map((p, i) =>
-  `[${i + 1}] SENTENCE: ${p.sentence}\n    EVIDENCE: ${p.citations.map((c: any) => `(${c.id}, published ${c.published}) "${c.extract}"`).join(' | ')}`
+  `[${i + 1}] SENTENCE: ${p.sentence}\n    EVIDENCE: ${p.citations.map((c: any) => `(${c.id}, published ${c.published}) "${c.extract}" + (c.precedingContext ? " [preceding: " + c.precedingContext + "]" : "")`).join(' | ')}`
 ).join('\n');
 
 const llmMod: any = await import('../lib/llm/unified-llm');

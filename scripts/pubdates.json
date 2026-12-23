@@ -1,0 +1,47 @@
+{
+ "bing-news:www-al-monitor-com-originals-2": {
+  "error": "\nInvalid `prisma.source.findUnique()` invocation in\nC:\\Users\\DELL\\Desktop\\NomosX"
+ },
+ "bing-news:www-latintimes-com-trump-saudi": {
+  "error": "\nInvalid `prisma.source.findUnique()` invocation in\nC:\\Users\\DELL\\Desktop\\NomosX"
+ },
+ "crossref:10.1111/mepo.12624": {
+  "error": "\nInvalid `prisma.source.findUnique()` invocation in\nC:\\Users\\DELL\\Desktop\\NomosX"
+ },
+ "datacite:10-5281-zenodo-19361782": {
+  "error": "\nInvalid `prisma.source.findUnique()` invocation in\nC:\\Users\\DELL\\Desktop\\NomosX"
+ },
+ "doaj:8a368a42f4d94dccacdf49650542c0da": {
+  "error": "\nInvalid `prisma.source.findUnique()` invocation in\nC:\\Users\\DELL\\Desktop\\NomosX"
+ },
+ "exa:https---gjia-georgetown-edu-science-": {
+  "error": "\nInvalid `prisma.source.findUnique()` invocation in\nC:\\Users\\DELL\\Desktop\\NomosX"
+ },
+ "https://openalex.org/W2953275978": {
+  "error": "\nInvalid `prisma.source.findUnique()` invocation in\nC:\\Users\\DELL\\Desktop\\NomosX"
+ },
+ "https://openalex.org/W4390503333": {
+  "error": "\nInvalid `prisma.source.findUnique()` invocation in\nC:\\Users\\DELL\\Desktop\\NomosX"
+ },
+ "https://openalex.org/W4412599388": {
+  "error": "\nInvalid `prisma.source.findUnique()` invocation in\nC:\\Users\\DELL\\Desktop\\NomosX"
+ },
+ "openaire:doi_________::368e56d9052421f93": {
+  "error": "\nInvalid `prisma.source.findUnique()` invocation in\nC:\\Users\\DELL\\Desktop\\NomosX"
+ },
+ "openaire:doi_________::3abbb21a4ce5fba49": {
+  "error": "\nInvalid `prisma.source.findUnique()` invocation in\nC:\\Users\\DELL\\Desktop\\NomosX"
+ },
+ "openaire:doi_________::429ac183f1bc56e0f": {
+  "error": "\nInvalid `prisma.source.findUnique()` invocation in\nC:\\Users\\DELL\\Desktop\\NomosX"
+ },
+ "openaire:doi_________::84427bce8e7862ae0": {
+  "error": "\nInvalid `prisma.source.findUnique()` invocation in\nC:\\Users\\DELL\\Desktop\\NomosX"
+ },
+ "openaire:doi_dedup___::0cfa6559467c81424": {
+  "error": "\nInvalid `prisma.source.findUnique()` invocation in\nC:\\Users\\DELL\\Desktop\\NomosX"
+ },
+ "zenodo:10047618": {
+  "error": "\nInvalid `prisma.source.findUnique()` invocation in\nC:\\Users\\DELL\\Desktop\\NomosX"
+ }
+}

@@ -81,36 +81,36 @@
    "p_yes": null
   },
   {
-   "verdict": null,
-   "p_yes": null
+   "verdict": "supported",
+   "p_yes": 0.8895
   },
   {
-   "verdict": null,
-   "p_yes": null
+   "verdict": "not_supported",
+   "p_yes": 0.4017
   },
   {
-   "verdict": null,
-   "p_yes": null
+   "verdict": "not_supported",
+   "p_yes": 0.0295
   },
   {
-   "verdict": null,
-   "p_yes": null
+   "verdict": "not_supported",
+   "p_yes": 0.0427
   },
   {
-   "verdict": null,
-   "p_yes": null
+   "verdict": "not_supported",
+   "p_yes": 0.0806
   },
   {
-   "verdict": null,
-   "p_yes": null
+   "verdict": "supported",
+   "p_yes": 0.9529
   },
   {
-   "verdict": null,
-   "p_yes": null
+   "verdict": "supported",
+   "p_yes": 0.6602
   },
   {
-   "verdict": null,
-   "p_yes": null
+   "verdict": "not_supported",
+   "p_yes": 0.014
   }
  ]
 }

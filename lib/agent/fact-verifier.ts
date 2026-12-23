@@ -233,7 +233,7 @@ export function extractEntities(claim: string): string[] {
   }
   // proper noun sequences (capitalized words not at sentence start)
   const words = c.split(/\s+/);
-  const STOP = new Set(['The', 'A', 'An', 'In', 'On', 'At', 'As', 'By', 'For', 'With', 'This', 'That', 'These', 'It', 'He', 'She', 'They', 'Their', 'Its', 'His', 'Her', 'But', 'And', 'Or', 'If', 'When', 'While', 'After', 'Before', 'During', 'Recent', 'According']);
+  const STOP = new Set(['The', 'A', 'An', 'In', 'On', 'At', 'As', 'By', 'For', 'With', 'This', 'That', 'These', 'It', 'He', 'She', 'They', 'Their', 'Its', 'His', 'Her', 'But', 'And', 'Or', 'If', 'When', 'While', 'After', 'Before', 'During', 'Recent', 'According', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']);
   let i = 0;
   while (i < words.length) {
     const w = words[i];

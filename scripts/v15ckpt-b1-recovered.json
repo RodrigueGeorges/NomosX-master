@@ -1,0 +1,236 @@
+[
+ {
+  "fait": "Trump listed Saudi Arabia, UAE, Qatar, Pakistan, Turkiye, Egypt, Jordan, and Bahrain as countries discussed",
+  "extract": "Those Countries discussed are Saudi Arabia, The United Arab Emirates (already a Member!), Qatar, Pakistan, Turkiye, Egypt, Jordan, and Bahrain (already a Member",
+  "srcRef": 1,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "Those Countries discussed are Saudi Arabia, The United Arab Emirates (already a Member!), Qatar, Pakistan, Turkiye, Egypt, Jordan, and Bahrain (already a Member"
+  ],
+  "context": "Trump demands widespread sign-up to Abraham Accords as part of Iran peace deal. Published May 2026. \"After all the work done by the United States to try and pull this very complex puzzle together, it should be mandatory that all of these Countries, at a minimum, simultaneously, sign onto the Abraham Accords,\" he wrote.",
+  "recovered": true
+ },
+ {
+  "fait": "The Arab League has maintained a position of strict and unwavering non-recognition of Israel",
+  "extract": "The League’s position has been one of strict and unwavering non-\nrecognition of Israel, with no formal communication until a fair and just resolution to\nthe Palestinian question is achieved",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "The League’s position has been one of strict and unwavering non-\nrecognition of Israel, with no formal communication until a fair and just resolution to\nthe Palestinian question is achieved"
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. Since the establishment of Israel in 1948, the policies of Arab states toward the nascent\nstate have been shaped by both the consensus of the Arab League and the diverse interests\nof individual countries.",
+  "recovered": true
+ },
+ {
+  "fait": "The Arab League adopted the Khartoum Resolution which expressed the 'Three No's': no peace with Israel, no recognition of Israel, and no negotiations with Israel",
+  "extract": "In the aftermath of the 1967 war, the Arab League adopted the Khartoum Resolution,\nwhich expressed the “Three No’s”: no peace with Israel, no recognition of Israel, and no\nnegotiations with Israel (Eisenberg & Caplan, 2003",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "In the aftermath of the 1967 war, the Arab League adopted the Khartoum Resolution,\nwhich expressed the “Three No’s”: no peace with Israel, no recognition of Israel, and no\nnegotiations with Israel (Eisenberg & Caplan, 2003"
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. -- 2 of 17 --\n\n34\nConflict Studies Quarterly",
+  "recovered": true
+ },
+ {
+  "fait": "The 1967 Six-Day War led to Israel capturing the West Bank, Gaza Strip, Sinai Peninsula, and Golan Heights",
+  "extract": "Israel’s capture of key territories\n—including the West Bank, Gaza Strip, Sinai Peninsula, and Golan Heights—prompted\na rare moment of pan-Arab unity",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "Israel’s capture of key territories\n—including the West Bank, Gaza Strip, Sinai Peninsula, and Golan Heights—prompted\na rare moment of pan-Arab unity"
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. The 1967 Six-Day War served as a pivotal turning point.",
+  "recovered": true
+ },
+ {
+  "fait": "The 1973 oil embargo was led by the Organization of Arab Petroleum Exporting Countries (OAPEC)",
+  "extract": "A notable example of Gulf influence\nwas the 1973 oil embargo led by the Organization of Arab Petroleum Exporting Countries\n(OAPEC), in response to Western support for Israel during the Yom Kippur War",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "A notable example of Gulf influence\nwas the 1973 oil embargo led by the Organization of Arab Petroleum Exporting Countries\n(OAPEC), in response to Western support for Israel during the Yom Kippur War"
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. Throughout the decades that followed, Gulf states continued to champion the Palestinian\ncause, offering financial support, political advocacy, and vocal condemnation of Israeli\nactions in international forums (Ramazani, 1978).",
+  "recovered": true
+ },
+ {
+  "fait": "The Arab Peace Initiative offered Israel diplomatic recognition from the Arab world in return for a full withdrawal from all occupied territories",
+  "extract": "This initiative “offered Israel diplomatic\nrecognition from the Arab world in return for a full withdrawal from all occupied\nterritories” and was subsequently adopted as a consensus by all Arab League member states",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "This initiative “offered Israel diplomatic\nrecognition from the Arab world in return for a full withdrawal from all occupied\nterritories” and was subsequently adopted as a consensus by all Arab League member states"
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. 2.3 Overview of the Arab Peace Initiative of 2002\nThe Arab Peace Initiative was proposed by Crown Prince Abdullah of Saudi Arabia in 2002\nat the Arab League Summit in Beirut, Lebanon.",
+  "recovered": true
+ },
+ {
+  "fait": "The initiative called for 'the achievement of a just solution to the Palestinian refugee problem' to be agreed upon in accordance with UN General Assembly Resolution 194",
+  "extract": "Third, the initiative\ncalls for “the achievement of a just solution to the Palestinian refugee problem,” to be\nagreed upon in accordance with UN General Assembly Resolution 194, affirming “the\nattainment by the Palestinian people of their rights",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "Third, the initiative\ncalls for “the achievement of a just solution to the Palestinian refugee problem,” to be\nagreed upon in accordance with UN General Assembly Resolution 194, affirming “the\nattainment by the Palestinian people of their rights"
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. Second, permanent borders must be determined with Syria in accordance with\nUN resolutions, including the return of the Golan Heights to Syria.",
+  "recovered": true
+ },
+ {
+  "fait": "Saudi Vision 2030, the UAE's Centennial 2071, and Kuwait's Vision 2035 focus on developing diversified, knowledge-based economies.",
+  "extract": "Initiatives such as Saudi Vision 2030, the UAE’s\nCentennial 2071, and Kuwait’s Vision 2035 focus on developing diversified, knowledge-\nbased economies (Quamar, 2020",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "Initiatives such as Saudi Vision 2030, the UAE’s\nCentennial 2071, and Kuwait’s Vision 2035 focus on developing diversified, knowledge-\nbased economies (Quamar, 2020"
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. In response, Gulf states have\nlaunched ambitious economic reform programs aimed at reducing reliance on oil and\npromoting sustainable development.",
+  "recovered": true
+ },
+ {
+  "fait": "Saudi Arabia, the UAE, and Qatar have consistently contributed billions of dollars to support Palestinian refugees, fund salaries, and sustain essential public services",
+  "extract": "Saudi Arabia, the UAE, and Qatar have consistently\ncontributed billions of dollars to support Palestinian refugees, fund salaries, and sustain\nessential public services (Saltzman, n.d",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "Saudi Arabia, the UAE, and Qatar have consistently\ncontributed billions of dollars to support Palestinian refugees, fund salaries, and sustain\nessential public services (Saltzman, n.d"
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. Since the\nestablishment of Israel in 1948, these nations have strongly backed the Palestinian cause,\nproviding substantial financial aid.",
+  "recovered": true
+ },
+ {
+  "fait": "Saudi Arabia's flagship initiative is NEOM, a cutting-edge, post-fossil fuel megacity powered entirely by renewable energy",
+  "extract": "Saudi\nArabia’s flagship initiative is NEOM, a cutting-edge, post-fossil fuel megacity powered\nentirely by renewable energy (Triantama, 2023",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "Saudi\nArabia’s flagship initiative is NEOM, a cutting-edge, post-fossil fuel megacity powered\nentirely by renewable energy (Triantama, 2023"
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. To attract foreign investment and\nsupport local startups and tech firms, the UAE has established multiple free zones, such\nas Dubai Internet City and Masdar City, Abu Dhabi’s clean technology hub.",
+  "recovered": true
+ },
+ {
+  "fait": "The Palestinian people regarded the Arab Peace Initiative as establishing the 'minimum requirements' for negotiating a two-state peace agreement",
+  "extract": "Meanwhile, the Palestinian people regarded the Arab\nPeace Initiative as a sign of continued Arab solidarity and support for their cause. It was\nalso seen as establishing the “minimum requirements” for negotiating a two-state peace\nagreement",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "Meanwhile, the Palestinian people regarded the Arab\nPeace Initiative as a sign of continued Arab solidarity and support for their cause. It was\nalso seen as establishing the “minimum requirements” for negotiating a two-state peace\nagreement"
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. This was perceived\nby many Israelis as an imposition that posed a potential existential threat to the country’s\n\n-- 7 of 17 --\n\n39\nIssue 52, July 2025\nsecurity and demographic character.",
+  "recovered": true
+ },
+ {
+  "fait": "The Gulf states' economic development plans, alongside the normalization of relations with Israel, encompass a broad range of initiatives including diversification, technological collaboration, trade and investment, tourism, and cultural exchange",
+  "extract": "Consequently, the Gulf states’ economic\ndevelopment plans, alongside the normalization of relations with Israel, encompass a\nbroad range of initiatives including diversification, technological collaboration, trade and\ninvestment, tourism, and cultural exchange (Kéchichian, 2023",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "Consequently, the Gulf states’ economic\ndevelopment plans, alongside the normalization of relations with Israel, encompass a\nbroad range of initiatives including diversification, technological collaboration, trade and\ninvestment, tourism, and cultural exchange (Kéchichian, 2023"
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. Saudi\nArabia’s flagship initiative is NEOM, a cutting-edge, post-fossil fuel megacity powered\nentirely by renewable energy (Triantama, 2023).",
+  "recovered": true
+ },
+ {
+  "fait": "Each archetype is explored in detail, highlighting strategic implications for major actors including the United States, Israel, the Gulf Cooperation Council (Saudi Arabia and United Arab Emirates), Jordan and Egypt, fragile and transitional states (Lebanon, Syria, and Iraq), and non-Arab regional powers (Iran and Turkey)",
+  "extract": "Each archetype is explored in detail, highlighting strategic implications for major actors including the United States, Israel, the Gulf Cooperation Council (Saudi Arabia and United Arab Emirates), Jordan and Egypt, fragile and transitional states (Lebanon, Syria, and Iraq), and non-Arab regional powers (Iran and Turkey",
+  "srcRef": 10,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "Each archetype is explored in detail, highlighting strategic implications for major actors including the United States, Israel, the Gulf Cooperation Council (Saudi Arabia and United Arab Emirates), Jordan and Egypt, fragile and transitional states (Lebanon, Syria, and Iraq), and non-Arab regional powers (Iran and Turkey"
+  ],
+  "context": "The New Middle East: A Forward-Looking Assessment. Published 2025. Building on three key axes of uncertainty—US engagement, internal state stability, and regional security dynamics—the analysis generates eight possible futures, synthesized into four overarching archetypes.",
+  "recovered": true
+ },
+ {
+  "fait": "After the signing of the recent peace agreements in the last decade with other Arab countries such as Qatar, the United Arab Emirates, Morocco, Bahrain, Kuwait, the feeling that we suffer less from a boycott and Arab tourists began to visit the State of Israel which in the past they were afraid to do because there was still a boycott from most Arab countries.",
+  "extract": "After the signing of the recent peace agreements in the last decade with\nother Arab countries such as Qatar, the United Arab Emirates, Morocco, Bahrain,\nKuwait, the feeling that we suffer less from a boycott and Arab tourists began to\nvisit the State of Israel which in the past they were afraid to do because there was\nstill a boycott from most Arab countries",
+  "srcRef": 15,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "After the signing of the recent peace agreements in the last decade with\nother Arab countries such as Qatar, the United Arab Emirates, Morocco, Bahrain,\nKuwait, the feeling that we suffer less from a boycott and Arab tourists began to\nvisit the State of Israel which in the past they were afraid to do because there was\nstill a boycott from most Arab countries"
+  ],
+  "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. -- 2 of 5 --\n\n109\nTOURISM DEVELOPMENT",
+  "recovered": true
+ },
+ {
+  "fait": "For example, in 2018, the number of Egyptian tourists who visited the State of Israel was only about 6,200 tourists.",
+  "extract": "For example, in 2018, the number of Egyptian tourists who visited the State\nof Israel was only about 6,200 tourists",
+  "srcRef": 15,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "For example, in 2018, the number of Egyptian tourists who visited the State\nof Israel was only about 6,200 tourists"
+  ],
+  "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. This is one of the problematic things that prevents the realization of the tourism\npotential",
+  "recovered": true
+ },
+ {
+  "fait": "I gave earlier for example that large numbers of Israeli tourists visited Egypt and most of them visited Sinai and not Cairo or another city in Egypt and it shows that the Israeli tourist likes to spend time in tourist areas in Arab countries that have interesting attractions but do not want friction with Arab citizens. Compared to Cairo or other cities in Egypt and this shows the barrier we talked about earlier and it is the psychological fear.",
+  "extract": "I gave\nearlier for example that large numbers of Israeli tourists visited Egypt and most of\nthem visited Sinai and not Cairo or another city in Egypt and it shows that the\nIsraeli tourist likes to spend time in tourist areas in Arab countries that have\ninteresting attractions but do not want friction with Arab citizens. Compared to\nCairo or other cities in Egypt and this shows the barrier we talked about earlier and\nit is the psychological fear",
+  "srcRef": 15,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "I gave\nearlier for example that large numbers of Israeli tourists visited Egypt and most of\nthem visited Sinai and not Cairo or another city in Egypt and it shows that the\nIsraeli tourist likes to spend time in tourist areas in Arab countries that have\ninteresting attractions but do not want friction with Arab citizens. Compared to\nCairo or other cities in Egypt and this shows the barrier we talked about earlier and\nit is the psychological fear"
+  ],
+  "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. The psychological fear is that the Israeli tourist fears that the Arabs will\nharm him because he is a Jew and the thought that these two peoples are enemies\nstill prevents the number of Israeli tourists from visiting Arab countries.",
+  "recovered": true
+ },
+ {
+  "fait": "In 2018, the number of Egyptian tourists who visited the State of Israel was only about 6,200 tourists.",
+  "extract": "For example, in 2018, the number of Egyptian tourists who visited the State\nof Israel was only about 6,200 tourists",
+  "srcRef": 15,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "For example, in 2018, the number of Egyptian tourists who visited the State\nof Israel was only about 6,200 tourists"
+  ],
+  "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. This is one of the problematic things that prevents the realization of the tourism\npotential",
+  "recovered": true
+ },
+ {
+  "fait": "The main barrier that prevents a large wave of tourism to Israel from Arab countries is the psychological barrier and fear of boycott from the Arab world.",
+  "extract": "the main barrier that prevents a large\nwave of tourism to Israel from Arab countries is the psychological barrier and fear\nof boycott from the Arab world",
+  "srcRef": 15,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "the main barrier that prevents a large\nwave of tourism to Israel from Arab countries is the psychological barrier and fear\nof boycott from the Arab world"
+  ],
+  "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. There is no doubt that the potential of tourist places in the State of Israel is one of\nthe best in the world, but as mentioned before,",
+  "recovered": true
+ }
+]

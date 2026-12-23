@@ -35,11 +35,11 @@
   "draftChars": 9877
  },
  "stageD": {
-  "cited": 43,
-  "supported": 8,
-  "unsupportedRate": 81.4
+  "cited": 41,
+  "supported": 3,
+  "unsupportedRate": 92.7
  },
  "stageE": {},
- "costUsd": 0.0131,
- "wallMin": 33
+ "costUsd": 0,
+ "wallMin": 86.7
 }

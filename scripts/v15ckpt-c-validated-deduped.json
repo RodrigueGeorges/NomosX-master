@@ -1,0 +1,432 @@
+[
+ {
+  "type": "fait",
+  "id": "F47",
+  "texte": "The Arab League long upheld a strict, unchanging policy of refusing to recognize Israel.",
+  "section": "From Collective Denial to Normalization: The Structural Reversal of Arab-Israeli Relations"
+ },
+ {
+  "type": "fait",
+  "id": "F25",
+  "texte": "As early as 1962, Saudi Arabia had committed itself to positions of neither recognizing nor normalizing ties with Israel.",
+  "section": "From Collective Denial to Normalization: The Structural Reversal of Arab-Israeli Relations"
+ },
+ {
+  "type": "fait",
+  "id": "F34",
+  "texte": "For decades, Arab states' posture toward Israel rested on firm political and ideological opposition.",
+  "section": "From Collective Denial to Normalization: The Structural Reversal of Arab-Israeli Relations"
+ },
+ {
+  "type": "fait",
+  "id": "F23",
+  "texte": "In 1973, Arab states imposed an oil embargo on nations backing Israel.",
+  "section": "From Collective Denial to Normalization: The Structural Reversal of Arab-Israeli Relations"
+ },
+ {
+  "type": "fait",
+  "id": "F50",
+  "texte": "The 1973 embargo was orchestrated by the Organization of Arab Petroleum Exporting Countries.",
+  "section": "From Collective Denial to Normalization: The Structural Reversal of Arab-Israeli Relations"
+ },
+ {
+  "type": "fait",
+  "id": "F24",
+  "texte": "The 2020 Abraham Accords formalized normalized relations between Israel and several Arab states.",
+  "section": "From Collective Denial to Normalization: The Structural Reversal of Arab-Israeli Relations"
+ },
+ {
+  "type": "fait",
+  "id": "F28",
+  "texte": "The UAE and Bahrain normalized ties with Israel in 2020, with Sudan and Morocco following soon after.",
+  "section": "From Collective Denial to Normalization: The Structural Reversal of Arab-Israeli Relations"
+ },
+ {
+  "type": "fait",
+  "id": "F33",
+  "texte": "Gulf-Israel relations evolved dramatically from non-recognition and hostility to formal normalization under the Accords.",
+  "section": "From Collective Denial to Normalization: The Structural Reversal of Arab-Israeli Relations"
+ },
+ {
+  "type": "fait",
+  "id": "F40",
+  "texte": "The Abraham Accords of 2020 are seen as a watershed moment that reshaped Middle East geopolitics.",
+  "section": "From Collective Denial to Normalization: The Structural Reversal of Arab-Israeli Relations",
+  "rewrites": 1
+ },
+ {
+  "type": "analyse",
+  "appuis": [
+   "F47",
+   "F48",
+   "F24",
+   "F33"
+  ],
+  "texte": "The trajectory from collective non-recognition to bilateral normalization represents an inversion of the region's traditional architecture of relations with Israel: the unified front embodied in the League's refusals was replaced by state-by-state arrangements, dissolving the leverage that had made recognition conditional on a comprehensive settlement.",
+  "section": "From Collective Denial to Normalization: The Structural Reversal of Arab-Israeli Relations",
+  "rewrites": 1
+ },
+ {
+  "type": "analyse",
+  "appuis": [
+   "F23",
+   "F50",
+   "F24"
+  ],
+  "texte": "The oil embargo and the Accords bookend two opposite uses of Arab leverage: an earlier era in which energy pressure was deployed against Israel's supporters, and a later one in which economic partnership with Israel is itself the strategic asset pursued.",
+  "section": "From Collective Denial to Normalization: The Structural Reversal of Arab-Israeli Relations"
+ },
+ {
+  "type": "fait",
+  "id": "F30",
+  "texte": "Washington promoted the Accords to knit key allies together against Iran and other regional threats.",
+  "section": "The Iran Factor as the Engine of Regional Realignment"
+ },
+ {
+  "type": "fait",
+  "id": "F29",
+  "texte": "The United States has played a central role in security cooperation between Gulf states and Israel.",
+  "section": "The Iran Factor as the Engine of Regional Realignment"
+ },
+ {
+  "type": "fait",
+  "id": "F21",
+  "texte": "Since the start of this century, Saudi Arabia and Israel have quietly cooperated politically and economically to counter Iran-led Shiite organizations.",
+  "section": "The Iran Factor as the Engine of Regional Realignment"
+ },
+ {
+  "type": "fait",
+  "id": "F22",
+  "texte": "A clear movement toward Saudi-Israeli normalization has been observable.",
+  "section": "The Iran Factor as the Engine of Regional Realignment"
+ },
+ {
+  "type": "fait",
+  "id": "F36",
+  "texte": "Normalization gave Gulf states access to Israeli defense technology and intelligence, reinforcing their national security.",
+  "section": "The Iran Factor as the Engine of Regional Realignment"
+ },
+ {
+  "type": "fait",
+  "id": "F45",
+  "texte": "Iran and Turkey were displeased when Israel and Arab states normalized relations, since the Palestinians' concerns went unaddressed.",
+  "section": "The Iran Factor as the Engine of Regional Realignment",
+  "rewrites": 1
+ },
+ {
+  "type": "analyse",
+  "appuis": [
+   "F30",
+   "F21",
+   "F36",
+   "F38"
+  ],
+  "texte": "Counter-Iran alignment functions as the organizing principle of the new security architecture: clandestine Saudi-Israeli coordination preceded formal normalization, and once formalized, it translated directly into defense procurement, intelligence sharing, and interoperable military training.",
+  "section": "The Iran Factor as the Engine of Regional Realignment",
+  "rewrites": 1
+ },
+ {
+  "type": "analyse",
+  "appuis": [
+   "F45",
+   "F1",
+   "F12",
+   "F16"
+  ],
+  "texte": "Linking an Iran settlement to universal accession to the Accords effectively subordinates the Palestinian file to the Iranian one, which is precisely the ordering that Iran and Turkey publicly reject; a weakening of Iran's position could either accelerate this linkage or, conversely, remove the urgency that binds Arab states to it.",
+  "section": "The Iran Factor as the Engine of Regional Realignment"
+ },
+ {
+  "type": "fait",
+  "id": "F5",
+  "texte": "Saudi Arabia's de facto ruler informed Trump in November 2025 that Riyadh was willing to enter the agreement, provided a viable route to Palestinian statehood existed.",
+  "section": "Saudi Normalization: The Contested Pivot of the Emerging Architecture",
+  "rewrites": 1
+ },
+ {
+  "type": "fait",
+  "id": "F26",
+  "texte": "Crown Prince Abdullah of Saudi Arabia put forward the Arab Peace Initiative in 2002, during the Arab League Summit held in Beirut, Lebanon.",
+  "section": "Saudi Normalization: The Contested Pivot of the Emerging Architecture",
+  "rewrites": 2
+ },
+ {
+  "type": "fait",
+  "id": "F27",
+  "texte": "The Initiative demanded Israel's complete withdrawal from all territories occupied after the 1967 war.",
+  "section": "Saudi Normalization: The Contested Pivot of the Emerging Architecture"
+ },
+ {
+  "type": "fait",
+  "id": "F49",
+  "texte": "The Six-Day War of 1967 saw Israel capture the West Bank, Gaza, Sinai, and the Golan Heights.",
+  "section": "Saudi Normalization: The Contested Pivot of the Emerging Architecture"
+ },
+ {
+  "type": "fait",
+  "id": "F51",
+  "texte": "The Initiative offered Israel recognition from the Arab world in exchange for full withdrawal from occupied territories.",
+  "section": "Saudi Normalization: The Contested Pivot of the Emerging Architecture"
+ },
+ {
+  "type": "fait",
+  "id": "F52",
+  "texte": "The Initiative required a just settlement of the refugee problem consistent with UN General Assembly Resolution 194.",
+  "section": "Saudi Normalization: The Contested Pivot of the Emerging Architecture"
+ },
+ {
+  "type": "fait",
+  "id": "F7",
+  "texte": "Miller also deemed any near-term broadening of the Accords highly improbable.",
+  "section": "Saudi Normalization: The Contested Pivot of the Emerging Architecture"
+ },
+ {
+  "type": "fait",
+  "id": "F46",
+  "texte": "According to Trump, the nations talked about included Saudi Arabia, the UAE, Qatar, Pakistan, Turkiye, Egypt, Jordan, and Bahrain.",
+  "section": "Saudi Normalization: The Contested Pivot of the Emerging Architecture",
+  "rewrites": 1
+ },
+ {
+  "type": "analyse",
+  "appuis": [
+   "F5",
+   "F26",
+   "F51",
+   "F56"
+  ],
+  "texte": "Saudi Arabia has consistently attached its recognition of Israel to a territorial and refugee settlement, whether through the collective Arab Peace Initiative formula or the bilateral condition of a path to two states; this continuity suggests the Palestinian file remains the gatekeeper of Saudi accession despite shifts in regional alignment.",
+  "section": "Saudi Normalization: The Contested Pivot of the Emerging Architecture"
+ },
+ {
+  "type": "fait",
+  "id": "F15",
+  "texte": "Houthi attacks inside Saudi Arabia have escalated.",
+  "section": "Security Spillovers: Militarized Conflict as Both Driver and Constraint"
+ },
+ {
+  "type": "fait",
+  "id": "F11",
+  "texte": "Mohammed bin Salman skipped the G20 summit amid the intensifying Houthi attacks.",
+  "section": "Security Spillovers: Militarized Conflict as Both Driver and Constraint"
+ },
+ {
+  "type": "fait",
+  "id": "F43",
+  "texte": "The Gaza conflict and Houthi attacks pushed Washington and Riyadh closer, prompting an announcement in August 2024 that military supplies to Saudi Arabia would resume.",
+  "section": "Security Spillovers: Militarized Conflict as Both Driver and Constraint"
+ },
+ {
+  "type": "fait",
+  "id": "F38",
+  "texte": "States that take part typically organize and carry out joint drills featuring warfare practice, missile shield work, sea-based missions, antisubmarine combat, and antiterror activities.",
+  "section": "The Iran Factor as the Engine of Regional Realignment",
+  "rewrites": 1
+ },
+ {
+  "type": "fait",
+  "id": "F45",
+  "texte": "The normalization of relations between Israel and the Arab states was unwelcome to countries like Iran and Turkey, as it ignored what mattered to the Palestinians.",
+  "section": "The Iran Factor as the Engine of Regional Realignment",
+  "rewrites": 1
+ },
+ {
+  "type": "fait",
+  "id": "F1",
+  "texte": "Trump is connecting a peace deal with Iran to the Abraham Accords.",
+  "section": "The Iran Factor as the Engine of Regional Realignment",
+  "rewrites": 1
+ },
+ {
+  "type": "fait",
+  "id": "F16",
+  "texte": "In December 2026, Trump characterized Iran as severely weakened and asserted that its armed forces and weapons-making capability had suffered extensive damage.",
+  "section": "The Iran Factor as the Engine of Regional Realignment",
+  "rewrites": 1
+ },
+ {
+  "type": "fait",
+  "id": "F5",
+  "texte": "Saudi Arabia's de facto leader informed Trump in November 2025 that the kingdom could sign on to the normalization agreements provided that progress toward Palestinian statehood was clearly outlined.",
+  "section": "Saudi Normalization: The Contested Pivot of the Emerging Architecture",
+  "rewrites": 1
+ },
+ {
+  "type": "fait",
+  "id": "F10",
+  "texte": "Trump voiced hope that Saudi Arabia would join the Abraham Accords soon.",
+  "section": "Saudi Normalization: The Contested Pivot of the Emerging Architecture",
+  "rewrites": 1
+ },
+ {
+  "type": "fait",
+  "id": "F2",
+  "texte": "Trump stated that simultaneous accession by all these countries to the Accords should be mandatory.",
+  "section": "Saudi Normalization: The Contested Pivot of the Emerging Architecture",
+  "rewrites": 1
+ },
+ {
+  "type": "fait",
+  "id": "F46",
+  "texte": "Trump named Saudi Arabia, the UAE, Qatar, Pakistan, Türkiye, Egypt, Jordan, and Bahrain among countries talked about.",
+  "section": "Saudi Normalization: The Contested Pivot of the Emerging Architecture",
+  "rewrites": 1
+ },
+ {
+  "type": "analyse",
+  "appuis": [
+   "F6",
+   "F7",
+   "F10",
+   "F13"
+  ],
+  "texte": "The Saudi scenario splits between optimism anchored in a changed government in Israel and expected near-term accession, and skepticism grounded in regional rivalries, with Miller viewing success as very unlikely partly because of those rivalries and seeing no broadening of the accords in the near term, while Trump expects Saudi Arabia to join the Abraham Accords hopefully soon and argues that the new government in Israel under Prime Minister Gadi Eisenkot improves the odds of Saudi normalization.",
+  "section": "Saudi Normalization: The Contested Pivot of the Emerging Architecture",
+  "rewrites": 2
+ },
+ {
+  "type": "fait",
+  "id": "F44",
+  "texte": "Washington is pursuing a defense agreement with Riyadh to bolster its regional security posture.",
+  "section": "Security Spillovers: Militarized Conflict as Both Driver and Constraint"
+ },
+ {
+  "type": "fait",
+  "id": "F8",
+  "texte": "Trump renewed his accession request following the October 2025 Israel-Hamas agreement ending the Gaza war.",
+  "section": "Security Spillovers: Militarized Conflict as Both Driver and Constraint"
+ },
+ {
+  "type": "fait",
+  "id": "F9",
+  "texte": "Trump and his top diplomat Marco Rubio gave differing assessments of when an Iran war-ending deal might come.",
+  "section": "Security Spillovers: Militarized Conflict as Both Driver and Constraint"
+ },
+ {
+  "type": "fait",
+  "id": "F3",
+  "texte": "In May 2026, Trump stated that the majority of nations he had spoken with ought to be prepared, eager, and capable of turning this Iranian accord into something far more momentous historically.",
+  "section": "Security Spillovers: Militarized Conflict as Both Driver and Constraint",
+  "rewrites": 1
+ },
+ {
+  "type": "fait",
+  "id": "F4",
+  "texte": "Trump reframed his Iran peace effort as a grand bargain spanning the Middle East.",
+  "section": "Security Spillovers: Militarized Conflict as Both Driver and Constraint"
+ },
+ {
+  "type": "analyse",
+  "appuis": [
+   "F14",
+   "F15",
+   "F11",
+   "F17"
+  ],
+  "texte": "The strike on Riyadh and Mohammed bin Salman's absence from the G20 summit, with Prince Faisal bin Farhan leading the delegation instead, show a state targeted by Houthi attacks linked to the Iran axis prioritizing the security emergency over diplomatic signaling.",
+  "section": "Security Spillovers: Militarized Conflict as Both Driver and Constraint",
+  "rewrites": 1
+ },
+ {
+  "type": "analyse",
+  "appuis": [
+   "F43",
+   "F44",
+   "F36"
+  ],
+  "texte": "The Gaza conflict and Houthi attacks have drawn Washington and Riyadh closer, reinforcing their defense ties, which converges with the way normalization gave Gulf states access to Israeli defense technologies and intelligence capabilities.",
+  "section": "Security Spillovers: Militarized Conflict as Both Driver and Constraint",
+  "rewrites": 2
+ },
+ {
+  "type": "fait",
+  "id": "F53",
+  "texte": "The UAE's Centennial 2071, alongside Saudi Vision 2030 and Kuwait's Vision 2035, target economies that are knowledge-based and diversified.",
+  "section": "Economic Statecraft and the Marginalized Palestinian Bargaining Position",
+  "rewrites": 1
+ },
+ {
+  "type": "fait",
+  "id": "F55",
+  "texte": "Saudi Arabia's flagship NEOM project is a post-fossil megacity run entirely on renewable energy.",
+  "section": "Economic Statecraft and the Marginalized Palestinian Bargaining Position"
+ },
+ {
+  "type": "fait",
+  "id": "F37",
+  "texte": "The UAE and Bahrain see Israel as a valued partner for scientific innovation and educational collaboration.",
+  "section": "Economic Statecraft and the Marginalized Palestinian Bargaining Position"
+ },
+ {
+  "type": "fait",
+  "id": "F57",
+  "texte": "Gulf development strategies paired with normalization span diversification, technology, trade, investment, tourism, and cultural exchange.",
+  "section": "Economic Statecraft and the Marginalized Palestinian Bargaining Position"
+ },
+ {
+  "type": "fait",
+  "id": "F18",
+  "texte": "Attempts at solving the Palestinian refugee problem, ongoing since 1948, have all been unsuccessful.",
+  "section": "Economic Statecraft and the Marginalized Palestinian Bargaining Position",
+  "rewrites": 1
+ },
+ {
+  "type": "fait",
+  "id": "F54",
+  "texte": "Saudi Arabia, the UAE, and Qatar have steadily provided billions of dollars for Palestinian refugees, salaries, and essential public services.",
+  "section": "Economic Statecraft and the Marginalized Palestinian Bargaining Position"
+ },
+ {
+  "type": "fait",
+  "id": "F19",
+  "texte": "A modern Palestinian energy system will likely stay technically and politically tied to Israel's.",
+  "section": "Economic Statecraft and the Marginalized Palestinian Bargaining Position"
+ },
+ {
+  "type": "fait",
+  "id": "F41",
+  "texte": "The Biden administration recalibrated U.S.-Saudi relations in light of the Gaza conflict and growing cooperation in advanced technology.",
+  "section": "Economic Statecraft and the Marginalized Palestinian Bargaining Position"
+ },
+ {
+  "type": "fait",
+  "id": "F42",
+  "texte": "Deepening U.S.-Saudi digital-technology partnership marks a move beyond oil-centered cooperation.",
+  "section": "Economic Statecraft and the Marginalized Palestinian Bargaining Position"
+ },
+ {
+  "type": "analyse",
+  "appuis": [
+   "F32",
+   "F37",
+   "F57",
+   "F55"
+  ],
+  "texte": "Economic logic has replaced the boycott-era logic as the Gulf's frame for engaging Israel: diversification plans value Israel as an innovation partner, making commercial integration a self-reinforcing pillar of the development architecture.",
+  "section": "Economic Statecraft and the Marginalized Palestinian Bargaining Position",
+  "rewrites": 1
+ },
+ {
+  "type": "analyse",
+  "appuis": [
+   "F54",
+   "F18",
+   "F5",
+   "F56"
+  ],
+  "texte": "While Gulf states have long served as major funders for Palestinian refugees and public services, the Palestinian people have viewed the Arab Peace Initiative as setting the minimum requirements for a two-state peace agreement, even as unresolved refugee problems persist and some Gulf states signal openness to normalization tied to a clear path toward a two-state solution.",
+  "section": "Economic Statecraft and the Marginalized Palestinian Bargaining Position",
+  "rewrites": 1
+ },
+ {
+  "type": "analyse",
+  "appuis": [
+   "F19",
+   "F20",
+   "F41",
+   "F42"
+  ],
+  "texte": "Structural dependence in energy, and technology-driven realignments led from Washington, indicate that Palestinian institutional infrastructure is embedded in networks whose direction is set by Israeli-Gulf-American interests, constraining Palestinian diplomatic autonomy regardless of formal normalization timelines.",
+  "section": "Economic Statecraft and the Marginalized Palestinian Bargaining Position"
+ }
+]

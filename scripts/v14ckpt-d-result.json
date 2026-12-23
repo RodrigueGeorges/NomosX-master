@@ -1,0 +1,336 @@
+{
+ "citedSentences": 41,
+ "supported": 3,
+ "total": 41,
+ "unsupportedRate": 92.7,
+ "rows": [
+  {
+   "sentence": "The Accords marked a watershed moment in the region's geopolitical landscape, altering long-standing patterns of alignment .",
+   "factId": "F63",
+   "supported": false,
+   "reason": "unjudged",
+   "overlap": 5,
+   "p_yes": null
+  },
+  {
+   "sentence": "Before this transformation, Gulf and broader Arab policy toward Israel was defined by decades of firm opposition on both political and ideological grounds .",
+   "factId": "F52",
+   "supported": false,
+   "reason": "unjudged",
+   "overlap": 5,
+   "p_yes": null
+  },
+  {
+   "sentence": "Saudi Arabia, for its part, had maintained formal positions of non-recognition and non-normalization dating back to 1962 , a posture rooted in an earlier era when Arab states collectively imposed an oil embargo on Israel's supporters in 1973 .",
+   "factId": "F43",
+   "supported": false,
+   "reason": "unjudged",
+   "overlap": 5,
+   "p_yes": null
+  },
+  {
+   "sentence": "The UAE and Bahrain normalized relations with Israel in 2020, with Sudan and Morocco following shortly thereafter .",
+   "factId": "F46",
+   "supported": false,
+   "reason": "unjudged",
+   "overlap": 3,
+   "p_yes": null
+  },
+  {
+   "sentence": "This did not occur in a vacuum: Saudi Arabia and Israel had already engaged in covert political and economic collaboration since the start of this century, driven by a shared interest in countering Iran-aligned Shiite organizations .",
+   "factId": "F39",
+   "supported": false,
+   "reason": "unjudged",
+   "overlap": 4,
+   "p_yes": null
+  },
+  {
+   "sentence": "Even earlier, the Saudi-proposed Arab Peace Initiative of 2002 offered full normalization in exchange for complete Israeli withdrawal from territories occupied after the 1967 war   .",
+   "factId": "F44",
+   "supported": false,
+   "reason": "entity_mismatch",
+   "overlap": 4,
+   "p_yes": null
+  },
+  {
+   "sentence": "The 2020 Accords effectively decoupled normalization from that comprehensive-settlement framework, demonstrating that regional prosperity could be pursued even with the central Israeli-Palestinian conflict unresolved .",
+   "factId": "F29",
+   "supported": false,
+   "reason": "entity_mismatch",
+   "overlap": 7,
+   "p_yes": null
+  },
+  {
+   "sentence": "drive behind the Accords aimed to unite key allies against Iran and other regional threats , and American mediation has underpinned Gulf–Israel security cooperation more broadly .",
+   "factId": "F48",
+   "supported": false,
+   "reason": "verbatim_overlap",
+   "overlap": 9,
+   "p_yes": null
+  },
+  {
+   "sentence": "Successive administrations have deepened this logic, with the Biden administration recalibrating U.S.–Saudi relations amid the Gaza conflict and expanding technology cooperation , pursuing a formal defense agreement with Riyadh , and resuming military supplies to Saudi Arabia in August 2024 as shared Iranian-aligned threats drew Washington and Riyadh closer .",
+   "factId": "F64",
+   "supported": false,
+   "reason": "verbatim_overlap",
+   "overlap": 8,
+   "p_yes": null
+  },
+  {
+   "sentence": "President Trump has recast his bid for peace with Iran as an attempt to strike a grand bargain across the Middle East , explicitly linking an Iran peace deal to the Abraham Accords .",
+   "factId": "F5",
+   "supported": false,
+   "reason": "verbatim_overlap",
+   "overlap": 12,
+   "p_yes": null
+  },
+  {
+   "sentence": "He convened a conference call with regional leaders on efforts to end the war with Iran and argued that all participating countries should be required to simultaneously join the Accords .",
+   "factId": "F2",
+   "supported": false,
+   "reason": "unjudged",
+   "overlap": 7,
+   "p_yes": null
+  },
+  {
+   "sentence": "He further asserted that most countries he spoke with were ready, willing, and able to make the Iran settlement a far more historic event .",
+   "factId": "F4",
+   "supported": false,
+   "reason": "unjudged",
+   "overlap": 6,
+   "p_yes": null
+  },
+  {
+   "sentence": "He had made the same request following the October 2025 Israel–Hamas agreement that ended the Gaza war .",
+   "factId": "F9",
+   "supported": false,
+   "reason": "entity_mismatch",
+   "overlap": 4,
+   "p_yes": null
+  },
+  {
+   "sentence": "The diplomatic track with Iran is active: Iran's lead negotiator Mohammad Bagher Ghalibaf arrived in Qatar on Monday as part of the process to end the war with the United States , though Trump and his top diplomat Marco Rubio have offered differing assessments of the deal's timing .",
+   "factId": "F11",
+   "supported": false,
+   "reason": "verbatim_overlap",
+   "overlap": 13,
+   "p_yes": null
+  },
+  {
+   "sentence": "Trump describes Iran as badly weakened, with its military and arms-manufacturing capacity heavily damaged , but declined to say whether Israel would restart its bombing campaign against Iran .",
+   "factId": "F23",
+   "supported": false,
+   "reason": "unjudged",
+   "overlap": 6,
+   "p_yes": null
+  },
+  {
+   "sentence": "Trump expects the kingdom to join the Accords \"hopefully soon\"  and has linked Accords momentum directly to the broader conflict with Iran .",
+   "factId": "F12",
+   "supported": false,
+   "reason": "unjudged",
+   "overlap": 5,
+   "p_yes": null
+  },
+  {
+   "sentence": "He also argues that Israel's new government under Prime Minister Gadi Eisenkot improves the odds of Saudi normalization .",
+   "factId": "F17",
+   "supported": false,
+   "reason": "verbatim_overlap",
+   "overlap": 14,
+   "p_yes": null
+  },
+  {
+   "sentence": "However, Riyadh's terms remain unchanged: Crown Prince Mohammed bin Salman told Trump in November 2025 the kingdom was open to joining the Accords only if there were a clear path toward a two-state solution , and Saudi Arabia continues to tie normalization to a route toward Palestinian statehood  .",
+   "factId": "F6",
+   "supported": false,
+   "reason": "verbatim_overlap",
+   "overlap": 10,
+   "p_yes": null
+  },
+  {
+   "sentence": "This represents continuity with, rather than a departure from, the 2002 Arab Peace Initiative's core logic of normalization-for-withdrawal .",
+   "factId": "F53",
+   "supported": false,
+   "reason": "unjudged",
+   "overlap": 2,
+   "p_yes": null
+  },
+  {
+   "sentence": "Houthi attacks in Saudi Arabia have escalated , including a projectile strike on Riyadh's Kingdom Tower that injured 13 people  , prompting the crown prince to skip the G20 summit, with Foreign Minister Prince Faisal bin Farhan leading the delegation instead  .",
+   "factId": "F21",
+   "supported": false,
+   "reason": "entity_mismatch",
+   "overlap": 4,
+   "p_yes": null
+  },
+  {
+   "sentence": "Trump stopped short of confirming reports that Washington would delay final implementation of the civil nuclear cooperation deal .",
+   "factId": "F15",
+   "supported": false,
+   "reason": "unjudged",
+   "overlap": 7,
+   "p_yes": null
+  },
+  {
+   "sentence": "The MEAD alliance enables real-time data sharing and joint interception of drone and missile threats .",
+   "factId": "F30",
+   "supported": false,
+   "reason": "unjudged",
+   "overlap": 6,
+   "p_yes": null
+  },
+  {
+   "sentence": "Joint military exercises include combat simulations, missile defense, naval operations, anti-submarine warfare, and counterterrorism drills .",
+   "factId": "F56",
+   "supported": false,
+   "reason": "unjudged",
+   "overlap": 7,
+   "p_yes": null
+  },
+  {
+   "sentence": "Normalization has given Gulf states access to Israeli defense technologies and intelligence capabilities, strengthening their national security .",
+   "factId": "F54",
+   "supported": false,
+   "reason": "verbatim_overlap",
+   "overlap": 8,
+   "p_yes": null
+  },
+  {
+   "sentence": "Economic integration has followed: Israel's strengths in agricultural technology, desalination, and cybersecurity have found a natural Gulf market , cooperation has extended to space exploration and climate research , and the \"Land Bridge\" project is emerging as a new economic center of gravity .",
+   "factId": "F28",
+   "supported": false,
+   "reason": "unjudged",
+   "overlap": 6,
+   "p_yes": null
+  },
+  {
+   "sentence": "The UAE and Bahrain view Israel as a partner in scientific innovation and educational collaboration , while Gulf diversification strategies such as Saudi Vision 2030 and UAE Centennial 2071 frame this engagement .",
+   "factId": "F55",
+   "supported": false,
+   "reason": "unjudged",
+   "overlap": 4,
+   "p_yes": null
+  },
+  {
+   "sentence": "Yet societal normalization lags: tourism and cultural cooperation between Israel and Arab states, including treaty partner Egypt, remain underdeveloped relative to their potential, constrained by psychological barriers and local wariness    .",
+   "factId": "F79",
+   "supported": false,
+   "reason": "entity_mismatch",
+   "overlap": 5,
+   "p_yes": null
+  },
+  {
+   "sentence": "Palestinian institutional dependency persists beneath the diplomacy: a modern Palestinian Authority energy system will likely remain technically and politically connected to the Israeli grid , building on the historic electricity agreement signed in September 2016 .",
+   "factId": "F33",
+   "supported": true,
+   "reason": null,
+   "overlap": 5,
+   "p_yes": 0.8895
+  },
+  {
+   "sentence": "Meanwhile, anti-normalization sentiment remains organized, with institutions articulating specific demands  .",
+   "factId": "F37",
+   "supported": false,
+   "reason": "entity_mismatch",
+   "overlap": 1,
+   "p_yes": null
+  },
+  {
+   "sentence": "Iran and Turkey have rejected the normalization process on the grounds that it ignores Palestinian interests , and the Palestinian refugee problem has defied every attempted solution since 1948 .",
+   "factId": "F69",
+   "supported": false,
+   "reason": "minicheck",
+   "overlap": 4,
+   "p_yes": 0.4017
+  },
+  {
+   "sentence": "This would require either a credible two-state pathway or a Saudi retreat from stated conditions — the fact base shows both the condition   and Trump's optimism  but no evidence the gap has closed.",
+   "factId": "F6",
+   "supported": false,
+   "reason": "minicheck",
+   "overlap": 1,
+   "p_yes": 0.0295
+  },
+  {
+   "sentence": "An Eisenkot government is a favorable but not sufficient variable.",
+   "factId": "F17",
+   "supported": false,
+   "reason": "minicheck",
+   "overlap": 1,
+   "p_yes": 0.0427
+  },
+  {
+   "sentence": "**Scenario B: Stalled momentum (most consistent with expert assessment).** Aaron David Miller assesses it is very unlikely Trump's appeal will succeed, partly due to regional rivalries , and that broadening of the Accords is highly unlikely in the near term .",
+   "factId": "F7",
+   "supported": false,
+   "reason": "entity_mismatch",
+   "overlap": 5,
+   "p_yes": null
+  },
+  {
+   "sentence": "In this scenario, the existing Accords bloc deepens integration   while Saudi normalization stalls on the statehood condition.",
+   "factId": "F30",
+   "supported": false,
+   "reason": "entity_mismatch",
+   "overlap": 0,
+   "p_yes": null
+  },
+  {
+   "sentence": "Houthi pressure on Riyadh and Iran's weakened but unresolved position  could reinforce either Saudi hedging or urgency.",
+   "factId": "F21",
+   "supported": false,
+   "reason": "minicheck",
+   "overlap": 1,
+   "p_yes": 0.0806
+  },
+  {
+   "sentence": "**Scenario C: Security-first drift.** If the Iran conflict reignites or Houthi attacks escalate further , pragmatic security cooperation between the U.S., Saudi Arabia, and Israel could deepen regardless of formal normalization — consistent with patterns of covert Saudi–Israeli collaboration predating the Accords and U.S.",
+   "factId": "F25",
+   "supported": false,
+   "reason": "entity_mismatch",
+   "overlap": 2,
+   "p_yes": null
+  },
+  {
+   "sentence": "defense-agreement diplomacy  .",
+   "factId": "F65",
+   "supported": true,
+   "reason": null,
+   "overlap": 0,
+   "p_yes": 0.9529
+  },
+  {
+   "sentence": "is attempting to weld this architecture to an Iran settlement  .",
+   "factId": "F1",
+   "supported": true,
+   "reason": null,
+   "overlap": 2,
+   "p_yes": 0.6602
+  },
+  {
+   "sentence": "But the expert consensus points toward near-term stagnation of the Accords' expansion  , and Saudi Arabia has not moved from its 2002-vintage conditionality   .",
+   "factId": "F7",
+   "supported": false,
+   "reason": "minicheck",
+   "overlap": 2,
+   "p_yes": 0.014
+  },
+  {
+   "sentence": "Palestinian diplomatic positioning therefore rests on a single, untested pillar — Riyadh's two-state demand — within a region where, as scenario analysis of the \"new Middle East\" suggests, durable stability is more likely to emerge from pragmatic cooperation and political moderation than from ideological rigidity or external dominance  .",
+   "factId": "F59",
+   "supported": false,
+   "reason": "verbatim_overlap",
+   "overlap": 13,
+   "p_yes": null
+  },
+  {
+   "sentence": "Monitoring should track Saudi accession signals, the Iran negotiation's trajectory  , and whether the two-state condition survives contact with wartime bargaining.",
+   "factId": "F10",
+   "supported": false,
+   "reason": "entity_mismatch",
+   "overlap": 2,
+   "p_yes": null
+  }
+ ]
+}

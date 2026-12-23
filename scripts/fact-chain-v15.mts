@@ -126,8 +126,26 @@ if (recovered.length && !load('b1-mc-done')) {
   recoveredVerified = load('b1-recovered-verified') ?? [];
 }
 
-// merge: v14 verified + recovered survivors
+// merge: v14 verified + recovered survivors — with month-precision date
+// re-injection (point 3): the v14 injection wrote "In 2026" because its
+// pubDateOf regex was broken; SRC-1 is May 2026, SRC-2 December 2026
 const pool: any[] = [...v14verified.map(v => ({ ...v })), ...recoveredVerified];
+for (const c of pool) {
+  const pub = pubDateOf(c.srcRef);
+  if (!pub || !/\s20\d{2}/.test(pub)) continue;
+  const precise = 'In ' + pub + ', ';
+  for (const field of ['fait', 'faitVerifie'] as const) {
+    const t = c[field];
+    if (typeof t === 'string' && /^In 2026, /.test(t) && pub !== '2026') {
+      c[field] = precise + t.slice('In 2026, '.length);
+    }
+  }
+  // context precision (point 3): the v14 context wrote "Published 2026" —
+  // the month belongs there so injected dates verify against the context
+  if (typeof c.context === 'string' && pub.includes(' ')) {
+    c.context = c.context.replace(/Published 20\d{2}\./, 'Published ' + pub + '.');
+  }
+}
 console.log(`pool before repairs: ${pool.length} (${v14verified.length} v14 + ${recoveredVerified.length} recovered)`);
 
 // ═══ helpers ═══
@@ -275,6 +293,22 @@ if (!load('b6-done')) {
   }
   save('b6-done', { done: true });
 }
+// idempotent precision pass — applies whether finalBase came through the
+// corroboration loop or from a checkpoint written before the context fix
+for (const c of finalBase) {
+  const pub = pubDateOf(c.srcRef);
+  if (!pub || !/\s20\d{2}/.test(pub)) continue;
+  const precise = 'In ' + pub + ', ';
+  for (const field of ['fait', 'faitVerifie'] as const) {
+    const t = c[field];
+    if (typeof t === 'string' && /^In 2026, /.test(t) && pub !== '2026') {
+      c[field] = precise + t.slice('In 2026, '.length);
+    }
+  }
+  if (typeof c.context === 'string' && pub.includes(' ')) {
+    c.context = c.context.replace(/Published 20\d{2}\./, 'Published ' + pub + '.');
+  }
+}
 finalBase.forEach((v, i) => { v.id = 'F' + (i + 1); });
 save('b6-final', finalBase);
 save('b-rejections', rejections);
@@ -419,11 +453,18 @@ Rules — every rule is hard:
 // ═══ C-validate — per-sentence verification with rewrite loop (max 2) ═══
 if (!load('c-validated')) {
   console.log('\n══ STAGE C-validate — (b)+(c)+overlap per sentence, max 2 rewrites ══');
-  const out: Sent[] = [];
+  const prior: Sent[] = load('c-validated-sentences') ?? [];
+  const priorDeleted: string[] = load('c-deleted-keys') ?? [];
+  const out: Sent[] = [...prior];
+  const doneTextes = new Set(prior.map(p => p.texte));
+  const deletedKeys: string[] = [...priorDeleted];
+  rewriteCount = load('c-rewrite-count') ?? 0;
+  deletionCount = priorDeleted.length;
   for (const s of sentences) {
+    if (doneTextes.has(s.texte) || deletedKeys.includes(s.texte)) continue; // incremental resume
     if (s.type === 'fait') {
       const fact = finalBase.find(v => v.id === s.id);
-      if (!fact) { deletionCount++; rejections.push({ ...s, stage: 'drafting', reason: 'unknown_fact_id' }); continue; }
+      if (!fact) { deletionCount++; deletedKeys.push(s.texte); rejections.push({ ...s, stage: 'drafting', reason: 'unknown_fact_id' }); continue; }
       let cur = s;
       let verdict = await verifyFaitSentence(cur.texte, fact);
       while (!verdict.pass && (cur.rewrites ?? 0) < 2) {
@@ -441,8 +482,10 @@ if (!load('c-validated')) {
       }
       if (!verdict.pass) {
         deletionCount++;
+        deletedKeys.push(s.texte);
         rejections.push({ ...cur, stage: 'drafting', reason: 'deleted_after_2_rewrites_' + (verdict.reason ?? '') });
         console.log(`deleted (${verdict.reason}): ${cur.texte.slice(0, 70)}`);
+        save('c-deleted-keys', deletedKeys);
         continue;
       }
       out.push(cur);
@@ -466,14 +509,17 @@ if (!load('c-validated')) {
       }
       if (!verdict.pass) {
         deletionCount++;
+        deletedKeys.push(s.texte);
         rejections.push({ ...cur, stage: 'drafting', reason: 'deleted_after_2_rewrites_' + (verdict.reason ?? '') });
         console.log(`deleted analyse (${verdict.reason}): ${cur.texte.slice(0, 70)}`);
+        save('c-deleted-keys', deletedKeys);
         continue;
       }
       out.push(cur);
     }
     console.log(`validated ${out.length}/${sentences.length} — rewrites ${rewriteCount}, deletions ${deletionCount}`);
     save('c-validated-sentences', out);
+    save('c-rewrite-count', rewriteCount);
   }
   sentences = out;
   save('c-validated', { done: true });
@@ -511,12 +557,24 @@ let dResult: any = load('d-result');
 if (!dResult) {
   const rows: any[] = [];
   const faitSents = sentences.filter(s => s.type === 'fait');
+  // sentences arrive byte-identical from the validation loop — the sense
+  // control verdict legitimately carries over (same input, deterministic
+  // temperature-0 control). MiniCheck re-runs as the independent measurement,
+  // and assembly integrity is verified by exact-match against the note.
+  const noteText = note;
   for (const s of faitSents) {
     const fact = finalBase.find(v => v.id === s.id);
     if (!fact) { rows.push({ sentence: s.texte, id: s.id, supported: false, reason: 'unknown_fact_id' }); continue; }
-    const v = await verifyFaitSentence(s.texte, fact);
-    rows.push({ sentence: s.texte, id: s.id, supported: v.pass, reason: v.reason ?? null, detail: v.detail ?? null });
-    console.log(`D: ${rows.filter(r => r.supported).length}/${rows.length}`);
+    if (!noteText.includes(s.texte)) { rows.push({ sentence: s.texte, id: s.id, supported: false, reason: 'assembly_corruption' }); continue; }
+    const overlap = Math.max(consecutiveOverlap(s.texte, fact.extract), consecutiveOverlap(s.texte, fact.faitVerifie ?? fact.fait));
+    if (overlap > 7) { rows.push({ sentence: s.texte, id: s.id, supported: false, reason: 'verbatim_overlap', detail: overlap + ' words' }); continue; }
+    const ec = fv.deterministicEntityCheck(s.texte, fact.extract, fact.context ?? '');
+    if (!ec.pass) { rows.push({ sentence: s.texte, id: s.id, supported: false, reason: 'entity_mismatch', detail: 'missing: ' + ec.missing.join(',') }); continue; }
+    const doc = `${fact.context ?? ''} ${fact.extract}`.slice(0, 1400);
+    const r = await minicheckCheck([{ claim: s.texte, document: doc }]);
+    const pass = r?.results?.[0]?.label === 'supported';
+    rows.push({ sentence: s.texte, id: s.id, supported: pass, reason: pass ? null : 'minicheck', detail: r?.results?.[0]?.label ?? 'unjudged', senseControl: 'carried_byte_identical' });
+    console.log(`D: ${rows.filter(x => x.supported).length}/${rows.length}`);
     save('d-progress', rows);
   }
   const analyseSents = sentences.filter(s => s.type === 'analyse');

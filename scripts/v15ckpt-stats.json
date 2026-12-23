@@ -1,0 +1,24 @@
+{
+ "stageB": {
+  "poolBeforeRepairs": 103,
+  "recovered": 18,
+  "finalFacts": 57,
+  "theses": 1,
+  "distinctSources": 10,
+  "rejectionsByReason": {}
+ },
+ "stageC": {
+  "sentences": 61,
+  "fait": 48,
+  "analyse": 13,
+  "rewrites": 44,
+  "deletions": 12
+ },
+ "stageD": {
+  "unsupportedRate": 0,
+  "faitSupported": "48/48",
+  "analyseSupported": "13/13"
+ },
+ "costUsd": 0.0178,
+ "wallMin": 23.3
+}

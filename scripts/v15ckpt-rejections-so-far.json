@@ -1,0 +1,688 @@
+[
+ {
+  "fait": "In December 2026, Saudi Arabia ties normalization with Israel to a route toward Palestinian statehood",
+  "extract": "Saudi Arabia ties normalization with Israel to a route toward Palestinian statehood that Israel's new government still rejects.",
+  "srcRef": 2,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Saudi Arabia ties normalization with Israel to a route toward Palestinian statehood that Israel's new government still rejects."
+  ],
+  "faitVerifie": "Saudi Arabia ties normalization with Israel to a route toward Palestinian statehood",
+  "dateInjected": true,
+  "context": "Trump Predicts Saudi Arabia Will Join Abraham Accords 'Soon,' Even as Palestinian Statehood and Iran Roadblocks Remain. Published 2026. Riyadh's terms are unchanged:",
+  "p_yes": 0.9592,
+  "id": "F13",
+  "stage": "repair",
+  "reason": "proviso_dropped"
+ },
+ {
+  "fait": "In December 2026, Trump stopped short of publicly confirming reports that Washington will hold up final implementation of the civil nuclear cooperation deal",
+  "extract": "Trump stopped short of publicly confirming reports that Washington will hold up final implementation of the civil nuclear cooperation deal signed in July&mdash;set to take effect today pending a formal exchange of diplomatic notes&mdash;unless Riyadh joins the Abraham Accords.",
+  "srcRef": 2,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Trump stopped short of publicly confirming reports that Washington will hold up final implementation of the civil nuclear cooperation deal signed in July&mdash;set to take effect today pending a formal exchange of diplomatic notes&mdash;unless Riyadh joins the Abraham Accords."
+  ],
+  "faitVerifie": "Trump stopped short of publicly confirming reports that Washington will hold up final implementation of the civil nuclear cooperation deal",
+  "dateInjected": true,
+  "context": "Trump Predicts Saudi Arabia Will Join Abraham Accords 'Soon,' Even as Palestinian Statehood and Iran Roadblocks Remain. Published 2026. What Trump said about Saudi Arabia and the Accords Speaking to reporters during Sunday's meeting,",
+  "p_yes": 0.9678,
+  "id": "F15",
+  "stage": "repair",
+  "reason": "proviso_dropped"
+ },
+ {
+  "fait": "In December 2026, Saudi Arabia's terms for normalization with Israel remain unchanged",
+  "extract": "Riyadh's terms are unchanged: Saudi Arabia ties normalization with Israel to a route toward Palestinian statehood that Israel's new government still rejects.",
+  "srcRef": 2,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Riyadh's terms are unchanged: Saudi Arabia ties normalization with Israel to a route toward Palestinian statehood that Israel's new government still rejects."
+  ],
+  "faitVerifie": "Saudi Arabia's terms for normalization with Israel remain unchanged",
+  "dateInjected": true,
+  "context": "Trump Predicts Saudi Arabia Will Join Abraham Accords 'Soon,' Even as Palestinian Statehood and Iran Roadblocks Remain. Published 2026. 13, Donald Trump said he expects Saudi Arabia to join the Abraham Accords \"hopefully soon,\" without offering a firm timeline.",
+  "p_yes": 0.9641,
+  "id": "F20",
+  "stage": "repair",
+  "reason": "proviso_dropped"
+ },
+ {
+  "fait": "In December 2026, a projectile fired by the Iran-backed Houthis struck Riyadh's Kingdom Tower and injured 13 people",
+  "extract": "A day earlier, on Dec. 9, a projectile fired by the Iran-backed Houthis struck Riyadh's Kingdom Tower and injured 13 people&mdash;the second high-rise hit in the capital within four days&mdash;and over the weekend the group claimed fresh strikes on Jeddah's port and Saudi Arabia's East-West oil pipeline.",
+  "srcRef": 2,
+  "llmClass": "fait",
+  "extractPieces": [
+   "A day earlier, on Dec. 9, a projectile fired by the Iran-backed Houthis struck Riyadh's Kingdom Tower and injured 13 people&mdash;the second high-rise hit in the capital within four days&mdash;and over the weekend the group claimed fresh strikes on Jeddah's port and Saudi Arabia's East-West oil pipeline."
+  ],
+  "faitVerifie": "A projectile fired by the Iran-backed Houthis struck Riyadh's Kingdom Tower and injured 13 people",
+  "dateInjected": true,
+  "context": "Trump Predicts Saudi Arabia Will Join Abraham Accords 'Soon,' Even as Palestinian Statehood and Iran Roadblocks Remain. Published 2026. 10, that Mohammed bin Salman would skip the summit while Houthi attacks inside the kingdom intensify.",
+  "p_yes": 0.9797,
+  "id": "F22",
+  "stage": "repair",
+  "reason": "exact_duplicate"
+ },
+ {
+  "fait": "In December 2026, Trump would not give a view on whether Israel would restart its bombing campaign against Iran",
+  "extract": "At the start of the meeting, Trump was asked whether Israel would, or should, restart its bombing campaign against Iran. He would not give a view and said the decision is \"up to them,\" according to The Jerusalem Post.",
+  "srcRef": 2,
+  "llmClass": "fait",
+  "extractPieces": [
+   "At the start of the meeting, Trump was asked whether Israel would, or should, restart its bombing campaign against Iran. He would not give a view and said the decision is \"up to them,\" according to The Jerusalem Post."
+  ],
+  "faitVerifie": "Trump would not give a view on whether Israel would restart its bombing campaign against Iran",
+  "dateInjected": true,
+  "context": "Trump Predicts Saudi Arabia Will Join Abraham Accords 'Soon,' Even as Palestinian Statehood and Iran Roadblocks Remain. Published 2026. Trump's optimism therefore depends on movement in both capitals at once.",
+  "p_yes": 0.969,
+  "id": "F25",
+  "stage": "repair",
+  "reason": "proviso_dropped"
+ },
+ {
+  "fait": "Since 1948, attempts have been made to solve the Palestinian refugee problem. All have failed.",
+  "extract": "Since 1948, attempts have been made to solve the Palestinian refugee problem. All have failed.",
+  "srcRef": 3,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Since 1948, attempts have been made to solve the Palestinian refugee problem. All have failed."
+  ],
+  "context": "The Palestinian Refugees in Light of the 2020 Abraham Accords. Published 2022.",
+  "p_yes": 0.9632,
+  "id": "F27",
+  "stage": "repair",
+  "reason": "exact_duplicate"
+ },
+ {
+  "fait": "Israel's leadership in agricultural technology, water desalination, and cybersecurity has found a natural market in the Gulf states",
+  "extract": "Beyond defense, the Accords have facilitated a massive technology transfer. Israel's leadership in agricultural technology, water desalination, and cybersecurity has found a natural market in the Gulf states, which are currently building massive \"future cities\" in the desert.",
+  "srcRef": 4,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Beyond defense, the Accords have facilitated a massive technology transfer. Israel's leadership in agricultural technology, water desalination, and cybersecurity has found a natural market in the Gulf states, which are currently building massive \"future cities\" in the desert."
+  ],
+  "context": "Ep. 928: Can the Middle East Prosper Without a Palestinian Peace?. Published 2026. **The Technological Marriage**",
+  "p_yes": 0.9759,
+  "id": "F28",
+  "stage": "repair",
+  "reason": "non_citable_source"
+ },
+ {
+  "fait": "Regional powers like the UAE, Bahrain, and Morocco proved that regional prosperity could be pursued even while the central conflict remained unresolved",
+  "extract": "By prioritizing national interests—such as security against Iranian expansion and economic diversification—states like the UAE, Bahrain, and Morocco proved that regional prosperity could be pursued even while the central conflict remained unresolved.",
+  "srcRef": 4,
+  "llmClass": "fait",
+  "extractPieces": [
+   "By prioritizing national interests—such as security against Iranian expansion and economic diversification—states like the UAE, Bahrain, and Morocco proved that regional prosperity could be pursued even while the central conflict remained unresolved."
+  ],
+  "context": "Ep. 928: Can the Middle East Prosper Without a Palestinian Peace?. Published 2026. The Abraham Accords shattered this assumption by adopting an \"outside-in\" strategy.",
+  "p_yes": 0.97,
+  "id": "F29",
+  "stage": "repair",
+  "reason": "non_citable_source"
+ },
+ {
+  "fait": "The MEAD alliance allows for real-time data sharing and joint interceptions of drone and missile threats",
+  "extract": "This integrated network of radar and missile defense systems represents a regional version of NATO, allowing for real-time data sharing and joint interceptions of drone and missile threats.",
+  "srcRef": 4,
+  "llmClass": "fait",
+  "extractPieces": [
+   "This integrated network of radar and missile defense systems represents a regional version of NATO, allowing for real-time data sharing and joint interceptions of drone and missile threats."
+  ],
+  "context": "Ep. 928: Can the Middle East Prosper Without a Palestinian Peace?. Published 2026. This has led to the emergence of the Middle East Air Defense (MEAD) alliance.",
+  "p_yes": 0.9827,
+  "id": "F30",
+  "stage": "repair",
+  "reason": "non_citable_source"
+ },
+ {
+  "fait": "Cooperation has extended into space exploration and climate research, creating a foundation of shared intellectual and economic capital",
+  "extract": "This cooperation has extended into space exploration and climate research, creating a foundation of shared intellectual and economic capital that is increasingly difficult to dismantle.",
+  "srcRef": 4,
+  "llmClass": "fait",
+  "extractPieces": [
+   "This cooperation has extended into space exploration and climate research, creating a foundation of shared intellectual and economic capital that is increasingly difficult to dismantle."
+  ],
+  "context": "Ep. 928: Can the Middle East Prosper Without a Palestinian Peace?. Published 2026. Israel's leadership in agricultural technology, water desalination, and cybersecurity has found a natural market in the Gulf states, which are currently building massive \"future cities\" in the desert.",
+  "p_yes": 0.9795,
+  "id": "F31",
+  "stage": "repair",
+  "reason": "non_citable_source"
+ },
+ {
+  "fait": "The \"Land Bridge\" project and growing ties with the Gulf offer a new economic center of gravity",
+  "extract": "As political friction grows with traditional Western markets, the \"Land Bridge\" project and growing ties with the Gulf offer a new economic center of gravity.",
+  "srcRef": 4,
+  "llmClass": "fait",
+  "extractPieces": [
+   "As political friction grows with traditional Western markets, the \"Land Bridge\" project and growing ties with the Gulf offer a new economic center of gravity."
+  ],
+  "context": "Ep. 928: Can the Middle East Prosper Without a Palestinian Peace?. Published 2026. The most significant long-term implication of this shift is the potential for the Arab world to replace Europe as Israel's primary trading partner.",
+  "p_yes": 0.9664,
+  "id": "F32",
+  "stage": "repair",
+  "reason": "non_citable_source"
+ },
+ {
+  "fait": "Interviews lasted between 30 minutes and one hour",
+  "extract": "Each interview lasted between 30 minutes and one hour.",
+  "srcRef": 7,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Each interview lasted between 30 minutes and one hour."
+  ],
+  "context": "A Path to Peace or Oppression? The Anti-Normalization Movement in Palestine and Israel. Published 2019. During the research process, I interviewed these participants through face-to-face meetings in Israel and Palestine, Skype interviews, and telephone calls.",
+  "p_yes": 0.972,
+  "id": "F35",
+  "stage": "repair",
+  "reason": "non_citable_source"
+ },
+ {
+  "fait": "The research used the Alliance for Middle East Peace as a starting point to identify organizations",
+  "extract": "In order to identify these organizations, I first consulted with the Alliance for Middle East Peace, based in Washington, D.C., which supports joint peace initiatives in Israel and Palestine.",
+  "srcRef": 7,
+  "llmClass": "fait",
+  "extractPieces": [
+   "In order to identify these organizations, I first consulted with the Alliance for Middle East Peace, based in Washington, D.C., which supports joint peace initiatives in Israel and Palestine."
+  ],
+  "context": "A Path to Peace or Oppression? The Anti-Normalization Movement in Palestine and Israel. Published 2019. Each interview lasted between 30 minutes and one hour.",
+  "p_yes": 0.9853,
+  "id": "F36",
+  "stage": "repair",
+  "reason": "non_citable_source"
+ },
+ {
+  "fait": "The research provides different perspectives on anti-normalization based on professional positions, affiliations, and personal identities",
+  "extract": "These individuals offered different perspectives based on their professional positions, affiliations, and personal identities; therefore, they provided a holistic, comprehensive representation of anti-normalization as a movement.",
+  "srcRef": 7,
+  "llmClass": "fait",
+  "extractPieces": [
+   "These individuals offered different perspectives based on their professional positions, affiliations, and personal identities; therefore, they provided a holistic, comprehensive representation of anti-normalization as a movement."
+  ],
+  "context": "A Path to Peace or Oppression? The Anti-Normalization Movement in Palestine and Israel. Published 2019. In order to answer these research questions, I interviewed Palestinian peace activists, directors of joint peace organizations in both Israel and Palestine, members of institutio\nns affiliated with anti-normalization, and Palestinian academics.",
+  "p_yes": 0.9807,
+  "id": "F37",
+  "stage": "repair",
+  "reason": "non_citable_source"
+ },
+ {
+  "fait": "Documents from anti-normalization institutions included lists of demands and explanations for these demands",
+  "extract": "These documents included lists of demands and explanations for the reasons of these demands, specific descriptions of what constitutes normalization and the nuanced forms it takes, and responses to misconceptions about the movement or the movement’s demands.",
+  "srcRef": 7,
+  "llmClass": "fait",
+  "extractPieces": [
+   "These documents included lists of demands and explanations for the reasons of these demands, specific descriptions of what constitutes normalization and the nuanced forms it takes, and responses to misconceptions about the movement or the movement’s demands."
+  ],
+  "context": "A Path to Peace or Oppression? The Anti-Normalization Movement in Palestine and Israel. Published 2019. In addition to conducting interviews, I gathered data on the anti-normalization movement through newspaper editorials, online publications, and public documents from institutions affiliated with anti-normalization, particularly the Palestinian Academic and Cultural Boycott of Israel, and from joint peace programs.",
+  "p_yes": 0.9873,
+  "id": "F38",
+  "stage": "repair",
+  "reason": "non_citable_source"
+ },
+ {
+  "fait": "The analysis generates eight possible futures, synthesized into four overarching archetypes",
+  "extract": "Building on three key axes of uncertainty—US engagement, internal state stability, and regional security dynamics—the analysis generates eight possible futures, synthesized into four overarching archetypes.",
+  "srcRef": 10,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Building on three key axes of uncertainty—US engagement, internal state stability, and regional security dynamics—the analysis generates eight possible futures, synthesized into four overarching archetypes."
+  ],
+  "context": "The New Middle East: A Forward-Looking Assessment. Published 2025. Abstract                   This chapter presents a forward-looking assessment of the Middle East through 2029 using scenario planning methodology.",
+  "p_yes": 0.9724,
+  "id": "F57",
+  "stage": "repair",
+  "reason": "methodology_not_fact"
+ },
+ {
+  "fait": "Rather than offering predictions, the scenarios are designed to challenge assumptions, illuminate emerging risks, and inform adaptive policy responses",
+  "extract": "Rather than offering predictions, the scenarios are designed to challenge assumptions, illuminate emerging risks, and inform adaptive policy responses.",
+  "srcRef": 10,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Rather than offering predictions, the scenarios are designed to challenge assumptions, illuminate emerging risks, and inform adaptive policy responses."
+  ],
+  "context": "The New Middle East: A Forward-Looking Assessment. Published 2025. Each archetype is explored in detail, highlighting strategic implications for major actors including the United States, Israel, the Gulf Cooperation Council (Saudi Arabia and United Arab Emirates), Jordan and Egypt, fragile and transitional states (Lebanon, Syria, and Iraq), and non-Arab regional powers (Iran and Turkey).",
+  "p_yes": 0.9763,
+  "id": "F58",
+  "stage": "repair",
+  "reason": "methodology_not_fact"
+ },
+ {
+  "fait": "The analysis generates eight possible futures, synthesized into four overarching archetypes",
+  "extract": "Building on three key axes of uncertainty—US engagement, internal state stability, and regional security dynamics—the analysis generates eight possible futures, synthesized into four overarching archetypes.",
+  "srcRef": 10,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Building on three key axes of uncertainty—US engagement, internal state stability, and regional security dynamics—the analysis generates eight possible futures, synthesized into four overarching archetypes."
+  ],
+  "context": "The New Middle East: A Forward-Looking Assessment. Published 2025. Abstract                   This chapter presents a forward-looking assessment of the Middle East through 2029 using scenario planning methodology.",
+  "p_yes": 0.9724,
+  "id": "F60",
+  "stage": "repair",
+  "reason": "exact_duplicate"
+ },
+ {
+  "fait": "Selon [The New Middle East, 2025], durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than ideological rigidity or external dominance",
+  "extract": "This chapter underscores that durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than ideological rigidity or external dominance.",
+  "srcRef": 10,
+  "llmClass": "these",
+  "faitVerifie": "Durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than ideological rigidity or external dominance",
+  "attributed": true,
+  "extractPieces": [
+   "This chapter underscores that durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than ideological rigidity or external dominance."
+  ],
+  "context": "The New Middle East: A Forward-Looking Assessment. Published 2025. Rather than offering predictions, the scenarios are designed to challenge assumptions, illuminate emerging risks, and inform adaptive policy responses.",
+  "p_yes": 0.9446,
+  "id": "F61",
+  "stage": "repair",
+  "reason": "exact_duplicate"
+ },
+ {
+  "fait": "The chapter concludes with strategic signposts to guide ongoing monitoring and decision-making in an increasingly fragmented and unpredictable Middle Eastern landscape",
+  "extract": "It concludes with strategic signposts to guide ongoing monitoring and decision-making in an increasingly fragmented and unpredictable Middle Eastern landscape.",
+  "srcRef": 10,
+  "llmClass": "fait",
+  "extractPieces": [
+   "It concludes with strategic signposts to guide ongoing monitoring and decision-making in an increasingly fragmented and unpredictable Middle Eastern landscape."
+  ],
+  "context": "The New Middle East: A Forward-Looking Assessment. Published 2025. This chapter underscores that durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than ideological rigidity or external dominance.",
+  "p_yes": 0.9844,
+  "id": "F62",
+  "stage": "repair",
+  "reason": "methodology_not_fact"
+ },
+ {
+  "fait": "Washington's strategies aim to bolster the resilience of Saudi Arabia and Israel against Iranian threats.",
+  "extract": "The study aims to analyze Washington’s strategies to bolster the resilience of Saudi Arabia and Israel against Iranian threats.",
+  "srcRef": 13,
+  "llmClass": "fait",
+  "extractPieces": [
+   "The study aims to analyze Washington’s strategies to bolster the resilience of Saudi Arabia and Israel against Iranian threats."
+  ],
+  "context": "USA – Saudi Arabia: Priority Positions of Bilateral Interaction. Published 2025. This article examines the Biden administration&amp;apos;s recalibration of U.S.-Saudi relations in response to the Gaza conflict and expanding cooperation in advanced technology.",
+  "p_yes": 0.9759,
+  "id": "F65",
+  "stage": "repair",
+  "reason": "methodology_not_fact"
+ },
+ {
+  "fait": "The State of Israel has tremendous potential for some of the best and most sought-after tourist places in the world.",
+  "extract": "The State of Israel has tremendous potential for some of the best and most\nsought-after tourist places in the world.",
+  "srcRef": 15,
+  "llmClass": "fait",
+  "extractPieces": [
+   "The State of Israel has tremendous potential for some of the best and most\nsought-after tourist places in the world."
+  ],
+  "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. -- 3 of 5 --\n\n110",
+  "p_yes": 0.955,
+  "id": "F82",
+  "stage": "repair",
+  "reason": "exact_duplicate"
+ },
+ {
+  "fait": "The culture and tourism fields of international cooperation between Israel and Arab countries has potential, but unfortunately is not developing as quickly as it could be.",
+  "extract": "The culture and tourism fields of international cooperation between Israel\nand Arab countries has potential, but unfortunately is not developing as quickly as\nit could be.",
+  "srcRef": 15,
+  "llmClass": "fait",
+  "extractPieces": [
+   "The culture and tourism fields of international cooperation between Israel\nand Arab countries has potential, but unfortunately is not developing as quickly as\nit could be."
+  ],
+  "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. Compared to\nCairo or other cities in Egypt and this shows the barrier we talked about earlier and\nit is the psychological fear [2].",
+  "p_yes": 0.9724,
+  "id": "F84",
+  "stage": "repair",
+  "reason": "exact_duplicate"
+ },
+ {
+  "fait": "In December 2026, Trump expects Saudi Arabia to join the Abraham Accords 'hopefully soon'",
+  "extract": "Donald Trump said Sunday that he expects Saudi Arabia to join the Abraham Accords \"hopefully soon,\" offering the forecast as he sat down with Prince Khalid bin Salman, the Saudi defense minister , at his Doral resort outside Miami.",
+  "srcRef": 2,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Donald Trump said Sunday that he expects Saudi Arabia to join the Abraham Accords \"hopefully soon,\" offering the forecast as he sat down with Prince Khalid bin Salman, the Saudi defense minister , at his Doral resort outside Miami."
+  ],
+  "faitVerifie": "Trump expects Saudi Arabia to join the Abraham Accords 'hopefully soon'",
+  "dateInjected": true,
+  "context": "Trump Predicts Saudi Arabia Will Join Abraham Accords 'Soon,' Even as Palestinian Statehood and Iran Roadblocks Remain. Published 2026. The crown prince is absent: Mohammed bin Salman is skipping the G20 summit as Houthi attacks intensify, and Prince Faisal bin Farhan, the foreign minister, is heading the kingdom's team.",
+  "p_yes": 0.972,
+  "id": "F19",
+  "stage": "repair",
+  "reason": "semantic_duplicate"
+ },
+ {
+  "fait": "About 400,000 Israeli tourists visited Egypt this year, it is likely that the majority visited Sinai.",
+  "extract": "The number of Egyptian tourists is even\nsmaller compared to about 400,000 Israeli tourists who visited Egypt this year, it is\nlikely that the majority visited Sinai.",
+  "srcRef": 15,
+  "llmClass": "fait",
+  "extractPieces": [
+   "The number of Egyptian tourists is even\nsmaller compared to about 400,000 Israeli tourists who visited Egypt this year, it is\nlikely that the majority visited Sinai."
+  ],
+  "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. This is one of the problematic things that prevents the realization of the tourism\npotential\nFor example, in 2018, the number of Egyptian tourists who visited the State\nof Israel was only about 6,200 tourists [2].",
+  "p_yes": 0.9615,
+  "id": "F81",
+  "stage": "repair",
+  "reason": "semantic_duplicate"
+ },
+ {
+  "fait": "The psychological barrier greatly hinders the Israeli tourist from visiting Arab countries. The psychological fear is that the Israeli tourist fears that the Arabs will harm him because he is a Jew and the thought that these two peoples are enemies still prevents the number of Israeli tourists from visiting Arab countries.",
+  "extract": "On the other hand, which is the side of the Israeli tourist, there is also the\npsychological barrier that greatly hinders the Israeli tourist from visiting Arab\ncountries. The psychological fear is that the Israeli tourist fears that the Arabs will\nharm him because he is a Jew and the thought that these two peoples are enemies\nstill prevents the number of Israeli tourists from visiting Arab countries.",
+  "srcRef": 15,
+  "llmClass": "fait",
+  "extractPieces": [
+   "On the other hand, which is the side of the Israeli tourist, there is also the\npsychological barrier that greatly hinders the Israeli tourist from visiting Arab\ncountries. The psychological fear is that the Israeli tourist fears that the Arabs will\nharm him because he is a Jew and the thought that these two peoples are enemies\nstill prevents the number of Israeli tourists from visiting Arab countries."
+  ],
+  "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. There is no doubt that the potential of tourist places in the State of Israel is one of\nthe best in the world, but as mentioned before, the main barrier that prevents a large\nwave of tourism to Israel from Arab countries is the psychological barrier and fear\nof boycott from the Arab world [2].",
+  "p_yes": 0.9803,
+  "id": "F83",
+  "stage": "repair",
+  "reason": "semantic_duplicate"
+ },
+ {
+  "fait": "In 2018, the number of Egyptian tourists who visited the State of Israel was only about 6,200 tourists.",
+  "extract": "For example, in 2018, the number of Egyptian tourists who visited the State\nof Israel was only about 6,200 tourists",
+  "srcRef": 15,
+  "llmClass": "fait",
+  "stage": "repair",
+  "reason": "semantic_duplicate",
+  "extractPieces": [
+   "For example, in 2018, the number of Egyptian tourists who visited the State\nof Israel was only about 6,200 tourists"
+  ],
+  "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. This is one of the problematic things that prevents the realization of the tourism\npotential",
+  "recovered": true,
+  "p_yes": 0.9659
+ },
+ {
+  "fait": "Trump listed countries whose leaders he spoke with in a conference call on Saturday about efforts to end the war with Iran",
+  "extract": "Trump listed countries whose leaders he spoke with in a conference call on Saturday about efforts to end the war with Iran",
+  "srcRef": 1,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Trump listed countries whose leaders he spoke with in a conference call on Saturday about efforts to end the war with Iran"
+  ],
+  "context": "Trump demands widespread sign-up to Abraham Accords as part of Iran peace deal. Published 2026. In a lengthy social media post,",
+  "p_yes": 0.9674,
+  "id": "F2",
+  "stage": "repair",
+  "reason": "relative_date_unresolved",
+  "detail": "Saturday"
+ },
+ {
+  "fait": "Iran's top negotiator Mohammad Bagher Ghalibaf arrived in Qatar on Monday as part of the diplomatic process to end the war with the United States",
+  "extract": "Iran's top negotiator Mohammad Bagher Ghalibaf arrived in Qatar on Monday as part of the \"diplomatic process\" to end the war with the United States, state media reported",
+  "srcRef": 1,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Iran's top negotiator Mohammad Bagher Ghalibaf arrived in Qatar on Monday as part of the \"diplomatic process\" to end the war with the United States, state media reported"
+  ],
+  "context": "Trump demands widespread sign-up to Abraham Accords as part of Iran peace deal. Published 2026. While Trump said Monday that negotiations with Iran were \"proceeding nicely,\" Iran warned that it was not yet close to an agreement.",
+  "p_yes": 0.9746,
+  "id": "F11",
+  "stage": "repair",
+  "reason": "relative_date_unresolved",
+  "detail": "Monday"
+ },
+ {
+  "fait": "Israel's relations with Middle East states have undergone many significant upheavals, and over the years have fluctuated between bitter, bloody wars and covert cooperation.",
+  "extract": "Israel’s relations with Middle East states have undergone many significant\nupheavals, and over the years have fluctuated between bitter, bloody wars and\ncovert cooperation.",
+  "srcRef": 15,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Israel’s relations with Middle East states have undergone many significant\nupheavals, and over the years have fluctuated between bitter, bloody wars and\ncovert cooperation."
+  ],
+  "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. -- 1 of 5 --\n\n108\nINTRODUCTION",
+  "p_yes": 0.9656,
+  "id": "F70",
+  "stage": "corroboration",
+  "reason": "uncorroborated_weak_source"
+ },
+ {
+  "fait": "The peace agreement with Egypt widened the spectrum even further and opened the door to official civil and economic partnerships.",
+  "extract": "The peace agreement with Egypt widened the spectrum even further\nand opened the door to official civil and economic partnerships.",
+  "srcRef": 15,
+  "llmClass": "fait",
+  "extractPieces": [
+   "The peace agreement with Egypt widened the spectrum even further\nand opened the door to official civil and economic partnerships."
+  ],
+  "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. 107\nCZU: 327:341.24:338.48(569.4:53) DOI:https://doi.org/10.5281/zenodo.10047618\nLAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL\nAND ARAB COUNTRIES AND THEIR INFLUENCE ON\nREGIONAL TOURISM\nWael ARAIDE,\nPhD student of AAP,\nWael77@walla.co.il\nAbstract: Israel’s relations with Arab Middle East states have undergone many\nsignificant upheavals, and over the years have fluctuated between bitter, bloody wars and\ncovert cooperation.",
+  "p_yes": 0.9817,
+  "id": "F71",
+  "stage": "corroboration",
+  "reason": "uncorroborated_weak_source"
+ },
+ {
+  "fait": "The first country in the Arab countries to sign a peace agreement was Egypt, which led to economic cooperation.",
+  "extract": "The first country in the Arab countries to sign a peace agreement was\nEgypt, which led to economic cooperation.",
+  "srcRef": 15,
+  "llmClass": "fait",
+  "extractPieces": [
+   "The first country in the Arab countries to sign a peace agreement was\nEgypt, which led to economic cooperation."
+  ],
+  "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. This period ended with the second intifada and the wars in Gaza\n[1].",
+  "p_yes": 0.9774,
+  "id": "F72",
+  "stage": "corroboration",
+  "reason": "uncorroborated_weak_source"
+ },
+ {
+  "fait": "The collaborations are not only limited to the intelligence and security field, but also to the economic field. Cooperation in the field of tourism takes place with countries legitimized by agreements.",
+  "extract": "The collaborations are not only limited to the intelligence and security field,\nbut also to the economic field. Cooperation in the field of tourism takes place with\ncountries legitimized by agreements.",
+  "srcRef": 15,
+  "llmClass": "fait",
+  "extractPieces": [
+   "The collaborations are not only limited to the intelligence and security field,\nbut also to the economic field. Cooperation in the field of tourism takes place with\ncountries legitimized by agreements."
+  ],
+  "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. Lately, peace agreements were signed with the United Arab Emirates,\nKuwait, Bahrain, Morocco, Qatar [3], and a cooperation was promoted without a\npeace agreement with Saudi Arab [1].",
+  "p_yes": 0.9787,
+  "id": "F73",
+  "stage": "corroboration",
+  "reason": "uncorroborated_weak_source"
+ },
+ {
+  "fait": "On the other hand, many Israeli tourists began to go and visit these countries, especially Egypt, when most of them went to the Sinai area, which is a tourist area and quite safe compared to other places in Egypt. And a lot of Israeli Arab citizens visited Egypt and Jordan, where they have relatives.",
+  "extract": "On the other hand, many Israeli tourists began to go and visit these\ncountries, especially Egypt, when most of them went to the Sinai area, which is a\ntourist area and quite safe compared to other places in Egypt. And a lot of Israeli\nArab citizens visited Egypt and Jordan, where they have relatives.",
+  "srcRef": 15,
+  "llmClass": "fait",
+  "extractPieces": [
+   "On the other hand, many Israeli tourists began to go and visit these\ncountries, especially Egypt, when most of them went to the Sinai area, which is a\ntourist area and quite safe compared to other places in Egypt. And a lot of Israeli\nArab citizens visited Egypt and Jordan, where they have relatives."
+  ],
+  "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. The first Arab countries to sign peace agreements with Israel were Egypt\nand Jordan, and over the years we have seen the arrival of tourists to Israel and vice\nversa, but the barrier still existed and not many Arab tourists came to Israel because\nit was still the general boycott from the side of most Arab countries toward\ns Israel\n[1, 2].",
+  "p_yes": 0.9707,
+  "id": "F74",
+  "stage": "corroboration",
+  "reason": "uncorroborated_weak_source"
+ },
+ {
+  "fait": "About 400,000 Israeli tourists visited Egypt in 2023, it is likely that the majority visited Sinai.",
+  "extract": "The number of Egyptian tourists is even\nsmaller compared to about 400,000 Israeli tourists who visited Egypt this year, it is\nlikely that the majority visited Sinai.",
+  "srcRef": 15,
+  "llmClass": "fait",
+  "extractPieces": [
+   "The number of Egyptian tourists is even\nsmaller compared to about 400,000 Israeli tourists who visited Egypt this year, it is\nlikely that the majority visited Sinai."
+  ],
+  "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. This is one of the problematic things that prevents the realization of the tourism\npotential\nFor example, in 2018, the number of Egyptian tourists who visited the State\nof Israel was only about 6,200 tourists [2].",
+  "p_yes": 0.9615,
+  "id": "F81",
+  "replacedBy": {
+   "fait": "About 400,000 Israeli tourists visited Egypt this year, it is likely that the majority visited Sinai.",
+   "extract": "The number of Egyptian tourists is even\nsmaller compared to about 400,000 Israeli tourists who visited Egypt this year, it is\nlikely that the majority visited Sinai.",
+   "srcRef": 15,
+   "llmClass": "fait",
+   "extractPieces": [
+    "The number of Egyptian tourists is even\nsmaller compared to about 400,000 Israeli tourists who visited Egypt this year, it is\nlikely that the majority visited Sinai."
+   ],
+   "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. This is one of the problematic things that prevents the realization of the tourism\npotential\nFor example, in 2018, the number of Egyptian tourists who visited the State\nof Israel was only about 6,200 tourists [2].",
+   "p_yes": 0.9615,
+   "id": "F81"
+  },
+  "faitVerifie": "About 400,000 Israeli tourists visited Egypt this year, it is likely that the majority visited Sinai.",
+  "dateConverted": "this year -> 2023",
+  "stage": "corroboration",
+  "reason": "uncorroborated_weak_source"
+ },
+ {
+  "fait": "The State of Israel has tremendous potential for some of the best and most sought-after tourist places in the world.",
+  "extract": "The State of Israel has tremendous potential for some of the best and most\nsought-after tourist places in the world.",
+  "srcRef": 15,
+  "llmClass": "fait",
+  "extractPieces": [
+   "The State of Israel has tremendous potential for some of the best and most\nsought-after tourist places in the world."
+  ],
+  "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. -- 3 of 5 --\n\n110",
+  "p_yes": 0.955,
+  "id": "F76",
+  "stage": "corroboration",
+  "reason": "uncorroborated_weak_source"
+ },
+ {
+  "fait": "The very fact that the potential exists and the places are there then the problem for the Arab tourist to get to Israel is not the lack of places or the lack of attractions, and if you look at it then in general the State of Israel has the most touristic places and one of the holiest places for Islam - the Holy City of Jerusalem that has one of the holy places for Islam and Christians and every Arab would like to go to them and visit them.",
+  "extract": "The very fact that the potential exists and\nthe places are there then the problem for the Arab tourist to get to Israel is not the\nlack of places or the lack of attractions, and if you look at it then in general the\nState of Israel has the most touristic places and one of the holiest places for Islam -\nthe Holy City of Jerusalem that has one of the holy places for Islam and Christians\nand every Arab would like to go to them and visit them.",
+  "srcRef": 15,
+  "llmClass": "fait",
+  "extractPieces": [
+   "The very fact that the potential exists and\nthe places are there then the problem for the Arab tourist to get to Israel is not the\nlack of places or the lack of attractions, and if you look at it then in general the\nState of Israel has the most touristic places and one of the holiest places for Islam -\nthe Holy City of Jerusalem that has one of the holy places for Islam and Christians\nand every Arab would like to go to them and visit them."
+  ],
+  "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. -- 3 of 5 --\n\n110\nThe State of Israel has tremendous potential for some of the best and most\nsought-after tourist places in the world.",
+  "p_yes": 0.9667,
+  "id": "F77",
+  "stage": "corroboration",
+  "reason": "uncorroborated_weak_source"
+ },
+ {
+  "fait": "The psychological barrier greatly hinders the Israeli tourist from visiting Arab countries. The psychological fear is that the Israeli tourist fears that the Arabs will harm him because he is a Jew and the thought that these two peoples are enemies still prevents the number of Israeli tourists from visiting Arab countries.",
+  "extract": "On the other hand, which is the side of the Israeli tourist, there is also the\npsychological barrier that greatly hinders the Israeli tourist from visiting Arab\ncountries. The psychological fear is that the Israeli tourist fears that the Arabs will\nharm him because he is a Jew and the thought that these two peoples are enemies\nstill prevents the number of Israeli tourists from visiting Arab countries.",
+  "srcRef": 15,
+  "llmClass": "fait",
+  "extractPieces": [
+   "On the other hand, which is the side of the Israeli tourist, there is also the\npsychological barrier that greatly hinders the Israeli tourist from visiting Arab\ncountries. The psychological fear is that the Israeli tourist fears that the Arabs will\nharm him because he is a Jew and the thought that these two peoples are enemies\nstill prevents the number of Israeli tourists from visiting Arab countries."
+  ],
+  "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. There is no doubt that the potential of tourist places in the State of Israel is one of\nthe best in the world, but as mentioned before, the main barrier that prevents a large\nwave of tourism to Israel from Arab countries is the psychological barrier and fear\nof boycott from the Arab world [2].",
+  "p_yes": 0.9803,
+  "id": "F83",
+  "replacedBy": {
+   "fait": "The psychological barrier greatly hinders the Israeli tourist from visiting Arab countries. The psychological fear is that the Israeli tourist fears that the Arabs will harm him because he is a Jew and the thought that these two peoples are enemies still prevents the number of Israeli tourists from visiting Arab countries.",
+   "extract": "On the other hand, which is the side of the Israeli tourist, there is also the\npsychological barrier that greatly hinders the Israeli tourist from visiting Arab\ncountries. The psychological fear is that the Israeli tourist fears that the Arabs will\nharm him because he is a Jew and the thought that these two peoples are enemies\nstill prevents the number of Israeli tourists from visiting Arab countries.",
+   "srcRef": 15,
+   "llmClass": "fait",
+   "extractPieces": [
+    "On the other hand, which is the side of the Israeli tourist, there is also the\npsychological barrier that greatly hinders the Israeli tourist from visiting Arab\ncountries. The psychological fear is that the Israeli tourist fears that the Arabs will\nharm him because he is a Jew and the thought that these two peoples are enemies\nstill prevents the number of Israeli tourists from visiting Arab countries."
+   ],
+   "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. There is no doubt that the potential of tourist places in the State of Israel is one of\nthe best in the world, but as mentioned before, the main barrier that prevents a large\nwave of tourism to Israel from Arab countries is the psychological barrier and fear\nof boycott from the Arab world [2].",
+   "p_yes": 0.9803,
+   "id": "F83"
+  },
+  "stage": "corroboration",
+  "reason": "uncorroborated_weak_source"
+ },
+ {
+  "fait": "The culture and tourism fields of international cooperation between Israel and Arab countries has potential, but unfortunately is not developing as quickly as it could be.",
+  "extract": "The culture and tourism fields of international cooperation between Israel\nand Arab countries has potential, but unfortunately is not developing as quickly as\nit could be.",
+  "srcRef": 15,
+  "llmClass": "fait",
+  "extractPieces": [
+   "The culture and tourism fields of international cooperation between Israel\nand Arab countries has potential, but unfortunately is not developing as quickly as\nit could be."
+  ],
+  "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. Compared to\nCairo or other cities in Egypt and this shows the barrier we talked about earlier and\nit is the psychological fear [2].",
+  "p_yes": 0.9724,
+  "id": "F79",
+  "stage": "corroboration",
+  "reason": "uncorroborated_weak_source"
+ },
+ {
+  "fait": "Egypt is the best example for this phenomena. Although there are diplomatic relations and peace agreement, there are still only few cultural and tourism relations.",
+  "extract": "Egypt is the best example for this phenomena. Although there are\ndiplomatic relations and peace agreement, there are still only few cultural and\ntourism relations.",
+  "srcRef": 15,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Egypt is the best example for this phenomena. Although there are\ndiplomatic relations and peace agreement, there are still only few cultural and\ntourism relations."
+  ],
+  "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. SUMMARY\nThe culture and tourism fields of international cooperation between Israel\nand Arab countries has potential, but unfortunately is not developing as quickly as\nit could be.",
+  "p_yes": 0.9643,
+  "id": "F80",
+  "stage": "corroboration",
+  "reason": "uncorroborated_weak_source"
+ },
+ {
+  "fait": "Egypt tourism agents not once tried to initiate cooperation like tourism cruises including Israel and Egypt, common international conferences and arts and music events, however they still cope with possible uneasiness of local community to accept Israel as a friend, and they prefer to wait.",
+  "extract": "Egypt tourism agents not once tried to initiate cooperation like\ntourism cruises including Israel and Egypt, common international conferences and\narts and music events, however they still cope with possible uneasiness of local\ncommunity to accept Israel as a friend, and they prefer to wait.",
+  "srcRef": 15,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Egypt tourism agents not once tried to initiate cooperation like\ntourism cruises including Israel and Egypt, common international conferences and\narts and music events, however they still cope with possible uneasiness of local\ncommunity to accept Israel as a friend, and they prefer to wait."
+  ],
+  "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. Although there are\ndiplomatic relations and peace agreement, there are still only few cultural and\ntourism relations.",
+  "p_yes": 0.9252,
+  "id": "F85",
+  "stage": "corroboration",
+  "reason": "uncorroborated_weak_source"
+ },
+ {
+  "fait": "After the signing of the recent peace agreements in the last decade with other Arab countries such as Qatar, the United Arab Emirates, Morocco, Bahrain, Kuwait, the feeling that we suffer less from a boycott and Arab tourists began to visit the State of Israel which in the past they were afraid to do because there was still a boycott from most Arab countries.",
+  "extract": "After the signing of the recent peace agreements in the last decade with\nother Arab countries such as Qatar, the United Arab Emirates, Morocco, Bahrain,\nKuwait, the feeling that we suffer less from a boycott and Arab tourists began to\nvisit the State of Israel which in the past they were afraid to do because there was\nstill a boycott from most Arab countries",
+  "srcRef": 15,
+  "llmClass": "fait",
+  "stage": "corroboration",
+  "reason": "uncorroborated_weak_source",
+  "extractPieces": [
+   "After the signing of the recent peace agreements in the last decade with\nother Arab countries such as Qatar, the United Arab Emirates, Morocco, Bahrain,\nKuwait, the feeling that we suffer less from a boycott and Arab tourists began to\nvisit the State of Israel which in the past they were afraid to do because there was\nstill a boycott from most Arab countries"
+  ],
+  "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. -- 2 of 5 --\n\n109\nTOURISM DEVELOPMENT",
+  "recovered": true,
+  "p_yes": 0.9654
+ },
+ {
+  "fait": "In 2018, the number of Egyptian tourists who visited the State of Israel was only about 6,200 tourists.",
+  "extract": "For example, in 2018, the number of Egyptian tourists who visited the State\nof Israel was only about 6,200 tourists",
+  "srcRef": 15,
+  "llmClass": "fait",
+  "stage": "corroboration",
+  "reason": "uncorroborated_weak_source",
+  "extractPieces": [
+   "For example, in 2018, the number of Egyptian tourists who visited the State\nof Israel was only about 6,200 tourists"
+  ],
+  "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. This is one of the problematic things that prevents the realization of the tourism\npotential",
+  "recovered": true,
+  "p_yes": 0.9659,
+  "replacedBy": {
+   "fait": "In 2018, the number of Egyptian tourists who visited the State of Israel was only about 6,200 tourists.",
+   "extract": "For example, in 2018, the number of Egyptian tourists who visited the State\nof Israel was only about 6,200 tourists",
+   "srcRef": 15,
+   "llmClass": "fait",
+   "stage": "verifier",
+   "reason": "extract_absent",
+   "extractPieces": [
+    "For example, in 2018, the number of Egyptian tourists who visited the State\nof Israel was only about 6,200 tourists"
+   ],
+   "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. This is one of the problematic things that prevents the realization of the tourism\npotential",
+   "recovered": true,
+   "p_yes": 0.9659
+  }
+ },
+ {
+  "fait": "I gave earlier for example that large numbers of Israeli tourists visited Egypt and most of them visited Sinai and not Cairo or another city in Egypt and it shows that the Israeli tourist likes to spend time in tourist areas in Arab countries that have interesting attractions but do not want friction with Arab citizens. Compared to Cairo or other cities in Egypt and this shows the barrier we talked about earlier and it is the psychological fear.",
+  "extract": "I gave\nearlier for example that large numbers of Israeli tourists visited Egypt and most of\nthem visited Sinai and not Cairo or another city in Egypt and it shows that the\nIsraeli tourist likes to spend time in tourist areas in Arab countries that have\ninteresting attractions but do not want friction with Arab citizens. Compared to\nCairo or other cities in Egypt and this shows the barrier we talked about earlier and\nit is the psychological fear",
+  "srcRef": 15,
+  "llmClass": "fait",
+  "stage": "corroboration",
+  "reason": "uncorroborated_weak_source",
+  "extractPieces": [
+   "I gave\nearlier for example that large numbers of Israeli tourists visited Egypt and most of\nthem visited Sinai and not Cairo or another city in Egypt and it shows that the\nIsraeli tourist likes to spend time in tourist areas in Arab countries that have\ninteresting attractions but do not want friction with Arab citizens. Compared to\nCairo or other cities in Egypt and this shows the barrier we talked about earlier and\nit is the psychological fear"
+  ],
+  "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. The psychological fear is that the Israeli tourist fears that the Arabs will\nharm him because he is a Jew and the thought that these two peoples are enemies\nstill prevents the number of Israeli tourists from visiting Arab countries.",
+  "recovered": true,
+  "p_yes": 0.9515
+ },
+ {
+  "fait": "The main barrier that prevents a large wave of tourism to Israel from Arab countries is the psychological barrier and fear of boycott from the Arab world.",
+  "extract": "the main barrier that prevents a large\nwave of tourism to Israel from Arab countries is the psychological barrier and fear\nof boycott from the Arab world",
+  "srcRef": 15,
+  "llmClass": "fait",
+  "stage": "corroboration",
+  "reason": "uncorroborated_weak_source",
+  "extractPieces": [
+   "the main barrier that prevents a large\nwave of tourism to Israel from Arab countries is the psychological barrier and fear\nof boycott from the Arab world"
+  ],
+  "context": "LAST YEARS PEACE AGREEMENTS BETWEEN ISRAEL AND ARAB COUNTRIES AND THEIR INFLUENCE ON REGIONAL TOURISM. Published 2023. There is no doubt that the potential of tourist places in the State of Israel is one of\nthe best in the world, but as mentioned before,",
+  "recovered": true,
+  "p_yes": 0.9179
+ }
+]

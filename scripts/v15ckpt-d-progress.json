@@ -1,0 +1,386 @@
+[
+ {
+  "sentence": "The Arab League long upheld a strict, unchanging policy of refusing to recognize Israel.",
+  "id": "F47",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "As early as 1962, Saudi Arabia had committed itself to positions of neither recognizing nor normalizing ties with Israel.",
+  "id": "F25",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "For decades, Arab states' posture toward Israel rested on firm political and ideological opposition.",
+  "id": "F34",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "In 1973, Arab states imposed an oil embargo on nations backing Israel.",
+  "id": "F23",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "The 1973 embargo was orchestrated by the Organization of Arab Petroleum Exporting Countries.",
+  "id": "F50",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "The 2020 Abraham Accords formalized normalized relations between Israel and several Arab states.",
+  "id": "F24",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "The UAE and Bahrain normalized ties with Israel in 2020, with Sudan and Morocco following soon after.",
+  "id": "F28",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "Gulf-Israel relations evolved dramatically from non-recognition and hostility to formal normalization under the Accords.",
+  "id": "F33",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "The Abraham Accords of 2020 are seen as a watershed moment that reshaped Middle East geopolitics.",
+  "id": "F40",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "Washington promoted the Accords to knit key allies together against Iran and other regional threats.",
+  "id": "F30",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "The United States has played a central role in security cooperation between Gulf states and Israel.",
+  "id": "F29",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "Since the start of this century, Saudi Arabia and Israel have quietly cooperated politically and economically to counter Iran-led Shiite organizations.",
+  "id": "F21",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "A clear movement toward Saudi-Israeli normalization has been observable.",
+  "id": "F22",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "Normalization gave Gulf states access to Israeli defense technology and intelligence, reinforcing their national security.",
+  "id": "F36",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "Iran and Turkey were displeased when Israel and Arab states normalized relations, since the Palestinians' concerns went unaddressed.",
+  "id": "F45",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "Saudi Arabia's de facto ruler informed Trump in November 2025 that Riyadh was willing to enter the agreement, provided a viable route to Palestinian statehood existed.",
+  "id": "F5",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "Crown Prince Abdullah of Saudi Arabia put forward the Arab Peace Initiative in 2002, during the Arab League Summit held in Beirut, Lebanon.",
+  "id": "F26",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "The Initiative demanded Israel's complete withdrawal from all territories occupied after the 1967 war.",
+  "id": "F27",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "The Six-Day War of 1967 saw Israel capture the West Bank, Gaza, Sinai, and the Golan Heights.",
+  "id": "F49",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "The Initiative offered Israel recognition from the Arab world in exchange for full withdrawal from occupied territories.",
+  "id": "F51",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "The Initiative required a just settlement of the refugee problem consistent with UN General Assembly Resolution 194.",
+  "id": "F52",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "Miller also deemed any near-term broadening of the Accords highly improbable.",
+  "id": "F7",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "According to Trump, the nations talked about included Saudi Arabia, the UAE, Qatar, Pakistan, Turkiye, Egypt, Jordan, and Bahrain.",
+  "id": "F46",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "Houthi attacks inside Saudi Arabia have escalated.",
+  "id": "F15",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "Mohammed bin Salman skipped the G20 summit amid the intensifying Houthi attacks.",
+  "id": "F11",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "The Gaza conflict and Houthi attacks pushed Washington and Riyadh closer, prompting an announcement in August 2024 that military supplies to Saudi Arabia would resume.",
+  "id": "F43",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "States that take part typically organize and carry out joint drills featuring warfare practice, missile shield work, sea-based missions, antisubmarine combat, and antiterror activities.",
+  "id": "F38",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "The normalization of relations between Israel and the Arab states was unwelcome to countries like Iran and Turkey, as it ignored what mattered to the Palestinians.",
+  "id": "F45",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "Trump is connecting a peace deal with Iran to the Abraham Accords.",
+  "id": "F1",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "In December 2026, Trump characterized Iran as severely weakened and asserted that its armed forces and weapons-making capability had suffered extensive damage.",
+  "id": "F16",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "Saudi Arabia's de facto leader informed Trump in November 2025 that the kingdom could sign on to the normalization agreements provided that progress toward Palestinian statehood was clearly outlined.",
+  "id": "F5",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "Trump voiced hope that Saudi Arabia would join the Abraham Accords soon.",
+  "id": "F10",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "Trump stated that simultaneous accession by all these countries to the Accords should be mandatory.",
+  "id": "F2",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "Trump named Saudi Arabia, the UAE, Qatar, Pakistan, Türkiye, Egypt, Jordan, and Bahrain among countries talked about.",
+  "id": "F46",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "Washington is pursuing a defense agreement with Riyadh to bolster its regional security posture.",
+  "id": "F44",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "Trump renewed his accession request following the October 2025 Israel-Hamas agreement ending the Gaza war.",
+  "id": "F8",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "Trump and his top diplomat Marco Rubio gave differing assessments of when an Iran war-ending deal might come.",
+  "id": "F9",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "In May 2026, Trump stated that the majority of nations he had spoken with ought to be prepared, eager, and capable of turning this Iranian accord into something far more momentous historically.",
+  "id": "F3",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "Trump reframed his Iran peace effort as a grand bargain spanning the Middle East.",
+  "id": "F4",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "The UAE's Centennial 2071, alongside Saudi Vision 2030 and Kuwait's Vision 2035, target economies that are knowledge-based and diversified.",
+  "id": "F53",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "Saudi Arabia's flagship NEOM project is a post-fossil megacity run entirely on renewable energy.",
+  "id": "F55",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "The UAE and Bahrain see Israel as a valued partner for scientific innovation and educational collaboration.",
+  "id": "F37",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "Gulf development strategies paired with normalization span diversification, technology, trade, investment, tourism, and cultural exchange.",
+  "id": "F57",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "Attempts at solving the Palestinian refugee problem, ongoing since 1948, have all been unsuccessful.",
+  "id": "F18",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "Saudi Arabia, the UAE, and Qatar have steadily provided billions of dollars for Palestinian refugees, salaries, and essential public services.",
+  "id": "F54",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "A modern Palestinian energy system will likely stay technically and politically tied to Israel's.",
+  "id": "F19",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "The Biden administration recalibrated U.S.-Saudi relations in light of the Gaza conflict and growing cooperation in advanced technology.",
+  "id": "F41",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ },
+ {
+  "sentence": "Deepening U.S.-Saudi digital-technology partnership marks a move beyond oil-centered cooperation.",
+  "id": "F42",
+  "supported": true,
+  "reason": null,
+  "detail": "supported",
+  "senseControl": "carried_byte_identical"
+ }
+]
