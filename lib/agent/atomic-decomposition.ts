@@ -41,10 +41,10 @@ You will receive cited sentences from an analytical artifact. For EACH one:
 2. NO new information: every atomic fact must be literally entailed by the original sentence. Do not add dates, numbers, names, causal links, or precision the original did not state.
 3. Interpretive or evaluative fragments (mechanisms, significance, likelihood judgments) are NOT facts: strip their citations and rewrite them as analysis fragments attributed to NomosX.
 4. If the original is already a single atomic fact, return it unchanged.
-5. Preserve every [SRC-N] tag exactly as attributed — never move a fact to a different source number.
+5. Preserve every citation tag EXACTLY as attributed — never move a fact to a different source number. Citations may carry a verbatim-extract suffix [SRC-N:Ek]: the suffix is part of the citation and MUST be preserved verbatim on the atomic fact it belonged to — dropping it makes the fact unverifiable.
 
 OUTPUT — strict JSON, nothing else:
-{"items":[{"original":"<the input sentence>","facts":[{"text":"<atomic fact with [SRC-N]>","srcRef":<N>}],"analysisFragments":["<uncited analysis text>"]}]}`;
+{"items":[{"original":"<the input sentence>","facts":[{"text":"<atomic fact with its exact citation tag, e.g. [SRC-N] or [SRC-N:Ek]>","srcRef":<N>}],"analysisFragments":["<uncited analysis text>"]}]}`;
 
 /**
  * Decompose a batch of cited sentences. Producer-pinned LLM call.
@@ -136,7 +136,7 @@ export async function applyAtomicDecomposition(
       if (typeof obj === 'string') {
         for (const s of obj.split(/(?<=[.!?])\s+/)) {
           const t = s.trim();
-          if (t.length >= 25 && /\[SRC-\d+\]/.test(t)) unique.set(t, (unique.get(t) ?? 0) + 1);
+          if (t.length >= 25 && /\[SRC-\d+(?::E\d+)?\]/.test(t)) unique.set(t, (unique.get(t) ?? 0) + 1);
         }
       } else if (Array.isArray(obj)) obj.forEach(walkCollect);
       else if (obj && typeof obj === 'object') Object.values(obj).forEach(walkCollect);
@@ -151,11 +151,11 @@ export async function applyAtomicDecomposition(
     for (const d of dec.sentences) {
       const factsText = d.facts.map(f => {
         // guarantee the citation tag is present exactly once per fact
-        const hasTag = /\[SRC-\d+\]/.test(f.text);
+        const hasTag = /\[SRC-\d+(?::E\d+)?\]/.test(f.text);
         return hasTag ? f.text : `${f.text} [SRC-${f.srcRef}]`;
       }).join(' ');
       const analysisText = d.analysisFragments.length
-        ? ' ' + d.analysisFragments.map(a => `NomosX analysis: ${a.replace(/\[SRC-\d+\]/g, '').trim()}`).join(' ')
+        ? ' ' + d.analysisFragments.map(a => `NomosX analysis: ${a.replace(/\[SRC-\d+(?::E\d+)?\]/g, '').trim()}`).join(' ')
         : '';
       replacementByOriginal.set(d.original, (factsText + analysisText).trim());
     }

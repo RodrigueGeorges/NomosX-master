@@ -2147,6 +2147,12 @@ export function buildCacheKey(request: LLMRequest): string {
   hash.update(JSON.stringify([
     request.provider ?? null, request.model ?? null, request.producerFamily ?? null,
     request.maxCostUsd ?? null,
+    // jury independence (measured live 2026-12-23): the three seats share
+    // provider+task+messages and differ only by forceEndpoint/forceModel —
+    // without these in the key, in-flight coalescing AND the persistent cache
+    // collapse three independent jurors into a single model's repeated vote
+    request.forceEndpoint ?? null, request.forceModel ?? null,
+    request.disableThinking ?? null,
   ]));
   hash.update(String(request.temperature ?? 0.2));
   hash.update(String(request.jsonMode ?? false));
