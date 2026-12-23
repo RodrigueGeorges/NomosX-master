@@ -3,24 +3,32 @@
  * (directive 2026-12-21). Runs after the draft is persisted, with its own
  * 2h budget, writes stats.minicheckPublished onto the pipelineRun row.
  *
- * Reference-text correction (same directive): verification runs against the
- * FULL document reassembled from SourceChunk — methodology, results and
- * discussion included — not the 8000-char head the reader's extractedText
- * carries. Each claim is verified against the top 3 passages (keyword +
- * embedding hybrid, sentence-boundary windows of ~1000 chars), stopping at
- * the first supporting passage. A fact supported nowhere in its document is
- * unsupported; a fact supported after the 20000th character is supported.
+ * EXTRACT-FIRST verification (directive 2026-12-23): every cited fact is
+ * verified against the numbered verbatim extract [SRC-N:Ek] the analyst
+ * wrote it from — the extract (≤500 chars) plus one context sentence. The
+ * 3-passage retrieval is gone from production: an extract reference that
+ * does not resolve means the fact is removed, not re-searched. Retrieval
+ * remains as a diagnostic tool only.
+ *
+ * Measurement-bug fixes (same directive):
+ *  - runBatch keeps each pair's index through halving retries — a failed
+ *    left half no longer shifts right-half verdicts onto wrong facts.
+ *  - a fact whose batch ultimately fails counts as unverified against the
+ *    artifact (coverage incomplete), never silently dropped.
+ *  - the reported rate's denominator is ALL cited facts — rejects,
+ *    unverified and extract-less included.
  */
 
 export interface ClaimVerdictDetail {
   claim: string;
   srcRef: number;
+  extractIdx: number | null;
   verdict: 'supported' | 'not_supported' | 'unclear';
-  passagesUsed: number;
-  passageText: string;
-  passageOffset: number;
-  docIsFullText: boolean;
-  docLength: number;
+  /** MiniCheck raw score (p_yes) — audit requires the score, not just the label */
+  score: number | null;
+  document: string;
+  documentOffset: number;
+  extractLength: number;
 }
 
 export interface MinicheckVerifyInput {
@@ -29,9 +37,6 @@ export interface MinicheckVerifyInput {
   readings: any[];
   budgetMs?: number;
   label?: string;
-  /** Audit hook — fired once per judged claim with the decisive passage.
-   *  Production leaves it unset; measurement harnesses use it for flip
-   *  accounting and rejection exports. */
   onVerdict?: (d: ClaimVerdictDetail) => void;
 }
 
@@ -44,6 +49,9 @@ export interface MinicheckPublishedStats {
   unclear: number;
   unverified: number;
   unverifiableNoDoc: number;
+  /** cited facts with no resolvable extract reference — removed facts,
+   *  counted against the artifact, never silently passed */
+  unverifiableNoExtract: number;
   unsupportedRatio: number;
   durationMs: number;
   batchesFailed: number;
@@ -52,19 +60,12 @@ export interface MinicheckPublishedStats {
   budgetExhausted?: boolean;
   unavailable?: boolean;
   error?: string;
-  passageStats?: {
-    rounds: number[];
-    supportedAtRound: number[];
-    meanPassagesPerClaim: number;
-    fullTextClaims: number;
-    abstractOnlyClaims: number;
-  };
 }
 
 export const MINICHECK_BUDGET_MS = Number(process.env.NOMOSX_MINICHECK_BUDGET_MS ?? 2 * 60 * 60 * 1000); // 2h
 
 /** Reassemble a source's full text from SourceChunk rows (ordered), or
- *  null when the corpus holds no chunks for it. */
+ *  null when the corpus holds no chunks for it. Diagnostic/context use. */
 export async function fullTextFromChunks(sourceId: string): Promise<string | null> {
   const { prisma } = await import('../db');
   const chunks = await prisma.sourceChunk.findMany({
@@ -73,26 +74,23 @@ export async function fullTextFromChunks(sourceId: string): Promise<string | nul
     select: { content: true },
   });
   if (chunks.length === 0) return null;
-  // chunks may overlap by construction — newline-boundary concatenation is
-  // the conservative reassembly: retrieval windows are sentence-cut
-  // downstream, exact stitch fidelity is not required.
   return chunks.map(c => c.content).join('\n');
 }
 
 interface ClaimWork {
   claim: string;
   srcRef: number;
-  doc: string;
-  docIsFullText: boolean;
-  passages?: import('./passage-retrieval').ScoredPassage[];
+  extractIdx: number | null;
+  document: string;
+  documentOffset: number;
+  extractLength: number;
   verdict?: 'supported' | 'not_supported' | 'unclear';
-  supportedAtRound?: number;
-  passagesUsed?: number;
+  score?: number | null;
 }
 
 /**
- * Verify every cited published claim against the full text of its cited
- * source, top-3 passages with early stop. Returns the gate-consumed stats.
+ * Verify every cited published claim against the verbatim extract it was
+ * written from. Single round, batch retry 4→2→1 with index-keeping.
  */
 export async function runMinicheckVerification(input: MinicheckVerifyInput): Promise<MinicheckPublishedStats | null> {
   const label = input.label ?? '[minicheck-verify]';
@@ -102,199 +100,156 @@ export async function runMinicheckVerification(input: MinicheckVerifyInput): Pro
   if (!minicheckEnabled()) return null;
 
   const { extractPublishedClaims } = await import('./claim-grounding');
-  const { topPassages } = await import('./passage-retrieval');
+  const { numberedExtracts, parseExtractRef, extractWithContext } = await import('./evidence-extracts');
   const published = extractPublishedClaims(input.html);
 
-  // ── build per-claim work items against FULL documents (SourceChunk
-  // reassembly first, readings/fulltext/abstract as fallback) ──
+  // ── resolve each claim's extract reference ──
   const works: ClaimWork[] = [];
+  let unverifiableNoExtract = 0;
   let unverifiableNoDoc = 0;
-  let fullTextClaims = 0, abstractOnlyClaims = 0;
+  const fullTextCache = new Map<string, string | null>();
+  const readingBySourceId = new Map((input.readings as any[]).map((r: any) => [r.sourceId, r]));
+
   for (const c of published) {
-    const ref = c.sourceRef!;
-    if (ref < 1 || ref > input.topSources.length) { unverifiableNoDoc++; continue; }
-    const src: any = input.topSources[ref - 1];
-    const chunked = await fullTextFromChunks(src.id).catch(() => null);
-    const fallback = String(
-      (input.readings as any[]).find((r: any) => r.sourceId === src.id)?.extractedText
-      ?? src.fullText ?? src.abstract ?? ''
-    );
-    const doc = (chunked && chunked.length > fallback.length) ? chunked : fallback;
-    if (doc.length < 200) { unverifiableNoDoc++; continue; }
-    const claim = String(c.text ?? '').replace(/\[SRC-\d+\]/g, '').trim();
-    if (claim.length < 20) { unverifiableNoDoc++; continue; }
-    const docIsFullText = doc.length > 8500;
-    if (docIsFullText) fullTextClaims++; else abstractOnlyClaims++;
-    works.push({ claim: claim.slice(0, 1000), srcRef: ref, doc, docIsFullText });
-  }
+    const rawText = String(c.text ?? '');
+    const ref = parseExtractRef(rawText)
+      ?? (c.sourceRef ? { srcRef: c.sourceRef, extractIdx: (c as any).extractIdx ?? null } : null);
+    if (!ref || ref.srcRef < 1 || ref.srcRef > input.topSources.length) { unverifiableNoExtract++; continue; }
+    const src: any = input.topSources[ref.srcRef - 1];
+    const reading: any = readingBySourceId.get(src.id);
+    const extracts = numberedExtracts(reading);
 
-  // ── passage selection per claim. Embeddings are cached PER DOCUMENT:
-  // ~30 claims share each source text, and naive per-claim selection
-  // re-embeds every window every time (measured: 18k sequential embeds
-  // where ~900 unique ones suffice — the difference between a 2h and a
-  // 3h+ measurement). Window embedding calls run 8-wide. ──
-  const docGroups = new Map<string, ClaimWork[]>();
-  for (const w of works) {
-    const group = docGroups.get(w.doc) ?? [];
-    group.push(w);
-    docGroups.set(w.doc, group);
-  }
-  const { sentenceWindows } = await import('./passage-retrieval');
-  const { embedText } = await import('./semantic-engine');
-  const embedBatch = async (texts: string[]): Promise<number[][] | undefined> => {
-    try {
-      const out: number[][] = new Array(texts.length);
-      for (let i = 0; i < texts.length; i += 8) {
-        const slice = texts.slice(i, i + 8);
-        const embs = await Promise.all(slice.map(t => embedText(t.slice(0, 1200)).catch(() => undefined)));
-        embs.forEach((e, j) => { if (e) out[i + j] = e; });
-      }
-      return out.some(e => e) ? out : undefined;
-    } catch { return undefined; }
-  };
-  for (const [doc, group] of docGroups) {
-    const windows = sentenceWindows(doc, 1000);
-    const windowEmbs = windows.length > 3 ? await embedBatch(windows) : undefined;
-    const claimEmbs = await embedBatch(group.map(w => w.claim));
-    for (let gi = 0; gi < group.length; gi++) {
-      const w = group[gi];
-      w.passages = await topPassages(doc, w.claim, {
-        maxPassages: 3, maxChars: 1000,
-        windowEmbeddings: windowEmbs,
-        claimEmbedding: claimEmbs?.[gi],
-      }).catch(() => undefined);
-      if (!w.passages || w.passages.length === 0) {
-        w.passages = [{ text: doc.slice(0, 1000), index: 0, lexical: 1, semantic: 0, combined: 1, approxOffset: 0 }];
-      }
+    let extractIdx = ref.extractIdx;
+    let extract: string | null = null;
+    if (extractIdx !== null && extractIdx >= 1 && extractIdx <= extracts.length) {
+      extract = extracts[extractIdx - 1];
     }
-  }
-  console.log(`${label} passage selection done — ${works.length} claims over ${docGroups.size} documents`);
+    if (!extract) {
+      // no valid extract reference — the fact is removed, not re-searched
+      unverifiableNoExtract++;
+      input.onVerdict?.({
+        claim: rawText.replace(/\[SRC-\d+(?::E\d+)?\]/g, '').trim().slice(0, 300),
+        srcRef: ref.srcRef, extractIdx, verdict: 'not_supported', score: null,
+        document: '', documentOffset: -1, extractLength: 0,
+      });
+      continue;
+    }
 
-  // ── batched verification by rounds: round 1 = every claim's best
-  // passage; claims not supported advance with their next passage. Early
-  // stop per claim, batching preserved across claims. Batch failure retries
-  // at halved sizes 4→2→1 (directive robustness): a single pair cannot hit
-  // the 120s wall. ──
+    // context sentence from the full text when available
+    if (!fullTextCache.has(src.id)) {
+      const chunked = await fullTextFromChunks(src.id).catch(() => null);
+      const fallback = String(reading?.extractedText ?? src.fullText ?? src.abstract ?? '');
+      fullTextCache.set(src.id, (chunked && chunked.length > fallback.length) ? chunked : (fallback || null));
+    }
+    const fullText = fullTextCache.get(src.id) ?? null;
+    const { document, offset } = extractWithContext(extract, fullText);
+    if (document.length < 30) { unverifiableNoDoc++; continue; }
+
+    const claim = rawText.replace(/\[SRC-\d+(?::E\d+)?\]/g, '').trim();
+    if (claim.length < 20) { unverifiableNoExtract++; continue; }
+    works.push({
+      claim: claim.slice(0, 1000),
+      srcRef: ref.srcRef,
+      extractIdx,
+      document,
+      documentOffset: offset,
+      extractLength: extract.length,
+    });
+  }
+
+  // ── batched verification, single round, index-keeping retries ──
   const MC_BATCH = 4;
   let durationMs = 0;
   let batchesFailed = 0;
-  let budgetExhausted = false;
-  const roundSizes: number[] = [];
-  const supportedAtRound = [0, 0, 0];
 
-  async function runBatch(pairs: Array<{ claim: string; document: string }>): Promise<Array<{ label: 'supported' | 'not_supported' | 'unclear'; score: number }> | null> {
-    const mc = await minicheckCheck(pairs);
-    if (mc && mc.results.length >= pairs.length) { durationMs += mc.durationMs; return mc.results; }
-    if (pairs.length === 1) { durationMs += mc?.durationMs ?? 0; return mc?.results ?? null; }
-    // halve and retry — a batch that timed out at 4 stands at 2, and a
-    // single pair cannot hit the wall at all
-    const mid = Math.ceil(pairs.length / 2);
-    const left = await runBatch(pairs.slice(0, mid));
-    const right = await runBatch(pairs.slice(mid));
-    if (!left && !right) return null;
-    return [...(left ?? []), ...(right ?? [])];
+  type Pair = { claim: string; document: string };
+  /** Returns verdicts mapped by work index — indices travel WITH the pairs
+   *  through halving, so a failed left half can never shift right-half
+   *  verdicts onto the wrong facts (the v13 measurement bug). */
+  async function runBatchIndexed(items: Array<{ workIdx: number; pair: Pair }>): Promise<void> {
+    const mc = await minicheckCheck(items.map(i => i.pair));
+    if (mc && mc.results.length >= items.length) {
+      durationMs += mc.durationMs;
+      items.forEach((it, k) => {
+        const v = mc.results[k];
+        if (!v) return;
+        works[it.workIdx].verdict = v.label;
+        // score must be p_yes — the service puts max(p_yes,p_no) in `score`
+        // and the real p_yes in raw ("p_yes=0.xxxx") (minicheck_check.py)
+        const m = String((v as any).raw ?? '').match(/p_yes=([0-9.]+)/);
+        works[it.workIdx].score = m ? parseFloat(m[1]) : (typeof v.score === 'number' ? v.score : null);
+      });
+      return;
+    }
+    durationMs += mc?.durationMs ?? 0;
+    if (items.length === 1) return; // single pair failed — stays unverified
+    const mid = Math.ceil(items.length / 2);
+    await runBatchIndexed(items.slice(0, mid));
+    await runBatchIndexed(items.slice(mid));
   }
 
-  const pending = new Set(works.map((_, i) => i));
-  for (let round = 0; round < 3 && pending.size > 0; round++) {
-    const roundIdx = [...pending];
-    roundSizes.push(roundIdx.length);
-    const jobs = roundIdx.map(i => ({
-      workIdx: i,
-      pair: {
-        claim: works[i].claim,
-        document: works[i].passages![round]?.text ?? works[i].passages![works[i].passages!.length - 1].text,
-      },
-    }));
-    const batchStarts: number[] = [];
-    for (let b = 0; b < jobs.length; b += MC_BATCH) batchStarts.push(b);
-    let cursor = 0;
-    const nextSlice = () => {
-      if (cursor >= batchStarts.length) return null;
-      if (Date.now() - started > budgetMs) {
-        budgetExhausted = true;
-        return null;
-      }
-      const b = batchStarts[cursor++];
-      return { b, sliceJobs: jobs.slice(b, b + MC_BATCH) };
-    };
-    const worker = async () => {
-      for (;;) {
-        const unit = nextSlice();
-        if (!unit) return;
-        const { b, sliceJobs } = unit;
-      const results = await runBatch(sliceJobs.map(j => j.pair));
-      if (!results) {
-        batchesFailed++;
-        continue; // stay pending — after round 3 they count as unverified
-      }
-      for (let k = 0; k < sliceJobs.length; k++) {
-        const w = works[sliceJobs[k].workIdx];
-        const v = results[k];
-        if (!v) continue;
-        if (v.label === 'supported') {
-          w.verdict = 'supported';
-          w.supportedAtRound = round;
-          w.passagesUsed = round + 1;
-          supportedAtRound[round]++;
-          pending.delete(sliceJobs[k].workIdx);
-          input.onVerdict?.({ claim: w.claim, srcRef: w.srcRef, verdict: 'supported', passagesUsed: round + 1, passageText: sliceJobs[k].pair.document, passageOffset: w.passages?.[round]?.approxOffset ?? 0, docIsFullText: w.docIsFullText, docLength: w.doc.length });
-        } else if (round === 2) {
-          w.verdict = v.label === 'unclear' ? 'unclear' : 'not_supported';
-          w.passagesUsed = 3;
-          pending.delete(sliceJobs[k].workIdx);
-          input.onVerdict?.({ claim: w.claim, srcRef: w.srcRef, verdict: w.verdict, passagesUsed: 3, passageText: sliceJobs[k].pair.document, passageOffset: w.passages?.[2]?.approxOffset ?? 0, docIsFullText: w.docIsFullText, docLength: w.doc.length });
-        }
-        // not_supported/unclear in rounds 0-1 → advances to the next passage
-      }
-      const done = works.length - pending.size;
-      console.log(`${label} round ${round + 1} batch ${Math.floor(b / MC_BATCH) + 1}/${Math.ceil(jobs.length / MC_BATCH)} — ${done}/${works.length} settled, ${((Date.now() - started) / 60000).toFixed(1)}min elapsed`);
-      }
-    };
-    await Promise.all([worker(), worker()]);
-    if (budgetExhausted) {
-      console.warn(`${label} budget exhausted round ${round + 1} — ${pending.size} claims unverified (fail-closed)`);
+  const all = works.map((w, i) => ({ workIdx: i, pair: { claim: w.claim, document: w.document } }));
+  let budgetExhausted = false;
+  for (let b = 0; b < all.length; b += MC_BATCH) {
+    if (Date.now() - started > budgetMs) {
+      budgetExhausted = true;
+      console.warn(`${label} budget exhausted — ${all.length - b} pairs unverified (fail-closed)`);
       break;
     }
+    const slice = all.slice(b, b + MC_BATCH);
+    const before = works.filter(w => w.verdict).length;
+    await runBatchIndexed(slice);
+    const after = works.filter(w => w.verdict).length;
+    if (after - before < slice.length) batchesFailed++;
+    if ((b / MC_BATCH) % 10 === 0 || b + MC_BATCH >= all.length) {
+      console.log(`${label} batch ${Math.floor(b / MC_BATCH) + 1}/${Math.ceil(all.length / MC_BATCH)} — ${after}/${works.length} judged, ${((Date.now() - started) / 60000).toFixed(1)}min`);
+    }
+    input.onVerdict && slice.forEach(it => {
+      const w = works[it.workIdx];
+      if (w.verdict) {
+        input.onVerdict!({
+          claim: w.claim, srcRef: w.srcRef, extractIdx: w.extractIdx,
+          verdict: w.verdict, score: w.score ?? null, document: w.document,
+          documentOffset: w.documentOffset, extractLength: w.extractLength,
+        });
+      }
+    });
   }
 
-  const unverified = [...pending].length;
-  let checked = 0;
+  // ── tally — the denominator is ALL cited facts (directive): supported,
+  // rejected, unverified and extract-less alike ──
   const tally = { supported: 0, not_supported: 0, unclear: 0 };
-  let totalPassagesUsed = 0;
+  let checked = 0;
   for (const w of works) {
     if (!w.verdict) continue;
     checked++;
     tally[w.verdict]++;
-    totalPassagesUsed += w.passagesUsed ?? 1;
   }
-  const pairsOffered = works.length;
-  const denominator = checked + unverified + unverifiableNoDoc;
-  const unsupportedRatio = denominator > 0
-    ? (tally.not_supported + tally.unclear + unverified + unverifiableNoDoc) / denominator
-    : 0;
+  const unverified = works.filter(w => !w.verdict).length;
+  const totalCited = published.length;
+  // unclear counts as unsupported everywhere — an undecidable verdict is
+  // not evidence the claim holds
+  const unsupportedTotal = tally.not_supported + tally.unclear + unverified + unverifiableNoExtract + unverifiableNoDoc;
+  const unsupportedRatio = totalCited > 0 ? unsupportedTotal / totalCited : 1;
+  const coverageComplete = unverified === 0;
 
   const stats: MinicheckPublishedStats = {
     checked,
-    pairsOffered,
-    publishedClaims: published.length,
-    ...tally,
+    pairsOffered: works.length,
+    publishedClaims: totalCited,
+    supported: tally.supported,
+    not_supported: tally.not_supported,
+    unclear: tally.unclear,
     unverified,
     unverifiableNoDoc,
-    unsupportedRatio: Math.round(unsupportedRatio * 1000) / 1000,
+    unverifiableNoExtract,
+    unsupportedRatio,
     durationMs,
     batchesFailed,
-    coverageComplete: batchesFailed === 0 && unverified === 0 && checked === pairsOffered,
-    maxUnsupportedRatio: Number(process.env.NOMOSX_MINICHECK_MAX_UNSUPPORTED ?? 0.1),
+    coverageComplete,
+    maxUnsupportedRatio: 0.1,
     budgetExhausted,
-    passageStats: {
-      rounds: roundSizes,
-      supportedAtRound,
-      meanPassagesPerClaim: checked ? +(totalPassagesUsed / checked).toFixed(2) : 0,
-      fullTextClaims,
-      abstractOnlyClaims,
-    },
   };
-  console.log(`${label} ${checked}/${pairsOffered} claims — ${tally.supported} supported / ${tally.not_supported} not / ${tally.unclear} unclear / ${unverified} unverified / ${unverifiableNoDoc} no-doc (${Math.round(unsupportedRatio * 100)}%) — rounds ${roundSizes.join('>')}, supported@round ${supportedAtRound.join('/')}, mean ${stats.passageStats?.meanPassagesPerClaim} passages/claim — ${(durationMs / 60000).toFixed(1)}min`);
+  console.log(`${label} ${checked}/${works.length} judged — ${tally.supported} supported / ${tally.not_supported} not / ${tally.unclear} unclear / ${unverified} unverified / ${unverifiableNoExtract} no-extract — rate on full denominator ${(100 - unsupportedRatio * 100).toFixed(1)}% supported (${(durationMs / 60000).toFixed(1)}min)`);
   return stats;
 }

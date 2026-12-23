@@ -44,7 +44,7 @@ function stripCitations(s: string): string {
     .replace(/<sup\b[^>]*class="[^"]*cite[^"]*"[^>]*>[\s\S]*?<\/sup>/gi, '')
     .replace(/<sup\b[^>]*>[\s\S]*?<\/sup>/gi, '')
     // Remove raw [SRC-N] tags (single or comma-separated)
-    .replace(/\[SRC-\d+(?:\s*,\s*SRC-\d+)*\]/gi, '')
+    .replace(/\[SRC-\d+(?::E\d+)?(?:\s*,\s*SRC-\d+(?::E\d+)?)*\]/gi, '')
     // Remove (SRC-N, SRC-M) parenthetical citations
     .replace(/\(SRC-\d+(?:\s*,\s*SRC-\d+)*\)/gi, '')
     // Clean up trailing whitespace left by removed citations
@@ -85,12 +85,15 @@ function replaceCitations(text: string, sourceCount?: number): string {
     .replace(/\bi\s*<sup[^>]*>.*?<\/sup>\s*e\./gi, 'i.e.')
     // Remove [LIVE-DATA] placeholders that LLM left in text
     .replace(/\[LIVE-DATA\]/gi, '');
-  return normalized.replace(/\[SRC-(\d+)\]/g, (_, n) => {
+  return normalized.replace(/\[SRC-(\d+)(?::E(\d+))?\]/g, (_, n, ek) => {
     const num = parseInt(n, 10);
     if (sourceCount && (num < 1 || num > sourceCount)) {
       return ''; // Remove out-of-range citation
     }
-    return `<sup class="cite"><a href="#ref-${n}" title="Source ${n}">${n}</a></sup>`;
+    // extract-first: the verbatim extract index rides along as data-extract
+    // so post-render verification can resolve [SRC-N:Ek] back (directive 2026-12-23)
+    const xattr = ek ? ` data-extract="${ek}"` : '';
+    return `<sup class="cite"><a href="#ref-${n}" title="Source ${n}"${xattr}>${n}</a></sup>`;
   });
 }
 

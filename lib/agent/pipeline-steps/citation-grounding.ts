@@ -56,6 +56,36 @@ export async function runPostRenderCitationAndGrounding(deps: CitationGroundingD
     recordDegradedStep(stats, 'CITATION_REPAIR', repairErr);
   }
 
+  // CITED-FACT CAP (directive 2026-12-23): max 100 unique cited facts per
+  // note — excess citations are stripped, their sentences remain as analysis
+  try {
+    const { enforceCitedFactCap } = await import('../cited-fact-cap');
+    const cap = enforceCitedFactCap(html, 100);
+    if (cap.stripped > 0) {
+      html = cap.html;
+      bumpHtmlArtifact();
+      console.log(`${label} CITED-FACT CAP: ${cap.citedFacts} unique cited facts — ${cap.stripped} citations stripped beyond 100`);
+      (stats as any).citedFactCap = { citedFacts: cap.citedFacts, stripped: cap.stripped };
+    }
+  } catch (capErr) {
+    console.warn(`${label} CITED-FACT CAP: failed (non-blocking):`, capErr);
+  }
+
+  // SOURCE-SHARE CAP (directive 2026-12-23): no source carries more than
+  // 15% of cited facts — excess citations stripped to analysis
+  try {
+    const { enforceSourceShareCap } = await import('../cited-fact-cap');
+    const share = enforceSourceShareCap(html, 0.15);
+    if (share.stripped > 0) {
+      html = share.html;
+      bumpHtmlArtifact();
+      console.log(`${label} SOURCE-SHARE CAP: ${share.stripped} citations stripped — concentration over 15% per source`);
+      (stats as any).sourceShareCap = { perSource: share.perSource, stripped: share.stripped };
+    }
+  } catch (shareErr) {
+    console.warn(`${label} SOURCE-SHARE CAP: failed (non-blocking):`, shareErr);
+  }
+
   // CLAIM GROUNDING: deterministically verify each claim against its cited source (NLI, CPU-only)
   try {
     const { groundClaimsWithNLI } = await import('../claim-grounding');

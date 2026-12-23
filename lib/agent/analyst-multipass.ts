@@ -13,6 +13,7 @@
  */
 
 import { callLLM, ProducerUnavailableError, ProducerRefusedError, LLMCostLimitError } from '../llm/unified-llm';
+import { numberedExtracts } from './evidence-extracts';
 import { isContentFilterRefusal } from '../llm/producer-sensitivity';
 
 /** Fatal LLM halts must never be swallowed by a degrade-to-empty catch —
@@ -335,13 +336,23 @@ Year: ${s.year || "N/A"}`;
             .slice(0, capOn ? n : arr?.length ?? n)
             .map((x: any) => String(x).slice(0, capOn ? chars : undefined))
             .join(" | ") || "None";
+        // EXTRACT-FIRST (directive 2026-12-23): the citable substance is the
+        // reader's VERBATIM evidence spans, numbered per source. The analyst
+        // writes each fact FROM one extract and cites it [SRC-N:Ek] — claims
+        // paraphrases stay as orientation only, never as citable ground.
+        const evidenceSpans: string[] = numberedExtracts(reading);
+        const numbered = evidenceSpans
+          .map((e: string, k: number) => `  [SRC-${i + 1}:E${k + 1}] "${e.slice(0, 500)}"`)
+          .join('\n');
         context += `
-READER EXTRACTIONS:
+READER EXTRACTIONS (orientation only — NOT citable ground):
   CLAIMS: ${capList(reading.claims, 8, 220)}
   METHODS: ${capList(reading.methods, 4, 160)}
   RESULTS: ${capList(reading.results, 6, 220)}
   LIMITATIONS: ${capList(reading.limitations, 4, 160)}
-  CONFIDENCE: ${reading.confidence}`;
+  CONFIDENCE: ${reading.confidence}
+VERBATIM EXTRACTS (the ONLY citable evidence — cite as [SRC-${i + 1}:Ek]):
+${numbered || '  None verified — do not cite this source for facts.'}`;
       }
 
       if (abstract) {
@@ -555,7 +566,7 @@ CITATION RULES (NON-NEGOTIABLE):
 - A dataPoint without [SRC-N] is NOT a data point — it is an opinion.
 - Do NOT extract numbers you cannot trace to a specific source's extracted text.
 - If a source mentions a number, extract it WITH the [SRC-N] tag.
-- CITATION SPREAD: Extract dataPoints from as many different GROUNDED sources as possible. You MUST cite at least ${Math.max(3, Math.ceil(groundedCount * 0.7))} distinct sources across all mechanisms. Do not over-rely on 3-4 sources — each grounded source was extracted for a reason. Go through them systematically and extract at least one dataPoint from each relevant one. Claims without [SRC-N] citations WILL BE DELETED from the final report.
+- EXTRACT-FIRST: dataPoints are written FROM the numbered verbatim extracts [SRC-N:Ek] — cite the exact extract each dataPoint comes from. If no extract states it, it is not a dataPoint. Claims without [SRC-N] citations WILL BE DELETED from the final report.
 - CITATION QUALITY: Each source shows its Quality score. When several GROUNDED sources support the same claim, anchor the citation to the HIGHEST-Quality one — load-bearing claims must rest on your strongest evidence, not the weakest source that happens to mention it. Reserve low-Quality sources (<40/100) for context or corroboration, never as sole support for a key mechanism.
 - ATOMIC-FACT RULE (directive 2026-12-21, non-negotiable): ONE citation = ONE atomic verifiable fact.
   * Every sentence carrying [SRC-N] must state exactly ONE fact that a checker could verify against the passage: one number, one date, one event, one attribution, one documented mechanism — nothing more. Never attach a citation to a sentence that bundles several facts, a causal interpretation, or an evaluative judgment: the verifier reads the passage literally and strict-implication fails on synthesis.
@@ -1154,9 +1165,13 @@ CITATION RULES (NON-NEGOTIABLE):
 - The "actorMap" array: 3-5 actors, ≤150 words in total; every "commitment" naming an instrument MUST cite [SRC-N]. No generic actors ("the international community", "stakeholders").
 - A claim without [SRC-N] is not evidence — it is opinion. The Devil's Advocate will reject uncited claims.
 - future_extrapolation claims cite the present_fact or active_mechanism they derive from, not new sources.
-- CITATION DIVERSITY (HARD REQUIREMENT): ${groundedCount} sources are grounded and citable for facts. You MUST cite at least ${Math.max(3, Math.ceil(groundedCount * 0.5))} different [SRC-N] sources across the analysis. Do not cluster on 3-4 sources — spread citations across the grounded base.
-- CRITICAL ENFORCEMENT: Before outputting JSON, extract all [SRC-N] tags from your draft, convert to a Set, and check the size. If below ${Math.max(3, Math.ceil(groundedCount * 0.5))}, you MUST go back and add citations from uncited GROUNDED sources to relevant claims. Reports with fewer than ${Math.max(3, Math.ceil(groundedCount * 0.5))} distinct citations WILL BE REJECTED and discarded.
-- CITATION SPREADING STRATEGY: Group your grounded sources by theme (e.g., first third for mechanisms, middle for stakeholders, last for outcomes). Ensure each theme section cites from its relevant source group. This guarantees broad coverage.
+- EXTRACT-FIRST DISCIPLINE (directive 2026-12-23 — replaces all citation quotas, which manufactured decorative citations):
+  * Every cited fact is written FROM one numbered verbatim extract — cite it as [SRC-N:Ek] (e.g. [SRC-5:E2]). If no extract supports the fact, the fact does not exist: drop it or move the idea to uncited analysis.
+  * The fact must stand alone without the extract — no "this", "the incident", "the paper": name actors, dates and figures explicitly.
+  * An extract stating a study's OBJECTIVE ("this paper examines…") is never a RESULT — cite it only for what it literally says.
+  * NEVER put a citation on analysis, synthesis or corpus-talking sentences ("SRC-9 argues…", "the corpus shows…", your own adjudications). Citations mark extracted facts only. Analysis is presented as NomosX analysis.
+  * AT MOST 100 distinct cited facts in the whole analysis — density over volume; every citation costs verification time.
+  * Decorative citation is fabrication: a [SRC-N] whose extract does not state the fact is worse than no citation.
 
 HOW THIS WILL BE GRADED (the critic's exact rubric):
 - Every claim is extracted atomically and verified against its cited source's text. A [SRC-N] tag whose source does not contain the claim's premise is fabrication — worse than no citation.

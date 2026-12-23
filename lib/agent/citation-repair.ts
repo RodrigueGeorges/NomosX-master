@@ -331,11 +331,12 @@ export function repairCitations(
   let totalSanitized = 0;
   let totalBackfilled = 0;
 
-  // Step 1: Backfill citations from analyst JSON
-  const backfill = backfillCitationsFromAnalysis(workingHtml, analysis, sources.length);
-  workingHtml = backfill.html;
-  totalBackfilled = backfill.injected;
-  allDetails.push(...backfill.details);
+  // backfillCitationsFromAnalysis DELETED (directive 2026-12-23): citation
+  // quotas are removed, so the mechanism they justified has no purpose —
+  // and it never injected anything anyway: it searched for block-level
+  // closing tags in text whose tags were already stripped. Analyst-authored
+  // citations the renderer drops are a renderer defect, not a pretext for
+  // post-hoc injection.
 
   // OT-cleanup: all lexical-similarity citation injection removed (steps 2,
   // 2b, 2c). Matching a paragraph to a source by title/author/term overlap

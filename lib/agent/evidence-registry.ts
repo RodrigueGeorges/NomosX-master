@@ -99,14 +99,16 @@ export function replaceSrcWithEvidenceIds(
 
   // Replace HTML <sup class="cite"> tags
   masked = masked.replace(
-    /<sup class="cite"><a href="#ref-(\d+)"[^>]*>\s*\d+\s*<\/a><\/sup>/gi,
-    (match, numStr: string) => {
+    /<sup class="cite"><a href="#ref-(\d+)"([^>]*)>\s*\d+\s*<\/a><\/sup>/gi,
+    (match, numStr: string, attrs: string) => {
       const num = parseInt(numStr);
       const evidenceId = registry.indexToEvidence.get(num - 1);
       if (evidenceId) {
         const entry = registry.evidenceToSource.get(evidenceId);
         if (entry) entry.citationCount++;
-        return `<sup class="cite"><a href="#ref-${num}" data-evidence="${evidenceId}">${num}</a></sup>`;
+        // preserve the extract-first data-extract attribute through the rewrite
+        const x = String(attrs).match(/data-extract="\d+"/);
+        return `<sup class="cite"><a href="#ref-${num}" data-evidence="${evidenceId}"${x ? ' ' + x[0] : ''}>${num}</a></sup>`;
       }
       return match;
     },

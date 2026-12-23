@@ -107,6 +107,18 @@ export interface ReadingResultV3 {
   /** LLM extraction spend for this reading — lets callers aggregate
    *  reader cost into stats instead of under-counting it. */
   costUsd?: number;
+  /** Verbatim evidence spans aligned with `claims` — the exact text each
+   *  claim was extracted from, verified as present in the source text
+   *  (directive 2026-12-23: the reader was caught inventing content from
+   *  parametric knowledge; a claim without verifiable evidence is dropped
+   *  at extraction time). */
+  claimEvidence?: string[];
+  /** Same alignment for `results`. */
+  resultEvidence?: string[];
+  /** false = context-only, never citable: insufficient text (<200 chars)
+   *  or foundational/reference notices. Downstream citation numbering must
+   *  exclude these. */
+  citable?: boolean;
   error?: string;
 }
 
@@ -864,7 +876,7 @@ let _currentDomain: string | undefined;
  * Extract rich structured data from a full paper or abstract.
  * Uses a much more detailed prompt than V2.
  */
-async function deepExtract(
+export async function deepExtract(
   source: any,
   text: string,
   depth: "full_text" | "abstract",
@@ -921,9 +933,9 @@ EXTRACT the following with maximum precision. ${quantitativeDescriptor}
 Return JSON:
 {
   "sourceType": "${sourceType}",
-  "claims": ["max 5 main claims/findings — be specific, include numbers if available"],
+  "claims": [{"text": "max 5 main claims/findings — be specific, include numbers if available", "evidence": "EXACT verbatim span copied from TEXT that this claim is extracted from — no paraphrase, no ellipsis"}],
   "methods": ["${methodsDescriptor}"],
-  "results": ["${resultsDescriptor}"],
+  "results": [{"text": "${resultsDescriptor}", "evidence": "EXACT verbatim span copied from TEXT supporting this result"}],
   "limitations": ["max 3 — both stated and implied limitations"],
   "confidence": "high|medium|low",
   "quantitative": {
@@ -976,6 +988,7 @@ Return JSON:
 }
 
 Be PRECISE. Extract EXACT numbers. If a value is not stated, omit it. Do not invent data.
+HARD RULE — EVIDENCE OR SILENCE: every claim/result must carry its verbatim evidence span copied character-for-character from the TEXT above. If the TEXT does not state it, it does not exist — no matter what the title, authors or your prior knowledge of the work suggest. A bibliographic notice, an abstract stub or a thin text means empty arrays. Never complete from outside knowledge.
 For mechanisms: extract the causal chain — how does X affect Y? What is the direction? Is this explicitly stated by the authors (isStated=true) or inferred (isStated=false)?
 For claimClassifications: classify EACH claim as:
 - "consensus": aligns with established view in the field
@@ -1002,11 +1015,46 @@ For originalityAssessment: assess whether this work is incremental (extends exis
       return fallback;
     }
 
+    // ── Evidence verification (directive 2026-12-23): the reader was
+    // caught inventing claims from parametric knowledge — a 103-char
+    // bibliographic notice "yielded" 5 claims and 5 results of a book it
+    // never read. Every claim/result must now carry a verbatim evidence
+    // span verified present in the source text; unverifiable = dropped. ──
+    const verifyPair = (item: any): { text: string; evidence: string } | null => {
+      // object form {text, evidence}
+      if (item && typeof item === 'object' && typeof item.text === 'string') {
+        const ev = String(item.evidence ?? '').trim();
+        if (ev.length >= 20 && verifyStatedSpan(ev, text)) {
+          return { text: item.text.trim(), evidence: ev.slice(0, 600) };
+        }
+        return null;
+      }
+      // legacy string form: self-locate — accept only if the claim itself
+      // (or its long prefix) is near-verbatim in the text; a paraphrase
+      // without evidence cannot be trusted post-hoc
+      if (typeof item === 'string' && item.trim().length >= 20) {
+        const t = item.trim();
+        if (verifyStatedSpan(t, text)) return { text: t, evidence: t.slice(0, 600) };
+      }
+      return null;
+    };
+    const verifiedClaims = (Array.isArray(extracted.claims) ? extracted.claims : [])
+      .map(verifyPair).filter((x: any): x is { text: string; evidence: string } => x !== null);
+    const verifiedResults = (Array.isArray(extracted.results) ? extracted.results : [])
+      .map(verifyPair).filter((x: { text: string; evidence: string } | null): x is { text: string; evidence: string } => x !== null);
+    const droppedClaims = (Array.isArray(extracted.claims) ? extracted.claims.length : 0) - verifiedClaims.length;
+    const droppedResults = (Array.isArray(extracted.results) ? extracted.results.length : 0) - verifiedResults.length;
+    if (droppedClaims + droppedResults > 0) {
+      console.log(`[Reader V3] evidence-verification dropped ${droppedClaims} claims / ${droppedResults} results for ${source.id} (unverifiable in text)`);
+    }
+
     return {
       sourceId: source.id,
-      claims: extracted.claims || [],
+      claims: verifiedClaims.map((c: { text: string; evidence: string }) => c.text),
+      claimEvidence: verifiedClaims.map((c: { text: string; evidence: string }) => c.evidence),
       methods: extracted.methods || [],
-      results: extracted.results || [],
+      results: verifiedResults.map((r: { text: string; evidence: string }) => r.text),
+      resultEvidence: verifiedResults.map((r: { text: string; evidence: string }) => r.evidence),
       limitations: extracted.limitations || [],
       confidence: extracted.confidence || "medium",
       // V3.2: record detected source type
@@ -1290,6 +1338,45 @@ async function processSource(source: any, enablePdf: boolean, memoryBlock?: stri
   // Skip very short content
   if (text.length < 100) {
     return ruleBasedExtractionV3(source, text);
+  }
+
+  // ── Insufficient-text guard (directive 2026-12-23): below 200 chars
+  // there is nothing to extract FROM — the LLM was caught completing
+  // 103-char bibliographic notices into 5 invented claims + 5 invented
+  // results out of parametric knowledge (foundational:geopolitics:*).
+  // No LLM call, no claims, and the source is non-citable: context only. ──
+  const isFoundational = String(source.id ?? '').startsWith('foundational:') || source.provider === 'foundational';
+  // ── venue-quality gate (directive 2026-12-23): podcasts, promotional
+  // pages and student memoirs are context only, even when hosted on
+  // Zenodo/DataCite/institutional repositories. Live evidence: a podcast
+  // episode (datacite zenodo "Ep. 928") was the most-cited source of the
+  // v13 artifact (51 facts), and an undergraduate honors thesis carried
+  // 17 more. Hosting ≠ peer review. ──
+  const textHead = text.slice(0, 3000).toLowerCase();
+  const titleL = String(source.title ?? '').toLowerCase();
+  const isPodcast = /^ep[.\s]\d/.test(titleL) || textHead.includes('episode summary') || textHead.includes('show notes') || textHead.includes('podcast transcript');
+  const isStudentWork = textHead.includes('undergraduate honors thesis') || textHead.includes("master's thesis") || textHead.includes('bachelor thesis') || textHead.includes('mémoire de master') || textHead.includes('thesis submitted') || textHead.includes('dissertation submitted') || titleL.includes('honors thesis');
+  const isPromotional = textHead.includes('sponsored content') || textHead.includes('press release distribution') || textHead.includes('advertisement feature');
+  const isContextOnlyType = isPodcast || isStudentWork || isPromotional;
+  if (isContextOnlyType) {
+    console.log(`[Reader V3] ${source.id} — context-only venue (${isPodcast ? 'podcast' : isStudentWork ? 'student memoir' : 'promotional'}): never citable`);
+  }
+  if (text.length < 200 || isFoundational || isContextOnlyType) {
+    const thin = ruleBasedExtractionV3(source, text);
+    // rule-based claims are verbatim sentences by construction, but a text
+    // this thin carries no citable evidence — strip them all
+    thin.claims = [];
+    thin.results = [];
+    thin.claimEvidence = [];
+    thin.resultEvidence = [];
+    (thin as any).citable = false;
+    (thin as any).extractionSkipped = isFoundational ? 'foundational_context_only' : isContextOnlyType ? 'venue_context_only' : 'insufficient_text';
+    if (isFoundational) {
+      console.log(`[Reader V3] ${source.id} — foundational reference notice: context only, never citable (no LLM extraction)`);
+    } else {
+      console.log(`[Reader V3] ${source.id} — text ${text.length} chars < 200: no LLM extraction, non-citable`);
+    }
+    return thin;
   }
 
   // Persist chunks of every full text read — the SourceChunk table was empty

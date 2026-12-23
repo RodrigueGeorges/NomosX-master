@@ -33,6 +33,9 @@ export interface AtomicClaim {
   sentenceIndex: number;
   sourceRef: number | null; // [SRC-N] number, or null if uncited
   sourceRefTag: string | null; // [SRC-N] tag as it appears
+  /** extract-first: the k of [SRC-N:Ek] when the citation carries a verbatim
+   *  extract reference — verification resolves the extract through it */
+  extractIdx?: number | null;
   verdict: ClaimVerdict;
   evidenceSnippet: string | null;
   score: number; // 0-1, lexical overlap score
@@ -75,8 +78,11 @@ function extractSentencesFromHtml(html: string): { text: string; raw: string; st
   // Convert <sup class="cite"><a href="#ref-N" data-evidence="EN">EN</a></sup> to [SRC-N]
   // so that decomposeIntoClaims can find citations after tag stripping.
   let normalized = html.replace(
-    /<sup class="cite"><a href="#ref-(\d+)"[^>]*>[^<]*<\/a><\/sup>/g,
-    '[SRC-$1]'
+    /<sup class="cite"><a href="#ref-(\d+)"([^>]*)>[^<]*<\/a><\/sup>/g,
+    (_m, n, attrs) => {
+      const x = String(attrs).match(/data-extract="(\d+)"/);
+      return x ? `[SRC-${n}:E${x[1]}]` : `[SRC-${n}]`;
+    }
   );
   // Also convert standalone <a href="#ref-N"> to [SRC-N]
   normalized = normalized.replace(/<a href="#ref-(\d+)"[^>]*>[^<]*<\/a>/g, '[SRC-$1]');
@@ -174,15 +180,15 @@ function decomposeIntoClaims(
     // Skip reference-list fragments — not claims, just citation metadata
     if (isReferenceFragment(sent.text)) return;
 
-    // Find [SRC-N] references in the sentence
-    const srcMatches = [...sent.text.matchAll(/\[SRC-(\d+)\]/g)];
+    // Find [SRC-N] references in the sentence (extract-first: [SRC-N:Ek] included)
+    const srcMatches = [...sent.text.matchAll(/\[SRC-(\d+)(?::E(\d+))?\]/g)];
 
     if (srcMatches.length === 0) {
       // Uncited sentence — only flag if it contains factual assertions (numbers, dates)
       const hasFactualMarker = /\d+\.?\d*\s*%|\$\s?\d+|\b\d{4}\b|\b\d+[.,]?\d*\s*(?:billion|million|thousand)\b/i.test(sent.text);
       if (hasFactualMarker) {
         claims.push({
-          text: sent.text.replace(/\[SRC-\d+\]/g, '').trim(),
+          text: sent.text.replace(/\[SRC-\d+(?::E\d+)?\]/g, '').trim(),
           sentenceIndex: idx,
           sourceRef: null,
           sourceRefTag: null,
@@ -192,13 +198,15 @@ function decomposeIntoClaims(
         });
       }
     } else {
-      // Cited sentence — extract the primary source
+      // Cited sentence — extract the primary source (and its extract ref,
+      // carried on the claim as extractIdx for post-render verification).
       const primarySrc = parseInt(srcMatches[0][1], 10);
       claims.push({
-        text: sent.text.replace(/\[SRC-\d+\]/g, '').trim(),
+        text: sent.text.replace(/\[SRC-\d+(?::E\d+)?\]/g, '').trim(),
         sentenceIndex: idx,
         sourceRef: primarySrc,
         sourceRefTag: srcMatches[0][0],
+        extractIdx: srcMatches[0][2] ? parseInt(srcMatches[0][2], 10) : null,
         verdict: 'unsupported', // default, will be updated by grounding
         evidenceSnippet: null,
         score: 0,
