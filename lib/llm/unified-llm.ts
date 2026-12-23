@@ -1392,7 +1392,10 @@ export const CONTRACT_JUDGE_TASKS: ReadonlySet<LLMTask> = new Set<LLMTask>([
 export function assertLlmRunContract(task: LLMTask, provider: LLMProvider, model?: string | null): void {
   const t = normalizeTask(task);
   // 1. Kimi is reserved for final_judge ONLY — no other role, ever.
-  if (provider === 'kimi' && t !== 'final_judge') {
+  if (provider === 'kimi' && t !== 'final_judge' && t !== 'fact_check') {
+    // fact_check exception (user directive 2026-12-24): kimi is explicitly
+    // authorized for batched sense/analysis control — it is not the producer.
+    // Still excluded from jury seats and every other role.
     throw new LLMContractViolationError(
       `run-contract violation: kimi must serve final_judge only — refusing ${t} on kimi (no call attempted)`,
     );
@@ -2505,7 +2508,7 @@ async function callLLMProvider(request: LLMRequest): Promise<LLMResponse> {
       // ONLY — it must never serve any other role, including as a fallback.
       // v12 burned the moonshot recharge on 222 editor_in_chief + fallback
       // analyst calls; the final judge is a handful of calls per run.
-      if (p === 'kimi' && normalizeTask(request.task) !== 'final_judge') continue;
+      if (p === 'kimi' && normalizeTask(request.task) !== 'final_judge' && normalizeTask(request.task) !== 'fact_check') continue;
       if (!orderedProviders.includes(p) && getClientForProvider(p) && !await isCircuitOpen(p)) {
         orderedProviders.push(p);
       }

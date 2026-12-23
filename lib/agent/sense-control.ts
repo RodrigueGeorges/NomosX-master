@@ -50,6 +50,23 @@ export async function llmSenseControl(
   // starts with). kimi is reserved for final_judge by architecture; deepseek
   // is non-GLM and not the drafting family here (glm drafts), so it is a
   // legitimate control — cheap, reliable at extraction-style comparisons.
+  const attemptKimiDirect = () => callLLM({
+    task: 'fact_check',
+    provider: 'kimi',
+    disableThinking: true,
+    temperature: 0,
+    timeoutMs,
+    maxTokens: 400,
+    traceName: 'sense_control',
+    messages: [
+      { role: 'system', content: SYSTEM },
+      { role: 'user', content: `SOURCE FACT: ${factText}
+
+PUBLISHED SENTENCE: ${sentence}
+
+Same sense, strength and modality? First token YES or NO.` },
+    ],
+  });
   const attemptDeepseek = () => callLLM({
     task: 'fact_check',
     provider: 'deepseek',
@@ -74,7 +91,11 @@ Same sense, strength and modality? First token YES or NO.` },
     try {
       res = await attempt('openrouter', 'nvidia/nemotron-3-ultra-550b-a55b:free');
     } catch {
+      try {
+      res = await attemptKimiDirect();
+    } catch {
       res = await attemptDeepseek();
+    }
     }
     const text = (res.content || '').trim();
     const m = text.match(/^(YES|NO)(?![a-z])/i);

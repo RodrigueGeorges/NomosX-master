@@ -1,0 +1,32 @@
+[
+ {
+  "id": "F60",
+  "fait": "In December 2026, Saudi Arabia tied normalization with Israel to a route toward Palestinian statehood that Israel's new government still rejected",
+  "faitVerifie": "In December 2026, Saudi Arabia tied normalization with Israel to a route toward Palestinian statehood that Israel's new government still rejected",
+  "extract": "Riyadh's terms are unchanged: Saudi Arabia ties normalization with Israel to a route toward Palestinian statehood that Israel's new government still rejects. The crown prince is absent: Mohammed bin Salman is skipping the G20 summit as Houthi attacks intensify, and Prince Faisal bin Farhan, the foreign minister, is heading the kingdom's team.",
+  "context": "Arab states-Israel normalization. Published December 2026.",
+  "srcRef": 2,
+  "minicheck": "supported",
+  "weak": false
+ },
+ {
+  "id": "F61",
+  "fait": "On December 9, 2026, a projectile fired by the Iran-backed Houthis struck the Kingdom Tower in Riyadh and injured 13 people",
+  "faitVerifie": "On December 9, 2026, a projectile fired by the Iran-backed Houthis struck the Kingdom Tower in Riyadh and injured 13 people",
+  "extract": "A day earlier, on Dec. 9, a projectile fired by the Iran-backed Houthis struck Riyadh's Kingdom Tower and injured 13 people—the second high-rise hit in the capital within four days—",
+  "context": "G20 summit coverage. Published December 2026.",
+  "srcRef": 2,
+  "minicheck": "supported",
+  "weak": false
+ },
+ {
+  "id": "F62",
+  "fait": "In December 2026, Trump stopped short of publicly confirming reports that Washington would hold up final implementation of the civil nuclear cooperation deal unless Riyadh joined the Abraham Accords",
+  "faitVerifie": "In December 2026, Trump stopped short of publicly confirming reports that Washington would hold up final implementation of the civil nuclear cooperation deal unless Riyadh joined the Abraham Accords",
+  "extract": "Trump stopped short of publicly confirming reports that Washington will hold up final implementation of the civil nuclear cooperation deal signed in July—set to take effect today pending a formal exchange of diplomatic notes—unless Riyadh joins the Abraham Accords.",
+  "context": "Trump-Saudi meeting coverage. Published December 2026.",
+  "srcRef": 2,
+  "minicheck": "supported",
+  "weak": false
+ }
+]
