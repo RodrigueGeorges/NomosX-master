@@ -4,31 +4,55 @@
    {
     "label": "nemotron-3-ultra-or",
     "family": "nemotron",
-    "ok": false,
-    "latencyMs": 2164,
-    "error": "All LLM providers failed for task \"fact_check\". Last error: 429 Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per ",
-    "usedFallback": false
+    "ok": true,
+    "latencyMs": 47055,
+    "usedFallback": true
    },
    {
     "label": "qwen4-35b-nothink",
     "family": "qwen",
     "ok": true,
-    "latencyMs": 60407,
-    "usedFallback": false
-   },
-   {
-    "label": "minimax-m3.1-flash",
-    "family": "minimax",
-    "ok": false,
-    "latencyMs": 90066,
-    "error": "All LLM providers failed for task \"fact_check\". Last error: Request was aborted.",
+    "latencyMs": 60945,
     "usedFallback": false
    }
   ],
-  "independentFamilies": 1,
-  "requiredCallsPerRun": 24,
-  "probeCallsSpent": 3,
-  "launchable": false
+  "independentFamilies": 2,
+  "requiredCallsPerRun": 16,
+  "probeCallsSpent": 2,
+  "launchable": true
  },
- "aborted": true
+ "jury": {
+  "wallSeconds": 1259.1,
+  "passedCount": 3,
+  "total": 8,
+  "allPassed": false,
+  "costUsd": 0,
+  "error": null,
+  "members": [
+   {
+    "provider": "freepool+fallback",
+    "family": "nemotron",
+    "valid": true,
+    "passed": 4,
+    "error": null
+   },
+   {
+    "provider": "freepool",
+    "family": "qwen",
+    "valid": true,
+    "passed": 6,
+    "error": null
+   }
+  ]
+ },
+ "finalJudge": {
+  "wallSeconds": 17.9,
+  "provider": "kimi",
+  "model": "kimi-k3.1-pro",
+  "jsonValid": true,
+  "publishable": false,
+  "reason": "The note concedes that the evidence cannot determine whether US pressure or Saudi statehood demands will prevail, yet still publishes a specific 2027–2028 Saudi-accession central scenario and through-",
+  "fatalIssue": "The central forecast is unsupported and mismatched to the note’s own evidentiary assessment.",
+  "costUsd": 0.013914000000000001
+ }
 }

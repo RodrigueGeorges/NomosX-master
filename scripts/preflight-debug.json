@@ -3,29 +3,28 @@
   {
    "label": "nemotron-3-ultra-or",
    "family": "nemotron",
-   "ok": false,
-   "latencyMs": 2108,
-   "error": "All LLM providers failed for task \"fact_check\". Last error: 429 Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per ",
-   "usedFallback": false
+   "ok": true,
+   "latencyMs": 26009,
+   "usedFallback": true
   },
   {
    "label": "qwen4-35b-nothink",
    "family": "qwen",
    "ok": true,
-   "latencyMs": 78642,
+   "latencyMs": 74489,
    "usedFallback": false
   },
   {
    "label": "minimax-m3.1-flash",
    "family": "minimax",
    "ok": false,
-   "latencyMs": 90069,
+   "latencyMs": 90056,
    "error": "All LLM providers failed for task \"fact_check\". Last error: Request was aborted.",
    "usedFallback": false
   }
  ],
- "independentFamilies": 1,
+ "independentFamilies": 2,
  "requiredCallsPerRun": 24,
  "probeCallsSpent": 3,
- "launchable": false
+ "launchable": true
 }
