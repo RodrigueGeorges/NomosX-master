@@ -1,0 +1,87 @@
+{
+ "version": "v16",
+ "question": "How does the normalization of relations between Arab states and Israel affect regional security architectures and Palestinian diplomatic positioning?",
+ "selection": {
+  "kept": 30,
+  "droppedCount": 32,
+  "perSource": {
+   "1": 7,
+   "2": 7,
+   "3": 1,
+   "8": 1,
+   "9": 12,
+   "13": 1,
+   "14": 1
+  },
+  "dropped": {
+   "F2": "redundant with F1/F46 (mandatory accession framing carried by F1)",
+   "F3": "vague promotional quote, no informational payload",
+   "F9": "internal Trump/Rubio timing disagreement — marginal to the question",
+   "F12": "redundant with F1 (Iran-Accords linkage)",
+   "F14": "superseded by F61 (day-precise)",
+   "F15": "superseded by F61 (specific strike)",
+   "F17": "delegation logistics, no analytical payload",
+   "F19": "Palestinian energy dependence — user: remove if unexploited",
+   "F20": "2016 electricity agreement — same",
+   "F22": "vague shift, >12mo moving topic — F21 carries it better",
+   "F23": "oil embargo context — interesting but peripheral to the two question axes",
+   "F25": "1962 Saudi position redundant with F48 arc",
+   "F28": "subsumed by F24 (Accords normalization)",
+   "F31": "free zones — off-question economics",
+   "F32": "diversification initiatives — off-question",
+   "F33": "vague transformation claim — F24/F36 carry it",
+   "F34": "vague opposition characterization — F48 is the precise version",
+   "F35": "redundant with F26",
+   "F37": "economic diversification — off-question",
+   "F39": "attributed thesis, not a fact for structure",
+   "F40": "watershed framing — vague",
+   "F41": "Biden recalibration >12mo moving — marginal",
+   "F42": "digital tech partnership — off-question",
+   "F44": "defense agreement pursuit — redundant with F43, >12mo",
+   "F47": "redundant with F48",
+   "F49": "territorial capture — context carried by F27",
+   "F50": "OAPEC — user: remove",
+   "F53": "Visions — user: remove",
+   "F55": "NEOM — user: remove",
+   "F57": "development plans — off-question",
+   "F58": "methodology/archetypes meta",
+   "F5dup": "n/a"
+  }
+ },
+ "kimiControlsCost": 0.082,
+ "judgeCosts": [
+  0.0306,
+  0.0242,
+  0.0139
+ ],
+ "delphiCost": 0.007,
+ "draftCost": 0.0123,
+ "finalJudge": {
+  "publishable": true,
+  "deviations": 0
+ },
+ "predictions": "scripts/v16-predictions.json",
+ "repairs": {
+  "judgeRound1": "5 deviations — 3 real defects repaired (verbatim F36/F5, modality F43), 2 category errors documented (scenario logic + methodology disclosure are mandated editorial content)",
+  "judgeRound2": "5 deviations — 3 real repaired (verbatim F29/F61, strengthening+vocabulary F5), templated blocks relabeled as editorial/methodology",
+  "judgeRound3": "publishable=true, 0 deviations"
+ },
+ "senseControl": "all 9 touched sentences passed kimi sense-control (incl. F1 with publication-metadata date input); unavailability = not validated, honored",
+ "jury": {
+  "verdict": "1/8 — statued",
+  "wallMinutes": 31.4,
+  "members": [
+   {
+    "seat": "nemotron-3-ultra-or",
+    "validVotes": 8,
+    "passed": 1
+   },
+   {
+    "seat": "qwen4-35b-nothink",
+    "validVotes": 8,
+    "passed": 7
+   }
+  ],
+  "perCriterion": "scripts/v16-jury-report.json"
+ }
+}

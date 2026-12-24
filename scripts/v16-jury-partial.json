@@ -1,0 +1,150 @@
+{
+ "nemotron-3-ultra-or": {
+  "falsifiable_thesis": {
+   "id": "falsifiable_thesis",
+   "label": "Thesis is a falsifiable, dated claim (not a topic)",
+   "passed": false,
+   "reason": "The thesis lacks a falsifiable, dated claim; it presents a topic with no specific horizon for observation.",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "scenario_probability": {
+   "id": "scenario_probability",
+   "label": "Central scenario carries a probability and an interval",
+   "passed": false,
+   "reason": "The note provides scenario probabilities (19%, 79%, 2%) but no explicit probability intervals or ranges for any scenario, violating the requirement that probabilities must be paired with intervals.",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "required_elements": {
+   "id": "required_elements",
+   "label": "The mandatory analytical elements are present (base rate, quantitative core, actor map, tipping points, watch indicators, decision consequences)",
+   "passed": false,
+   "reason": "Missing base rate (no reference class with frequency) and quantitative core (no figures with units or computed exhibit).",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "ranked_sources": {
+   "id": "ranked_sources",
+   "label": "Each substantive section rests on at least one high-authority source",
+   "passed": false,
+   "reason": "The text contains multiple substantive sections that cite only NomosX analysis and news reports, with no primary or institutional sources such as official data, peer-reviewed research, or international organisation publications.",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "counter_evidence": {
+   "id": "counter_evidence",
+   "label": "Contrary sources are discussed, not merely cited",
+   "passed": false,
+   "reason": "The note cites sources but never presents or addresses any contrary evidence or arguments.",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "decision_ready": {
+   "id": "decision_ready",
+   "label": "A decision-maker knows what to do or watch",
+   "passed": false,
+   "reason": "The brief outlines scenarios and indicators but offers no actionable decision or clear signal to watch that would change a course of action.",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "format_style": {
+   "id": "format_style",
+   "label": "Fixed format and style rules respected",
+   "passed": false,
+   "reason": "The note repeats sentences and analysis points verbatim across sections, violating the prohibition on repeated paragraphs.",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "conclusions_bounded": {
+   "id": "conclusions_bounded",
+   "label": "Conclusions do not exceed the evidence; projections are labeled",
+   "passed": true,
+   "reason": "Projections are explicitly labeled as NomosX estimates with Delphi spreads, scenarios are framed as conditional forecasts, and the unconfirmed nuclear-conditionality claim is flagged as such.",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  }
+ },
+ "qwen4-35b-nothink": {
+  "scenario_probability": {
+   "id": "scenario_probability",
+   "label": "Central scenario carries a probability and an interval",
+   "passed": true,
+   "reason": "YES",
+   "costUsd": 0,
+   "effectiveFamily": "qwen",
+   "judgeProvider": "freepool"
+  },
+  "required_elements": {
+   "id": "required_elements",
+   "label": "The mandatory analytical elements are present (base rate, quantitative core, actor map, tipping points, watch indicators, decision consequences)",
+   "passed": true,
+   "reason": "All six required elements are present: the base rate (every attempt to resolve the refugee question since 1948 has uniformly failed), quantitative core (scenario probabilities summing to 100%, Delphi spreads, dated checkpoints), actor map (named actors with levers — MBS conditioning normalization, E",
+   "costUsd": 0,
+   "effectiveFamily": "qwen",
+   "judgeProvider": "freepool"
+  },
+  "ranked_sources": {
+   "id": "ranked_sources",
+   "label": "Each substantive section rests on at least one high-authority source",
+   "passed": false,
+   "reason": "The note cites only anonymous fact IDs (F1–F62) without identifying whether any are primary or institutional sources; the sole named authority is Aaron David Miller of the Carnegie Endowment (a think tank, not a primary or international organisation source), and the \"limits\" section confirms 23 fact",
+   "costUsd": 0,
+   "effectiveFamily": "qwen",
+   "judgeProvider": "freepool"
+  },
+  "conclusions_bounded": {
+   "id": "conclusions_bounded",
+   "label": "Conclusions do not exceed the evidence; projections are labeled",
+   "passed": true,
+   "reason": "YES",
+   "costUsd": 0,
+   "effectiveFamily": "qwen",
+   "judgeProvider": "freepool"
+  },
+  "decision_ready": {
+   "id": "decision_ready",
+   "label": "A decision-maker knows what to do or watch",
+   "passed": true,
+   "reason": "The brief provides specific dated indicators (e.g., \"Saudi and Israeli military exercises increase in frequency by Q2 2027,\" \"Houthi missiles hit Saudi oil infrastructure by Q1 2027\") tied to named scenarios with probability estimates, plus explicit conditional logic in section (e) showing what woul",
+   "costUsd": 0,
+   "effectiveFamily": "qwen",
+   "judgeProvider": "freepool"
+  },
+  "falsifiable_thesis": {
+   "id": "falsifiable_thesis",
+   "label": "Thesis is a falsifiable, dated claim (not a topic)",
+   "passed": true,
+   "reason": "YES",
+   "costUsd": 0,
+   "effectiveFamily": "qwen",
+   "judgeProvider": "freepool"
+  },
+  "format_style": {
+   "id": "format_style",
+   "label": "Fixed format and style rules respected",
+   "passed": true,
+   "reason": "YES",
+   "costUsd": 0,
+   "effectiveFamily": "qwen",
+   "judgeProvider": "freepool"
+  },
+  "counter_evidence": {
+   "id": "counter_evidence",
+   "label": "Contrary sources are discussed, not merely cited",
+   "passed": true,
+   "reason": "YES",
+   "costUsd": 0,
+   "effectiveFamily": "qwen",
+   "judgeProvider": "freepool"
+  }
+ }
+}

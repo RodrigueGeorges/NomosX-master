@@ -1,0 +1,77 @@
+{
+ "preflight": {
+  "independentFamilies": 2,
+  "launchable": true
+ },
+ "jury": {
+  "wallMinutes": 31.4,
+  "passedCount": 1,
+  "total": 8,
+  "allPassed": false,
+  "error": null,
+  "criteria": [
+   {
+    "id": "falsifiable_thesis",
+    "label": "Thesis is a falsifiable, dated claim (not a topic)",
+    "passed": false,
+    "reason": "1/2 judges pass — YES"
+   },
+   {
+    "id": "scenario_probability",
+    "label": "Central scenario carries a probability and an interval",
+    "passed": false,
+    "reason": "1/2 judges pass — YES"
+   },
+   {
+    "id": "required_elements",
+    "label": "The mandatory analytical elements are present (base rate, quantitative core, actor map, tipping points, watch indicators, decision consequences)",
+    "passed": false,
+    "reason": "1/2 judges pass — All six required elements are present: the base rate (every attempt to resolve the refugee question since 1948 has uniformly failed), quantitative core (scenario probabilities summing to 100%, Delphi spreads, dated checkpoints), actor map (named actors with levers — MBS conditionin"
+   },
+   {
+    "id": "ranked_sources",
+    "label": "Each substantive section rests on at least one high-authority source",
+    "passed": false,
+    "reason": "0/2 judges pass — The text contains multiple substantive sections that cite only NomosX analysis and news reports, with no primary or institutional sources such as official data, peer-reviewed research, or international organisation publications."
+   },
+   {
+    "id": "counter_evidence",
+    "label": "Contrary sources are discussed, not merely cited",
+    "passed": false,
+    "reason": "1/2 judges pass — YES"
+   },
+   {
+    "id": "conclusions_bounded",
+    "label": "Conclusions do not exceed the evidence; projections are labeled",
+    "passed": true,
+    "reason": "2/2 judges pass — Projections are explicitly labeled as NomosX estimates with Delphi spreads, scenarios are framed as conditional forecasts, and the unconfirmed nuclear-conditionality claim is flagged as such."
+   },
+   {
+    "id": "decision_ready",
+    "label": "A decision-maker knows what to do or watch",
+    "passed": false,
+    "reason": "1/2 judges pass — The brief provides specific dated indicators (e.g., \"Saudi and Israeli military exercises increase in frequency by Q2 2027,\" \"Houthi missiles hit Saudi oil infrastructure by Q1 2027\") tied to named scenarios with probability estimates, plus explicit conditional logic in section (e)"
+   },
+   {
+    "id": "format_style",
+    "label": "Fixed format and style rules respected",
+    "passed": false,
+    "reason": "1/2 judges pass — YES"
+   }
+  ],
+  "members": [
+   {
+    "seat": "nemotron-3-ultra-or",
+    "family": "nemotron",
+    "validVotes": 8,
+    "passed": 1
+   },
+   {
+    "seat": "qwen4-35b-nothink",
+    "family": "qwen",
+    "validVotes": 8,
+    "passed": 7
+   }
+  ]
+ }
+}
