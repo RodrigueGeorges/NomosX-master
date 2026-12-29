@@ -25,7 +25,7 @@ Public opinion narrows the room further. In late 2022, 44% of Saudis polled acce
 
 ## Palestinian diplomacy: more leverage, less control
 
-The 2002 Arab Peace Initiative offered Israel normal relations with the Arab states in return for full withdrawal, a Palestinian state with East Jerusalem as its capital, and an agreed solution for refugees [4]. The Accords broke that sequence. Bahrain, the UAE, Morocco and Sudan moved before any of those terms were met [5].
+The 2002 Arab Peace Initiative offered Israel normal relations with the Arab states in return for full withdrawal, a Palestinian state with East Jerusalem as its capital, and an agreed solution for refugees [4]. The Accords broke that sequence. They largely left the Palestinian question aside [5].
 
 Riyadh has partly restored it. A Saudi official told Israel's Kan news on 23 December that the kingdom was prepared to host Prime Minister Gadi Eisenkot and President Mahmoud Abbas. The aim would be a pathway to two states, in exchange for normalization [6].
 
@@ -44,7 +44,7 @@ Four facts point the other way.
 
 We take these seriously, which is why accession is not a remote scenario here. But none of them meets the Saudi condition. The same official said Riyadh would judge the new government by its actions on the Palestinian issue [6]. The nuclear lever is also weaker than it looks. The text sent to Congress in August did not contain Trump's condition [9].
 
-History advises patience too. The UAE, Bahrain, Morocco and Sudan joined between September 2020 and January 2021 [5]. We found no other Arab state that has joined since.
+History advises patience too. We found no Arab state that has joined since January 2021.
 
 ## Who wants what
 

@@ -1,0 +1,30 @@
+[
+ {
+  "sentence": "The UAE and Bahrain signed on 15 September 2020",
+  "fact": "F229",
+  "label": "not_supported",
+  "score": 0.9425,
+  "raw": "p_yes=0.0575"
+ },
+ {
+  "sentence": "Morocco established official ties with Israel in December 2020",
+  "fact": "F230",
+  "label": "supported",
+  "score": 0.83,
+  "raw": "p_yes=0.8300"
+ },
+ {
+  "sentence": "Sudan signed an Accords declaration in January 2021",
+  "fact": "F231",
+  "label": "supported",
+  "score": 0.981,
+  "raw": "p_yes=0.9810"
+ },
+ {
+  "sentence": "They largely left the Palestinian question aside",
+  "fact": "F232",
+  "label": "supported",
+  "score": 0.9598,
+  "raw": "p_yes=0.9598"
+ }
+]

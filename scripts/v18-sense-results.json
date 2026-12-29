@@ -1,0 +1,227 @@
+{
+ "raw": "A1: OK\nA2: OK\nA3: OK\nA4: OK\nA5: OK\nA6: OK\nA7: OK\nA8: OK\nA9: FLAG — No fact mentions any \"Israeli assessment published in February\"; the only February reference (F225) is the start of the US–Israel campaign against Iran.\nA10: OK\nA11: OK\nA12: OK\nA13: OK\nA14: OK\nA15: OK\nA16: OK\nA17: OK\nA18: OK\nA19: OK\nA20: OK\nA21: OK\nA22: FLAG — Contradicts F223: Kazakhstan formally joined the Abraham Accords on November 6, 2025, so an Arab/non-founding state did join after January 2021 (and the claim as worded is refuted by the fact base).\nA23: OK\nA24: OK\nA25: OK\nA26: OK\nA27: OK\nA28: OK\nA29: OK\nA30: OK\nA31: OK\nA32: OK\nA33: OK\nA34: OK\nA35: OK\nA36: OK\nA37: OK",
+ "results": [
+  {
+   "n": 1,
+   "sentence": "Saudi Arabia will not formally join the Abraham Accords by 31 December 2027 (just over 80% likely).",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 2,
+   "sentence": "The Accords rested on one bet: fear of Iran would bring Arab capitals and Israel into a shared security order.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 3,
+   "sentence": "The year 2026 tested that bet. War came, and Riyadh turned to Ankara and Islamabad.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 4,
+   "sentence": "For Palestinians, the consequence cuts both ways.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 5,
+   "sentence": "Their statehood demand has regained weight because Riyadh still attaches it to recognition.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 6,
+   "sentence": "But the price is now negotiated by others.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 7,
+   "sentence": "This is not a break with Washington.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 8,
+   "sentence": "Riyadh is adding guarantors, not replacing one. Israel is simply not among them.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 9,
+   "sentence": "An Israeli assessment published in February helps explain why.",
+   "verdict": "FLAG",
+   "reason": "No fact mentions any \"Israeli assessment published in February\"; the only February reference (F225) is the start of the US–Israel campaign against Iran."
+  },
+  {
+   "n": 10,
+   "sentence": "Public opinion narrows the room further.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 11,
+   "sentence": "One caution: wording matters.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 12,
+   "sentence": "The Accords broke that sequence.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 13,
+   "sentence": "Riyadh has partly restored it.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 14,
+   "sentence": "The obstacle is explicit.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 15,
+   "sentence": "The Palestinian position therefore depends on a condition that Riyadh sets, and that Riyadh could one day soften.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 16,
+   "sentence": "The likeliest softening is a change of words: from a state to a \"pathway\".",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 17,
+   "sentence": "Four facts point the other way.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 18,
+   "sentence": "We take these seriously, which is why accession is not a remote scenario here.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 19,
+   "sentence": "But none of them meets the Saudi condition.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 20,
+   "sentence": "The nuclear lever is also weaker than it looks.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 21,
+   "sentence": "History advises patience too.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 22,
+   "sentence": "We found no Arab state that has joined since January 2021.",
+   "verdict": "FLAG",
+   "reason": "Contradicts F223: Kazakhstan formally joined the Abraham Accords on November 6, 2025, so an Arab/non-founding state did join after January 2021 (and the claim as worded is refuted by the fact base)."
+  },
+  {
+   "n": 23,
+   "sentence": "The ranges are wide, and our estimate sits at the cautious end of the one for accession.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 24,
+   "sentence": "Treat 80% as a judgement, not a measurement.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 25,
+   "sentence": "A yes to the first would move us most: we would at least double our accession estimate.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 26,
+   "sentence": "A yes to the third would mean Washington had given away its main lever.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 27,
+   "sentence": "A yes to the fourth would point to rupture.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 28,
+   "sentence": "Pressure on Riyadh alone is unlikely to work, because the missing concession is Israeli.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 29,
+   "sentence": "Decide early whether the nuclear agreement is worth more as a lever or as a deal.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 30,
+   "sentence": "Waiting is affordable while other defence ties grow.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 31,
+   "sentence": "Prepare now for the hard question: what wording on Palestinian statehood would be enough?",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 32,
+   "sentence": "Influence lies in defining the \"pathway\" before others do.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 33,
+   "sentence": "Put precise, dated terms to Riyadh before any meeting with Eisenkot.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 34,
+   "sentence": "Our sources include no official Palestinian document, and no on-the-record statement by a named Saudi official.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 35,
+   "sentence": "The Saudi offer comes from an unnamed official.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 36,
+   "sentence": "Polling in a monarchy may understate dissent.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 37,
+   "sentence": "This note was researched, drafted and checked with AI models.",
+   "verdict": "OK",
+   "reason": ""
+  }
+ ]
+}

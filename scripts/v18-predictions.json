@@ -1,0 +1,56 @@
+[
+ {
+  "id": "P18-1",
+  "registeredAt": "2026-12-29",
+  "statement": "Saudi Arabia formally joins the Abraham Accords by December 31, 2027 (formal signature/accession, not an expression of intent).",
+  "probability": 0.17,
+  "resolvesAt": "2027-12-31",
+  "resolution": "yes/no — resolved against the official record (White House/Abraham Accords signatory list, Saudi or US official statement) as of 2027-12-31",
+  "basis": "NomosX estimate from the v18 provided note (scenario table: Accession 17%); consistent with v17 Delphi aggregate 18% on the enriched fact base."
+ },
+ {
+  "id": "P18-2",
+  "registeredAt": "2026-12-29",
+  "statement": "By December 31, 2027, at least one Arab signatory of the Abraham Accords has downgraded its ties with Israel AND Saudi-Israel accession negotiations are frozen.",
+  "probability": 0.03,
+  "resolvesAt": "2027-12-31",
+  "resolution": "yes/no — requires BOTH limbs: (i) a formal downgrade by an Arab signatory (ambassador withdrawn, relations suspended, or Accords commitment abrogated) AND (ii) public confirmation that Saudi-Israel accession talks are frozen, as of 2027-12-31",
+  "basis": "NomosX estimate from the v18 provided note (scenario table: Rupture 3%); consistent with v17 Delphi aggregate 3% on the enriched fact base."
+ },
+ {
+  "id": "I18-1",
+  "registeredAt": "2026-12-29",
+  "kind": "indicator",
+  "noProbability": true,
+  "checkpoint": "2027-06-30",
+  "test": "Has Israel's government publicly accepted a pathway to a Palestinian state?",
+  "resolution": "yes/no — official Israeli government statement or signed agreement text as of 2027-06-30"
+ },
+ {
+  "id": "I18-2",
+  "registeredAt": "2026-12-29",
+  "kind": "indicator",
+  "noProbability": true,
+  "checkpoint": "2027-06-30",
+  "test": "Have Eisenkot and Abbas met in Saudi Arabia?",
+  "resolution": "yes/no — meeting confirmed by Saudi, Israeli or Palestinian official sources as of 2027-06-30"
+ },
+ {
+  "id": "I18-3",
+  "registeredAt": "2026-12-29",
+  "kind": "indicator",
+  "noProbability": true,
+  "checkpoint": "2027-06-30",
+  "test": "Have Washington and Riyadh brought the nuclear agreement into force without accession?",
+  "resolution": "yes/no — entry-into-force of the civil nuclear agreement absent Saudi Abraham Accords membership, per official texts/Congressional record as of 2027-06-30"
+ },
+ {
+  "id": "I18-4",
+  "registeredAt": "2026-12-29",
+  "kind": "indicator",
+  "noProbability": true,
+  "checkpoint": "2027-06-30",
+  "test": "Has any Arab signatory withdrawn its ambassador or suspended relations?",
+  "resolution": "yes/no — formal diplomatic downgrade by an Arab Abraham Accords signatory as of 2027-06-30"
+ }
+]

@@ -96,10 +96,9 @@
  {
   "id": "S12",
   "src": "5",
-  "sentence": "Bahrain, the UAE, Morocco and Sudan moved before any of those terms were met.",
+  "sentence": "They largely left the Palestinian question aside.",
   "facts": [
-   "F221",
-   "F222"
+   "F232"
   ]
  },
  {
@@ -186,16 +185,6 @@
   "sentence": "The text sent to Congress in August did not contain Trump's condition.",
   "facts": [
    "F217"
-  ]
- },
- {
-  "id": "S23",
-  "src": "5",
-  "sentence": "The UAE, Bahrain, Morocco and Sudan joined between September 2020 and January 2021.",
-  "facts": [
-   "F221",
-   "F222",
-   "F223"
   ]
  },
  {
