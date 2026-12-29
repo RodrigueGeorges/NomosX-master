@@ -1,0 +1,22 @@
+[
+ {
+  "claim": "The text sent to Congress in August did not contain Trump's condition.",
+  "label": "supported",
+  "score": 0.9772,
+  "raw": "p_yes=0.9772",
+  "facts": [
+   "F217"
+  ]
+ },
+ {
+  "claim": "The UAE, Bahrain, Morocco and Sudan joined between September 2020 and January 2021.",
+  "label": "not_supported",
+  "score": 0.848,
+  "raw": "p_yes=0.1520",
+  "facts": [
+   "F221",
+   "F222",
+   "F223"
+  ]
+ }
+]

@@ -1,0 +1,92 @@
+{
+ "F208": {
+  "overlap": 4,
+  "entity": "pass",
+  "minicheck": "supported",
+  "pass": true
+ },
+ "F209": {
+  "overlap": 7,
+  "entity": "pass",
+  "minicheck": "not_supported",
+  "pass": false
+ },
+ "F210": {
+  "overlap": 5,
+  "entity": "pass",
+  "minicheck": "supported",
+  "pass": true
+ },
+ "F211": {
+  "overlap": 5,
+  "entity": "pass",
+  "minicheck": "supported",
+  "pass": true
+ },
+ "F212": {
+  "overlap": 5,
+  "entity": "pass",
+  "minicheck": "supported",
+  "pass": true
+ },
+ "F213": {
+  "overlap": 2,
+  "entity": "pass",
+  "minicheck": "supported",
+  "pass": true
+ },
+ "F215": {
+  "overlap": 3,
+  "entity": "pass",
+  "minicheck": "supported",
+  "pass": true
+ },
+ "F216": {
+  "overlap": 5,
+  "entity": "pass",
+  "minicheck": "supported",
+  "pass": true
+ },
+ "F217": {
+  "overlap": 2,
+  "entity": "pass",
+  "minicheck": "supported",
+  "pass": true
+ },
+ "F218": {
+  "overlap": 7,
+  "entity": "pass",
+  "minicheck": "supported",
+  "pass": true
+ },
+ "F219": {
+  "overlap": 1,
+  "entity": "pass",
+  "minicheck": "supported",
+  "pass": true
+ },
+ "F220": {
+  "overlap": 6,
+  "entity": "pass",
+  "minicheck": "supported",
+  "pass": true
+ },
+ "F221": {
+  "overlap": 3,
+  "entity": "pass",
+  "minicheck": "supported",
+  "pass": true
+ },
+ "F222": {
+  "overlap": 5,
+  "entity": "pass",
+  "minicheck": "supported",
+  "pass": true
+ },
+ "F223": {
+  "overlap": 3,
+  "entity": "pass",
+  "minicheck": "supported",
+  "pass": true
+ }
+}

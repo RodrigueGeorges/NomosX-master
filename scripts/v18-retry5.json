@@ -1,0 +1,32 @@
+[
+ {
+  "claim": "Offered a middle option in 2025, 28% of Saudis described suc",
+  "label": "not_supported",
+  "score": 0.6039,
+  "raw": "p_yes=0.3961"
+ },
+ {
+  "claim": "The 2002 Arab Peace Initiative offered Israel normal relatio",
+  "label": "not_supported",
+  "score": 0.8872,
+  "raw": "p_yes=0.1128"
+ },
+ {
+  "claim": "Bahrain, the UAE, Morocco and Sudan moved before any of thos",
+  "label": "supported",
+  "score": 0.5467,
+  "raw": "p_yes=0.5467"
+ },
+ {
+  "claim": "The nuclear lever is also weaker than it looks: the conditio",
+  "label": "not_supported",
+  "score": 0.9595,
+  "raw": "p_yes=0.0405"
+ },
+ {
+  "claim": "Four of the Arab League's 22 members joined between Septembe",
+  "label": "not_supported",
+  "score": 0.7154,
+  "raw": "p_yes=0.2846"
+ }
+]

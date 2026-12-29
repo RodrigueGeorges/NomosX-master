@@ -1,0 +1,311 @@
+[
+ {
+  "id": "S1",
+  "src": "1",
+  "facts": [
+   "F225"
+  ],
+  "overlap": 2,
+  "entity": "pass",
+  "minicheck": "supported",
+  "p_yes": "see batch log",
+  "sentence": "The United States and Israel opened a military campaign against Iran on 28 February."
+ },
+ {
+  "id": "S2",
+  "src": "1",
+  "facts": [
+   "F226"
+  ],
+  "overlap": 0,
+  "entity": "pass",
+  "minicheck": "supported",
+  "p_yes": "see batch log",
+  "sentence": "Iran's response hit targets in several Gulf states, including Saudi Arabia."
+ },
+ {
+  "id": "S3",
+  "src": "2",
+  "facts": [
+   "F140",
+   "F102"
+  ],
+  "overlap": 3,
+  "entity": "pass",
+  "minicheck": "supported",
+  "p_yes": "see batch log",
+  "sentence": "On 7 August it concluded a joint defence agreement with Turkey and Pakistan."
+ },
+ {
+  "id": "S4",
+  "src": "2",
+  "facts": [
+   "F142"
+  ],
+  "overlap": 3,
+  "entity": "pass",
+  "minicheck": "supported",
+  "p_yes": "see batch log",
+  "sentence": "An armed attack on one party counts as an attack on all three."
+ },
+ {
+  "id": "S5",
+  "src": "1",
+  "facts": [
+   "F211"
+  ],
+  "overlap": 2,
+  "entity": "pass",
+  "minicheck": "supported",
+  "p_yes": "see batch log",
+  "sentence": "On 10 October a Houthi strike on Riyadh's international airport killed thirteen people."
+ },
+ {
+  "id": "S6",
+  "src": "1",
+  "facts": [
+   "F212",
+   "F103"
+  ],
+  "overlap": 2,
+  "entity": "pass",
+  "minicheck": "supported",
+  "p_yes": "see batch log",
+  "sentence": "Kuwait signed its own defence agreement with Pakistan on 27 August."
+ },
+ {
+  "id": "S7",
+  "src": "1",
+  "facts": [
+   "F208"
+  ],
+  "overlap": 2,
+  "entity": "pass",
+  "minicheck": "supported",
+  "p_yes": "see batch log",
+  "sentence": "In the Washington Institute's October poll, 61% to 65% of respondents in Bahrain, Kuwait, Saudi Arabia and the UAE called the United States a friend or a security partner."
+ },
+ {
+  "id": "S8",
+  "src": "1",
+  "facts": [
+   "F209"
+  ],
+  "overlap": 3,
+  "entity": "pass",
+  "minicheck": "supported",
+  "p_yes": "see batch log",
+  "sentence": "In late 2022, 44% of Saudis polled accepted business contacts with Israelis."
+ },
+ {
+  "id": "S9",
+  "src": "1",
+  "facts": [
+   "F224"
+  ],
+  "overlap": 0,
+  "entity": "pass",
+  "minicheck": "supported",
+  "p_yes": "see batch log",
+  "sentence": "In October 2026, 1% did."
+ },
+ {
+  "id": "S10",
+  "src": "1",
+  "facts": [
+   "F210",
+   "F209",
+   "F224"
+  ],
+  "overlap": 3,
+  "entity": "pass",
+  "minicheck": "supported",
+  "p_yes": 0.6298,
+  "sentence": "Offered a middle option in 2025, 28% of Saudis described such ties as neutral, and 3% as positive.",
+  "note": "retry with corrected fact mapping"
+ },
+ {
+  "id": "S11",
+  "src": "4",
+  "facts": [
+   "F228",
+   "F147",
+   "F144"
+  ],
+  "overlap": 3,
+  "entity": "pass",
+  "minicheck": "supported",
+  "p_yes": 0.8429,
+  "sentence": "The 2002 Arab Peace Initiative offered Israel normal relations with the Arab states in return for full withdrawal, a Palestinian state with East Jerusalem as its capital, and an agreed solution for refugees.",
+  "note": "retry with corrected fact mapping"
+ },
+ {
+  "id": "S12",
+  "src": "5",
+  "facts": [
+   "F221",
+   "F222"
+  ],
+  "overlap": 0,
+  "entity": "pass",
+  "minicheck": "supported",
+  "p_yes": 0.5467,
+  "sentence": "Bahrain, the UAE, Morocco and Sudan moved before any of those terms were met.",
+  "note": "confirmed fail"
+ },
+ {
+  "id": "S13",
+  "src": "6",
+  "facts": [
+   "F184"
+  ],
+  "overlap": 3,
+  "entity": "pass",
+  "minicheck": "supported",
+  "p_yes": "see batch log",
+  "sentence": "A Saudi official told Israel's Kan news on 23 December that the kingdom was prepared to host Prime Minister Gadi Eisenkot and President Mahmoud Abbas."
+ },
+ {
+  "id": "S14",
+  "src": "6",
+  "facts": [
+   "F184",
+   "F191"
+  ],
+  "overlap": 3,
+  "entity": "pass",
+  "minicheck": "supported",
+  "p_yes": "see batch log",
+  "sentence": "The aim would be a pathway to two states, in exchange for normalization."
+ },
+ {
+  "id": "S15",
+  "src": "7",
+  "facts": [
+   "F180"
+  ],
+  "overlap": 5,
+  "entity": "pass",
+  "minicheck": "supported",
+  "p_yes": "see batch log",
+  "sentence": "During his campaign, Eisenkot pledged that no Palestinian state would be established under his leadership."
+ },
+ {
+  "id": "S16",
+  "src": "8",
+  "facts": [
+   "F159",
+   "F227"
+  ],
+  "overlap": 2,
+  "entity": "pass",
+  "minicheck": "supported",
+  "p_yes": "see batch log",
+  "sentence": "He said on 22 December that Saudi Arabia was close to joining, without giving a date."
+ },
+ {
+  "id": "S17",
+  "src": "9",
+  "facts": [
+   "F153",
+   "F157"
+  ],
+  "overlap": 4,
+  "entity": "pass",
+  "minicheck": "supported",
+  "p_yes": "see batch log",
+  "sentence": "A US official says the civil nuclear agreement will not be finalized until Riyadh joins the Accords."
+ },
+ {
+  "id": "S18",
+  "src": "6",
+  "facts": [
+   "F218",
+   "F190"
+  ],
+  "overlap": 1,
+  "entity": "pass",
+  "minicheck": "supported",
+  "p_yes": "see batch log",
+  "sentence": "The Saudi official quoted by Kan sees an opening that did not exist under Benjamin Netanyahu."
+ },
+ {
+  "id": "S19",
+  "src": "3",
+  "facts": [
+   "F216",
+   "F137"
+  ],
+  "overlap": 3,
+  "entity": "pass",
+  "minicheck": "supported",
+  "p_yes": "see batch log",
+  "sentence": "Guzansky, writing before that change, named political change in Israel as one thing that could reopen the question."
+ },
+ {
+  "id": "S20",
+  "src": "6",
+  "facts": [
+   "F220",
+   "F194"
+  ],
+  "overlap": 5,
+  "entity": "pass",
+  "minicheck": "supported",
+  "p_yes": "see batch log",
+  "sentence": "Morocco has decided to appoint an ambassador to Israel."
+ },
+ {
+  "id": "S21",
+  "src": "6",
+  "facts": [
+   "F219"
+  ],
+  "overlap": 2,
+  "entity": "pass",
+  "minicheck": "supported",
+  "p_yes": "see batch log",
+  "sentence": "The same official said Riyadh would judge the new government by its actions on the Palestinian issue."
+ },
+ {
+  "id": "S22",
+  "src": "9",
+  "facts": [
+   "F217"
+  ],
+  "overlap": 3,
+  "entity": "pass",
+  "minicheck": "not_supported",
+  "p_yes": 0.0405,
+  "sentence": "The nuclear lever is also weaker than it looks: the condition does not appear in the text sent to Congress.",
+  "note": "confirmed fail"
+ },
+ {
+  "id": "S23",
+  "src": "5",
+  "facts": [
+   "F221",
+   "F222",
+   "F223"
+  ],
+  "overlap": 2,
+  "entity": "pass",
+  "minicheck": "not_supported",
+  "p_yes": 0.1013,
+  "sentence": "Four of the Arab League's 22 members joined between September 2020 and January 2021.",
+  "note": "confirmed fail"
+ },
+ {
+  "id": "S24",
+  "src": "1",
+  "facts": [
+   "F207",
+   "F200"
+  ],
+  "overlap": 3,
+  "entity": "pass",
+  "minicheck": "supported",
+  "p_yes": "see batch log",
+  "sentence": "The poll has 1,000 respondents per country and a margin of error of about three points."
+ }
+]
