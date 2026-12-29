@@ -1,0 +1,29 @@
+{
+ "b-poll2": {
+  "pass": false,
+  "reason": "sense_strength_modality",
+  "detail": "assigns specific margins to specific countries, adding detail not in the source fact."
+ },
+ "c-meeting": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "c-nuke2": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "c-nuke3": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "c-nuke4": {
+  "pass": false,
+  "reason": "sense_strength_modality",
+  "detail": "\"stated condition\" softens the modality, turning a fact into an attributed claim."
+ },
+ "c-inss2": {
+  "pass": false,
+  "reason": "sense_strength_modality",
+  "detail": "\"outweigh\" amplifies \"identifies more risks than opportunities\" into a stronger evaluative claim."
+ }
+}

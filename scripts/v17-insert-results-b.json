@@ -1,0 +1,36 @@
+{
+ "b-strike": {
+  "pass": false,
+  "reason": "entity_mismatch",
+  "detail": "December 9, 2026"
+ },
+ "c-reaction": {
+  "pass": false,
+  "reason": "entity_mismatch",
+  "detail": "Palestinian"
+ },
+ "b-capability": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "b-weakened": {
+  "pass": false,
+  "reason": "sense_strength_modality",
+  "detail": "attribution of claim (\"claimed that\") dropped for the second clause; Trump's assertion is repackaged as stated fact (\"its military and arms-making cap"
+ },
+ "c-inss-price": {
+  "pass": false,
+  "reason": "sense_strength_modality",
+  "detail": "\"clear pathway\" hardened to \"clear, binding route\"; \"demands advancing\" hardened to \"the Saudi price for normalization,\" adding conditionality not in "
+ },
+ "c-inss-agenda": {
+  "pass": false,
+  "reason": "minicheck",
+  "detail": "not_supported"
+ },
+ "c-peace": {
+  "pass": false,
+  "reason": "minicheck",
+  "detail": "not_supported"
+ }
+}

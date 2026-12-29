@@ -1,0 +1,23 @@
+{
+ "b-weakened": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "b-strike": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "c-reaction": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "c-inss-price": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "c-peace": {
+  "pass": false,
+  "reason": "sense_strength_modality",
+  "detail": "the 80%–94% figures are a cross-country range (Kuwait vs. Qatar), not a rise over time; \"agreement rising from 80% in Kuwait to 94% in Qatar\" adds a c"
+ }
+}

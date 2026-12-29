@@ -1,0 +1,64 @@
+{
+ "b-poll1": {
+  "pass": false,
+  "reason": "entity_mismatch",
+  "detail": "Washington Institute Gulf"
+ },
+ "b-poll2": {
+  "pass": false,
+  "reason": "verbatim_overlap",
+  "detail": "14"
+ },
+ "b-iran": {
+  "pass": false,
+  "reason": "verbatim_overlap",
+  "detail": "8"
+ },
+ "b-mou": {
+  "pass": false,
+  "reason": "verbatim_overlap",
+  "detail": "11"
+ },
+ "b-khamenei": {
+  "pass": false,
+  "reason": "verbatim_overlap",
+  "detail": "8"
+ },
+ "c-meeting": {
+  "pass": false,
+  "reason": "entity_mismatch",
+  "detail": "Eisenkot,U.S President Donald Trump"
+ },
+ "c-nuke2": {
+  "pass": false,
+  "reason": "verbatim_overlap",
+  "detail": "14"
+ },
+ "c-inss": {
+  "pass": false,
+  "reason": "entity_mismatch",
+  "detail": "Israel’s Institute,National Security Studies"
+ },
+ "c-path": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "c-api": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "c-refugees": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "c-close": {
+  "pass": false,
+  "reason": "sense_strength_modality",
+  "detail": "adds a meeting with Gadi Eisenkot as context/chronology not in the source"
+ },
+ "c-nuke1": {
+  "pass": false,
+  "reason": "sense_strength_modality",
+  "detail": "adds unattributed sourcing (\"The Wall Street Journal reported\"), shifting the modality of the claim"
+ }
+}

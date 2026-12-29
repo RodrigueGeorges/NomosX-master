@@ -1,0 +1,7 @@
+{
+ "b-poll2": {
+  "pass": false,
+  "reason": "sense_strength_modality",
+  "detail": "adds “unweighted,” a sample-quality claim not present in the source fact."
+ }
+}

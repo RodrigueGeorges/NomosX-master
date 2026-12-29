@@ -1,0 +1,35 @@
+[
+ {
+  "id": "P17-1",
+  "registeredAt": "2026-12-29",
+  "statement": "Scenario \"Conditional accession\" probability check: the scenario's headline conditions will/will not obtain by December 31, 2027.",
+  "probability": 0.18,
+  "resolvesAt": "2027-12-31",
+  "basis": "Delphi scenario aggregate over the v17 verified fact base (new corpus incl. Mecca pact, Iran war, Gulf survey)."
+ },
+ {
+  "id": "P17-2",
+  "registeredAt": "2026-12-29",
+  "statement": "Scenario \"Stalled track, security realignment continues\" probability check: the scenario's headline conditions will/will not obtain by December 31, 2027.",
+  "probability": 0.8,
+  "resolvesAt": "2027-12-31",
+  "basis": "Delphi scenario aggregate over the v17 verified fact base (new corpus incl. Mecca pact, Iran war, Gulf survey)."
+ },
+ {
+  "id": "P17-3",
+  "registeredAt": "2026-12-29",
+  "statement": "Scenario \"Rupture of the normalization track\" probability check: the scenario's headline conditions will/will not obtain by December 31, 2027.",
+  "probability": 0.03,
+  "resolvesAt": "2027-12-31",
+  "basis": "Delphi scenario aggregate over the v17 verified fact base (new corpus incl. Mecca pact, Iran war, Gulf survey)."
+ },
+ {
+  "id": "P17-4",
+  "registeredAt": "2026-12-29",
+  "corrects": "P16-2",
+  "statement": "Correction of P16-2 (which estimated 98% probability of no disruption of the normalization track by December 31, 2027, on the v16 base): on the v17 base — which adds the August 2026 Mecca Joint Defence Agreement, the February-July 2026 U.S.-Israel war on Iran and its June truce, the October 2026 Houthi strike on Riyadh, and the October 2026 Gulf survey — the probability that NO disruption scenario obtains by December 31, 2027 is recalculated.",
+  "probability": 0.97,
+  "resolvesAt": "2027-12-31",
+  "basis": "Delphi scenario 3 aggregate on the v17 verified fact base; supersedes P16-2 without erasing it."
+ }
+]

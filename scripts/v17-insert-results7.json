@@ -1,0 +1,7 @@
+{
+ "b-poll2": {
+  "pass": false,
+  "reason": "entity_mismatch",
+  "detail": "95 percent"
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "b-poll2": {
+  "pass": false,
+  "reason": "entity_mismatch",
+  "detail": "95 percent,Each"
+ },
+ "b-iran": {
+  "pass": false,
+  "reason": "entity_mismatch",
+  "detail": "83 percent,Gulf"
+ },
+ "b-mou": {
+  "pass": false,
+  "reason": "entity_mismatch",
+  "detail": "June 17, 2026"
+ },
+ "b-khamenei": {
+  "pass": false,
+  "reason": "entity_mismatch",
+  "detail": "Supreme Leader Ali Khamenei"
+ },
+ "c-meeting": {
+  "pass": false,
+  "reason": "entity_mismatch",
+  "detail": "U.S President Donald Trump"
+ },
+ "c-inss": {
+  "pass": false,
+  "reason": "entity_mismatch",
+  "detail": "Israel's INSS"
+ },
+ "b-poll1": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "c-close": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "c-nuke1": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "c-nuke2": {
+  "pass": false,
+  "reason": "sense_strength_modality",
+  "detail": "introduces attribution (\"a senior U.S. administration official confirmed\") not present in the source fact"
+ },
+ "c-nuke3": {
+  "pass": false,
+  "reason": "sense_strength_modality",
+  "detail": "adds attribution (\"The official added\") not present in the source fact"
+ }
+}

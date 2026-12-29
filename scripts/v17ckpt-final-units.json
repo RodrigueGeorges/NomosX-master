@@ -1,0 +1,281 @@
+{
+ "units": [
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F24",
+    "F30",
+    "F36"
+   ],
+   "texte": "Normalization shifted regional security architecture from a unified Arab front against Israel toward an Israel-aligned coalition built to counter Iran.",
+   "loc": "answer[0]",
+   "finalTexte": "Normalization shifted regional security architecture from a unified Arab front against Israel toward an Israel-aligned coalition built to counter Iran."
+  },
+  {
+   "kind": "fait",
+   "id": "F48",
+   "texte": "The Arab League once adopted a resolution at Khartoum refusing peace, recognition, and negotiations with Israel.",
+   "loc": "b/p0/fact0",
+   "finalTexte": "The Arab League once adopted a resolution at Khartoum refusing peace, recognition, and negotiations with Israel."
+  },
+  {
+   "kind": "fait",
+   "id": "F24",
+   "texte": "In 2020, agreements were signed establishing normalized relations between Israel and several Arab states.",
+   "loc": "b/p0/fact1",
+   "finalTexte": "In 2020, agreements were signed establishing normalized relations between Israel and several Arab states."
+  },
+  {
+   "kind": "fait",
+   "id": "F30",
+   "texte": "Washington pursued that normalization drive in order to knit key allies together against Iran and other regional threats.",
+   "loc": "b/p0/fact2",
+   "finalTexte": "Washington pursued that normalization drive in order to knit key allies together against Iran and other regional threats."
+  },
+  {
+   "kind": "fait",
+   "id": "F113",
+   "texte": "A war pitting Iran against the United States and Israel began in February 2026.",
+   "loc": "b/p1/fact0",
+   "finalTexte": "A war pitting Iran against the United States and Israel began in February 2026."
+  },
+  {
+   "kind": "fait",
+   "id": "F204",
+   "texte": "That memorandum fell apart in July 2026 after Iran attacked shipping in the Strait of Hormuz.",
+   "loc": "b/p1/fact3",
+   "finalTexte": "That memorandum fell apart in July 2026 after Iran attacked shipping in the Strait of Hormuz."
+  },
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F16",
+    "F61"
+   ],
+   "texte": "Iran's weakened condition did not end the threat, as proxy attacks on the Saudi capital showed, sustaining demand for layered defense guarantees.",
+   "loc": "b/p1/implication",
+   "finalTexte": "Iran's weakened condition did not end the threat, as proxy attacks on the Saudi capital showed, sustaining demand for layered defense guarantees."
+  },
+  {
+   "kind": "fait",
+   "id": "F102",
+   "texte": "On August 7, 2026, Saudi Arabia, Turkey, and Pakistan signed a joint defense agreement at Mecca.",
+   "loc": "b/p2/fact0",
+   "finalTexte": "On August 7, 2026, Saudi Arabia, Turkey, and Pakistan signed a joint defense agreement at Mecca."
+  },
+  {
+   "kind": "fait",
+   "id": "F142",
+   "texte": "That pact contains a mutual defense clause treating an attack on any member as an attack on all.",
+   "loc": "b/p2/fact1",
+   "finalTexte": "That pact contains a mutual defense clause treating an attack on any member as an attack on all."
+  },
+  {
+   "kind": "fait",
+   "id": "F125",
+   "texte": "On December 1, Saudi Arabia and Qatar signed a defense cooperation agreement.",
+   "loc": "b/p2/fact2",
+   "finalTexte": "On December 1, Saudi Arabia and Qatar signed a defense cooperation agreement."
+  },
+  {
+   "kind": "fait",
+   "id": "F26",
+   "texte": "Crown Prince Abdullah of Saudi Arabia put forward the Arab Peace Initiative at the 2002 Arab League summit in Beirut.",
+   "loc": "c/p0/fact0",
+   "finalTexte": "Crown Prince Abdullah of Saudi Arabia put forward the Arab Peace Initiative at the 2002 Arab League summit in Beirut."
+  },
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F24",
+    "F45"
+   ],
+   "texte": "Normalization agreements that bypassed those conditions dissolved the collective floor, and outside actors such as Iran and Turkey criticized the process precisely for sidelining Palestinian interests.",
+   "loc": "c/p0/implication",
+   "finalTexte": "Normalization agreements that bypassed those conditions dissolved the collective floor, and outside actors such as Iran and Turkey criticized the process precisely for sidelining Palestinian interests."
+  },
+  {
+   "kind": "fait",
+   "id": "F60",
+   "texte": "In December 2026, Saudi Arabia conditioned normalization with Israel on a route to Palestinian statehood that Israel's new government still rejected.",
+   "loc": "c/p1/fact0",
+   "finalTexte": "In December 2026, Saudi Arabia conditioned normalization with Israel on a route to Palestinian statehood that Israel's new government still rejected."
+  },
+  {
+   "kind": "fait",
+   "id": "F180",
+   "texte": "Prime Minister Gadi Eisenkot pledged during his election campaign that no Palestinian state would be established under his leadership.",
+   "loc": "c/p1/fact1",
+   "finalTexte": "Prime Minister Gadi Eisenkot pledged during his election campaign that no Palestinian state would be established under his leadership."
+  },
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F54",
+    "F18",
+    "F112"
+   ],
+   "texte": "Palestinian leverage now rests on financial dependence on Gulf funding and on a regional public that overwhelmingly wants Arab states more active on the file, not on any Arab consensus.",
+   "loc": "c/p2/thesis",
+   "finalTexte": "Palestinian leverage now rests on financial dependence on Gulf funding and on a regional public that overwhelmingly wants Arab states more active on the file, not on any Arab consensus."
+  },
+  {
+   "kind": "fait",
+   "id": "F54",
+   "texte": "Saudi Arabia, the UAE, and Qatar have consistently provided billions of dollars for Palestinian refugees, salaries, and essential public services.",
+   "loc": "c/p2/fact0",
+   "finalTexte": "Saudi Arabia, the UAE, and Qatar have consistently provided billions of dollars for Palestinian refugees, salaries, and essential public services."
+  },
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F180",
+    "F60"
+   ],
+   "texte": "Any shift by Prime Minister Gadi Eisenkot away from his campaign pledge against a Palestinian state would transform the entire bargaining structure, unlocking the conditional Saudi accession scenario.",
+   "loc": "mind[0]",
+   "finalTexte": "Any shift by Prime Minister Gadi Eisenkot away from his campaign pledge against a Palestinian state would transform the entire bargaining structure, unlocking the conditional Saudi accession scenario."
+  },
+  {
+   "kind": "analyse",
+   "appuis": [],
+   "texte": "Washington has achieved its core objective of assembling allies against Iran, and the war plus the Mecca pact show the coalition working — but through arrangements it does not fully control. Its leverage now runs through conditionality: nuclear technology and security goods for Saudi Arabia hinge on Riyadh joining the Abraham Accords, and the 80-percent-likely stalled track means the White House must decide whether to pressure Israel on two-state parameters or accept an unfinished architecture.",
+   "loc": "reader[0]",
+   "finalTexte": "Washington has achieved its core objective of assembling allies against Iran, and the war plus the Mecca pact show the coalition working — but through arrangements it does not fully control. Its leverage now runs through conditionality: nuclear technology and security goods for Saudi Arabia hinge on Riyadh joining the Abraham Accords, and the 80-percent-likely stalled track means the White House must decide whether to pressure Israel on two-state parameters or accept an unfinished architecture."
+  },
+  {
+   "kind": "analyse",
+   "appuis": [],
+   "texte": "Riy Dhabi faces a favorable but uncertain position: Iranian deterrence is degraded, defense pacts with Turkey, Pakistan, and Qatar provide depth, and Gulf publics back the new arrangements. Yet normalization risks (Houthi retaliation, reputational costs on Palestine) still outweigh opportunities in official assessments. The kingdom can afford patience, extracting U.S. concessions while keeping the Palestinian condition as cover — but the Houthi strike on the Kingdom Tower shows the cost of exposure is real and rising.",
+   "loc": "reader[1]",
+   "finalTexte": "Riy Dhabi faces a favorable but uncertain position: Iranian deterrence is degraded, defense pacts with Turkey, Pakistan, and Qatar provide depth, and Gulf publics back the new arrangements. Yet normalization risks (Houthi retaliation, reputational costs on Palestine) still outweigh opportunities in official assessments. The kingdom can afford patience, extracting U.S. concessions while keeping the Palestinian condition as cover — but the Houthi strike on the Kingdom Tower shows the cost of exposure is real and rising."
+  },
+  {
+   "kind": "analyse",
+   "appuis": [],
+   "texte": "Ramallah has lost the collective Arab shield: normalization has broken the Arab Peace Initiative's all-or-nothing logic, and statehood is now a term in a Saudi-American negotiation the Palestinians do not lead. Its assets are shrinking to Gulf funding dependence and overwhelming regional public support for active Arab peacemaking. The realistic choice is between engaging the Saudi-hosted talks on compromise terms or rejecting them and watching the stalled track deliver quiet Saudi-Israeli security cooperation without any statehood dividend.",
+   "loc": "reader[2]",
+   "finalTexte": "Ramallah has lost the collective Arab shield: normalization has broken the Arab Peace Initiative's all-or-nothing logic, and statehood is now a term in a Saudi-American negotiation the Palestinians do not lead. Its assets are shrinking to Gulf funding dependence and overwhelming regional public support for active Arab peacemaking. The realistic choice is between engaging the Saudi-hosted talks on compromise terms or rejecting them and watching the stalled track deliver quiet Saudi-Israeli security cooperation without any statehood dividend."
+  },
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F60",
+    "F180",
+    "F56"
+   ],
+   "texte": "For the Palestinians, normalization turned statehood from an Arab consensus precondition into a bargaining chip, weakening their leverage while making Riyadh their indispensable advocate.",
+   "loc": "answer[2]",
+   "cur": "The Arab Peace Initiative was regarded as establishing the 'minimum requirements' for negotiating a two-state peace agreement.",
+   "reason": "analyse_entity_absent",
+   "detail": "Palestinians",
+   "pass": true,
+   "finalTexte": "The Arab Peace Initiative was regarded as establishing the 'minimum requirements' for negotiating a two-state peace agreement.",
+   "rewritten": true
+  },
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F102",
+    "F142",
+    "F125"
+   ],
+   "texte": "Riyadh responded by assembling a multi-bloc defense architecture that supplemented rather than replaced its still-pending normalization track with Israel.",
+   "loc": "b/p2/thesis",
+   "cur": "Saudi Arabia responded by assembling a multi-bloc defense architecture, and the mutual defense clause in which an attack on one signatory is considered an attack on all suggests the arrangement supplements rather than replaces its existing bilateral defense cooperation.",
+   "reason": "analyse_entity_absent",
+   "detail": "Riyadh",
+   "pass": true,
+   "finalTexte": "Saudi Arabia responded by assembling a multi-bloc defense architecture, and the mutual defense clause in which an attack on one signatory is considered an attack on all suggests the arrangement supplements rather than replaces its existing bilateral defense cooperation.",
+   "rewritten": true
+  },
+  {
+   "kind": "fait",
+   "id": "F148",
+   "texte": "That initiative conditions peace on full Israeli withdrawal from territories occupied since 1967.",
+   "loc": "c/p0/fact1",
+   "cur": "The initiative proposes a complete pullback by Israel from land it has occupied since 1967.",
+   "reason": "sense_strength_modality",
+   "detail": "adds causality (\"conditions peace on\") not present in source, which only states the proposal of withdrawal.",
+   "pass": true,
+   "senseFailed": false,
+   "finalTexte": "The initiative proposes a complete pullback by Israel from land it has occupied since 1967.",
+   "rewritten": true
+  },
+  {
+   "kind": "fait",
+   "id": "F149",
+   "texte": "It also demands a Palestinian state with East Jerusalem as its capital.",
+   "loc": "c/p0/fact2",
+   "cur": "The initiative also calls for the establishment of a Palestinian state whose capital would be East Jerusalem.",
+   "reason": "sense_strength_modality",
+   "detail": "\"demands\" hardens the softer \"calls for,\" amplifying intensity.",
+   "pass": true,
+   "senseFailed": false,
+   "finalTexte": "The initiative also calls for the establishment of a Palestinian state whose capital would be East Jerusalem.",
+   "rewritten": true
+  },
+  {
+   "kind": "fait",
+   "id": "F184",
+   "texte": "Saudi Arabia offered to host talks between Prime Minister Gadi Eisenkot and Palestinian Authority President Mahmoud Abbas on a two-state pathway in exchange for Arab normalization with Israel.",
+   "loc": "c/p1/fact2",
+   "cur": "Saudi Arabia indicated its readiness to host talks between Prime Minister Gadi Eisenkot and Palestinian Authority President Mahmoud Abbas on a two-state pathway in exchange for Arab normalization with Israel.",
+   "reason": "sense_strength_modality",
+   "detail": "modality shift: \"is prepared to host\" (readiness) hardened into \"offered\" (an actual offer made).",
+   "pass": true,
+   "senseFailed": false,
+   "finalTexte": "Saudi Arabia indicated its readiness to host talks between Prime Minister Gadi Eisenkot and Palestinian Authority President Mahmoud Abbas on a two-state pathway in exchange for Arab normalization with Israel.",
+   "rewritten": true
+  },
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F131",
+    "F138"
+   ],
+   "texte": "Riyadh became the effective gatekeeper of Palestinian statehood, yet its own agenda held normalization off the table pending a credible pathway, leaving Ramallah dependent on Saudi persistence.",
+   "loc": "c/p1/implication",
+   "cur": "Riyadh's own agenda held normalization with Israel off the table pending a clear pathway to a Palestinian state, reflecting its demand that a two-state framework be advanced.",
+   "reason": "analyse_entity_absent",
+   "detail": "Ramallah",
+   "pass": true,
+   "finalTexte": "Riyadh's own agenda held normalization with Israel off the table pending a clear pathway to a Palestinian state, reflecting its demand that a two-state framework be advanced.",
+   "rewritten": true
+  },
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F48",
+    "F24",
+    "F30"
+   ],
+   "texte": "The regional security order inverted within two decades: a doctrine of collective refusal toward Israel gave way to an explicit American project assembling Arab states and Israel against Iran.",
+   "loc": "b/p0/thesis",
+   "cur": "The regional security order inverted: a doctrine of collective refusal toward Israel gave way to a normalization project pushed by Washington, assembling Arab states and Israel against Iran.",
+   "reason": "attribution_beyond_appuis",
+   "detail": "\"within two decades\" is a date claim absent from the appuis (Khartoum 1967 to Abraham Accords 2020 spans over five decades)",
+   "pass": true,
+   "finalTexte": "The regional security order inverted: a doctrine of collective refusal toward Israel gave way to a normalization project pushed by Washington, assembling Arab states and Israel against Iran.",
+   "rewritten": true
+  },
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F26",
+    "F148",
+    "F56"
+   ],
+   "texte": "The Palestinians' reference point remained the collective Arab offer of full normalization in exchange for withdrawal and a capital in East Jerusalem, an offer they treated as their negotiating floor.",
+   "loc": "c/p0/thesis",
+   "cur": "The Palestinian people regarded the Arab Peace Initiative as establishing the 'minimum requirements' for negotiating a two-state peace agreement.",
+   "reason": "analyse_entity_absent",
+   "detail": "Palestinians",
+   "pass": true,
+   "finalTexte": "The Palestinian people regarded the Arab Peace Initiative as establishing the 'minimum requirements' for negotiating a two-state peace agreement.",
+   "rewritten": true
+  }
+ ],
+ "rewrites": 40,
+ "deletions": 15
+}

@@ -1,0 +1,167 @@
+{
+ "scenarios": [
+  {
+   "name": "Conditional accession",
+   "description": "Saudi Arabia formally joins or signs accession to the Abraham Accords by 2027-12-31, on a Palestinian pathway acceptable to Riyadh (two-state route, East Jerusalem) that the Eisenkot government does not currently offer.",
+   "probability": 0.17571096255844143,
+   "baseRate": 0.18,
+   "fermiEstimate": 0.35,
+   "expertEstimate": 0.308,
+   "extremizedEstimate": 0.14123061756769334,
+   "calibratedProbability": 0.17571096255844143,
+   "confidenceInterval": [
+    0.16771096255844142,
+    0.18371096255844144
+   ],
+   "keyDrivers": [
+    "US successfully brokered agreement between Israel and Palestinians on two-state parameters",
+    "Saudi Arabia perceives significant security benefits from normalization",
+    "Trump administration delivers on security guarantees to Saudi Arabia",
+    "Economic incentives from US and Israel outweigh Palestinian concerns"
+   ],
+   "blockers": [
+    "Israeli government rejects two-state solution parameters",
+    "Palestinian leadership rejects Saudi-negotiated terms",
+    "Iran escalates regional tensions, diverting Saudi focus",
+    "Domestic opposition in Saudi Arabia to normalization without Palestinian state"
+   ],
+   "signals": [
+    "Secret US-Saudi-Israeli trilateral meeting by 2027-06-30",
+    "Public statements from Saudi officials indicating flexibility on Palestinian conditions by 2027-09-30",
+    "US Congress passing security guarantees for Saudi Arabia by 2027-08-31"
+   ],
+   "sensitivityScore": 0.8,
+   "crossImpact": {
+    "Stalled track, security realignment continues": -2,
+    "Rupture of the normalization track": -3
+   },
+   "expertRationales": [
+    "[R3 base-rate-historian] I've adjusted my estimates slightly toward the group median while maintaining my own calibration. The conditional accession probability increased slightly (32%) due to the Mecca Joint Defense Agreement and Trump's statement suggesting Saudi Arabia is close to joining the Abraham Accords. However, I maintained the stalled track as most likely (58%) because of the fundamental obstacle posed by Prime Minister Eisenkot's rejection of establishing a Palestinian state, which contradicts Saudi demands. The rupture probability remains low (10%) given the continued security cooperation and mutual defense clauses in regional agreements. I've consciously counteracted my anchoring bias on historical frequencies by giving more weight to recent developments in the Gulf, particularly the shifting attitudes toward Iran evidenced in the 2026 poll.",
+    "[R3 bayesian-updater] I've converged toward the group median estimates after considering the panel's rationales and my private evidence. The Mecca Joint Defense Agreement appears to be creating security alignment without requiring full normalization, supporting the stalled track as most likely at 60%. Conditional accession increased slightly to 30% based on diplomatic engagement and Trump's statement, but the Palestinian statehood requirement remains a significant hurdle. The rupture probability remains low at 10% as strategic interests continue despite tensions. I've actively counteracted my overconfidence bias by recognizing that while diplomatic engagement has increased, the core Palestinian statehood issue remains unresolved.",
+    "[R3 skeptic] I've slightly increased my estimate for conditional accession to 32% based on Trump's statement that Saudi Arabia is 'very close' to joining the Abraham Accords and Crown Prince Mohammed bin Salman's openness to normalization with a clear path toward a two-state solution. However, I've maintained the stalled track as most likely at 58% due to the fundamental obstacle of Prime Minister Eisenkot rejecting a Palestinian state, which contradicts Saudi demands. The rupture probability remains low at 10% given continued security cooperation and strategic interests. I've actively counteracted my excessive pessimism bias by slightly increasing the probability of positive outcomes while maintaining realistic assessment of obstacles.",
+    "[R3 systems-thinker] I've converged toward the group median estimates after considering the ongoing diplomatic engagement, security realignments, and persistent Palestinian statehood requirements. The Mecca Joint Defense Agreement allows security cooperation without normalization, and the fundamental obstacle of Prime Minister Eisenkot rejecting a Palestinian state makes conditional accession unlikely despite Trump's positive statements. The rupture probability remains low due to continued strategic interests. I've actively counteracted my bias toward overweighting complexity by focusing on these clear structural factors rather than overemphasizing potential complications.",
+    "[R3 pragmatist] I've converged toward the group median estimates after considering the panelists' rationales and my private evidence. The stalled track remains most likely at 60% due to the Mecca Joint Defense Agreement providing security alignment without requiring normalization, and the persistent Palestinian statehood requirement despite Eisenkot's rejection. Conditional accession increased to 30% based on ongoing diplomatic engagement and Trump's assessment that Eisenkot's government improves normalization odds. The rupture probability remains low at 10% as strategic interests continue despite tensions. I've actively counteracted status quo bias by giving significant weight to recent diplomatic developments and security realignments rather than maintaining the status quo."
+   ]
+  },
+  {
+   "name": "Stalled track, security realignment continues",
+   "description": "No Saudi accession by 2027-12-31: the Palestinian-statehood condition remains unmet, but Saudi-led security realignment (Mecca pact with Turkiye and Pakistan, Gulf defense cooperation, US mediation) deepens informally without formal normalization.",
+   "probability": 0.7982688551007854,
+   "baseRate": 0.64,
+   "fermiEstimate": 0.5,
+   "expertEstimate": 0.592,
+   "extremizedEstimate": 0.6416219099217678,
+   "calibratedProbability": 0.7982688551007854,
+   "confidenceInterval": [
+    0.7902688551007854,
+    0.8062688551007854
+   ],
+   "keyDrivers": [
+    "Israeli government maintains hardline stance on Palestinian issues",
+    "Palestinian leadership rejects compromise without East Jerusalem capital",
+    "Saudi security concerns with Iran persist without normalization benefits",
+    "Mecca Defense Pact provides alternative security framework"
+   ],
+   "blockers": [
+    "US successfully pressures Israel to make concessions to Palestinians",
+    "Saudi economy deteriorates, increasing need for US investment and security guarantees",
+    "Iran significantly reduces regional threats, decreasing Saudi security concerns"
+   ],
+   "signals": [
+    "Continued Saudi-Israeli security cooperation without public announcement by 2027-06-30",
+    "Expansion of Mecca Defense Pact to include additional Arab states by 2027-09-30",
+    "US increases pressure on Israel regarding Palestinian issues by 2027-07-31"
+   ],
+   "sensitivityScore": 0.3,
+   "crossImpact": {
+    "Conditional accession": 1,
+    "Rupture of the normalization track": 2
+   },
+   "expertRationales": [
+    "[R3 base-rate-historian] I've adjusted my estimates slightly toward the group median while maintaining my own calibration. The conditional accession probability increased slightly (32%) due to the Mecca Joint Defense Agreement and Trump's statement suggesting Saudi Arabia is close to joining the Abraham Accords. However, I maintained the stalled track as most likely (58%) because of the fundamental obstacle posed by Prime Minister Eisenkot's rejection of establishing a Palestinian state, which contradicts Saudi demands. The rupture probability remains low (10%) given the continued security cooperation and mutual defense clauses in regional agreements. I've consciously counteracted my anchoring bias on historical frequencies by giving more weight to recent developments in the Gulf, particularly the shifting attitudes toward Iran evidenced in the 2026 poll.",
+    "[R3 bayesian-updater] I've converged toward the group median estimates after considering the panel's rationales and my private evidence. The Mecca Joint Defense Agreement appears to be creating security alignment without requiring full normalization, supporting the stalled track as most likely at 60%. Conditional accession increased slightly to 30% based on diplomatic engagement and Trump's statement, but the Palestinian statehood requirement remains a significant hurdle. The rupture probability remains low at 10% as strategic interests continue despite tensions. I've actively counteracted my overconfidence bias by recognizing that while diplomatic engagement has increased, the core Palestinian statehood issue remains unresolved.",
+    "[R3 skeptic] I've slightly increased my estimate for conditional accession to 32% based on Trump's statement that Saudi Arabia is 'very close' to joining the Abraham Accords and Crown Prince Mohammed bin Salman's openness to normalization with a clear path toward a two-state solution. However, I've maintained the stalled track as most likely at 58% due to the fundamental obstacle of Prime Minister Eisenkot rejecting a Palestinian state, which contradicts Saudi demands. The rupture probability remains low at 10% given continued security cooperation and strategic interests. I've actively counteracted my excessive pessimism bias by slightly increasing the probability of positive outcomes while maintaining realistic assessment of obstacles.",
+    "[R3 systems-thinker] I've converged toward the group median estimates after considering the ongoing diplomatic engagement, security realignments, and persistent Palestinian statehood requirements. The Mecca Joint Defense Agreement allows security cooperation without normalization, and the fundamental obstacle of Prime Minister Eisenkot rejecting a Palestinian state makes conditional accession unlikely despite Trump's positive statements. The rupture probability remains low due to continued strategic interests. I've actively counteracted my bias toward overweighting complexity by focusing on these clear structural factors rather than overemphasizing potential complications.",
+    "[R3 pragmatist] I've converged toward the group median estimates after considering the panelists' rationales and my private evidence. The stalled track remains most likely at 60% due to the Mecca Joint Defense Agreement providing security alignment without requiring normalization, and the persistent Palestinian statehood requirement despite Eisenkot's rejection. Conditional accession increased to 30% based on ongoing diplomatic engagement and Trump's assessment that Eisenkot's government improves normalization odds. The rupture probability remains low at 10% as strategic interests continue despite tensions. I've actively counteracted status quo bias by giving significant weight to recent diplomatic developments and security realignments rather than maintaining the status quo."
+   ]
+  },
+  {
+   "name": "Rupture of the normalization track",
+   "description": "The normalization track ruptures by 2027-12-31: a major regional escalation (renewed Iran conflict, Houthi strike campaign inside Saudi Arabia, or collapse of the Mecca pact) freezes accession diplomacy and at least one existing Abraham Accords member downgrades ties.",
+   "probability": 0.026020182340773267,
+   "baseRate": 0.18,
+   "fermiEstimate": 0.15,
+   "expertEstimate": 0.1,
+   "extremizedEstimate": 0.0209141556548536,
+   "calibratedProbability": 0.026020182340773267,
+   "confidenceInterval": [
+    0.026020182340773267,
+    0.026020182340773267
+   ],
+   "keyDrivers": [
+    "Major Iran-Saudi Arabia conflict erupts",
+    "Houthi attacks escalate significantly within Saudi Arabia",
+    "Israeli-Saudi relations deteriorate publicly",
+    "US disengages from region, reducing diplomatic pressure"
+   ],
+   "blockers": [
+    "Iran-Saudi dialogue continues successfully",
+    "US renews diplomatic engagement with intensity",
+    "Saudi leadership maintains commitment to normalization despite setbacks"
+   ],
+   "signals": [
+    "Major Houthi attack on Saudi infrastructure by 2027-03-31",
+    "Public condemnation of Israel by Saudi officials by 2027-06-30",
+    "Iran resumes uranium enrichment beyond agreed limits by 2027-04-30"
+   ],
+   "sensitivityScore": 0.9,
+   "crossImpact": {
+    "Conditional accession": 2,
+    "Stalled track, security realignment continues": 1
+   },
+   "expertRationales": [
+    "[R3 base-rate-historian] I've adjusted my estimates slightly toward the group median while maintaining my own calibration. The conditional accession probability increased slightly (32%) due to the Mecca Joint Defense Agreement and Trump's statement suggesting Saudi Arabia is close to joining the Abraham Accords. However, I maintained the stalled track as most likely (58%) because of the fundamental obstacle posed by Prime Minister Eisenkot's rejection of establishing a Palestinian state, which contradicts Saudi demands. The rupture probability remains low (10%) given the continued security cooperation and mutual defense clauses in regional agreements. I've consciously counteracted my anchoring bias on historical frequencies by giving more weight to recent developments in the Gulf, particularly the shifting attitudes toward Iran evidenced in the 2026 poll.",
+    "[R3 bayesian-updater] I've converged toward the group median estimates after considering the panel's rationales and my private evidence. The Mecca Joint Defense Agreement appears to be creating security alignment without requiring full normalization, supporting the stalled track as most likely at 60%. Conditional accession increased slightly to 30% based on diplomatic engagement and Trump's statement, but the Palestinian statehood requirement remains a significant hurdle. The rupture probability remains low at 10% as strategic interests continue despite tensions. I've actively counteracted my overconfidence bias by recognizing that while diplomatic engagement has increased, the core Palestinian statehood issue remains unresolved.",
+    "[R3 skeptic] I've slightly increased my estimate for conditional accession to 32% based on Trump's statement that Saudi Arabia is 'very close' to joining the Abraham Accords and Crown Prince Mohammed bin Salman's openness to normalization with a clear path toward a two-state solution. However, I've maintained the stalled track as most likely at 58% due to the fundamental obstacle of Prime Minister Eisenkot rejecting a Palestinian state, which contradicts Saudi demands. The rupture probability remains low at 10% given continued security cooperation and strategic interests. I've actively counteracted my excessive pessimism bias by slightly increasing the probability of positive outcomes while maintaining realistic assessment of obstacles.",
+    "[R3 systems-thinker] I've converged toward the group median estimates after considering the ongoing diplomatic engagement, security realignments, and persistent Palestinian statehood requirements. The Mecca Joint Defense Agreement allows security cooperation without normalization, and the fundamental obstacle of Prime Minister Eisenkot rejecting a Palestinian state makes conditional accession unlikely despite Trump's positive statements. The rupture probability remains low due to continued strategic interests. I've actively counteracted my bias toward overweighting complexity by focusing on these clear structural factors rather than overemphasizing potential complications.",
+    "[R3 pragmatist] I've converged toward the group median estimates after considering the panelists' rationales and my private evidence. The stalled track remains most likely at 60% due to the Mecca Joint Defense Agreement providing security alignment without requiring normalization, and the persistent Palestinian statehood requirement despite Eisenkot's rejection. Conditional accession increased to 30% based on ongoing diplomatic engagement and Trump's assessment that Eisenkot's government improves normalization odds. The rupture probability remains low at 10% as strategic interests continue despite tensions. I've actively counteracted status quo bias by giving significant weight to recent diplomatic developments and security realignments rather than maintaining the status quo."
+   ]
+  }
+ ],
+ "baseRateAnalysis": "Reference class: Arab state normalization with Israel since 2020. Historical analogues include UAE, Bahrain, Sudan, and Morocco joining Abraham Accords without Palestinian statehood precondition. Base rate: 4 of 22 Arab League states (18%) normalized in six years.",
+ "fermiDecomposition": "To determine which scenario best describes the Saudi-Israel normalization track by end-2027, I'll analyze three key sub-conditions: 1) US diplomatic pressure effectiveness, 2) Saudi security concerns regarding Iran, and 3) Palestinian issue resolution prospects. These factors interact differently for each scenario - conditional accession requires all three to align positively, stalled track occurs when security concerns persist without resolution, and rupture happens if US pressure fails and Palestinian issues remain unresolved.",
+ "expertRationales": [
+  "[R1 base-rate-historian] Starting with the base rates (18% conditional, 64% stalled, 18% rupture), I adjusted upward for conditional accession due to the Mecca Joint Defense Agreement and shifting Gulf attitudes toward Iran as evidenced by the fall 2026 poll. The stalled track remains most likely given the conditional nature of Saudi normalization demands and the Arab Peace Initiative's unresolved territorial issues. Rupture probability decreased due to the mutual defense clause in the Mecca Agreement and continued security cooperation despite diplomatic tensions.",
+  "[R1 bayesian-updater] Started with base rates (Conditional: 18%, Stalled: 64%, Rupture: 18%). Shared evidence shows continued normalization efforts but also regional tensions. Private evidence reveals Saudi-Israeli conditionalities and Israeli rejection of Palestinian statehood, slightly reducing conditional accession probability while maintaining stalled track as most likely.",
+  "[R1 skeptic] Starting with the base rate of 18% for conditional accession, I've increased it due to Trump's statement about Saudi Arabia being 'very close' to joining the Abraham Accords and the ongoing diplomatic engagement. However, the stalled track scenario remains most likely given the Mecca Joint Defense Agreement that creates a new security alignment without requiring normalization with Israel, and the lack of progress on Palestinian statehood which remains a key Saudi condition.",
+  "[R1 systems-thinker] Starting with base rates showing stalled track as most likely (64%), the Mecca Joint Defense Agreement and recent Trump-Eisenkot meeting suggest continued security alignment despite conditional normalization demands. However, Saudi Arabia's persistent Palestinian state requirement and historical refugee problem resolution failures create significant barriers to full accession, slightly increasing its probability from 18% while decreasing rupture likelihood from 18% due to ongoing strategic interests.",
+  "[R1 pragmatist] Starting from the base rate of 18% for conditional accession, I've slightly increased this given the Trump-Eisenkot meeting and the growing consensus on Arab peacemaking roles. The Mecca Joint Defense Agreement suggests security realignment continues, supporting the stalled track scenario at 65%. The rupture scenario decreased from 18% to 10% as the normalization track remains intact despite regional tensions.",
+  "[R2 base-rate-historian] I've slightly increased my estimate for conditional accession from 18% to 30% based on the ongoing diplomatic engagement and Trump's statement about Saudi Arabia being 'very close' to joining the Abraham Accords. However, I've maintained the stalled track as most likely at 60% due to the Mecca Joint Defense Agreement creating security alignment without requiring normalization with Israel, and the persistent Palestinian statehood requirement. The rupture probability remains low at 10% as ongoing strategic interests between Saudi Arabia and Israel continue despite tensions. I've actively counteracted my anchoring bias on historical frequencies by incorporating the panelists' rationales about recent diplomatic developments and security realignments.",
+  "[R2 bayesian-updater] I've slightly increased the probability of conditional accession from my initial estimate (not provided) to 30% based on the evidence that Saudi Arabia is prepared to host talks between Israel and the Palestinian Authority to create a pathway for a two-state solution in exchange for normalization. However, I've maintained the stalled track as most likely (60%) because Prime Minister Eisenkot has explicitly rejected establishing a Palestinian state under his leadership, creating a fundamental obstacle to Saudi demands. The rupture probability remains low (10%) given the continued security cooperation and diplomatic engagement despite these tensions. I've adjusted my estimates to be more conservative than my initial tendency, recognizing my overconfidence bias.",
+  "[R2 skeptic] I revised my estimates based on the panel's collective wisdom and additional evidence. I increased conditional accession probability from 25% to 35% due to the Mecca Joint Defense Agreement and Trump's statement that Saudi Arabia is 'very close' to joining the Abraham Accords. I decreased the stalled track probability from 65% to 55% as the security realignment seems more likely to progress than I initially thought. I decreased rupture probability from 15% to 10% due to the mutual defense clause in the Mecca Agreement and ongoing security cooperation. I particularly incorporated the base-rate historian's perspective on shifting Gulf attitudes toward Iran and the systems-thinker's analysis of strategic interests outweighing Palestinian statehood concerns.",
+  "[R2 systems-thinker] I revised my estimates slightly from my initial position, moving closer to the group mean. I increased conditional accession from 25% to 30% based on the Mecca Joint Defense Agreement and ongoing diplomatic engagement mentioned by other panelists. I maintained the stalled track as most likely at 65% due to Saudi demands for a two-state framework and clear pathway to Palestinian statehood, which remains unmet. I decreased rupture probability from 15% to 5% due to the mutual defense clause in the Mecca Agreement and continued security cooperation. I consciously counteracted my bias toward complexity by focusing on the concrete conditions (Palestinian statehood) that Saudi Arabia has repeatedly stated as prerequisites for normalization.",
+  "[R2 pragmatist] I've slightly increased my estimate for conditional accession from 25% to 30% based on Trump's December 2026 statement about improved odds under Eisenkot's government and the growing consensus (80-94%) across Arab nations for a more active peacemaking role in the Palestinian-Israeli conflict. However, I maintain the stalled track as most likely (60%) because the Mecca Joint Defense Agreement provides security cooperation without requiring full normalization, and Palestinian statehood remains an unresolved condition. I decreased rupture slightly from 15% to 10% due to the mutual defense clause in the Mecca Agreement and continued security cooperation. I've actively counteracted status quo bias by giving more weight to recent developments in the region rather than assuming current trends will continue unchanged.",
+  "[R3 base-rate-historian] I've adjusted my estimates slightly toward the group median while maintaining my own calibration. The conditional accession probability increased slightly (32%) due to the Mecca Joint Defense Agreement and Trump's statement suggesting Saudi Arabia is close to joining the Abraham Accords. However, I maintained the stalled track as most likely (58%) because of the fundamental obstacle posed by Prime Minister Eisenkot's rejection of establishing a Palestinian state, which contradicts Saudi demands. The rupture probability remains low (10%) given the continued security cooperation and mutual defense clauses in regional agreements. I've consciously counteracted my anchoring bias on historical frequencies by giving more weight to recent developments in the Gulf, particularly the shifting attitudes toward Iran evidenced in the 2026 poll.",
+  "[R3 bayesian-updater] I've converged toward the group median estimates after considering the panel's rationales and my private evidence. The Mecca Joint Defense Agreement appears to be creating security alignment without requiring full normalization, supporting the stalled track as most likely at 60%. Conditional accession increased slightly to 30% based on diplomatic engagement and Trump's statement, but the Palestinian statehood requirement remains a significant hurdle. The rupture probability remains low at 10% as strategic interests continue despite tensions. I've actively counteracted my overconfidence bias by recognizing that while diplomatic engagement has increased, the core Palestinian statehood issue remains unresolved.",
+  "[R3 skeptic] I've slightly increased my estimate for conditional accession to 32% based on Trump's statement that Saudi Arabia is 'very close' to joining the Abraham Accords and Crown Prince Mohammed bin Salman's openness to normalization with a clear path toward a two-state solution. However, I've maintained the stalled track as most likely at 58% due to the fundamental obstacle of Prime Minister Eisenkot rejecting a Palestinian state, which contradicts Saudi demands. The rupture probability remains low at 10% given continued security cooperation and strategic interests. I've actively counteracted my excessive pessimism bias by slightly increasing the probability of positive outcomes while maintaining realistic assessment of obstacles.",
+  "[R3 systems-thinker] I've converged toward the group median estimates after considering the ongoing diplomatic engagement, security realignments, and persistent Palestinian statehood requirements. The Mecca Joint Defense Agreement allows security cooperation without normalization, and the fundamental obstacle of Prime Minister Eisenkot rejecting a Palestinian state makes conditional accession unlikely despite Trump's positive statements. The rupture probability remains low due to continued strategic interests. I've actively counteracted my bias toward overweighting complexity by focusing on these clear structural factors rather than overemphasizing potential complications.",
+  "[R3 pragmatist] I've converged toward the group median estimates after considering the panelists' rationales and my private evidence. The stalled track remains most likely at 60% due to the Mecca Joint Defense Agreement providing security alignment without requiring normalization, and the persistent Palestinian statehood requirement despite Eisenkot's rejection. Conditional accession increased to 30% based on ongoing diplomatic engagement and Trump's assessment that Eisenkot's government improves normalization odds. The rupture probability remains low at 10% as strategic interests continue despite tensions. I've actively counteracted status quo bias by giving significant weight to recent diplomatic developments and security realignments rather than maintaining the status quo."
+ ],
+ "crossImpactMatrix": {
+  "Conditional accession": {
+   "Stalled track, security realignment continues": -2,
+   "Rupture of the normalization track": -3
+  },
+  "Stalled track, security realignment continues": {
+   "Conditional accession": 1,
+   "Rupture of the normalization track": 2
+  },
+  "Rupture of the normalization track": {
+   "Conditional accession": 2,
+   "Stalled track, security realignment continues": 1
+  }
+ },
+ "convergenceScore": 0.9466666666666665,
+ "brierScoreEstimate": 0.11046914757460677,
+ "costUsd": 0.0068465999999999996
+}

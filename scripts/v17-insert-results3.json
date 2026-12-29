@@ -1,0 +1,44 @@
+{
+ "b-poll2": {
+  "pass": false,
+  "reason": "verbatim_overlap",
+  "detail": "14"
+ },
+ "c-nuke3": {
+  "pass": false,
+  "reason": "entity_mismatch",
+  "detail": "Bringing"
+ },
+ "c-nuke4": {
+  "pass": false,
+  "reason": "entity_mismatch",
+  "detail": "Recognition of Israel,U.S"
+ },
+ "b-iran": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "b-mou": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "b-khamenei": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "c-meeting": {
+  "pass": false,
+  "reason": "sense_strength_modality",
+  "detail": "published adds the characterization \"Saudi readiness statements,\" which the source does not specify"
+ },
+ "c-nuke2": {
+  "pass": false,
+  "reason": "sense_strength_modality",
+  "detail": "published specifies \"nuclear agreement,\" adding a qualifier absent from the source"
+ },
+ "c-inss": {
+  "pass": false,
+  "reason": "sense_strength_modality",
+  "detail": "published adds attribution to the INSS not present in the source fact"
+ }
+}

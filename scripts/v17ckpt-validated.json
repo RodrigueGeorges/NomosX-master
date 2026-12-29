@@ -1,0 +1,523 @@
+{
+ "results": {
+  "answer[0]": {
+   "pass": true,
+   "stage": "deterministic"
+  },
+  "answer[1]": {
+   "pass": false,
+   "reason": "analyse_entity_absent",
+   "detail": "Meanwhile"
+  },
+  "answer[2]": {
+   "pass": false,
+   "reason": "analyse_entity_absent",
+   "detail": "Palestinians"
+  },
+  "b/p0/thesis": {
+   "pass": false,
+   "reason": "analyse_entity_absent",
+   "detail": "American"
+  },
+  "b/p0/implication": {
+   "pass": false,
+   "reason": "analyse_entity_absent",
+   "detail": "Tehran"
+  },
+  "b/p1/thesis": {
+   "pass": false,
+   "reason": "analyse_entity_absent",
+   "detail": "Open"
+  },
+  "b/p1/fact1": {
+   "pass": false,
+   "reason": "entity_mismatch",
+   "detail": "Supreme Leader Ali Khamenei"
+  },
+  "b/p1/fact2": {
+   "pass": false,
+   "reason": "entity_mismatch",
+   "detail": "June 17, 2026"
+  },
+  "b/p1/implication": {
+   "pass": true,
+   "stage": "deterministic"
+  },
+  "b/p2/thesis": {
+   "pass": false,
+   "reason": "analyse_entity_absent",
+   "detail": "Riyadh"
+  },
+  "b/p2/fact3": {
+   "pass": false,
+   "reason": "entity_mismatch",
+   "detail": "33 percent,Polling"
+  },
+  "b/p2/implication": {
+   "pass": false,
+   "reason": "analyse_entity_absent",
+   "detail": "Because American,U.S."
+  },
+  "c/p0/thesis": {
+   "pass": false,
+   "reason": "analyse_entity_absent",
+   "detail": "Palestinians,East Jerusalem"
+  },
+  "c/p0/fact3": {
+   "pass": false,
+   "reason": "entity_mismatch",
+   "detail": "Palestinians"
+  },
+  "c/p0/implication": {
+   "pass": true,
+   "stage": "deterministic"
+  },
+  "c/p1/thesis": {
+   "pass": false,
+   "reason": "analyse_entity_absent",
+   "detail": "Israeli"
+  },
+  "c/p1/fact3": {
+   "pass": false,
+   "reason": "entity_mismatch",
+   "detail": "Eisenkot,U.S President Donald Trump"
+  },
+  "c/p1/implication": {
+   "pass": false,
+   "reason": "analyse_entity_absent",
+   "detail": "Ramallah"
+  },
+  "c/p2/thesis": {
+   "pass": true,
+   "stage": "deterministic"
+  },
+  "c/p2/fact1": {
+   "pass": false,
+   "reason": "entity_mismatch",
+   "detail": "Every"
+  },
+  "c/p2/fact2": {
+   "pass": false,
+   "reason": "entity_mismatch",
+   "detail": "94 percent,Support"
+  },
+  "c/p2/implication": {
+   "pass": false,
+   "reason": "analyse_entity_absent",
+   "detail": "Public,Washington,Israeli,Ramallah"
+  },
+  "mind[0]": {
+   "pass": true,
+   "stage": "deterministic"
+  },
+  "mind[1]": {
+   "pass": false,
+   "reason": "analyse_entity_absent",
+   "detail": "Renewed Iranian"
+  },
+  "mind[2]": {
+   "pass": false,
+   "reason": "analyse_entity_absent",
+   "detail": "U.S,Palestinian"
+  },
+  "reader[0]": {
+   "pass": true,
+   "stage": "reader_synthesis"
+  },
+  "reader[1]": {
+   "pass": true,
+   "stage": "reader_synthesis"
+  },
+  "reader[2]": {
+   "pass": true,
+   "stage": "reader_synthesis"
+  },
+  "b/p0/fact0": {
+   "pass": true,
+   "stage": "minicheck"
+  },
+  "b/p0/fact1": {
+   "pass": true,
+   "stage": "minicheck"
+  },
+  "b/p0/fact2": {
+   "pass": true,
+   "stage": "minicheck"
+  },
+  "b/p1/fact0": {
+   "pass": true,
+   "stage": "minicheck"
+  },
+  "b/p1/fact3": {
+   "pass": true,
+   "stage": "minicheck"
+  },
+  "b/p2/fact0": {
+   "pass": true,
+   "stage": "minicheck"
+  },
+  "b/p2/fact1": {
+   "pass": true,
+   "stage": "minicheck"
+  },
+  "b/p2/fact2": {
+   "pass": true,
+   "stage": "minicheck"
+  },
+  "c/p0/fact0": {
+   "pass": true,
+   "stage": "minicheck"
+  },
+  "c/p0/fact1": {
+   "pass": false,
+   "reason": "sense_strength_modality",
+   "detail": "adds causality (\"conditions peace on\") not present in source, which only states the proposal of withdrawal."
+  },
+  "c/p0/fact2": {
+   "pass": false,
+   "reason": "sense_strength_modality",
+   "detail": "\"demands\" hardens the softer \"calls for,\" amplifying intensity."
+  },
+  "c/p1/fact0": {
+   "pass": true,
+   "stage": "minicheck"
+  },
+  "c/p1/fact1": {
+   "pass": true,
+   "stage": "minicheck"
+  },
+  "c/p1/fact2": {
+   "pass": false,
+   "reason": "sense_strength_modality",
+   "detail": "modality shift: \"is prepared to host\" (readiness) hardened into \"offered\" (an actual offer made)."
+  },
+  "c/p2/fact0": {
+   "pass": true,
+   "stage": "minicheck"
+  }
+ },
+ "units": [
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F24",
+    "F30",
+    "F36"
+   ],
+   "texte": "Normalization shifted regional security architecture from a unified Arab front against Israel toward an Israel-aligned coalition built to counter Iran.",
+   "loc": "answer[0]"
+  },
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F102",
+    "F142",
+    "F125"
+   ],
+   "texte": "Meanwhile, new defense pacts among Saudi Arabia, Turkey, and Pakistan layered a separate security structure onto the region, partially independent of the normalization bloc.",
+   "loc": "answer[1]"
+  },
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F60",
+    "F180",
+    "F56"
+   ],
+   "texte": "For the Palestinians, normalization turned statehood from an Arab consensus precondition into a bargaining chip, weakening their leverage while making Riyadh their indispensable advocate.",
+   "loc": "answer[2]"
+  },
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F48",
+    "F24",
+    "F30"
+   ],
+   "texte": "The regional security order inverted within two decades: a doctrine of collective refusal toward Israel gave way to an explicit American project assembling Arab states and Israel against Iran.",
+   "loc": "b/p0/thesis"
+  },
+  {
+   "kind": "fait",
+   "id": "F48",
+   "texte": "The Arab League once adopted a resolution at Khartoum refusing peace, recognition, and negotiations with Israel.",
+   "loc": "b/p0/fact0"
+  },
+  {
+   "kind": "fait",
+   "id": "F24",
+   "texte": "In 2020, agreements were signed establishing normalized relations between Israel and several Arab states.",
+   "loc": "b/p0/fact1"
+  },
+  {
+   "kind": "fait",
+   "id": "F30",
+   "texte": "Washington pursued that normalization drive in order to knit key allies together against Iran and other regional threats.",
+   "loc": "b/p0/fact2"
+  },
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F36",
+    "F201"
+   ],
+   "texte": "This coalition logic made security ties with Israel a hedge against Tehran, and publics increasingly framed Iran as the adversary rather than Israel.",
+   "loc": "b/p0/implication"
+  },
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F113",
+    "F102",
+    "F204"
+   ],
+   "texte": "Open war between Iran and the U.S.-Israeli alliance, followed by a collapsed truce, accelerated the construction of new defense arrangements beyond the normalization framework.",
+   "loc": "b/p1/thesis"
+  },
+  {
+   "kind": "fait",
+   "id": "F113",
+   "texte": "A war pitting Iran against the United States and Israel began in February 2026.",
+   "loc": "b/p1/fact0"
+  },
+  {
+   "kind": "fait",
+   "id": "F205",
+   "texte": "During that campaign, from February to July 2026, strikes hit Iranian military and government sites and targeted Supreme Leader Ali Khamenei and other senior figures.",
+   "loc": "b/p1/fact1"
+  },
+  {
+   "kind": "fait",
+   "id": "F203",
+   "texte": "On June 17, 2026, Washington and Tehran signed a fourteen-point memorandum ending hostilities, with Pakistan and Qatar mediating.",
+   "loc": "b/p1/fact2"
+  },
+  {
+   "kind": "fait",
+   "id": "F204",
+   "texte": "That memorandum fell apart in July 2026 after Iran attacked shipping in the Strait of Hormuz.",
+   "loc": "b/p1/fact3"
+  },
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F16",
+    "F61"
+   ],
+   "texte": "Iran's weakened condition did not end the threat, as proxy attacks on the Saudi capital showed, sustaining demand for layered defense guarantees.",
+   "loc": "b/p1/implication"
+  },
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F102",
+    "F142",
+    "F125"
+   ],
+   "texte": "Riyadh responded by assembling a multi-bloc defense architecture that supplemented rather than replaced its still-pending normalization track with Israel.",
+   "loc": "b/p2/thesis"
+  },
+  {
+   "kind": "fait",
+   "id": "F102",
+   "texte": "On August 7, 2026, Saudi Arabia, Turkey, and Pakistan signed a joint defense agreement at Mecca.",
+   "loc": "b/p2/fact0"
+  },
+  {
+   "kind": "fait",
+   "id": "F142",
+   "texte": "That pact contains a mutual defense clause treating an attack on any member as an attack on all.",
+   "loc": "b/p2/fact1"
+  },
+  {
+   "kind": "fait",
+   "id": "F125",
+   "texte": "On December 1, Saudi Arabia and Qatar signed a defense cooperation agreement.",
+   "loc": "b/p2/fact2"
+  },
+  {
+   "kind": "fait",
+   "id": "F118",
+   "texte": "Polling found majorities across surveyed countries viewed the Mecca pact positively, while 27 to 33 percent saw it negatively.",
+   "loc": "b/p2/fact3"
+  },
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F153",
+    "F36"
+   ],
+   "texte": "Because American strategic goods, from nuclear technology to Israeli defense know-how, remain conditional on Riyadh's stance toward Israel, these parallel pacts give it leverage while leaving the U.S.-anchored architecture unresolved.",
+   "loc": "b/p2/implication"
+  },
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F26",
+    "F148",
+    "F56"
+   ],
+   "texte": "The Palestinians' reference point remained the collective Arab offer of full normalization in exchange for withdrawal and a capital in East Jerusalem, an offer they treated as their negotiating floor.",
+   "loc": "c/p0/thesis"
+  },
+  {
+   "kind": "fait",
+   "id": "F26",
+   "texte": "Crown Prince Abdullah of Saudi Arabia put forward the Arab Peace Initiative at the 2002 Arab League summit in Beirut.",
+   "loc": "c/p0/fact0"
+  },
+  {
+   "kind": "fait",
+   "id": "F148",
+   "texte": "That initiative conditions peace on full Israeli withdrawal from territories occupied since 1967.",
+   "loc": "c/p0/fact1"
+  },
+  {
+   "kind": "fait",
+   "id": "F149",
+   "texte": "It also demands a Palestinian state with East Jerusalem as its capital.",
+   "loc": "c/p0/fact2"
+  },
+  {
+   "kind": "fait",
+   "id": "F56",
+   "texte": "Palestinians viewed the initiative as defining the minimum requirements for a negotiated two-state settlement.",
+   "loc": "c/p0/fact3"
+  },
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F24",
+    "F45"
+   ],
+   "texte": "Normalization agreements that bypassed those conditions dissolved the collective floor, and outside actors such as Iran and Turkey criticized the process precisely for sidelining Palestinian interests.",
+   "loc": "c/p0/implication"
+  },
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F60",
+    "F180",
+    "F184"
+   ],
+   "texte": "By late 2026, the Palestinian question had been reduced to a linkage item in bilateral Saudi-Israeli bargaining, hostage to an Israeli government that refuses statehood.",
+   "loc": "c/p1/thesis"
+  },
+  {
+   "kind": "fait",
+   "id": "F60",
+   "texte": "In December 2026, Saudi Arabia conditioned normalization with Israel on a route to Palestinian statehood that Israel's new government still rejected.",
+   "loc": "c/p1/fact0"
+  },
+  {
+   "kind": "fait",
+   "id": "F180",
+   "texte": "Prime Minister Gadi Eisenkot pledged during his election campaign that no Palestinian state would be established under his leadership.",
+   "loc": "c/p1/fact1"
+  },
+  {
+   "kind": "fait",
+   "id": "F184",
+   "texte": "Saudi Arabia offered to host talks between Prime Minister Gadi Eisenkot and Palestinian Authority President Mahmoud Abbas on a two-state pathway in exchange for Arab normalization with Israel.",
+   "loc": "c/p1/fact2"
+  },
+  {
+   "kind": "fait",
+   "id": "F170",
+   "texte": "These Saudi offers followed a meeting between Eisenkot and U.S. President Donald Trump.",
+   "loc": "c/p1/fact3"
+  },
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F131",
+    "F138"
+   ],
+   "texte": "Riyadh became the effective gatekeeper of Palestinian statehood, yet its own agenda held normalization off the table pending a credible pathway, leaving Ramallah dependent on Saudi persistence.",
+   "loc": "c/p1/implication"
+  },
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F54",
+    "F18",
+    "F112"
+   ],
+   "texte": "Palestinian leverage now rests on financial dependence on Gulf funding and on a regional public that overwhelmingly wants Arab states more active on the file, not on any Arab consensus.",
+   "loc": "c/p2/thesis"
+  },
+  {
+   "kind": "fait",
+   "id": "F54",
+   "texte": "Saudi Arabia, the UAE, and Qatar have consistently provided billions of dollars for Palestinian refugees, salaries, and essential public services.",
+   "loc": "c/p2/fact0"
+  },
+  {
+   "kind": "fait",
+   "id": "F18",
+   "texte": "Every attempt since 1948 to resolve the Palestinian refugee problem has failed.",
+   "loc": "c/p2/fact1"
+  },
+  {
+   "kind": "fait",
+   "id": "F112",
+   "texte": "Support for a more active Arab peacemaking role in the conflict grew to between 80 and 94 percent across surveyed Gulf states.",
+   "loc": "c/p2/fact2"
+  },
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F135",
+    "F13"
+   ],
+   "texte": "Public pressure and Saudi risk-aversion keep the two-state linkage alive, but the decision ultimately depends on whether Washington and the Israeli government move, leaving Ramallah structurally weaker than before normalization began.",
+   "loc": "c/p2/implication"
+  },
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F180",
+    "F60"
+   ],
+   "texte": "Any shift by Prime Minister Gadi Eisenkot away from his campaign pledge against a Palestinian state would transform the entire bargaining structure, unlocking the conditional Saudi accession scenario.",
+   "loc": "mind[0]"
+  },
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F204",
+    "F61"
+   ],
+   "texte": "Renewed Iranian escalation — a collapsed truce followed by proxy strikes on Saudi soil — could push Riyadh either toward faster U.S. security integration or toward rupture, depending on how attribution and damage unfold.",
+   "loc": "mind[1]"
+  },
+  {
+   "kind": "analyse",
+   "appuis": [
+    "F131",
+    "F159"
+   ],
+   "texte": "A public Saudi move onto the normalization track, reversing its stated position and confirming the U.S. president's claim it is 'very close,' would signal that the Palestinian condition has been quietly traded away.",
+   "loc": "mind[2]"
+  },
+  {
+   "kind": "analyse",
+   "appuis": [],
+   "texte": "Washington has achieved its core objective of assembling allies against Iran, and the war plus the Mecca pact show the coalition working — but through arrangements it does not fully control. Its leverage now runs through conditionality: nuclear technology and security goods for Saudi Arabia hinge on Riyadh joining the Abraham Accords, and the 80-percent-likely stalled track means the White House must decide whether to pressure Israel on two-state parameters or accept an unfinished architecture.",
+   "loc": "reader[0]"
+  },
+  {
+   "kind": "analyse",
+   "appuis": [],
+   "texte": "Riy Dhabi faces a favorable but uncertain position: Iranian deterrence is degraded, defense pacts with Turkey, Pakistan, and Qatar provide depth, and Gulf publics back the new arrangements. Yet normalization risks (Houthi retaliation, reputational costs on Palestine) still outweigh opportunities in official assessments. The kingdom can afford patience, extracting U.S. concessions while keeping the Palestinian condition as cover — but the Houthi strike on the Kingdom Tower shows the cost of exposure is real and rising.",
+   "loc": "reader[1]"
+  },
+  {
+   "kind": "analyse",
+   "appuis": [],
+   "texte": "Ramallah has lost the collective Arab shield: normalization has broken the Arab Peace Initiative's all-or-nothing logic, and statehood is now a term in a Saudi-American negotiation the Palestinians do not lead. Its assets are shrinking to Gulf funding dependence and overwhelming regional public support for active Arab peacemaking. The realistic choice is between engaging the Saudi-hosted talks on compromise terms or rejecting them and watching the stalled track deliver quiet Saudi-Israeli security cooperation without any statehood dividend.",
+   "loc": "reader[2]"
+  }
+ ],
+ "rewriteLog": []
+}

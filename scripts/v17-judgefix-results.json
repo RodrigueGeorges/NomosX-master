@@ -1,0 +1,50 @@
+{
+ "answer2": {
+  "pass": true,
+  "stage": "appuis"
+ },
+ "n13": {
+  "pass": true,
+  "stage": "appuis"
+ },
+ "n6": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "n10": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "n12": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "n25": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "n28": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "n30": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "n33": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "n35": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "n27": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "n28b": {
+  "pass": true,
+  "stage": "minicheck"
+ }
+}

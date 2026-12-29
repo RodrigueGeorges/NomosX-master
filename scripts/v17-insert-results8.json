@@ -1,0 +1,7 @@
+{
+ "b-poll2": {
+  "pass": false,
+  "reason": "minicheck",
+  "detail": "not_supported"
+ }
+}

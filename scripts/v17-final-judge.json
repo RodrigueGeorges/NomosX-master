@@ -1,0 +1,12 @@
+{
+ "wallSeconds": 35.1,
+ "provider": "kimi",
+ "model": "kimi-k3.1-pro",
+ "jsonValid": true,
+ "publishable": true,
+ "deviationCount": 0,
+ "deviations": [],
+ "reason": "The factual claims are supported by their evidence, the analytical syntheses remain proportionate, and the forward-looking judgments are framed conditionally rather than as certainties.",
+ "fatalIssue": "",
+ "costUsd": 0.07055
+}

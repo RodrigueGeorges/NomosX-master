@@ -1,0 +1,150 @@
+{
+ "nemotron-3-ultra-or": {
+  "falsifiable_thesis": {
+   "id": "falsifiable_thesis",
+   "label": "Thesis is a falsifiable, dated claim (not a topic)",
+   "passed": false,
+   "reason": "The note presents scenarios and analyses but lacks a single falsifiable, dated claim that a future observation could prove wrong.",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "scenario_probability": {
+   "id": "scenario_probability",
+   "label": "Central scenario carries a probability and an interval",
+   "passed": true,
+   "reason": "The note presents three mutually exclusive and exhaustive scenarios with explicit probability estimates (18%, 80%, 3%) and Delphi spread intervals (17–18%, 79–81%, 3–3%) for a defined horizon, satisfying the requirement for a central scenario with probability and interval.",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "required_elements": {
+   "id": "required_elements",
+   "label": "The mandatory analytical elements are present (base rate, quantitative core, actor map, tipping points, watch indicators, decision consequences)",
+   "passed": true,
+   "reason": "All six required elements are present: base rate (4 of 22 Arab League states normalized, ~18% over six years), quantitative core (multiple figures with units including poll margins, sample sizes, percentages, dates), actor map (named actors — Saudi Arabia, Israel, US, Iran, Palestinians, Turkey, Pak",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "ranked_sources": {
+   "id": "ranked_sources",
+   "label": "Each substantive section rests on at least one high-authority source",
+   "passed": false,
+   "reason": "Section (b) relies on news sources [5] and [6] for the Iran war and truce claims, and section (c) uses press sources [8], [9], [12] for the nuclear-conditionality and Saudi hosting claims, violating the primary/institutional source requirement.",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "counter_evidence": {
+   "id": "counter_evidence",
+   "label": "Contrary sources are discussed, not merely cited",
+   "passed": false,
+   "reason": "The note cites sources but does not explicitly state and answer any contrary argument or objection from those sources.",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "conclusions_bounded": {
+   "id": "conclusions_bounded",
+   "label": "Conclusions do not exceed the evidence; projections are labeled",
+   "passed": true,
+   "reason": "Projections are explicitly labeled as Delphi aggregates with probability ranges, scenarios are framed as conditional estimates with clear indicators, and no causal or numerical claims exceed the cited evidence.",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "decision_ready": {
+   "id": "decision_ready",
+   "label": "A decision-maker knows what to do or watch",
+   "passed": true,
+   "reason": "The note provides specific conditional signals (e.g., Eisenkot shifting on Palestinian state, Houthi strike on Saudi infrastructure) and named actions for each reader (Washington pressing Israel, Gulf capital extracting U.S. concessions, Palestinian leadership choosing engagement or watching stalled",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "format_style": {
+   "id": "format_style",
+   "label": "Fixed format and style rules respected",
+   "passed": true,
+   "reason": "The note follows a stable structure with bottom-line first, ordered sections (a–f), and a properly formatted bibliography, without marketing tone or filler.",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  }
+ },
+ "qwen4-35b-nothink": {
+  "falsifiable_thesis": {
+   "id": "falsifiable_thesis",
+   "label": "Thesis is a falsifiable, dated claim (not a topic)",
+   "passed": true,
+   "reason": "YES",
+   "costUsd": 0,
+   "effectiveFamily": "qwen",
+   "judgeProvider": "freepool"
+  },
+  "scenario_probability": {
+   "id": "scenario_probability",
+   "label": "Central scenario carries a probability and an interval",
+   "passed": true,
+   "reason": "YES",
+   "costUsd": 0,
+   "effectiveFamily": "qwen",
+   "judgeProvider": "freepool"
+  },
+  "required_elements": {
+   "id": "required_elements",
+   "label": "The mandatory analytical elements are present (base rate, quantitative core, actor map, tipping points, watch indicators, decision consequences)",
+   "passed": false,
+   "reason": "The note lacks a proper **actor map** — there is no table or structured list of named actors with their wants and levers; actors are mentioned narratively throughout but never systematically mapped with their objectives and instruments of influence.",
+   "costUsd": 0,
+   "effectiveFamily": "qwen",
+   "judgeProvider": "freepool"
+  },
+  "ranked_sources": {
+   "id": "ranked_sources",
+   "label": "Each substantive section rests on at least one high-authority source",
+   "passed": true,
+   "reason": "YES",
+   "costUsd": 0,
+   "effectiveFamily": "qwen",
+   "judgeProvider": "freepool"
+  },
+  "counter_evidence": {
+   "id": "counter_evidence",
+   "label": "Contrary sources are discussed, not merely cited",
+   "passed": true,
+   "reason": "YES",
+   "costUsd": 0,
+   "effectiveFamily": "qwen",
+   "judgeProvider": "freepool"
+  },
+  "conclusions_bounded": {
+   "id": "conclusions_bounded",
+   "label": "Conclusions do not exceed the evidence; projections are labeled",
+   "passed": true,
+   "reason": "The note includes a method note explicitly labeling analyses as \"NomosX interpretation\" and probabilities as \"Delphi aggregates, not market prices,\" flags the nuclear-conditionality claim as \"unconfirmed,\" and presents forward-looking projections in a clearly labeled scenario section with explicit p",
+   "costUsd": 0,
+   "effectiveFamily": "qwen",
+   "judgeProvider": "freepool"
+  },
+  "decision_ready": {
+   "id": "decision_ready",
+   "label": "A decision-maker knows what to do or watch",
+   "passed": true,
+   "reason": "YES",
+   "costUsd": 0,
+   "effectiveFamily": "qwen",
+   "judgeProvider": "freepool"
+  },
+  "format_style": {
+   "id": "format_style",
+   "label": "Fixed format and style rules respected",
+   "passed": true,
+   "reason": "YES",
+   "costUsd": 0,
+   "effectiveFamily": "qwen",
+   "judgeProvider": "freepool"
+  }
+ }
+}

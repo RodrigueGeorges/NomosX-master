@@ -1,0 +1,15 @@
+{
+ "b-poll2": {
+  "pass": false,
+  "reason": "sense_strength_modality",
+  "detail": "the range 3.12–3.15 is collapsed to its upper bound \"near 3.15,\" shifting the stated precision."
+ },
+ "c-nuke4": {
+  "pass": true,
+  "stage": "minicheck"
+ },
+ "c-inss2": {
+  "pass": true,
+  "stage": "minicheck"
+ }
+}
