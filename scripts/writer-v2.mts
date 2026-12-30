@@ -1,9 +1,10 @@
 /**
  * Writer v2 runner. It never publishes and never touches the database.
  *
- *   node --import tsx scripts/writer-v2.mts --input in.json --dir runs/x --cap 0.50 [--until research|plan|draft|all]
+ *   node --import tsx scripts/writer-v2.mts --input in.json --dir runs/x --cap 0.50 [--until dossier|research|plan|draft|all]
  *
  * in.json: {"question": "...", "today": "YYYY-MM-DD", "facts": "path.json", "sources": ["path.json", ...]}
+ * or only {"question": "...", "today": "YYYY-MM-DD"}: the engine then collects its own dossier.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -19,9 +20,9 @@ if (process.env.NOMOSX_HOLD_PUBLICATION !== '1') { console.error('REFUSE: NOMOSX
 
 const dir = arg('dir');
 const cap = Number(arg('cap'));
-const until = arg('until', 'all') as 'research' | 'plan' | 'draft' | 'all';
+const until = arg('until', 'all') as 'dossier' | 'research' | 'plan' | 'draft' | 'all';
 if (!(cap > 0 && cap <= 5)) { console.error('--cap must be between 0 and 5 dollars'); process.exit(2); }
-if (!['research', 'plan', 'draft', 'all'].includes(until)) { console.error('bad --until'); process.exit(2); }
+if (!['dossier', 'research', 'plan', 'draft', 'all'].includes(until)) { console.error('bad --until'); process.exit(2); }
 
 const read = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
 const spec = read(arg('input'));
@@ -31,7 +32,9 @@ const { fromLegacy } = await load('../lib/agent/writer-v2/legacy-input');
 const { runWriterV2 } = await load('../lib/agent/writer-v2/index');
 const { liveDeps } = await load('../lib/agent/writer-v2/live-deps');
 
-const input = fromLegacy(spec.question, spec.today, read(spec.facts), spec.sources.map(read));
+// Without "facts", the engine collects its own dossier from the question.
+const input = spec.facts ? fromLegacy(spec.question, spec.today, read(spec.facts), spec.sources.map(read))
+  : { question: spec.question, today: spec.today, facts: [], sources: [] };
 console.log(`${input.facts.length} facts, ${input.sources.length} sources, cap $${cap}, until ${until}`);
 mkdirSync(dir, { recursive: true });
 try {

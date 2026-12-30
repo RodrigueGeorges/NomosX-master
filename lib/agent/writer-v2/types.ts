@@ -105,7 +105,7 @@ export interface ThesesResult {
 
 export const WEAKNESS_KINDS = [
   'ANTECEDENT', 'LATEST_STATE', 'OTHER_CAUSE', 'DENIAL',
-  'OVERSTATEMENT', 'CONTRADICTION', 'MISSING_MEASURE',
+  'OVERSTATEMENT', 'CONTRADICTION', 'MISSING_MEASURE', 'WEAK_SOURCE',
 ] as const;
 export type WeaknessKind = (typeof WEAKNESS_KINDS)[number];
 

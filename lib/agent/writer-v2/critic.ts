@@ -16,6 +16,7 @@ List at most ${MAX_WEAKNESSES} weaknesses, the most damaging first. Look especia
 - OVERSTATEMENT: "one", "only", "never", "all", or a generalisation from a few cases.
 - CONTRADICTION: a claim that a fact already in the dossier refutes. Give its id.
 - MISSING_MEASURE: the number that would show how strong the main mechanism is, and how it changed over time.
+- WEAK_SOURCE: a claim the thesis needs that rests only on press or on an unnamed person. Query the official text, dataset or named statement behind it.
 
 For each weakness give what is wrong, and ONE web query of 3 to 8 words that would settle it.
 Name the actors in the query. Do not repeat a query.

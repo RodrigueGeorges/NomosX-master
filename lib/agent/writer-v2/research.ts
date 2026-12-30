@@ -1,5 +1,6 @@
 import { deterministicEntityCheck, sliceExtractPieces } from '../fact-verifier';
 import { nextFactId } from './dossier';
+import { classifySource, isPrimary } from './source-class';
 import { strayNumbers } from './numbers';
 import { WriterStopError, type RunStore } from './run-store';
 import type { Fact, ResearchResult, SourceMeta, Weakness, WeaknessResearch, WebPage, WriterDeps, WriterInput } from './types';
@@ -56,17 +57,25 @@ export function bestWindow(text: string, terms: string[], size = WINDOW_CHARS, w
   }
 }
 
-async function readFor(
+function readFor(
   store: RunStore, deps: WriterDeps, weakness: Weakness, source: SourceMeta, passage: string,
   startId: number, rejected: ResearchResult['rejected'],
 ): Promise<Fact[]> {
-  const user = `OBJECTION: ${weakness.problem}\nLOOKING FOR: ${weakness.query}\n\nDOCUMENT: ${source.title}${source.date ? ` (${source.date})` : ''}\n${passage}`;
+  return readPassage(store, deps, EXTRACT_SYSTEM, `OBJECTION: ${weakness.problem}\nLOOKING FOR: ${weakness.query}`, FACTS_PER_PAGE, source, passage, startId, rejected);
+}
+
+/** One passage to verified facts: exact extract, names and numbers, MiniCheck. The only door into the dossier. */
+export async function readPassage(
+  store: RunStore, deps: WriterDeps, system: string, purpose: string, limit: number,
+  source: SourceMeta, passage: string, startId: number, rejected: ResearchResult['rejected'],
+): Promise<Fact[]> {
+  const user = `${purpose}\n\nDOCUMENT: ${source.title}${source.date ? ` (${source.date})` : ''}\n${passage}`;
   const data = await store.askData<{ facts: Array<{ fait: string; extract: string }> }>(
-    { step: `read:${source.srcRef}`, role: 'reader', system: EXTRACT_SYSTEM, user, maxTokens: 2500, json: true },
+    { step: `read:${source.srcRef}`, role: 'reader', system, user, maxTokens: 2500, json: true },
     d => (Array.isArray(d.facts) ? null : '"facts" must be a list'));
   const kept: Fact[] = [];
   const context = [source.title, source.publisher, source.date].filter(Boolean).join(', ');
-  for (const f of data.facts.slice(0, FACTS_PER_PAGE)) {
+  for (const f of data.facts.slice(0, limit)) {
     if (!f.fait || !f.extract) continue;
     // Control (a): the extract exists in the document.
     const pieces = sliceExtractPieces(f.extract, passage);
@@ -85,8 +94,8 @@ async function readFor(
   return kept;
 }
 
-const asSource = (page: WebPage, n: number): SourceMeta => ({
-  srcRef: `W${n}`, title: page.title, type: 'press or web', publisher: page.publisher || hostOf(page.url),
+export const asSource = (page: WebPage, n: number): SourceMeta => ({
+  srcRef: `W${n}`, title: page.title, type: classifySource(page.url), publisher: page.publisher || hostOf(page.url),
   date: page.date, url: page.url, text: page.text,
 });
 const hostOf = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
@@ -98,14 +107,14 @@ const hostOf = (url: string) => { try { return new URL(url).hostname.replace(/^w
 export async function researchWeaknesses(
   store: RunStore, deps: WriterDeps, input: WriterInput, weaknesses: Weakness[],
 ): Promise<ResearchResult> {
-  return store.step('3-research', { weaknesses, facts: input.facts.map(f => f.id), v: 1 }, async () => {
+  return store.step('3-research', { weaknesses, facts: input.facts.map(f => f.id), v: 2 }, async () => {
     const facts: Fact[] = [];
     const sources: SourceMeta[] = [];
     const rejected: ResearchResult['rejected'] = [];
     const items: WeaknessResearch[] = [];
     const known = new Set(input.sources.map(s => s.url).filter(Boolean));
     let nextId = nextFactId(input.facts);
-    let nextWeb = 1;
+    let nextWeb = Math.max(0, ...input.sources.map(s => Number(s.srcRef.match(/^W(\d+)$/)?.[1] ?? 0))) + 1;
 
     for (const weakness of weaknesses) {
       const item: WeaknessResearch = { weakness, newFactIds: [], pages: [] };
@@ -128,7 +137,10 @@ export async function researchWeaknesses(
       }
 
       let read = 0;
-      for (const page of await deps.search(weakness.query)) {
+      const pages = await deps.search(weakness.query);
+      // Looking for the text behind a press claim: official pages first.
+      if (weakness.kind === 'WEAK_SOURCE') pages.sort((a, b) => Number(isPrimary(classifySource(b.url))) - Number(isPrimary(classifySource(a.url))));
+      for (const page of pages) {
         if (read >= PAGES_PER_WEAKNESS) break;
         if (known.has(page.url)) continue;
         if (isExcluded(page.url)) { item.pages.push({ title: page.title, url: page.url, status: 'excluded' }); continue; }

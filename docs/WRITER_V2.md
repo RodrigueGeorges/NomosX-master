@@ -5,6 +5,7 @@ It adds no gate, changes no threshold and never publishes. Final judge and jury 
 
 | Step | File | Model | Output |
 |---|---|---|---|
+| 0. Collection, when only a question is given: ten queries, official pages first | `intake.ts` | reader + MiniCheck | `0a` to `0c` |
 | 1. Three rival theses, one chosen | `thesis.ts` | writer | `1-theses.json` |
 | 2. Hostile specialist, at most 8 weaknesses | `critic.ts` | Nemotron, free | `2-critic.json` |
 | 3. One round of research: stored sources, then the web | `research.ts` | reader + MiniCheck | `3-research.json` |
@@ -26,11 +27,13 @@ Rules held by the code:
     npx jest __tests__/lib/agent/writer-v2.test.ts          # $0, recorded answers
     node --import tsx scripts/writer-v2.mts --input scripts/writer-v2-test-a.json --dir runs/test-a --cap 0.50 --until research
 
-`--until`: `research` (steps 1 to 3), `plan` (to 5), `draft` (to 6), `all`.
+Test C starts from `{"question": "...", "today": "..."}` alone. Below 40 facts, 8 sources or one official or institutional source, the run stops.
+
+`--until`: `dossier` (collection only), `research` (steps 1 to 3), `plan` (to 5), `draft` (to 6), `all`.
 `runs/` is not committed.
 
 ## Known limits
 
 - The critic, Nemotron, also sits on the jury. It never sees the note as critic, but the two roles are not fully independent.
 - Search depends on the credits of Linkup, Exa, Tavily or Jina. No result is reported as "not settled", never guessed.
-- `scripts/fact-chain-v17-verify.mts` still filters facts with a hard-coded topic vocabulary. It must be replaced before test C.
+- Sources are classified by host. An institute or a state agency that is not in the list counts as press: strict, never generous.

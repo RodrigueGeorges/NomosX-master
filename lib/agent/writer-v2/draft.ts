@@ -22,6 +22,7 @@ FACTS
 - Keep the strength of the source: a possibility stays a possibility, one official stays one official.
 - Say who said it. An institute's opinion is not an official position. Introduce each person at first mention.
 - Sentences without an id are your analysis. Never hide a date, a number or an event in them.
+- Each argument section rests on at least one official document, dataset or research institute. Press reports events; it does not carry an argument alone. If only press exists, say so in the section.
 - Use only facts from the dossier. If something important is missing, say that it is missing.
 
 SECTIONS, in this order, with ## headings that say something

@@ -6,6 +6,7 @@ import { runWriterV2, type LlmCall, type WriterDeps, type WriterInput } from '@/
 import { eventDate } from '@/lib/agent/writer-v2/dossier';
 import { countWords, longestSharedRun, normalizeTags, parseBlocks, renderBlocks, sentencesOf, tagsOf } from '@/lib/agent/writer-v2/markdown';
 import { validatePlan, wholePercents } from '@/lib/agent/writer-v2/plan';
+import { classifySource } from '@/lib/agent/writer-v2/source-class';
 import { strayNumbers } from '@/lib/agent/writer-v2/numbers';
 import { withoutOpeningWord } from '@/lib/agent/writer-v2/verify';
 import { bestWindow, isExcluded } from '@/lib/agent/writer-v2/research';
@@ -146,16 +147,16 @@ describe('writer v2, whole run on recorded answers', () => {
     const { deps, calls } = fakeDeps();
     const run = await runWriterV2(input(), deps, { dir, capUsd: 1 });
     // Found in a source we already had, then on the web.
-    expect(run.research.facts.map(f => [f.id, f.srcRef])).toEqual([['F9', '1'], ['F10', 'W1']]);
-    expect(run.research.rejected).toEqual([{ fait: 'Sudmark regrets the protocol.', reason: 'extract_not_in_source' }]);
-    expect(run.research.items[1].pages.map(p => p.status)).toEqual(expect.arrayContaining(['too_short', 'excluded', 'read']));
+    expect(run.research!.facts.map(f => [f.id, f.srcRef])).toEqual([['F9', '1'], ['F10', 'W1']]);
+    expect(run.research!.rejected).toEqual([{ fait: 'Sudmark regrets the protocol.', reason: 'extract_not_in_source' }]);
+    expect(run.research!.items[1].pages.map(p => p.status)).toEqual(expect.arrayContaining(['too_short', 'excluded', 'read']));
     const { note, dropped, sentenceMap } = run.result!;
     expect(dropped).toEqual([]);
     expect(note).not.toMatch(/\[F\d/);
     expect(note).not.toContain('{{');
     expect(note).toContain('as early as 12 October 2029 [2].');
     expect(note).toContain('| **No renewal.** The contract lapses. | 71% | 50–71% |');
-    expect(note).toContain('2. News Example, *Cable history*, 2029-10-13. press or web. https://news.example/cable');
+    expect(note).toContain('2. News Example, *Cable history*, 2029-10-13. press. https://news.example/cable');
     expect(sentenceMap).toHaveLength(7);
     // The writer reasons freely: no JSON mode for thinking or drafting steps.
     for (const step of ['theses', 'critic', 'plan', 'draft']) expect(calls.find(c => c.step === step)!.json).toBeUndefined();
@@ -179,6 +180,48 @@ describe('writer v2, whole run on recorded answers', () => {
     const again = fakeDeps();
     await runWriterV2(changed, again.deps, { dir, capUsd: 1, until: 'research' });
     expect(again.calls.map(c => c.step)).toContain('theses');
+  });
+});
+
+describe('writer v2 from a bare question', () => {
+  const bare = (): WriterInput => ({ question: input().question, today: '2031-09-01', facts: [], sources: [] });
+  const pageText = (n: number) => `${'Regional energy news and analysis for readers. '.repeat(20)}${Array.from({ length: 6 }, (_, k) => `In 20${10 + n} Norland sold ${100 * n + k} megawatts to Sudmark.`).join(' ')}`;
+  const web = (hosts: (i: number) => string, count: number) => {
+    const f = fakeDeps({ onCall: c => {
+      if (c.step === 'queries') return JSON.stringify({ queries: Array.from({ length: 10 }, (_, i) => `query ${i}`) });
+      if (c.step.startsWith('read:') && c.system.includes('document a question')) {
+        const found = [...new Set(c.user.match(/In 20\d\d Norland sold \d+ megawatts to Sudmark\./g) ?? [])];
+        return JSON.stringify({ facts: found.map(x => ({ fait: x, extract: x })) });
+      }
+      return undefined;
+    } });
+    f.deps.search = async q => { const i = Number(q.split(' ')[1]); return i < count ? [{ title: `Page ${i}`, url: hosts(i), text: pageText(i + 1) }] : []; };
+    return f;
+  };
+  it('collects, checks and numbers its own dossier', async () => {
+    const run = await runWriterV2(bare(), web(i => (i === 3 ? 'https://energy.gov.xx/doc' : `https://n${i}.example/a`), 8).deps, { dir, capUsd: 1, until: 'dossier' });
+    expect(run.dossier.facts).toHaveLength(48);
+    expect(new Set(run.dossier.facts.map(f => f.id)).size).toBe(48);
+    expect(run.dossier.sources.filter(s => s.type === 'official document')).toHaveLength(1);
+    expect(run.dossier.facts.every(f => run.dossier.sources.some(s => s.srcRef === f.srcRef))).toBe(true);
+  });
+  it('never gives a later source the number of an earlier one', async () => {
+    const f = web(i => (i === 3 ? 'https://energy.gov.xx/doc' : `https://n${i}.example/a`), 8);
+    const collect = f.deps.search;
+    f.deps.search = async q => (q.includes('protocol') ? [{ title: 'Cable history', url: 'https://news.example/cable', text: WEB_TEXT }] : collect(q));
+    const run = await runWriterV2(bare(), f.deps, { dir, capUsd: 1, until: 'research' });
+    const refs = [...run.dossier.sources, ...run.research!.sources].map(s => s.srcRef);
+    expect(run.research!.sources.map(s => s.srcRef)).toEqual(['W9']);
+    expect(new Set(refs).size).toBe(refs.length);
+  });
+  it('stops on a thin dossier, or one made of press only', async () => {
+    await expect(runWriterV2(bare(), web(i => `https://n${i}.example/a`, 5).deps, { dir, capUsd: 1 })).rejects.toThrow('too thin');
+    rmSync(dir, { recursive: true, force: true });
+    await expect(runWriterV2(bare(), web(i => `https://n${i}.example/a`, 8).deps, { dir, capUsd: 1 })).rejects.toThrow('no official or institutional source');
+  });
+  it('classifies sources by host, press by default', () => {
+    expect(['https://www.state.gov/x', 'https://unsco.unmissions.org/a', 'https://www.rand.org/b', 'https://news.example/c', 'https://notgov.com', 'bad'].map(classifySource))
+      .toEqual(['official document', 'official document', 'research institute', 'press', 'press', 'press']);
   });
 });
 
