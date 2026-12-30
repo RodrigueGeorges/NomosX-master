@@ -1,0 +1,18 @@
+{
+ "F235": {
+  "overlap": 3,
+  "entity": "FAIL:Pakistan",
+  "minicheck": "not_supported",
+  "score": 0.9693,
+  "raw": "p_yes=0.0307",
+  "pass": false
+ },
+ "F236": {
+  "overlap": 5,
+  "entity": "pass",
+  "minicheck": "supported",
+  "score": 0.9705,
+  "raw": "p_yes=0.9705",
+  "pass": true
+ }
+}

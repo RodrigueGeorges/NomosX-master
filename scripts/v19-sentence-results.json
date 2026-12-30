@@ -1,0 +1,54 @@
+[
+ {
+  "sentence": "It already had a mutual-defence pact with Pakistan, signed in September 2025",
+  "facts": [
+   "F233",
+   "F234"
+  ],
+  "src": "src [10] Al Jazeera/Reuters 17 Sep 2025",
+  "label": "not_supported",
+  "score": 0.7249,
+  "raw": "p_yes=0.2751"
+ },
+ {
+  "sentence": "An armed attack on one party counts as an attack on all three",
+  "facts": [
+   "F142",
+   "F140",
+   "F102"
+  ],
+  "src": "src [2] SPA 7 Aug 2026",
+  "label": "supported",
+  "score": 0.9522,
+  "raw": "p_yes=0.9522"
+ },
+ {
+  "sentence": "The three states activated it on 5 October",
+  "facts": [
+   "F237"
+  ],
+  "src": "src [1] Policy Note 168 Fig.1",
+  "label": "not_supported",
+  "score": 0.8726,
+  "raw": "p_yes=0.1274"
+ },
+ {
+  "sentence": "Pakistan has since announced a troop deployment to Saudi Arabia, but has said its forces will not cross into Yemen",
+  "facts": [
+   "F235",
+   "F236"
+  ],
+  "src": "src [11] Al Jazeera 30 Nov 2026",
+  "label": "supported",
+  "score": 0.908,
+  "raw": "p_yes=0.9080"
+ },
+ {
+  "sentence": "A Saudi source told AFP that normalization was not part of the signed deal",
+  "facts": [],
+  "src": "src [12] ToI/AFP — PAGE INACCESSIBLE (403), no fact created",
+  "label": "unverifiable",
+  "score": null,
+  "raw": "source not retrievable"
+ }
+]

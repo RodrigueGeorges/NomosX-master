@@ -1,0 +1,42 @@
+{
+ "F233": {
+  "overlap": 5,
+  "entity": "pass",
+  "minicheck": "supported",
+  "score": 0.9669,
+  "raw": "p_yes=0.9669",
+  "pass": true
+ },
+ "F234": {
+  "overlap": 4,
+  "entity": "pass",
+  "minicheck": "supported",
+  "score": 0.9738,
+  "raw": "p_yes=0.9738",
+  "pass": true
+ },
+ "F235": {
+  "overlap": 8,
+  "entity": "pass",
+  "minicheck": "not_supported",
+  "score": 0.783,
+  "raw": "p_yes=0.2170",
+  "pass": false
+ },
+ "F236": {
+  "overlap": 3,
+  "entity": "FAIL:Pakistan's Foreign Office",
+  "minicheck": "not_supported",
+  "score": 0.9504,
+  "raw": "p_yes=0.0496",
+  "pass": false
+ },
+ "F237": {
+  "overlap": 0,
+  "entity": "pass",
+  "minicheck": "supported",
+  "score": 0.5679,
+  "raw": "p_yes=0.5679",
+  "pass": true
+ }
+}

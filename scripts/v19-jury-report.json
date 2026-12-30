@@ -1,0 +1,77 @@
+{
+ "preflight": {
+  "independentFamilies": 2,
+  "launchable": true
+ },
+ "jury": {
+  "wallMinutes": 12.3,
+  "passedCount": 7,
+  "total": 8,
+  "allPassed": false,
+  "error": null,
+  "criteria": [
+   {
+    "id": "falsifiable_thesis",
+    "label": "Thesis is a falsifiable, dated claim (not a topic)",
+    "passed": true,
+    "reason": "2/2 judges pass — The verdict states a specific, dated claim — \"Saudi Arabia will not formally join the Abraham Accords by 31 December 2027\" — that a future observation could prove wrong."
+   },
+   {
+    "id": "scenario_probability",
+    "label": "Central scenario carries a probability and an interval",
+    "passed": true,
+    "reason": "2/2 judges pass — The note presents three scenarios to 31 December 2027, each with a central probability estimate and an explicit probability range (e.g., Stalled 80% with range 50–80%, Accession 17% with range 14–35%, Rupture 3% with range 2–18%)."
+   },
+   {
+    "id": "required_elements",
+    "label": "The mandatory analytical elements are present (base rate, quantitative core, actor map, tipping points, watch indicators, decision consequences)",
+    "passed": true,
+    "reason": "2/2 judges pass — All six required elements are present: base rate (no Arab state joined since Jan 2021), quantitative core (≥3 figures with units: 80%/17%/3% probabilities, 61–65% US favorability, 44%→1% Saudi business-contact acceptance, 1,000 respondents ±3 pts), actor map (table of 5 actors with"
+   },
+   {
+    "id": "ranked_sources",
+    "label": "Each substantive section rests on at least one high-authority source",
+    "passed": false,
+    "reason": "0/2 judges pass — The \"Palestinian diplomacy\" section relies on press reports (sources 6, 7) and an unnamed Saudi official rather than primary or institutional sources, and the \"Limits\" section explicitly notes the absence of official Palestinian documents or on-the-record Saudi statements."
+   },
+   {
+    "id": "counter_evidence",
+    "label": "Contrary sources are discussed, not merely cited",
+    "passed": true,
+    "reason": "2/2 judges pass — The note includes a dedicated \"The case against our view\" section that states four contrary arguments (Trump's confidence, US nuclear lever, Israeli government change, Morocco's ambassador appointment) and directly answers each by explaining why they do not meet Saudi conditions or"
+   },
+   {
+    "id": "conclusions_bounded",
+    "label": "Conclusions do not exceed the evidence; projections are labeled",
+    "passed": true,
+    "reason": "2/2 judges pass — Projections are explicitly labeled as NomosX estimates with probability ranges, scenarios are framed as judgements not measurements, and causal claims stay within cited evidence boundaries."
+   },
+   {
+    "id": "decision_ready",
+    "label": "A decision-maker knows what to do or watch",
+    "passed": true,
+    "reason": "2/2 judges pass — The note provides four specific, dated yes-or-no tests by 30 June 2027 (Israeli acceptance of a Palestinian pathway, Eisenkot-Abbas meeting in Riyadh, nuclear deal activation without accession, Arab signatory downgrade) each tied to explicit probability shifts, giving a decision-ma"
+   },
+   {
+    "id": "format_style",
+    "label": "Fixed format and style rules respected",
+    "passed": true,
+    "reason": "2/2 judges pass — The note follows a stable structure with bottom line first, ordered sections, and listed sources, without marketing tone or filler."
+   }
+  ],
+  "members": [
+   {
+    "seat": "nemotron-3-ultra-or",
+    "family": "nemotron",
+    "validVotes": 8,
+    "passed": 7
+   },
+   {
+    "seat": "qwen4-35b-nothink",
+    "family": "qwen",
+    "validVotes": 8,
+    "passed": 7
+   }
+  ]
+ }
+}

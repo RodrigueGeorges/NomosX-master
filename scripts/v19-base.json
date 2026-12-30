@@ -1,0 +1,2306 @@
+[
+ {
+  "fait": "In May 2026, Trump is linking an Iran peace deal to the Abraham Accords",
+  "extract": "US President Trump is linking an Iran peace deal to the Abraham Accords, which govern the normalization of diplomatic relations between Israel and countries that have historically been hostile to it",
+  "srcRef": 1,
+  "llmClass": "fait",
+  "extractPieces": [
+   "US President Trump is linking an Iran peace deal to the Abraham Accords, which govern the normalization of diplomatic relations between Israel and countries that have historically been hostile to it"
+  ],
+  "faitVerifie": "Trump is linking an Iran peace deal to the Abraham Accords",
+  "dateInjected": true,
+  "context": "Trump demands widespread sign-up to Abraham Accords as part of Iran peace deal. Published May 2026. Trump demands widespread sign-up to Abraham Accords as part of Iran peace deal Agence France-Presse May 25, 2026 Add AL-MONITOR on Google",
+  "p_yes": 0.9724,
+  "id": "F1"
+ },
+ {
+  "fait": "In May 2026, Trump said it should be mandatory that all these countries simultaneously sign onto the Abraham Accords",
+  "extract": "After all the work done by the United States to try and pull this very complex puzzle together, it should be mandatory that all of these Countries, at a minimum, simultaneously, sign onto the Abraham Accords",
+  "srcRef": 1,
+  "llmClass": "fait",
+  "extractPieces": [
+   "After all the work done by the United States to try and pull this very complex puzzle together, it should be mandatory that all of these Countries, at a minimum, simultaneously, sign onto the Abraham Accords"
+  ],
+  "faitVerifie": "Trump said it should be mandatory that all these countries simultaneously sign onto the Abraham Accords",
+  "dateInjected": true,
+  "context": "Trump demands widespread sign-up to Abraham Accords as part of Iran peace deal. Published May 2026. In a lengthy social media post, Trump listed countries whose leaders he spoke with in a conference call on Saturday about efforts to end the war with Iran.",
+  "p_yes": 0.9795,
+  "id": "F2"
+ },
+ {
+  "fait": "In May 2026, Trump said most countries he spoke to should be ready, willing, and able to make this Settlement with Iran a far more Historic Event",
+  "extract": "Trump said most countries he spoke to \"should be ready, willing, and able to make this Settlement with Iran a far more Historic Event than it would, otherwise, be.\"",
+  "srcRef": 1,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Trump said most countries he spoke to \"should be ready, willing, and able to make this Settlement with Iran a far more Historic Event than it would, otherwise, be.\""
+  ],
+  "faitVerifie": "Trump said most countries he spoke to should be ready, willing, and able to make this Settlement with Iran a far more Historic Event",
+  "dateInjected": true,
+  "context": "Trump demands widespread sign-up to Abraham Accords as part of Iran peace deal. Published May 2026. Saudi Arabia's Crown Prince Mohammed bin Salman told Trump in November 2025 that the kingdom was open to joining the Abraham Accords, as long as there was \"a clear path\" toward a two-state solution.",
+  "p_yes": 0.9522,
+  "id": "F3"
+ },
+ {
+  "fait": "In May 2026, Trump recast his bid for peace with Iran as an attempt to strike a grand bargain across the Middle East",
+  "extract": "Trump recast his bid for peace with Iran on Monday as an attempt to strike a grand bargain across the Middle East, urging Muslim-majority countries from the region and beyond to settle their disputes with Israel",
+  "srcRef": 1,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Trump recast his bid for peace with Iran on Monday as an attempt to strike a grand bargain across the Middle East, urging Muslim-majority countries from the region and beyond to settle their disputes with Israel"
+  ],
+  "faitVerifie": "Trump recast his bid for peace with Iran as an attempt to strike a grand bargain across the Middle East",
+  "dateInjected": true,
+  "context": "Trump demands widespread sign-up to Abraham Accords as part of Iran peace deal. Published May 2026. Trump demands widespread sign-up to Abraham Accords as part of Iran peace deal Agence France-Presse May 25, 2026 Add AL-MONITOR on Google US President Trump is linking an Iran peace deal to the Abraham Accords, which govern the normalization of diplomatic relations between Israel and countries that have historically been hostile to it — ALEX WONG US President Donald",
+  "p_yes": 0.9768,
+  "id": "F4"
+ },
+ {
+  "fait": "Saudi Arabia's Crown Prince Mohammed bin Salman told Trump in November 2025 that the kingdom was open to joining the Abraham Accords, as long as there was a clear path toward a two-state solution",
+  "extract": "Saudi Arabia's Crown Prince Mohammed bin Salman told Trump in November 2025 that the kingdom was open to joining the Abraham Accords, as long as there was \"a clear path\" toward a two-state solution",
+  "srcRef": 1,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Saudi Arabia's Crown Prince Mohammed bin Salman told Trump in November 2025 that the kingdom was open to joining the Abraham Accords, as long as there was \"a clear path\" toward a two-state solution"
+  ],
+  "context": "Trump demands widespread sign-up to Abraham Accords as part of Iran peace deal. Published May 2026. While the accords were welcomed in diplomatic circles as a step towards a more peaceful Middle East, they remain unpopular among the public in many parts of the region, not least because they do not address the Israeli-Palestinian conflict.",
+  "p_yes": 0.9748,
+  "id": "F5"
+ },
+ {
+  "fait": "In May 2026, Aaron David Miller said it was very unlikely Trump's appeal would succeed, partly because of regional rivalries between nations",
+  "extract": "Aaron David Miller, a senior fellow at the Carnegie Endowment for International Peace, said it was very unlikely Trump's appeal would succeed, partly because of regional rivalries between nations",
+  "srcRef": 1,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Aaron David Miller, a senior fellow at the Carnegie Endowment for International Peace, said it was very unlikely Trump's appeal would succeed, partly because of regional rivalries between nations"
+  ],
+  "faitVerifie": "Aaron David Miller said it was very unlikely Trump's appeal would succeed, partly because of regional rivalries between nations",
+  "dateInjected": true,
+  "context": "Trump demands widespread sign-up to Abraham Accords as part of Iran peace deal. Published May 2026. Trump even implied that Israel's bitter enemy -- Iran -- should sign on to the accords.",
+  "p_yes": 0.9705,
+  "id": "F6"
+ },
+ {
+  "fait": "In May 2026, Miller said it seems highly unlikely in the near term you're going to see any broadening of these accords",
+  "extract": "\"It seems to me highly unlikely in the near term you're going to see any broadening of these accords,\" he said",
+  "srcRef": 1,
+  "llmClass": "fait",
+  "extractPieces": [
+   "\"It seems to me highly unlikely in the near term you're going to see any broadening of these accords,\" he said"
+  ],
+  "faitVerifie": "Miller said it seems highly unlikely in the near term you're going to see any broadening of these accords",
+  "dateInjected": true,
+  "context": "Trump demands widespread sign-up to Abraham Accords as part of Iran peace deal. Published May 2026. Aaron David Miller, a senior fellow at the Carnegie Endowment for International Peace, said it was very unlikely Trump's appeal would succeed, partly because of regional rivalries between nations.",
+  "p_yes": 0.9812,
+  "id": "F7"
+ },
+ {
+  "fait": "Trump made the same request in the wake of the October 2025 agreement between Israel and Hamas to end the war in Gaza",
+  "extract": "Miller pointed out that Trump made the same request in the wake of the October 2025 agreement between Israel and Hamas to end the war in Gaza",
+  "srcRef": 1,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Miller pointed out that Trump made the same request in the wake of the October 2025 agreement between Israel and Hamas to end the war in Gaza"
+  ],
+  "context": "Trump demands widespread sign-up to Abraham Accords as part of Iran peace deal. Published May 2026. \"What's in it for the Gulf states in agreeing to normalize with Israel?\"",
+  "p_yes": 0.9185,
+  "id": "F8"
+ },
+ {
+  "fait": "In May 2026, Trump and his top diplomat Marco Rubio have offered varying assessments of the timing of a deal to end the Iran war",
+  "extract": "Over the three-day US holiday weekend, Trump and his top diplomat Marco Rubio have offered varying assessments of the timing of a deal to end the Iran war, at times suggesting it was imminent",
+  "srcRef": 1,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Over the three-day US holiday weekend, Trump and his top diplomat Marco Rubio have offered varying assessments of the timing of a deal to end the Iran war, at times suggesting it was imminent"
+  ],
+  "faitVerifie": "Trump and his top diplomat Marco Rubio have offered varying assessments of the timing of a deal to end the Iran war",
+  "dateInjected": true,
+  "context": "Trump demands widespread sign-up to Abraham Accords as part of Iran peace deal. Published May 2026. \"What's in it for the Gulf states in agreeing to normalize with Israel?\" Miller pointed out that Trump made the same request in the wake of the October 2025 agreement between Israel and Hamas to end the war in Gaza.",
+  "p_yes": 0.9462,
+  "id": "F9"
+ },
+ {
+  "fait": "In December 2026, Donald Trump expects Saudi Arabia to join the Abraham Accords 'hopefully soon'",
+  "extract": "Donald Trump said Sunday that he expects Saudi Arabia to join the Abraham Accords \"hopefully soon,\" offering the forecast as he sat down with Prince Khalid bin Salman, the Saudi defense minister , at his Doral resort outside Miami.",
+  "srcRef": 2,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Donald Trump said Sunday that he expects Saudi Arabia to join the Abraham Accords \"hopefully soon,\" offering the forecast as he sat down with Prince Khalid bin Salman, the Saudi defense minister , at his Doral resort outside Miami."
+  ],
+  "faitVerifie": "Donald Trump expects Saudi Arabia to join the Abraham Accords 'hopefully soon'",
+  "dateInjected": true,
+  "context": "Trump Predicts Saudi Arabia Will Join Abraham Accords 'Soon,' Even as Palestinian Statehood and Iran Roadblocks Remain. Published December 2026. The crown prince is absent: Mohammed bin Salman is skipping the G20 summit as Houthi attacks intensify, and Prince Faisal bin Farhan, the foreign minister, is heading the kingdom's team.",
+  "p_yes": 0.977,
+  "id": "F10"
+ },
+ {
+  "fait": "In December 2026, Mohammed bin Salman is skipping the G20 summit as Houthi attacks intensify",
+  "extract": "The crown prince is absent: Mohammed bin Salman is skipping the G20 summit as Houthi attacks intensify, and Prince Faisal bin Farhan, the foreign minister, is heading the kingdom's team.",
+  "srcRef": 2,
+  "llmClass": "fait",
+  "extractPieces": [
+   "The crown prince is absent: Mohammed bin Salman is skipping the G20 summit as Houthi attacks intensify, and Prince Faisal bin Farhan, the foreign minister, is heading the kingdom's team."
+  ],
+  "faitVerifie": "Mohammed bin Salman is skipping the G20 summit as Houthi attacks intensify",
+  "dateInjected": true,
+  "context": "Trump Predicts Saudi Arabia Will Join Abraham Accords 'Soon,' Even as Palestinian Statehood and Iran Roadblocks Remain. Published December 2026. Riyadh's terms are unchanged: Saudi Arabia ties normalization with Israel to a route toward Palestinian statehood that Israel's new government still rejects.",
+  "p_yes": 0.8872,
+  "id": "F11"
+ },
+ {
+  "fait": "In December 2026, Trump linked momentum around the Accords to the broader conflict with Iran",
+  "extract": "He also linked momentum around the Accords to the broader conflict with Iran, saying other countries are joining as the Iranian problem gets sorted out, without giving specifics.",
+  "srcRef": 2,
+  "llmClass": "fait",
+  "extractPieces": [
+   "He also linked momentum around the Accords to the broader conflict with Iran, saying other countries are joining as the Iranian problem gets sorted out, without giving specifics."
+  ],
+  "faitVerifie": "Trump linked momentum around the Accords to the broader conflict with Iran",
+  "dateInjected": true,
+  "context": "Trump Predicts Saudi Arabia Will Join Abraham Accords 'Soon,' Even as Palestinian Statehood and Iran Roadblocks Remain. Published December 2026. He said only that he hopes Saudi Arabia enters the pact \"pretty soon\" and believes it will come aboard \"at the right time, hopefully soon,\" according to The Times of Israel .",
+  "p_yes": 0.9738,
+  "id": "F12"
+ },
+ {
+  "fait": "In December 2026, Trump argued that Israel's new government under Prime Minister Gadi Eisenkot improves the odds of Saudi normalization",
+  "extract": "Trump also argued that Israel's new government under Prime Minister Gadi Eisenkot improves the odds of Saudi normalization.",
+  "srcRef": 2,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Trump also argued that Israel's new government under Prime Minister Gadi Eisenkot improves the odds of Saudi normalization."
+  ],
+  "faitVerifie": "Trump argued that Israel's new government under Prime Minister Gadi Eisenkot improves the odds of Saudi normalization",
+  "dateInjected": true,
+  "context": "Trump Predicts Saudi Arabia Will Join Abraham Accords 'Soon,' Even as Palestinian Statehood and Iran Roadblocks Remain. Published December 2026. He also described Iran as badly weakened and claimed that its military and arms-making capacity has been heavily damaged.",
+  "p_yes": 0.9684,
+  "id": "F13"
+ },
+ {
+  "fait": "In December 2026, a projectile fired by the Iran-backed Houthis struck Riyadh's Kingdom Tower and injured 13 people",
+  "extract": "A day earlier, on Dec. 9, a projectile fired by the Iran-backed Houthis struck Riyadh's Kingdom Tower and injured 13 people&mdash;the second high-rise hit in the capital within four days&mdash;and over the weekend the group claimed fresh strikes on Jeddah's port and Saudi Arabia's East-West oil pipeline.",
+  "srcRef": 2,
+  "llmClass": "fait",
+  "extractPieces": [
+   "A day earlier, on Dec. 9, a projectile fired by the Iran-backed Houthis struck Riyadh's Kingdom Tower and injured 13 people&mdash;the second high-rise hit in the capital within four days&mdash;and over the weekend the group claimed fresh strikes on Jeddah's port and Saudi Arabia's East-West oil pipeline."
+  ],
+  "faitVerifie": "A projectile fired by the Iran-backed Houthis struck Riyadh's Kingdom Tower and injured 13 people",
+  "dateInjected": true,
+  "context": "Trump Predicts Saudi Arabia Will Join Abraham Accords 'Soon,' Even as Palestinian Statehood and Iran Roadblocks Remain. Published December 2026. 10, that Mohammed bin Salman would skip the summit while Houthi attacks inside the kingdom intensify.",
+  "p_yes": 0.9797,
+  "id": "F14"
+ },
+ {
+  "fait": "In December 2026, Houthi attacks have intensified in Saudi Arabia",
+  "extract": "The crown prince is absent: Mohammed bin Salman is skipping the G20 summit as Houthi attacks intensify, and Prince Faisal bin Farhan, the foreign minister, is heading the kingdom's team.",
+  "srcRef": 2,
+  "llmClass": "fait",
+  "extractPieces": [
+   "The crown prince is absent: Mohammed bin Salman is skipping the G20 summit as Houthi attacks intensify, and Prince Faisal bin Farhan, the foreign minister, is heading the kingdom's team."
+  ],
+  "faitVerifie": "Houthi attacks have intensified in Saudi Arabia",
+  "dateInjected": true,
+  "context": "Trump Predicts Saudi Arabia Will Join Abraham Accords 'Soon,' Even as Palestinian Statehood and Iran Roadblocks Remain. Published December 2026. Riyadh's terms are unchanged: Saudi Arabia ties normalization with Israel to a route toward Palestinian statehood that Israel's new government still rejects.",
+  "p_yes": 0.9508,
+  "id": "F15"
+ },
+ {
+  "fait": "In December 2026, Trump described Iran as badly weakened and claimed that its military and arms-making capacity has been heavily damaged",
+  "extract": "He also described Iran as badly weakened and claimed that its military and arms-making capacity has been heavily damaged.",
+  "srcRef": 2,
+  "llmClass": "fait",
+  "extractPieces": [
+   "He also described Iran as badly weakened and claimed that its military and arms-making capacity has been heavily damaged."
+  ],
+  "faitVerifie": "Trump described Iran as badly weakened and claimed that its military and arms-making capacity has been heavily damaged",
+  "dateInjected": true,
+  "context": "Trump Predicts Saudi Arabia Will Join Abraham Accords 'Soon,' Even as Palestinian Statehood and Iran Roadblocks Remain. Published December 2026. He would not give a view and said the decision is \"up to them,\" according to The Jerusalem Post.",
+  "p_yes": 0.9698,
+  "id": "F16"
+ },
+ {
+  "fait": "In December 2026, Prince Faisal bin Farhan, the foreign minister, is heading the kingdom's delegation in place of Mohammed bin Salman",
+  "extract": "Prince Faisal bin Farhan, the foreign minister, is heading the kingdom's delegation in his place, the AP reported.",
+  "srcRef": 2,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Prince Faisal bin Farhan, the foreign minister, is heading the kingdom's delegation in his place, the AP reported."
+  ],
+  "faitVerifie": "Prince Faisal bin Farhan, the foreign minister, is heading the kingdom's delegation in place of Mohammed bin Salman",
+  "dateInjected": true,
+  "context": "Trump Predicts Saudi Arabia Will Join Abraham Accords 'Soon,' Even as Palestinian Statehood and Iran Roadblocks Remain. Published December 2026. The crown prince is absent: Mohammed bin Salman is skipping the G20 summit as Houthi attacks intensify, and",
+  "p_yes": 0.9669,
+  "id": "F17"
+ },
+ {
+  "fait": "Since 1948, attempts have been made to solve the Palestinian refugee problem. All have failed.",
+  "extract": "Since 1948, attempts have been made to solve the Palestinian refugee problem. All have failed.",
+  "srcRef": 3,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Since 1948, attempts have been made to solve the Palestinian refugee problem. All have failed."
+  ],
+  "context": "The Palestinian Refugees in Light of the 2020 Abraham Accords. Published 2022.",
+  "p_yes": 0.9632,
+  "id": "F18"
+ },
+ {
+  "fait": "A modern Palestinian Authority energy system will likely remain connected technically and politically with the Israeli energy system",
+  "extract": "According to the World Bank, a modern Palestinian Authority (PA) energy system will likely remain connected technically and politically with the Israeli energy system.",
+  "srcRef": 6,
+  "llmClass": "fait",
+  "extractPieces": [
+   "According to the World Bank, a modern Palestinian Authority (PA) energy system will likely remain connected technically and politically with the Israeli energy system."
+  ],
+  "context": "PART I: Energy Infrastructure and the Epistemological Pillars of Peace | Georgetown Journal of International Affairs |\n    Georgetown University. Published 2021. This article uses an energy and water lens to examine internal Palestinian discourse on democratic culture and to demonstrate energy and water’s essential roles in diplomatic deliberations with Israel and other neighbors.",
+  "p_yes": 0.9748,
+  "id": "F19"
+ },
+ {
+  "fait": "The Israeli government and the PA signed a historic electricity agreement in September 2016",
+  "extract": "In September 2016, the Israeli government and the PA signed a historic electricity agreement that gave the PA responsibility over the transmission and distribution of electricity throughout the West Bank.",
+  "srcRef": 6,
+  "llmClass": "fait",
+  "extractPieces": [
+   "In September 2016, the Israeli government and the PA signed a historic electricity agreement that gave the PA responsibility over the transmission and distribution of electricity throughout the West Bank."
+  ],
+  "context": "PART I: Energy Infrastructure and the Epistemological Pillars of Peace | Georgetown Journal of International Affairs |\n    Georgetown University. Published 2021. We thus make the peace problem bigger by including necessary infrastructural systems of water and energy.",
+  "p_yes": 0.9856,
+  "id": "F20"
+ },
+ {
+  "fait": "Since the onset of the 21st century, Saudi Arabia and Israel have clandestinely engaged in political and economic collaborations with the shared objective of countering Shiite organizations led by Iran.",
+  "extract": "Since the onset of the 21st century, Saudi Arabia and Israel have clandestinely engaged in political and economic collaborations with the shared objective of countering Shiite organizations led by Iran.",
+  "srcRef": 8,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Since the onset of the 21st century, Saudi Arabia and Israel have clandestinely engaged in political and economic collaborations with the shared objective of countering Shiite organizations led by Iran."
+  ],
+  "context": "The Impact of Hamas' Military Actions Against Israel on Saudi Arabia-Israel Normalization. Published 2024. Home > Volumes > Volume LNEP Vol.34 > Article Research Article The Impact of Hamas' Military Actions Against Israel on Saudi Arabia-Israel Normalization Xuemeng Hu * The Pennsylvania State University * Corresponding author: [email&#160;protected] Abstract",
+  "p_yes": 0.9734,
+  "id": "F21"
+ },
+ {
+  "fait": "There has been a discernible shift towards normalizing relations between Saudi Arabia and Israel.",
+  "extract": "Notably, there has been a discernible shift towards normalizing relations between Saudi Arabia and Israel.",
+  "srcRef": 8,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Notably, there has been a discernible shift towards normalizing relations between Saudi Arabia and Israel."
+  ],
+  "context": "The Impact of Hamas' Military Actions Against Israel on Saudi Arabia-Israel Normalization. Published 2024. Home > Volumes > Volume LNEP Vol.34 > Article Research Article The Impact of Hamas' Military Actions Against Israel on Saudi Arabia-Israel Normalization Xuemeng Hu * The Pennsylvania State University * Corresponding author: [email&#160;protected] Abstract Since the onset of the 21st century, Saudi Arabia and Israel have clandestinely engaged in political and economic collaborations with the shared objective of countering Shiite organizations led by Iran.",
+  "p_yes": 0.9836,
+  "id": "F22"
+ },
+ {
+  "fait": "In 1973, Arab states declared an oil embargo against countries supporting Israel",
+  "extract": "As some of the world’s largest producers of oil and gas, Arab countries\nleveraged energy supplies as a strategic policy tool. In 1973, Arab states declared an oil\nembargo against countries supporting Israel, a move that had significant global economic\nconsequences.",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "extractPieces": [
+   "As some of the world’s largest producers of oil and gas, Arab countries\nleveraged energy supplies as a strategic policy tool. In 1973, Arab states declared an oil\nembargo against countries supporting Israel, a move that had significant global economic\nconsequences."
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. The traditional Arab approach to Israel encompassed a wide range of polit\nical and\neconomic measures.",
+  "p_yes": 0.9873,
+  "id": "F23"
+ },
+ {
+  "fait": "The Abraham Accords were signed in 2020, marking normalization of relations between Israel and several Arab states",
+  "extract": "One of the major outcomes of these circumstances was the signing of the Abraham Accords\nin 2020. These agreements marked the normalization of relations between Israel and\nseveral Arab states. The United Arab Emirates and Bahrain were the first to sign, followed\nby Sudan and Morocco, while Saudi Arabia is reportedly considering the possibility.",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "extractPieces": [
+   "One of the major outcomes of these circumstances was the signing of the Abraham Accords\nin 2020. These agreements marked the normalization of relations between Israel and\nseveral Arab states. The United Arab Emirates and Bahrain were the first to sign, followed\nby Sudan and Morocco, while Saudi Arabia is reportedly considering the possibility."
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. The urgent need to diversify their economies and\nmodernize in terms of technology and infrastructure has created a unique set of pressures,\nprompting Gulf countries to reassess their overall security posture (Schulze, 2013).",
+  "p_yes": 0.9842,
+  "id": "F24"
+ },
+ {
+  "fait": "Saudi Arabia had already adopted positions of non-recognition and non-normalization beginning in 1962",
+  "extract": "Even before this point, some Gulf states, particularly Saudi Arabia, had already adopted\npositions of non-recognition and non-normalization, beginning in 1962.",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Even before this point, some Gulf states, particularly Saudi Arabia, had already adopted\npositions of non-recognition and non-normalization, beginning in 1962."
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. This resolution formalized the Arab\nworld’s collective stance and remained the cornerstone of regional policy for decades.",
+  "p_yes": 0.98,
+  "id": "F25"
+ },
+ {
+  "fait": "The Arab Peace Initiative was proposed by Crown Prince Abdullah of Saudi Arabia in 2002 at the Arab League Summit in Beirut, Lebanon",
+  "extract": "The Arab Peace Initiative was proposed by Crown Prince Abdullah of Saudi Arabia in 2002\nat the Arab League Summit in Beirut, Lebanon.",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "extractPieces": [
+   "The Arab Peace Initiative was proposed by Crown Prince Abdullah of Saudi Arabia in 2002\nat the Arab League Summit in Beirut, Lebanon."
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. 2.3 Overview of the Arab Peace Initiative of 2002",
+  "p_yes": 0.9782,
+  "id": "F26"
+ },
+ {
+  "fait": "The initiative called for Israel to withdraw completely from all territories occupied after the Six-Day War in 1967",
+  "extract": "First, Israel must withdraw completely\nfrom all territories occupied after the Six-Day War in 1967, including the West Bank and\nGaza Strip.",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "extractPieces": [
+   "First, Israel must withdraw completely\nfrom all territories occupied after the Six-Day War in 1967, including the West Bank and\nGaza Strip."
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. -- 6 of 17 --\n\n38\nConflict Studies Quarterly\nThe main principles of the initiative, which establish the framework for a stable peace\nbetween Israel and its Arab neighbors, are as follows.",
+  "p_yes": 0.9891,
+  "id": "F27"
+ },
+ {
+  "fait": "In 2020, the United Arab Emirates and Bahrain agreed to normalize relations with Israel, followed shortly by Sudan and Morocco taking similar steps.",
+  "extract": "It was the year when the United Arab Emirates and Bahrain agreed to normalize\nrelations with Israel, followed shortly by Sudan and Morocco taking similar steps.",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "extractPieces": [
+   "It was the year when the United Arab Emirates and Bahrain agreed to normalize\nrelations with Israel, followed shortly by Sudan and Morocco taking similar steps."
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. The Abraham Accords\nThe year 2020 marked a fundamental shift in the geopolitical landscape of the Middle\nEast.",
+  "p_yes": 0.9649,
+  "id": "F28"
+ },
+ {
+  "fait": "The United States has been central to the security cooperation between the Gulf states and Israel.",
+  "extract": "It is important to recognize that the United States has been central to the security cooperation\nbetween the Gulf states and Israel.",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "extractPieces": [
+   "It is important to recognize that the United States has been central to the security cooperation\nbetween the Gulf states and Israel."
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. in Facilitating Gulf-Israel Security Cooperation",
+  "p_yes": 0.9777,
+  "id": "F29"
+ },
+ {
+  "fait": "Washington's push for the Abraham Accords was driven by the objective to unite key allies against Iran and other regional threats.",
+  "extract": "Heilbrunn highlights that Washington’s push for the Abraham\nAccords was driven by the objective to unite key allies against Iran and other regional\nthreats.",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Heilbrunn highlights that Washington’s push for the Abraham\nAccords was driven by the objective to unite key allies against Iran and other regional\nthreats."
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. provides\nmilitary aid, advanced technologies, and supports their respective regional strategies (Barak,\nSheniak, & Shapira, 2023).",
+  "p_yes": 0.9784,
+  "id": "F30"
+ },
+ {
+  "fait": "The UAE has established multiple free zones, such as Dubai Internet City and Masdar City, Abu Dhabi's clean technology hub",
+  "extract": "To attract foreign investment and\nsupport local startups and tech firms, the UAE has established multiple free zones, such\nas Dubai Internet City and Masdar City, Abu Dhabi’s clean technology hub.",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "extractPieces": [
+   "To attract foreign investment and\nsupport local startups and tech firms, the UAE has established multiple free zones, such\nas Dubai Internet City and Masdar City, Abu Dhabi’s clean technology hub."
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. Many of\nthese countries have committed substantial resources to developing advanced technological\ninfrastructures and fostering innovation ecosystems.",
+  "p_yes": 0.9744,
+  "id": "F31"
+ },
+ {
+  "fait": "Gulf states have launched ambitious economic diversification initiatives reflected in national development frameworks like Saudi Vision 2030, the UAE Centennial 2071, and Qatar National Vision 2030",
+  "extract": "Recognizing the finite nature of their oil reserves and the vulnerabilities of the global oil\nmarket, many Gulf states—such as Saudi Arabia, the UAE, and Qatar—have launched\nambitious economic diversification initiatives. These efforts are reflected in national\ndevelopment frameworks like Saudi Vision 2030, the UAE Centennial 2071, and Qatar\nNational Vision 2030.",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Recognizing the finite nature of their oil reserves and the vulnerabilities of the global oil\nmarket, many Gulf states—such as Saudi Arabia, the UAE, and Qatar—have launched\nambitious economic diversification initiatives. These efforts are reflected in national\ndevelopment frameworks like Saudi Vision 2030, the UAE Centennial 2071, and Qatar\nNational Vision 2030."
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. Together, these joint exercises and defense agreements significantly enhance\nsecurity cooperation between Israel and the Gulf states (Cristiano, 2021; Dana, 2023).",
+  "p_yes": 0.9624,
+  "id": "F32"
+ },
+ {
+  "fait": "The relations between the Gulf states and Israel have undergone a substantial transformation, shifting from non-recognition and hostile approaches to normalization agreements within the Abraham Accords",
+  "extract": "The relations between the Gulf states and Israel have undergone a substantial\ntransformation, shifting from non-recognition and hostile approaches to normalization\nagreements within the Abraham Accords.",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "extractPieces": [
+   "The relations between the Gulf states and Israel have undergone a substantial\ntransformation, shifting from non-recognition and hostile approaches to normalization\nagreements within the Abraham Accords."
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. Fourthly, the regional\nsecurity system should include all key stakeholders, such as Israel, Palestine, Iran, and the\nGulf states (Abbas, 2024b).",
+  "p_yes": 0.9809,
+  "id": "F33"
+ },
+ {
+  "fait": "The traditional approach of Arab states toward Israel was characterized by decades of steadfast opposition, rooted in both political and ideological grounds",
+  "extract": "The traditional approach of Arab states toward Israel was characterized by decades of\nsteadfast opposition, rooted in both political and ideological grounds.",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "extractPieces": [
+   "The traditional approach of Arab states toward Israel was characterized by decades of\nsteadfast opposition, rooted in both political and ideological grounds."
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. This\ndevelopment represents a significant and unexpected shift in the region’s traditional\nbalance of power (Kostin\ner, 2013).",
+  "p_yes": 0.9789,
+  "id": "F34"
+ },
+ {
+  "fait": "The Arab Peace Initiative was proposed by Saudi Arabia in 2002, calling for normalization of Arab-Israeli relations in exchange for a comprehensive peace settlement",
+  "extract": "A landmark development in this policy trajectory was the Arab Peace Initiative, proposed\nby Saudi Arabia in 2002. The initiative called for the normalization of Arab-Israeli\nrelations in exchange for a comprehensive peace settlement, including the establishment\nof a Palestinian state based on the 1967 borders and a just solution for Palestinian refugees.",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "extractPieces": [
+   "A landmark development in this policy trajectory was the Arab Peace Initiative, proposed\nby Saudi Arabia in 2002. The initiative called for the normalization of Arab-Israeli\nrelations in exchange for a comprehensive peace settlement, including the establishment\nof a Palestinian state based on the 1967 borders and a just solution for Palestinian refugees."
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. Simultaneously, various Arab countries provided financial and military support to\nPalestinian factions, including some armed groups, in pursuit of Palestinian independence.",
+  "p_yes": 0.9879,
+  "id": "F35"
+ },
+ {
+  "fait": "Normalization provided Gulf states with access to Israeli defense technologies and intelligence capabilities, thereby strengthening their national security",
+  "extract": "Additionally, normalization provided Gulf states with access to Israeli\ndefense technologies and intelligence capabilities, thereby strengthening their national\nsecurity.",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Additionally, normalization provided Gulf states with access to Israeli\ndefense technologies and intelligence capabilities, thereby strengthening their national\nsecurity."
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. One of the primary\ngoals was to establish a united front against perceived Iranian aggression and to enhance\nregional stability.",
+  "p_yes": 0.9797,
+  "id": "F36"
+ },
+ {
+  "fait": "The United Arab Emirates and Bahrain have sought to diversify their economies, viewing Israel as a valuable partner in scientific innovation and educational collaboration",
+  "extract": "In particular, the United Arab Emirates and Bahrain—key petroleum\nproducers—have sought to diversify their economies. Israel was viewed as a valuable\npartner, especially in terms of scientific innovation and educational collaboration.",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "extractPieces": [
+   "In particular, the United Arab Emirates and Bahrain—key petroleum\nproducers—have sought to diversify their economies. Israel was viewed as a valuable\npartner, especially in terms of scientific innovation and educational collaboration."
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. This shift indicated a willingness\nto move beyond entrenched stereotypes in pursuit of strategic and economic benefits\n(AlMaashi, 2021).",
+  "p_yes": 0.9836,
+  "id": "F37"
+ },
+ {
+  "fait": "Joint military exercises, organized and conducted by participating states, often include combat simulations, missile defense, naval operations, antisubmarine warfare, and counterter",
+  "extract": "Joint military exercises, organized and conducted by participating states, often\ninclude combat simulations, missile defense, naval operations, antisubmarine warfare, and\ncounterter",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Joint military exercises, organized and conducted by participating states, often\ninclude combat simulations, missile defense, naval operations, antisubmarine warfare, and\ncounterter"
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. 5.4 Analysis of Joint Military Exercises and Defense Agreements\nRegional security cooperation primarily centers on joint military exercises and defense\nagreements.",
+  "p_yes": 0.9649,
+  "id": "F38"
+ },
+ {
+  "fait": "Selon [The New Middle East, 2025], durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than ideological rigidity or external dominance",
+  "extract": "This chapter underscores that durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than ideological rigidity or external dominance.",
+  "srcRef": 10,
+  "llmClass": "these",
+  "faitVerifie": "Durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than ideological rigidity or external dominance",
+  "attributed": true,
+  "extractPieces": [
+   "This chapter underscores that durable regional stability is more likely to emerge from pragmatic cooperation and political moderation than ideological rigidity or external dominance."
+  ],
+  "context": "The New Middle East: A Forward-Looking Assessment. Published 2025. Rather than offering predictions, the scenarios are designed to challenge assumptions, illuminate emerging risks, and inform adaptive policy responses.",
+  "p_yes": 0.9446,
+  "id": "F39"
+ },
+ {
+  "fait": "The Abraham Accords, signed in 2020, have emerged as a watershed moment in the geopolitical landscape of the Middle East, marking a significant shift in regional dynamics.",
+  "extract": "The Abraham Accords, signed in 2020, have emerged as a watershed moment in the geopolitical landscape of the Middle East, marking a significant shift in regional dynamics.",
+  "srcRef": 12,
+  "llmClass": "fait",
+  "extractPieces": [
+   "The Abraham Accords, signed in 2020, have emerged as a watershed moment in the geopolitical landscape of the Middle East, marking a significant shift in regional dynamics."
+  ],
+  "context": "The Impact of the Abraham Accords on Geopolitical Dynamics of the Middle East. Published 2023.",
+  "p_yes": 0.9826,
+  "id": "F40"
+ },
+ {
+  "fait": "The Biden administration has recalibrated U.S.-Saudi relations in response to the Gaza conflict and expanding cooperation in advanced technology.",
+  "extract": "This article examines the Biden administration&amp;apos;s recalibration of U.S.-Saudi relations in response to the Gaza conflict and expanding cooperation in advanced technology.",
+  "srcRef": 13,
+  "llmClass": "fait",
+  "extractPieces": [
+   "This article examines the Biden administration&amp;apos;s recalibration of U.S.-Saudi relations in response to the Gaza conflict and expanding cooperation in advanced technology."
+  ],
+  "context": "USA – Saudi Arabia: Priority Positions of Bilateral Interaction. Published 2025.",
+  "p_yes": 0.9784,
+  "id": "F41"
+ },
+ {
+  "fait": "The deepening U.S.-Saudi partnership in digital technologies marks a shift beyond traditional oil-based cooperation.",
+  "extract": "The deepening U.S.-Saudi partnership in digital technologies marks a shift beyond traditional oil-based cooperation, fostering a new model of engagement between the Gulf states and Washington, supported by American tech leaders.",
+  "srcRef": 13,
+  "llmClass": "fait",
+  "extractPieces": [
+   "The deepening U.S.-Saudi partnership in digital technologies marks a shift beyond traditional oil-based cooperation, fostering a new model of engagement between the Gulf states and Washington, supported by American tech leaders."
+  ],
+  "context": "USA – Saudi Arabia: Priority Positions of Bilateral Interaction. Published 2025. Utilizing official materials from the White House, State Department, and Pentagon, along with statistical data and analytical publications, the research employs the comparative method to demonstrate that Biden’s policy shift toward Riyadh stems from a fundamental transformation of the Middle Eastern geostrategic landscape.",
+  "p_yes": 0.9823,
+  "id": "F42"
+ },
+ {
+  "fait": "The Gaza conflict and Houthi attacks have drawn Washington and Riyadh closer, leading Biden to announce the resumption of military supplies to Saudi Arabia in August 2024.",
+  "extract": "Despite this volatility, the Gaza conflict and Houthi attacks have drawn Washington and Riyadh closer, urging Biden to announce the resumption of military supplies to Saudi Arabia in August 2024.",
+  "srcRef": 13,
+  "llmClass": "fait",
+  "extractPieces": [
+   "Despite this volatility, the Gaza conflict and Houthi attacks have drawn Washington and Riyadh closer, urging Biden to announce the resumption of military supplies to Saudi Arabia in August 2024."
+  ],
+  "context": "USA – Saudi Arabia: Priority Positions of Bilateral Interaction. Published 2025. Therefore, the dynamics of events got out of control of the ruling elites, leading to the aggravation of relations between radical forces.",
+  "p_yes": 0.9798,
+  "id": "F43"
+ },
+ {
+  "fait": "The United States pursues a defense agreement with Riyadh to reinforce its regional security posture.",
+  "extract": "In response, the United States pursues a defense agreement with Riyadh to reinforce its regional security posture.",
+  "srcRef": 13,
+  "llmClass": "fait",
+  "extractPieces": [
+   "In response, the United States pursues a defense agreement with Riyadh to reinforce its regional security posture."
+  ],
+  "context": "USA – Saudi Arabia: Priority Positions of Bilateral Interaction. Published 2025. The study establishes that conflicts in the Middle East, along with other challenges, present unprecedented strategic dilemmas for Saudi Arabia, Israel, and Washington’s allies.",
+  "p_yes": 0.9826,
+  "id": "F44"
+ },
+ {
+  "fait": "Countries such as Iran and Turkey did not welcome the normalization situation between Israel and the Arab states due to the ignorance of the Palestinians' interests",
+  "extract": "vein, countries such as Iran and Turkey did not welcome the normalization situation between Israel and the Arab states due to the ignorance of the Palestinians’ interests. There are w",
+  "srcRef": 14,
+  "llmClass": "fait",
+  "extractPieces": [
+   "vein, countries such as Iran and Turkey did not welcome the normalization situation between Israel and the Arab states due to the ignorance of the Palestinians’ interests. There are w"
+  ],
+  "context": "Abraham Accords: Palestine issue should be addressed for a peaceful Middle East. Published 2021. In the same",
+  "p_yes": 0.9417,
+  "id": "F45"
+ },
+ {
+  "fait": "Trump listed Saudi Arabia, UAE, Qatar, Pakistan, Turkiye, Egypt, Jordan, and Bahrain as countries discussed",
+  "extract": "Those Countries discussed are Saudi Arabia, The United Arab Emirates (already a Member!), Qatar, Pakistan, Turkiye, Egypt, Jordan, and Bahrain (already a Member",
+  "srcRef": 1,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "Those Countries discussed are Saudi Arabia, The United Arab Emirates (already a Member!), Qatar, Pakistan, Turkiye, Egypt, Jordan, and Bahrain (already a Member"
+  ],
+  "context": "Trump demands widespread sign-up to Abraham Accords as part of Iran peace deal. Published May 2026. \"After all the work done by the United States to try and pull this very complex puzzle together, it should be mandatory that all of these Countries, at a minimum, simultaneously, sign onto the Abraham Accords,\" he wrote.",
+  "recovered": true,
+  "p_yes": 0.9185,
+  "id": "F46"
+ },
+ {
+  "fait": "The Arab League has maintained a position of strict and unwavering non-recognition of Israel",
+  "extract": "The League’s position has been one of strict and unwavering non-\nrecognition of Israel, with no formal communication until a fair and just resolution to\nthe Palestinian question is achieved",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "The League’s position has been one of strict and unwavering non-\nrecognition of Israel, with no formal communication until a fair and just resolution to\nthe Palestinian question is achieved"
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. Since the establishment of Israel in 1948, the policies of Arab states toward the nascent\nstate have been shaped by both the consensus of the Arab League and the diverse interests\nof individual countries.",
+  "recovered": true,
+  "p_yes": 0.9873,
+  "id": "F47"
+ },
+ {
+  "fait": "The Arab League adopted the Khartoum Resolution which expressed the 'Three No's': no peace with Israel, no recognition of Israel, and no negotiations with Israel",
+  "extract": "In the aftermath of the 1967 war, the Arab League adopted the Khartoum Resolution,\nwhich expressed the “Three No’s”: no peace with Israel, no recognition of Israel, and no\nnegotiations with Israel (Eisenberg & Caplan, 2003",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "In the aftermath of the 1967 war, the Arab League adopted the Khartoum Resolution,\nwhich expressed the “Three No’s”: no peace with Israel, no recognition of Israel, and no\nnegotiations with Israel (Eisenberg & Caplan, 2003"
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. -- 2 of 17 --\n\n34\nConflict Studies Quarterly",
+  "recovered": true,
+  "p_yes": 0.9679,
+  "id": "F48"
+ },
+ {
+  "fait": "The 1967 Six-Day War led to Israel capturing the West Bank, Gaza Strip, Sinai Peninsula, and Golan Heights",
+  "extract": "The 1967 Six-Day War served as a pivotal turning point. Israel’s capture of key territories\n—including the West Bank, Gaza Strip, Sinai Peninsula, and Golan Heights—prompted\na rare moment of pan-Arab unity",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "Israel’s capture of key territories\n—including the West Bank, Gaza Strip, Sinai Peninsula, and Golan Heights—prompted\na rare moment of pan-Arab unity"
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. The 1967 Six-Day War served as a pivotal turning point.",
+  "recovered": true,
+  "p_yes": 0.9782,
+  "id": "F49"
+ },
+ {
+  "fait": "The 1973 oil embargo was led by the Organization of Arab Petroleum Exporting Countries (OAPEC)",
+  "extract": "A notable example of Gulf influence\nwas the 1973 oil embargo led by the Organization of Arab Petroleum Exporting Countries\n(OAPEC), in response to Western support for Israel during the Yom Kippur War",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "A notable example of Gulf influence\nwas the 1973 oil embargo led by the Organization of Arab Petroleum Exporting Countries\n(OAPEC), in response to Western support for Israel during the Yom Kippur War"
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. Throughout the decades that followed, Gulf states continued to champion the Palestinian\ncause, offering financial support, political advocacy, and vocal condemnation of Israeli\nactions in international forums (Ramazani, 1978).",
+  "recovered": true,
+  "p_yes": 0.9858,
+  "id": "F50"
+ },
+ {
+  "fait": "The Arab Peace Initiative offered Israel diplomatic recognition from the Arab world in return for a full withdrawal from all occupied territories",
+  "extract": "This initiative “offered Israel diplomatic\nrecognition from the Arab world in return for a full withdrawal from all occupied\nterritories” and was subsequently adopted as a consensus by all Arab League member states",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "This initiative “offered Israel diplomatic\nrecognition from the Arab world in return for a full withdrawal from all occupied\nterritories” and was subsequently adopted as a consensus by all Arab League member states"
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. 2.3 Overview of the Arab Peace Initiative of 2002\nThe Arab Peace Initiative was proposed by Crown Prince Abdullah of Saudi Arabia in 2002\nat the Arab League Summit in Beirut, Lebanon.",
+  "recovered": true,
+  "p_yes": 0.9837,
+  "id": "F51"
+ },
+ {
+  "fait": "The initiative called for 'the achievement of a just solution to the Palestinian refugee problem' to be agreed upon in accordance with UN General Assembly Resolution 194",
+  "extract": "Third, the initiative\ncalls for “the achievement of a just solution to the Palestinian refugee problem,” to be\nagreed upon in accordance with UN General Assembly Resolution 194, affirming “the\nattainment by the Palestinian people of their rights",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "Third, the initiative\ncalls for “the achievement of a just solution to the Palestinian refugee problem,” to be\nagreed upon in accordance with UN General Assembly Resolution 194, affirming “the\nattainment by the Palestinian people of their rights"
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. Second, permanent borders must be determined with Syria in accordance with\nUN resolutions, including the return of the Golan Heights to Syria.",
+  "recovered": true,
+  "p_yes": 0.9843,
+  "id": "F52"
+ },
+ {
+  "fait": "Saudi Vision 2030, the UAE's Centennial 2071, and Kuwait's Vision 2035 focus on developing diversified, knowledge-based economies.",
+  "extract": "Initiatives such as Saudi Vision 2030, the UAE’s\nCentennial 2071, and Kuwait’s Vision 2035 focus on developing diversified, knowledge-\nbased economies (Quamar, 2020",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "Initiatives such as Saudi Vision 2030, the UAE’s\nCentennial 2071, and Kuwait’s Vision 2035 focus on developing diversified, knowledge-\nbased economies (Quamar, 2020"
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. In response, Gulf states have\nlaunched ambitious economic reform programs aimed at reducing reliance on oil and\npromoting sustainable development.",
+  "recovered": true,
+  "p_yes": 0.9686,
+  "id": "F53"
+ },
+ {
+  "fait": "Saudi Arabia, the UAE, and Qatar have consistently contributed billions of dollars to support Palestinian refugees, fund salaries, and sustain essential public services",
+  "extract": "Saudi Arabia, the UAE, and Qatar have consistently\ncontributed billions of dollars to support Palestinian refugees, fund salaries, and sustain\nessential public services (Saltzman, n.d",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "Saudi Arabia, the UAE, and Qatar have consistently\ncontributed billions of dollars to support Palestinian refugees, fund salaries, and sustain\nessential public services (Saltzman, n.d"
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. Since the\nestablishment of Israel in 1948, these nations have strongly backed the Palestinian cause,\nproviding substantial financial aid.",
+  "recovered": true,
+  "p_yes": 0.9566,
+  "id": "F54"
+ },
+ {
+  "fait": "Saudi Arabia's flagship initiative is NEOM, a cutting-edge, post-fossil fuel megacity powered entirely by renewable energy",
+  "extract": "Saudi\nArabia’s flagship initiative is NEOM, a cutting-edge, post-fossil fuel megacity powered\nentirely by renewable energy (Triantama, 2023",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "Saudi\nArabia’s flagship initiative is NEOM, a cutting-edge, post-fossil fuel megacity powered\nentirely by renewable energy (Triantama, 2023"
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. To attract foreign investment and\nsupport local startups and tech firms, the UAE has established multiple free zones, such\nas Dubai Internet City and Masdar City, Abu Dhabi’s clean technology hub.",
+  "recovered": true,
+  "p_yes": 0.9208,
+  "id": "F55"
+ },
+ {
+  "fait": "The Palestinian people regarded the Arab Peace Initiative as establishing the 'minimum requirements' for negotiating a two-state peace agreement",
+  "extract": "Meanwhile, the Palestinian people regarded the Arab\nPeace Initiative as a sign of continued Arab solidarity and support for their cause. It was\nalso seen as establishing the “minimum requirements” for negotiating a two-state peace\nagreement",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "Meanwhile, the Palestinian people regarded the Arab\nPeace Initiative as a sign of continued Arab solidarity and support for their cause. It was\nalso seen as establishing the “minimum requirements” for negotiating a two-state peace\nagreement"
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. This was perceived\nby many Israelis as an imposition that posed a potential existential threat to the country’s\n\n-- 7 of 17 --\n\n39\nIssue 52, July 2025\nsecurity and demographic character.",
+  "recovered": true,
+  "p_yes": 0.983,
+  "id": "F56"
+ },
+ {
+  "fait": "The Gulf states' economic development plans, alongside the normalization of relations with Israel, encompass a broad range of initiatives including diversification, technological collaboration, trade and investment, tourism, and cultural exchange",
+  "extract": "Consequently, the Gulf states’ economic\ndevelopment plans, alongside the normalization of relations with Israel, encompass a\nbroad range of initiatives including diversification, technological collaboration, trade and\ninvestment, tourism, and cultural exchange (Kéchichian, 2023",
+  "srcRef": 9,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "Consequently, the Gulf states’ economic\ndevelopment plans, alongside the normalization of relations with Israel, encompass a\nbroad range of initiatives including diversification, technological collaboration, trade and\ninvestment, tourism, and cultural exchange (Kéchichian, 2023"
+  ],
+  "context": "Palestine: Expediency and Principle. Gulf-Israel Relations and the Palestine Question. Published 2025. Saudi\nArabia’s flagship initiative is NEOM, a cutting-edge, post-fossil fuel megacity powered\nentirely by renewable energy (Triantama, 2023).",
+  "recovered": true,
+  "p_yes": 0.9742,
+  "id": "F57"
+ },
+ {
+  "fait": "Each archetype is explored in detail, highlighting strategic implications for major actors including the United States, Israel, the Gulf Cooperation Council (Saudi Arabia and United Arab Emirates), Jordan and Egypt, fragile and transitional states (Lebanon, Syria, and Iraq), and non-Arab regional powers (Iran and Turkey)",
+  "extract": "Each archetype is explored in detail, highlighting strategic implications for major actors including the United States, Israel, the Gulf Cooperation Council (Saudi Arabia and United Arab Emirates), Jordan and Egypt, fragile and transitional states (Lebanon, Syria, and Iraq), and non-Arab regional powers (Iran and Turkey",
+  "srcRef": 10,
+  "llmClass": "fait",
+  "stage": "verifier",
+  "reason": "extract_absent",
+  "extractPieces": [
+   "Each archetype is explored in detail, highlighting strategic implications for major actors including the United States, Israel, the Gulf Cooperation Council (Saudi Arabia and United Arab Emirates), Jordan and Egypt, fragile and transitional states (Lebanon, Syria, and Iraq), and non-Arab regional powers (Iran and Turkey"
+  ],
+  "context": "The New Middle East: A Forward-Looking Assessment. Published 2025. Building on three key axes of uncertainty—US engagement, internal state stability, and regional security dynamics—the analysis generates eight possible futures, synthesized into four overarching archetypes.",
+  "recovered": true,
+  "p_yes": 0.9377,
+  "id": "F58"
+ },
+ {
+  "id": "F60",
+  "fait": "In December 2026, Saudi Arabia tied normalization with Israel to a route toward Palestinian statehood that Israel's new government still rejected",
+  "faitVerifie": "In December 2026, Saudi Arabia tied normalization with Israel to a route toward Palestinian statehood that Israel's new government still rejected",
+  "extract": "Riyadh's terms are unchanged: Saudi Arabia ties normalization with Israel to a route toward Palestinian statehood that Israel's new government still rejects. The crown prince is absent: Mohammed bin Salman is skipping the G20 summit as Houthi attacks intensify, and Prince Faisal bin Farhan, the foreign minister, is heading the kingdom's team.",
+  "context": "Arab states-Israel normalization. Published December 2026.",
+  "srcRef": 2,
+  "minicheck": "supported",
+  "weak": false
+ },
+ {
+  "id": "F61",
+  "fait": "On December 9, 2026, a projectile fired by the Iran-backed Houthis struck the Kingdom Tower in Riyadh and injured 13 people",
+  "faitVerifie": "On December 9, 2026, a projectile fired by the Iran-backed Houthis struck the Kingdom Tower in Riyadh and injured 13 people",
+  "extract": "A day earlier, on Dec. 9, a projectile fired by the Iran-backed Houthis struck Riyadh's Kingdom Tower and injured 13 people—the second high-rise hit in the capital within four days—",
+  "context": "G20 summit coverage. Published December 2026.",
+  "srcRef": 2,
+  "minicheck": "supported",
+  "weak": false
+ },
+ {
+  "id": "F62",
+  "fait": "In December 2026, Trump stopped short of publicly confirming reports that Washington would hold up final implementation of the civil nuclear cooperation deal unless Riyadh joined the Abraham Accords",
+  "faitVerifie": "In December 2026, Trump stopped short of publicly confirming reports that Washington would hold up final implementation of the civil nuclear cooperation deal unless Riyadh joined the Abraham Accords",
+  "extract": "Trump stopped short of publicly confirming reports that Washington will hold up final implementation of the civil nuclear cooperation deal signed in July—set to take effect today pending a formal exchange of diplomatic notes—unless Riyadh joins the Abraham Accords.",
+  "context": "Trump-Saudi meeting coverage. Published December 2026.",
+  "srcRef": 2,
+  "minicheck": "supported",
+  "weak": false
+ },
+ {
+  "id": "F100",
+  "fait": "96% of respondents in Saudi Arabia categorized their country's relationship to the United States as friend, security partner, or economic partner rather than competitor or enemy in 2026",
+  "extract": "In 2026, for example, when respondents were asked explicitly to categorize their country's relationship to the United States, 96% in Saudi Arabia answered friend, security partner, or economic partner rather than competitor or enemy, a finding mirrored in other countries surveyed.",
+  "srcRef": "V20",
+  "llmClass": "fait",
+  "extractPieces": [
+   "In 2026, for example, when respondents were asked explicitly to categorize their country's relationship to the United States, 96% in Saudi Arabia answered friend, security partner, or economic partner rather than competitor or enemy, a finding mirrored in other countries surveyed."
+  ],
+  "faitVerifie": "96% of respondents in Saudi Arabia categorized their country's relationship to the United States as friend, security partner, or economic partner rather than competitor or enemy in 2026",
+  "context": "Gulf Public Opinion in an Unsettled Era: Views on the United States, Israel, Iran, and Outside Powers (Policy Note 168) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F101",
+  "fait": "Only 19% of Saudis expressed a positive view of 'U.S. policies toward the region' in spring 2025 polling",
+  "extract": "Yet in polling of Saudis in spring 2025, just 19% expressed a positive view of 'U.S. policies toward the region,' while 35% said it was important to maintain good bilateral relations with the United States.",
+  "srcRef": "V20",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Yet in polling of Saudis in spring 2025, just 19% expressed a positive view of 'U.S. policies toward the region,' while 35% said it was important to maintain good bilateral relations with the United States."
+  ],
+  "faitVerifie": "Only 19% of Saudis expressed a positive view of 'U.S. policies toward the region' in spring 2025 polling",
+  "context": "Gulf Public Opinion in an Unsettled Era: Views on the United States, Israel, Iran, and Outside Powers (Policy Note 168) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F102",
+  "fait": "Mecca Joint Defense Agreement signed between Saudi Arabia, Turkey, and Pakistan on August 7, 2026",
+  "extract": "· Mecca Joint Defense Agreement--Saudi Arabia, Turkey, and Pakistan (August 7, 2026)",
+  "srcRef": "V20",
+  "llmClass": "fait",
+  "extractPieces": [
+   "· Mecca Joint Defense Agreement--Saudi Arabia, Turkey, and Pakistan (August 7, 2026)"
+  ],
+  "faitVerifie": "Mecca Joint Defense Agreement signed between Saudi Arabia, Turkey, and Pakistan on August 7, 2026",
+  "context": "Gulf Public Opinion in an Unsettled Era: Views on the United States, Israel, Iran, and Outside Powers (Policy Note 168) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F103",
+  "fait": "Defense Cooperation Agreement/Protocol Agreement signed between Kuwait and Pakistan on August 27, 2026",
+  "extract": "· Defense Cooperation Agreement/Protocol Agreement--Kuwait and Pakistan (August 27, 2026)",
+  "srcRef": "V20",
+  "llmClass": "fait",
+  "extractPieces": [
+   "· Defense Cooperation Agreement/Protocol Agreement--Kuwait and Pakistan (August 27, 2026)"
+  ],
+  "faitVerifie": "Defense Cooperation Agreement/Protocol Agreement signed between Kuwait and Pakistan on August 27, 2026",
+  "context": "Gulf Public Opinion in an Unsettled Era: Views on the United States, Israel, Iran, and Outside Powers (Policy Note 168) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F104",
+  "fait": "Badr Multilateral Memorandum of Understanding signed between Qatar and Pakistan on October 21, 2026",
+  "extract": "· Badr Multilateral Memorandum of Understanding --Qatar and Pakistan (October 21, 2026; during polling period)2",
+  "srcRef": "V20",
+  "llmClass": "fait",
+  "extractPieces": [
+   "· Badr Multilateral Memorandum of Understanding --Qatar and Pakistan (October 21, 2026; during polling period)2"
+  ],
+  "faitVerifie": "Badr Multilateral Memorandum of Understanding signed between Qatar and Pakistan on October 21, 2026",
+  "context": "Gulf Public Opinion in an Unsettled Era: Views on the United States, Israel, Iran, and Outside Powers (Policy Note 168) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F105",
+  "fait": "In Saudi Arabia, 11 percentage points higher of respondents expressed positive attitudes toward a Pakistani security role compared to UAE",
+  "extract": "Specifically, positive attitudes toward a Pakistani security role register 11 percentage points higher in Saudi Arabia than in the UAE, where respondents show the second-most enthusiasm.",
+  "srcRef": "V20",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Specifically, positive attitudes toward a Pakistani security role register 11 percentage points higher in Saudi Arabia than in the UAE, where respondents show the second-most enthusiasm."
+  ],
+  "faitVerifie": "In Saudi Arabia, 11 percentage points higher of respondents expressed positive attitudes toward a Pakistani security role compared to UAE",
+  "context": "Gulf Public Opinion in an Unsettled Era: Views on the United States, Israel, Iran, and Outside Powers (Policy Note 168) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F106",
+  "fait": "In Kuwait, 9 percentage points higher of respondents say Turkey will have a positive impact on national security compared to Pakistan",
+  "extract": "In Kuwait, the proportion who say Turkey will have a long-term positive impact on national security is 9 points higher than those saying the same about Pakistan",
+  "srcRef": "V20",
+  "llmClass": "fait",
+  "extractPieces": [
+   "In Kuwait, the proportion who say Turkey will have a long-term positive impact on national security is 9 points higher than those saying the same about Pakistan"
+  ],
+  "faitVerifie": "In Kuwait, 9 percentage points higher of respondents say Turkey will have a positive impact on national security compared to Pakistan",
+  "context": "Gulf Public Opinion in an Unsettled Era: Views on the United States, Israel, Iran, and Outside Powers (Policy Note 168) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F107",
+  "fait": "Support for the Israel-Lebanon maritime border agreement drew responses between 41% and 44% among Bahrain, Kuwait, Saudi Arabia, and the UAE",
+  "extract": "Likewise, support in spring 2023 for the Israel-Lebanon maritime border agreement--signed the previous year--drew responses between 41% and 44% among the four Gulf countries included (Bahrain, Kuwait, Saudi Arabia, and the UAE).",
+  "srcRef": "V20",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Likewise, support in spring 2023 for the Israel-Lebanon maritime border agreement--signed the previous year--drew responses between 41% and 44% among the four Gulf countries included (Bahrain, Kuwait, Saudi Arabia, and the UAE)."
+  ],
+  "faitVerifie": "Support for the Israel-Lebanon maritime border agreement drew responses between 41% and 44% among Bahrain, Kuwait, Saudi Arabia, and the UAE",
+  "context": "Gulf Public Opinion in an Unsettled Era: Views on the United States, Israel, Iran, and Outside Powers (Policy Note 168) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F108",
+  "fait": "In Saudi Arabia, views have continued to shift in a positive direction, albeit modestly, since more recent polling in spring 2025. Those who disagree strongly have dropped by 4 percentage points, while those who agree strongly have risen 6 points.",
+  "extract": "In Saudi Arabia, views have continued to shift in a positive direction, albeit modestly, since more recent polling in spring 2025. Those who disagree strongly have dropped by 4 percentage points, while those who agree strongly have risen 6 points.",
+  "srcRef": "V20",
+  "llmClass": "fait",
+  "extractPieces": [
+   "In Saudi Arabia, views have continued to shift in a positive direction, albeit modestly, since more recent polling in spring 2025. Those who disagree strongly have dropped by 4 percentage points, while those who agree strongly have risen 6 points."
+  ],
+  "faitVerifie": "In Saudi Arabia, views have continued to shift in a positive direction, albeit modestly, since more recent polling in spring 2025. Those who disagree strongly have dropped by 4 percentage points, while those who agree strongly have risen 6 points.",
+  "context": "Gulf Public Opinion in an Unsettled Era: Views on the United States, Israel, Iran, and Outside Powers (Policy Note 168) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F109",
+  "fait": "Saudi Arabia is the country with the highest level of strong disagreement, at 16%, whereas about half in each country disagreed strongly when surveyed shortly after the Hamas attack in fall 2023.",
+  "extract": "Saudi Arabia is the country with the highest level of strong disagreement, at 16%, whereas about half in each country disagreed strongly when surveyed shortly after the Hamas attack in fall 2023.",
+  "srcRef": "V20",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Saudi Arabia is the country with the highest level of strong disagreement, at 16%, whereas about half in each country disagreed strongly when surveyed shortly after the Hamas attack in fall 2023."
+  ],
+  "faitVerifie": "Saudi Arabia is the country with the highest level of strong disagreement, at 16%, whereas about half in each country disagreed strongly when surveyed shortly after the Hamas attack in fall 2023.",
+  "context": "Gulf Public Opinion in an Unsettled Era: Views on the United States, Israel, Iran, and Outside Powers (Policy Note 168) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F110",
+  "fait": "In Saudi Arabia, the share of respondents viewing the attack as \"very negative\" has increased by 11 percentage points since spring 2025, from 31% to 42%.",
+  "extract": "In Saudi Arabia, the share of respondents viewing the attack as \"very negative\" has increased by 11 percentage points since spring 2025, from 31% to 42%.",
+  "srcRef": "V20",
+  "llmClass": "fait",
+  "extractPieces": [
+   "In Saudi Arabia, the share of respondents viewing the attack as \"very negative\" has increased by 11 percentage points since spring 2025, from 31% to 42%."
+  ],
+  "faitVerifie": "In Saudi Arabia, the share of respondents viewing the attack as \"very negative\" has increased by 11 percentage points since spring 2025, from 31% to 42%.",
+  "context": "Gulf Public Opinion in an Unsettled Era: Views on the United States, Israel, Iran, and Outside Powers (Policy Note 168) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F111",
+  "fait": "After a period of decline, the share in each country agreeing with the proposal for moderate interpretation of Islam has increased incrementally since 2020. Support in Bahrain has been consistently high, potentially due to the country's Shia majority interpreting the statement through the lens of relations with Sunnis.",
+  "extract": "After a period of decline, the share in each country agreeing with the proposal for moderate interpretation of Islam has increased incrementally since 2020. Support in Bahrain has been consistently high, potentially due to the country's Shia majority interpreting the statement through the lens of relations with Sunnis.",
+  "srcRef": "V20",
+  "llmClass": "fait",
+  "extractPieces": [
+   "After a period of decline, the share in each country agreeing with the proposal for moderate interpretation of Islam has increased incrementally since 2020. Support in Bahrain has been consistently high, potentially due to the country's Shia majority interpreting the statement through the lens of relations with Sunnis."
+  ],
+  "faitVerifie": "After a period of decline, the share in each country agreeing with the proposal for moderate interpretation of Islam has increased incrementally since 2020. Support in Bahrain has been consistently high, potentially due to the country's Shia majority interpreting the statement through the lens of relations with Sunnis.",
+  "context": "Gulf Public Opinion in an Unsettled Era: Views on the United States, Israel, Iran, and Outside Powers (Policy Note 168) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F112",
+  "fait": "Agreement with a proposal for \"a more active Arab peacemaking role in the Palestinian-Israeli conflict encouraging both sides to take more moderate positions\" has grown from a majority to near unanimity. Now, 80% (Kuwait) to 94% (Qatar) agree with this proposal.",
+  "extract": "Agreement with a proposal for \"a more active Arab peacemaking role in the Palestinian-Israeli conflict encouraging both sides to take more moderate positions\" has grown from a majority to near unanimity. Now, 80% (Kuwait) to 94% (Qatar) agree with this proposal.",
+  "srcRef": "V20",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Agreement with a proposal for \"a more active Arab peacemaking role in the Palestinian-Israeli conflict encouraging both sides to take more moderate positions\" has grown from a majority to near unanimity. Now, 80% (Kuwait) to 94% (Qatar) agree with this proposal."
+  ],
+  "faitVerifie": "Agreement with a proposal for \"a more active Arab peacemaking role in the Palestinian-Israeli conflict encouraging both sides to take more moderate positions\" has grown from a majority to near unanimity. Now, 80% (Kuwait) to 94% (Qatar) agree with this proposal.",
+  "context": "Gulf Public Opinion in an Unsettled Era: Views on the United States, Israel, Iran, and Outside Powers (Policy Note 168) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F113",
+  "fait": "The war between Iran, the United States, and Israel began in February 2026.",
+  "extract": "B. The war between Iran, the United States,\n                                       and Israel that began in February 2026",
+  "srcRef": "V20",
+  "llmClass": "fait",
+  "extractPieces": [
+   "B. The war between Iran, the United States,\n                                       and Israel that began in February 2026"
+  ],
+  "faitVerifie": "The war between Iran, the United States, and Israel began in February 2026.",
+  "context": "Gulf Public Opinion in an Unsettled Era: Views on the United States, Israel, Iran, and Outside Powers (Policy Note 168) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F114",
+  "fait": "Turkey-Qatar mutual defense agreement signed on November 13",
+  "extract": "Turkey-Qatar mutual defense agreement (November 13)",
+  "srcRef": "V20",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Turkey-Qatar mutual defense agreement (November 13)"
+  ],
+  "faitVerifie": "Turkey-Qatar mutual defense agreement signed on November 13",
+  "context": "Gulf Public Opinion in an Unsettled Era: Views on the United States, Israel, Iran, and Outside Powers (Policy Note 168) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F115",
+  "fait": "Importance of good bilateral relations with Russia increased by 16 percentage points in UAE and 18 points in Saudi Arabia from 2017 to 2022",
+  "extract": "In the UAE and Saudi Arabia, from 2017 to 2022, assessments of the importance of bilateral ties with Russia increased by 16 percentage points in the UAE and 18 points in Saudi Arabia, to 56% and 53% respectively.",
+  "srcRef": "V20",
+  "llmClass": "fait",
+  "extractPieces": [
+   "In the UAE and Saudi Arabia, from 2017 to 2022, assessments of the importance of bilateral ties with Russia increased by 16 percentage points in the UAE and 18 points in Saudi Arabia, to 56% and 53% respectively."
+  ],
+  "faitVerifie": "Importance of good bilateral relations with Russia increased by 16 percentage points in UAE and 18 points in Saudi Arabia from 2017 to 2022",
+  "context": "Gulf Public Opinion in an Unsettled Era: Views on the United States, Israel, Iran, and Outside Powers (Policy Note 168) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F116",
+  "fait": "Only 8% in Saudi Arabia and 9% in the UAE said Putin's policies in the region were at least somewhat good in 2019",
+  "extract": "Yet when asked in 2019 whether Putin's policies in the region were good or bad, just 8% in Saudi Arabia and 9% in the UAE said they were at least somewhat good.",
+  "srcRef": "V20",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Yet when asked in 2019 whether Putin's policies in the region were good or bad, just 8% in Saudi Arabia and 9% in the UAE said they were at least somewhat good."
+  ],
+  "faitVerifie": "Only 8% in Saudi Arabia and 9% in the UAE said Putin's policies in the region were at least somewhat good in 2019",
+  "context": "Gulf Public Opinion in an Unsettled Era: Views on the United States, Israel, Iran, and Outside Powers (Policy Note 168) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F117",
+  "fait": "Majority of respondents in Gulf countries agreed that 'a major American or Israeli military strike against Iran would be too dangerous and a bad idea for our country' in spring 2023",
+  "extract": "In polling prior to both the June 2025 war against Iran and the current war, which began in February 2026, support for joint U.S.-Israel or unilateral military action against the Islamic Republic was low despite a high percentage of respondents identifying Iran as an enemy. In spring 2023, for example, a majority of respondents in the four Gulf countries polled (Bahrain, Kuwait, Saudi Arabia, and the UAE) agreed that 'a major American or Israeli military strike against Iran would be too dangerous and a bad idea for our country.'",
+  "srcRef": "V20",
+  "llmClass": "fait",
+  "extractPieces": [
+   "In polling prior to both the June 2025 war against Iran and the current war, which began in February 2026, support for joint U.S.-Israel or unilateral military action against the Islamic Republic was low despite a high percentage of respondents identifying Iran as an enemy. In spring 2023, for example, a majority of respondents in the four Gulf countries polled (Bahrain, Kuwait, Saudi Arabia, and the UAE) agreed that 'a major American or Israeli military strike against Iran would be too dangerous and a bad idea for our country.'"
+  ],
+  "faitVerifie": "Majority of respondents in Gulf countries agreed that 'a major American or Israeli military strike against Iran would be too dangerous and a bad idea for our country' in spring 2023",
+  "context": "Gulf Public Opinion in an Unsettled Era: Views on the United States, Israel, Iran, and Outside Powers (Policy Note 168) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F118",
+  "fait": "Majorities in each surveyed country believe the Mecca defense pact between Saudi Arabia, Pakistan, and Turkey represents a positive regional development, with significant minorities (27-33%) seeing it negatively",
+  "extract": "When polled explicitly, the Mecca agreement between Saudi Arabia, Turkey, and Pakistan elicits somewhat split opinions regarding its general regional impact. While majorities in each country surveyed believe the \"Mecca defense pact between Saudi Arabia, Pakistan, and Turkey\" represents a positive regional development, significant minorities see it negatively (27-33%).",
+  "srcRef": "V20",
+  "llmClass": "fait",
+  "extractPieces": [
+   "When polled explicitly, the Mecca agreement between Saudi Arabia, Turkey, and Pakistan elicits somewhat split opinions regarding its general regional impact. While majorities in each country surveyed believe the \"Mecca defense pact between Saudi Arabia, Pakistan, and Turkey\" represents a positive regional development, significant minorities see it negatively (27-33%)."
+  ],
+  "faitVerifie": "Majorities in each surveyed country believe the Mecca defense pact between Saudi Arabia, Pakistan, and Turkey represents a positive regional development, with significant minorities (27-33%) seeing it negatively",
+  "context": "Gulf Public Opinion in an Unsettled Era: Views on the United States, Israel, Iran, and Outside Powers (Policy Note 168) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F119",
+  "fait": "Three-quarters of respondents in Qatar see Turkey as playing a positive role in both Qatar's security and economy over the next decade",
+  "extract": "Here, three-quarters see Turkey as playing a positive role in both Qatar's security and economy over the next decade.",
+  "srcRef": "V20",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Here, three-quarters see Turkey as playing a positive role in both Qatar's security and economy over the next decade."
+  ],
+  "faitVerifie": "Three-quarters of respondents in Qatar see Turkey as playing a positive role in both Qatar's security and economy over the next decade",
+  "context": "Gulf Public Opinion in an Unsettled Era: Views on the United States, Israel, Iran, and Outside Powers (Policy Note 168) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F120",
+  "fait": "When asked about Israel's long-term security role in the region, those giving answers other than very negative tallied only in the single digits",
+  "extract": "As for Israel's long-term security role in the region, the consensus view is highly pessimistic. Asked in the context of their own country's security over the next decade, those giving answers other than very negative tallied only in the single digits.",
+  "srcRef": "V20",
+  "llmClass": "fait",
+  "extractPieces": [
+   "As for Israel's long-term security role in the region, the consensus view is highly pessimistic. Asked in the context of their own country's security over the next decade, those giving answers other than very negative tallied only in the single digits."
+  ],
+  "faitVerifie": "When asked about Israel's long-term security role in the region, those giving answers other than very negative tallied only in the single digits",
+  "context": "Gulf Public Opinion in an Unsettled Era: Views on the United States, Israel, Iran, and Outside Powers (Policy Note 168) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F121",
+  "fait": "Kuwaitis have almost unanimously rejected economic cooperation with Israel in each polling wave since 2022",
+  "extract": "Yet unlike respondents from other Gulf countries, Kuwaitis surveyed have never shown openness to economic cooperation with Israel, almost unanimously rejecting the proposal in each wave of polling since 2022.",
+  "srcRef": "V20",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Yet unlike respondents from other Gulf countries, Kuwaitis surveyed have never shown openness to economic cooperation with Israel, almost unanimously rejecting the proposal in each wave of polling since 2022."
+  ],
+  "faitVerifie": "Kuwaitis have almost unanimously rejected economic cooperation with Israel in each polling wave since 2022",
+  "context": "Gulf Public Opinion in an Unsettled Era: Views on the United States, Israel, Iran, and Outside Powers (Policy Note 168) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F122",
+  "fait": "Even in fall 2023, when positive views of Hamas increased in all countries polled, majorities agreed that \"regardless of what's right, there's no military solution to the conflict with Israel, so there will have to be political negotiations for a Palestinian-Israeli agreement someday.\"",
+  "extract": "Even in fall 2023, when positive views of Hamas increased in all countries polled, majorities agreed that \"regardless of what's right, there's no military solution to the conflict with Israel, so there will have to be political negotiations for a Palestinian-Israeli agreement someday.\"",
+  "srcRef": "V20",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Even in fall 2023, when positive views of Hamas increased in all countries polled, majorities agreed that \"regardless of what's right, there's no military solution to the conflict with Israel, so there will have to be political negotiations for a Palestinian-Israeli agreement someday.\""
+  ],
+  "faitVerifie": "Even in fall 2023, when positive views of Hamas increased in all countries polled, majorities agreed that \"regardless of what's right, there's no military solution to the conflict with Israel, so there will have to be political negotiations for a Palestinian-Israeli agreement someday.\"",
+  "context": "Gulf Public Opinion in an Unsettled Era: Views on the United States, Israel, Iran, and Outside Powers (Policy Note 168) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F123",
+  "fait": "Earlier polling shortly after the 2014 Gaza war showed similar support for a negotiated solution, with majorities agreeing that the war showed that the \"best way forward is peace between Israel and a Palestinian state,\" including 61% in Saudi Arabia, 58% in Kuwait, and 53% in the UAE.",
+  "extract": "Earlier polling shortly after the 2014 Gaza war showed similar support for a negotiated solution, with majorities agreeing that the war showed that the \"best way forward is peace between Israel and a Palestinian state,\" including 61% in Saudi Arabia, 58% in Kuwait, and 53% in the UAE.",
+  "srcRef": "V20",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Earlier polling shortly after the 2014 Gaza war showed similar support for a negotiated solution, with majorities agreeing that the war showed that the \"best way forward is peace between Israel and a Palestinian state,\" including 61% in Saudi Arabia, 58% in Kuwait, and 53% in the UAE."
+  ],
+  "faitVerifie": "Earlier polling shortly after the 2014 Gaza war showed similar support for a negotiated solution, with majorities agreeing that the war showed that the \"best way forward is peace between Israel and a Palestinian state,\" including 61% in Saudi Arabia, 58% in Kuwait, and 53% in the UAE.",
+  "context": "Gulf Public Opinion in an Unsettled Era: Views on the United States, Israel, Iran, and Outside Powers (Policy Note 168) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F124",
+  "fait": "Polling also shows that Iran is viewed negatively across the region but that Gulf populations are wary of more war, mirroring the stance of regional officials.",
+  "extract": "Polling also shows that Iran is viewed negatively across the region but that Gulf populations are wary of more war, mirroring the stance of regional officials.",
+  "srcRef": "V20",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Polling also shows that Iran is viewed negatively across the region but that Gulf populations are wary of more war, mirroring the stance of regional officials."
+  ],
+  "faitVerifie": "Polling also shows that Iran is viewed negatively across the region but that Gulf populations are wary of more war, mirroring the stance of regional officials.",
+  "context": "Gulf Public Opinion in an Unsettled Era: Views on the United States, Israel, Iran, and Outside Powers (Policy Note 168) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F125",
+  "fait": "Saudi Arabia-Qatar Defense Cooperation Agreement signed on December 1",
+  "extract": "Saudi Arabia-Qatar Defense Cooperation Agreement (December 1)",
+  "srcRef": "V20",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Saudi Arabia-Qatar Defense Cooperation Agreement (December 1)"
+  ],
+  "faitVerifie": "Saudi Arabia-Qatar Defense Cooperation Agreement signed on December 1",
+  "context": "Gulf Public Opinion in an Unsettled Era: Views on the United States, Israel, Iran, and Outside Powers (Policy Note 168) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F126",
+  "fait": "Deterioration in Saudi attitudes toward Israel",
+  "extract": "The evidence presented above clearly points to deterioration in Saudi attitudes toward Israel",
+  "srcRef": "V21",
+  "llmClass": "fait",
+  "extractPieces": [
+   "The evidence presented above clearly points to deterioration in Saudi attitudes toward Israel"
+  ],
+  "faitVerifie": "Deterioration in Saudi attitudes toward Israel",
+  "context": "Saudi Arabia's New Approach to Israel and the Normalization Process (INSS No. 2103) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F127",
+  "fait": "Decline in priority assigned to normalization",
+  "extract": "and to a further decline in the priority the kingdom assigns to normalization.",
+  "srcRef": "V21",
+  "llmClass": "fait",
+  "extractPieces": [
+   "and to a further decline in the priority the kingdom assigns to normalization."
+  ],
+  "faitVerifie": "Decline in priority assigned to normalization",
+  "context": "Saudi Arabia's New Approach to Israel and the Normalization Process (INSS No. 2103) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F128",
+  "fait": "Shift in positions toward Israel stems from war in Gaza",
+  "extract": "The observable shift in positions toward Israel stems directly from the war in Gaza",
+  "srcRef": "V21",
+  "llmClass": "fait",
+  "extractPieces": [
+   "The observable shift in positions toward Israel stems directly from the war in Gaza"
+  ],
+  "faitVerifie": "Shift in positions toward Israel stems from war in Gaza",
+  "context": "Saudi Arabia's New Approach to Israel and the Normalization Process (INSS No. 2103) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F129",
+  "fait": "Israel's regional military activity perceived as unrestrained",
+  "extract": "and Israel's regional military activity, which Saudi Arabia perceives as that of an unrestrained actor",
+  "srcRef": "V21",
+  "llmClass": "fait",
+  "extractPieces": [
+   "and Israel's regional military activity, which Saudi Arabia perceives as that of an unrestrained actor"
+  ],
+  "faitVerifie": "Israel's regional military activity perceived as unrestrained",
+  "context": "Saudi Arabia's New Approach to Israel and the Normalization Process (INSS No. 2103) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F130",
+  "fait": "Saudi-Emirates relations negatively impact Saudi perception of Israel",
+  "extract": "In this context, the dynamics of Saudi Arabia's relations with the Emirates have also had a negative impact on the Saudi perception of Israel.",
+  "srcRef": "V21",
+  "llmClass": "fait",
+  "extractPieces": [
+   "In this context, the dynamics of Saudi Arabia's relations with the Emirates have also had a negative impact on the Saudi perception of Israel."
+  ],
+  "faitVerifie": "Saudi-Emirates relations negatively impact Saudi perception of Israel",
+  "context": "Saudi Arabia's New Approach to Israel and the Normalization Process (INSS No. 2103) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F131",
+  "fait": "Normalization with Israel not currently on Saudi agenda",
+  "extract": "In any case, from Saudi Arabia's perspective, normalization with Israel is not currently on the agenda.",
+  "srcRef": "V21",
+  "llmClass": "fait",
+  "extractPieces": [
+   "In any case, from Saudi Arabia's perspective, normalization with Israel is not currently on the agenda."
+  ],
+  "faitVerifie": "Normalization with Israel not currently on Saudi agenda",
+  "context": "Saudi Arabia's New Approach to Israel and the Normalization Process (INSS No. 2103) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F132",
+  "fait": "Israeli government lacks desire to reach agreement with Saudi Arabia",
+  "extract": "In parallel, the Israeli government also lacks the desire at this time to reach an agreement with Saudi Arabia",
+  "srcRef": "V21",
+  "llmClass": "fait",
+  "extractPieces": [
+   "In parallel, the Israeli government also lacks the desire at this time to reach an agreement with Saudi Arabia"
+  ],
+  "faitVerifie": "Israeli government lacks desire to reach agreement with Saudi Arabia",
+  "context": "Saudi Arabia's New Approach to Israel and the Normalization Process (INSS No. 2103) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F133",
+  "fait": "Saudi Arabia demands advancing two-state framework",
+  "extract": "given the price Riyadh demands in the Palestinian context--namely, advancing a two-state framework",
+  "srcRef": "V21",
+  "llmClass": "fait",
+  "extractPieces": [
+   "given the price Riyadh demands in the Palestinian context--namely, advancing a two-state framework"
+  ],
+  "faitVerifie": "Saudi Arabia demands advancing two-state framework",
+  "context": "Saudi Arabia's New Approach to Israel and the Normalization Process (INSS No. 2103) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F134",
+  "fait": "Saudis seek American 'carrots' without paying with normalization",
+  "extract": "a trend that has led the Saudis to seek significant American \"carrots\" without paying for them in the currency of normalization.",
+  "srcRef": "V21",
+  "llmClass": "fait",
+  "extractPieces": [
+   "a trend that has led the Saudis to seek significant American \"carrots\" without paying for them in the currency of normalization."
+  ],
+  "faitVerifie": "Saudis seek American 'carrots' without paying with normalization",
+  "context": "Saudi Arabia's New Approach to Israel and the Normalization Process (INSS No. 2103) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F135",
+  "fait": "Riyadh identifies more risks than opportunities in normalization",
+  "extract": "Riyadh now identifies more risks than opportunities in normalizing relations with Israel",
+  "srcRef": "V21",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Riyadh now identifies more risks than opportunities in normalizing relations with Israel"
+  ],
+  "faitVerifie": "Riyadh identifies more risks than opportunities in normalization",
+  "context": "INSS Insight No. 2103, 23 February 2026, by Yoel Guzansky of Israel's Institute for National Security Studies",
+  "p_yes": null
+ },
+ {
+  "id": "F136",
+  "fait": "Continued trajectory will constrain Saudi freedom of action",
+  "extract": "If this trajectory continues, it will constrain Saudi freedom of action",
+  "srcRef": "V21",
+  "llmClass": "fait",
+  "extractPieces": [
+   "If this trajectory continues, it will constrain Saudi freedom of action"
+  ],
+  "faitVerifie": "Continued trajectory will constrain Saudi freedom of action",
+  "context": "Saudi Arabia's New Approach to Israel and the Normalization Process (INSS No. 2103) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F137",
+  "fait": "Political change in Israel could enable reassessment",
+  "extract": "such as political change in Israel",
+  "srcRef": "V21",
+  "llmClass": "fait",
+  "extractPieces": [
+   "such as political change in Israel"
+  ],
+  "faitVerifie": "Political change in Israel could enable reassessment",
+  "context": "INSS Insight No. 2103, 23 February 2026, by Yoel Guzansky of Israel's Institute for National Security Studies",
+  "p_yes": null
+ },
+ {
+  "id": "F138",
+  "fait": "Saudi Arabia demands advancing two-state framework and clear pathway to Palestinian state",
+  "extract": "given the price Riyadh demands in the Palestinian context--namely, advancing a two-state framework and presenting a clear and binding pathway to a Palestinian state.",
+  "srcRef": "V21",
+  "llmClass": "fait",
+  "extractPieces": [
+   "given the price Riyadh demands in the Palestinian context--namely, advancing a two-state framework and presenting a clear and binding pathway to a Palestinian state."
+  ],
+  "faitVerifie": "Saudi Arabia demands advancing two-state framework and clear pathway to Palestinian state",
+  "context": "Saudi Arabia's New Approach to Israel and the Normalization Process (INSS No. 2103) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F139",
+  "fait": "Continued trajectory will constrain Saudi freedom of action and make reversal difficult",
+  "extract": "If this trajectory continues, it will constrain Saudi freedom of action and make it difficult to reverse course.",
+  "srcRef": "V21",
+  "llmClass": "fait",
+  "extractPieces": [
+   "If this trajectory continues, it will constrain Saudi freedom of action and make it difficult to reverse course."
+  ],
+  "faitVerifie": "Continued trajectory will constrain Saudi freedom of action and make reversal difficult",
+  "context": "Saudi Arabia's New Approach to Israel and the Normalization Process (INSS No. 2103) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F140",
+  "fait": "The three countries signed the Makkah Joint Defence Agreement to strengthen collective security and promote peace, security, and stability",
+  "extract": "At the gracious invitation of Custodian of the Two Holy Mosques King Salman bin Abdulaziz Al Saud, President of the Republic of Türkiye Recep Tayyip Erdoğan and Prime Minister of the Islamic Republic of Pakistan Muhammad Shehbaz Sharif paid a visit to the Kingdom of Saudi Arabia on August 7, 2026.\n His Royal Highness Prince Mohammed bin Salman bin Abdulaziz Al Saud, Crown Prince and Prime Minister, received President Erdoğan and Prime Minister Sharif at Al-Safa Palace in Makkah, where the Makkah Al-Mukarramah Summit for Joint Defence was held, during which the distinguished relations between the Kingdom of Saudi Arabia, the Republic of Türkiye, and the Islamic Republic of Pakistan were reviewed, along with a number of issues of mutual interest.\n Guided by the longstanding historical ties among the three states, based on the enduring bonds of brotherhood and Islamic solidarity that unite them, and building upon their shared strategic interests and longstanding defense cooperation, HRH the Crown Prince, the President of Türkiye, and the Prime Minister of Pakistan signed the Makkah Joint Defence Agreement, reflecting the three states' shared commitment to further strengthening their collective security and to promoting peace, security, and stability in the region and beyond, in pursuit of a secure and prosperous future.",
+  "srcRef": "V22",
+  "llmClass": "fait",
+  "extractPieces": [
+   "HRH the Crown Prince, the President of Türkiye, and the Prime Minister of Pakistan signed the Makkah Joint Defence Agreement, reflecting the three states' shared commitment to further strengthening their collective security and to promoting peace, security, and stability in the region and beyond, in pursuit of a secure and prosperous future."
+  ],
+  "faitVerifie": "The three countries signed the Makkah Joint Defence Agreement to strengthen collective security and promote peace, security, and stability",
+  "context": "Saudi Arabia, Turkiye, and Pakistan Issue Joint Statement of the Makkah Al-Mukarramah Summit for Joint Defence (SPA, summit of 7 August 2026); Türkiye = Turkey",
+  "p_yes": null
+ },
+ {
+  "id": "F141",
+  "fait": "It further provides for the enhancement of all aspects of defense cooperation among the three states.",
+  "extract": "It further provides for the enhancement of all aspects of defense cooperation among the three states.",
+  "srcRef": "V22",
+  "llmClass": "fait",
+  "extractPieces": [
+   "It further provides for the enhancement of all aspects of defense cooperation among the three states."
+  ],
+  "faitVerifie": "It further provides for the enhancement of all aspects of defense cooperation among the three states.",
+  "context": "Saudi Arabia, Turkiye, and Pakistan Issue Joint Statement of the Makkah Al-Mukarramah Summit for Joint Defence (2026); Türkiye = Turkey",
+  "p_yes": null
+ },
+ {
+  "id": "F142",
+  "fait": "The agreement includes a mutual defense clause where an attack on one is considered an attack on all",
+  "extract": "stipulates that any armed attack against any one of the three states shall be regarded as an attack against them all",
+  "srcRef": "V22",
+  "llmClass": "fait",
+  "extractPieces": [
+   "stipulates that any armed attack against any one of the three states shall be regarded as an attack against them all"
+  ],
+  "faitVerifie": "The agreement includes a mutual defense clause where an attack on one is considered an attack on all",
+  "context": "Saudi Arabia, Turkiye, and Pakistan Issue Joint Statement of the Makkah Al-Mukarramah Summit for Joint Defence (2026); Türkiye = Turkey",
+  "p_yes": null
+ },
+ {
+  "id": "F143",
+  "fait": "The initiative requires Israel to accept an independent Palestinian state with East Jerusalem as its capital",
+  "extract": "Israel's acceptance of an independent Palestinian state with East Jerusalem as its capital",
+  "srcRef": "V23",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Israel's acceptance of an independent Palestinian state with East Jerusalem as its capital"
+  ],
+  "faitVerifie": "The initiative requires Israel to accept an independent Palestinian state with East Jerusalem as its capital",
+  "context": "The Arab Peace Initiative — official translation adopted by the Arab summit in Beirut, 28 March 2002 (UN OCHA mirror) (2002)",
+  "p_yes": null
+ },
+ {
+  "id": "F144",
+  "fait": "The initiative calls for a just solution to the Palestinian refugee problem according to U.N. Resolution 194",
+  "extract": "Achievement of a just solution to the Palestinian refugee problem to be agreed upon in accordance with U.N. General Assembly Resolution 194",
+  "srcRef": "V23",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Achievement of a just solution to the Palestinian refugee problem to be agreed upon in accordance with U.N. General Assembly Resolution 194"
+  ],
+  "faitVerifie": "The initiative calls for a just solution to the Palestinian refugee problem according to U.N. Resolution 194",
+  "context": "The Arab Peace Initiative — official translation adopted by the Arab summit in Beirut, 28 March 2002 (UN OCHA mirror) (2002)",
+  "p_yes": null
+ },
+ {
+  "id": "F145",
+  "fait": "The initiative rejects all forms of Palestinian patriation that conflict with circumstances of Arab host countries",
+  "extract": "Assures the rejection of all forms of Palestinian patriation which conflict with the special circumstances of the Arab host countries",
+  "srcRef": "V23",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Assures the rejection of all forms of Palestinian patriation which conflict with the special circumstances of the Arab host countries"
+  ],
+  "faitVerifie": "The initiative rejects all forms of Palestinian patriation that conflict with circumstances of Arab host countries",
+  "context": "The Arab Peace Initiative — official translation adopted by the Arab summit in Beirut, 28 March 2002 (UN OCHA mirror) (2002)",
+  "p_yes": null
+ },
+ {
+  "id": "F146",
+  "fait": "The initiative calls for Israel to declare that a just peace is its strategic option",
+  "extract": "Requests Israel to reconsider its policies and declare that a just peace is its strategic option as well",
+  "srcRef": "V23",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Requests Israel to reconsider its policies and declare that a just peace is its strategic option as well"
+  ],
+  "faitVerifie": "The initiative calls for Israel to declare that a just peace is its strategic option",
+  "context": "The Arab Peace Initiative — official translation adopted by the Arab summit in Beirut, 28 March 2002 (UN OCHA mirror) (2002)",
+  "p_yes": null
+ },
+ {
+  "id": "F147",
+  "fait": "The initiative was adopted by the Arab summit in Beirut on March 28, 2002",
+  "extract": "adopted by the Arab summit in Beirut, 28 March, 2002",
+  "srcRef": "V23",
+  "llmClass": "fait",
+  "extractPieces": [
+   "adopted by the Arab summit in Beirut, 28 March, 2002"
+  ],
+  "faitVerifie": "The initiative was adopted by the Arab summit in Beirut on March 28, 2002",
+  "context": "The Arab Peace Initiative — official translation adopted by the Arab summit in Beirut, 28 March 2002 (UN OCHA mirror) (2002)",
+  "p_yes": null
+ },
+ {
+  "id": "F148",
+  "fait": "The initiative proposes full Israeli withdrawal from territories occupied since 1967",
+  "extract": "Full Israeli withdrawal from all the territories occupied since 1967, including the Syrian Golan Heights, to the June 4, 1967 lines as well as the remaining occupied Lebanese territories in the south of Lebanon",
+  "srcRef": "V23",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Full Israeli withdrawal from all the territories occupied since 1967, including the Syrian Golan Heights, to the June 4, 1967 lines as well as the remaining occupied Lebanese territories in the south of Lebanon"
+  ],
+  "faitVerifie": "The initiative proposes full Israeli withdrawal from territories occupied since 1967",
+  "context": "The Arab Peace Initiative — official translation adopted by the Arab summit in Beirut, 28 March 2002 (UN OCHA mirror) (2002)",
+  "p_yes": null
+ },
+ {
+  "id": "F149",
+  "fait": "The initiative calls for a Palestinian state with East Jerusalem as capital",
+  "extract": "The acceptance of the establishment of a sovereign independent Palestinian state on the Palestinian territories occupied since June 4, 1967 in the West Bank and Gaza Strip, with East Jerusalem as its capital",
+  "srcRef": "V23",
+  "llmClass": "fait",
+  "extractPieces": [
+   "The acceptance of the establishment of a sovereign independent Palestinian state on the Palestinian territories occupied since June 4, 1967 in the West Bank and Gaza Strip, with East Jerusalem as its capital"
+  ],
+  "faitVerifie": "The initiative calls for a Palestinian state with East Jerusalem as capital",
+  "context": "The Arab Peace Initiative — official translation adopted by the Arab summit in Beirut, 28 March 2002 (UN OCHA mirror) (2002)",
+  "p_yes": null
+ },
+ {
+  "id": "F150",
+  "fait": "The initiative calls for normal relations with Israel in the context of comprehensive peace",
+  "extract": "Establish normal relations with Israel in the context of this comprehensive peace",
+  "srcRef": "V23",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Establish normal relations with Israel in the context of this comprehensive peace"
+  ],
+  "faitVerifie": "The initiative calls for normal relations with Israel in the context of comprehensive peace",
+  "context": "The Arab Peace Initiative — official translation adopted by the Arab summit in Beirut, 28 March 2002 (UN OCHA mirror) (2002)",
+  "p_yes": null
+ },
+ {
+  "id": "F151",
+  "fait": "The initiative rejects Palestinian patriation that conflicts with Arab host countries' circumstances",
+  "extract": "Assures the rejection of all forms of Palestinian patriation which conflict with the special circumstances of the Arab host countries",
+  "srcRef": "V23",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Assures the rejection of all forms of Palestinian patriation which conflict with the special circumstances of the Arab host countries"
+  ],
+  "faitVerifie": "The initiative rejects Palestinian patriation that conflicts with Arab host countries' circumstances",
+  "context": "The Arab Peace Initiative — official translation adopted by the Arab summit in Beirut, 28 March 2002 (UN OCHA mirror) (2002)",
+  "p_yes": null
+ },
+ {
+  "id": "F152",
+  "fait": "We encourage efforts to promote interfaith and intercultural dialogue to advance a culture of peace among the three Abrahamic religions and all humanity.",
+  "extract": "We encourage efforts to promote interfaith and intercultural dialogue to advance a culture of peace among the three Abrahamic religions and all humanity.",
+  "srcRef": "V24",
+  "llmClass": "fait",
+  "extractPieces": [
+   "We encourage efforts to promote interfaith and intercultural dialogue to advance a culture of peace among the three Abrahamic religions and all humanity."
+  ],
+  "faitVerifie": "We encourage efforts to promote interfaith and intercultural dialogue to advance a culture of peace among the three Abrahamic religions and all humanity.",
+  "context": "The Abraham Accords Declaration (White House, 15 September 2020) (2020)",
+  "p_yes": null
+ },
+ {
+  "id": "F153",
+  "fait": "A deal for the US to share nuclear power technology with Saudi Arabia will not be finalized unless the kingdom recognizes Israel",
+  "extract": "A deal for the US to share nuclear power technology with Saudi Arabia will not be finalized unless the kingdom recognizes Israel, a Trump administration official reiterated this week, raising fresh questions about the pact days after Congress failed to block it.",
+  "srcRef": "V25",
+  "llmClass": "fait",
+  "extractPieces": [
+   "A deal for the US to share nuclear power technology with Saudi Arabia will not be finalized unless the kingdom recognizes Israel, a Trump administration official reiterated this week, raising fresh questions about the pact days after Congress failed to block it."
+  ],
+  "faitVerifie": "A deal for the US to share nuclear power technology with Saudi Arabia will not be finalized unless the kingdom recognizes Israel",
+  "context": "No final Saudi nuclear power deal until Riyadh recognizes Israel, US says (Reuters, 12 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F154",
+  "fait": "President Donald Trump has said since July that a deal to share the technology with the kingdom would not proceed unless the kingdom joins the US-brokered Abraham Accords",
+  "extract": "President Donald Trump has said since July that a deal to share the technology with the kingdom would not proceed unless the kingdom joins the US-brokered Abraham Accords, under which several Arab states established ties with Israel.",
+  "srcRef": "V25",
+  "llmClass": "fait",
+  "extractPieces": [
+   "President Donald Trump has said since July that a deal to share the technology with the kingdom would not proceed unless the kingdom joins the US-brokered Abraham Accords, under which several Arab states established ties with Israel."
+  ],
+  "faitVerifie": "President Donald Trump has said since July that a deal to share the technology with the kingdom would not proceed unless the kingdom joins the US-brokered Abraham Accords",
+  "context": "No final Saudi nuclear power deal until Riyadh recognizes Israel, US says (Reuters, 12 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F155",
+  "fait": "Saudi Arabia has not signed the accords because it wants an irreversible path to a Palestinian state before recognizing Israel",
+  "extract": "Saudi Arabia has not signed the accords because it wants an irreversible path to a Palestinian state before recognizing Israel. Its embassy in Washington did not immediately respond to a request for comment.",
+  "srcRef": "V25",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Saudi Arabia has not signed the accords because it wants an irreversible path to a Palestinian state before recognizing Israel. Its embassy in Washington did not immediately respond to a request for comment."
+  ],
+  "faitVerifie": "Saudi Arabia has not signed the accords because it wants an irreversible path to a Palestinian state before recognizing Israel",
+  "context": "No final Saudi nuclear power deal until Riyadh recognizes Israel, US says (Reuters, 12 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F156",
+  "fait": "Saudi Crown Prince Mohammed bin Salman has said his country does not want to acquire a nuclear weapon but will pursue one if its regional rival Iran does",
+  "extract": "Saudi Crown Prince Mohammed bin Salman has said his country does not want to acquire a nuclear weapon but will pursue one if its regional rival Iran does.",
+  "srcRef": "V25",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Saudi Crown Prince Mohammed bin Salman has said his country does not want to acquire a nuclear weapon but will pursue one if its regional rival Iran does."
+  ],
+  "faitVerifie": "Saudi Crown Prince Mohammed bin Salman has said his country does not want to acquire a nuclear weapon but will pursue one if its regional rival Iran does",
+  "context": "No final Saudi nuclear power deal until Riyadh recognizes Israel, US says (Reuters, 12 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F157",
+  "fait": "The final step of the deal, an exchange of notes between Washington and Riyadh, will not occur until the kingdom joins the Abraham Accords",
+  "extract": "The final step of the deal, an exchange of notes between Washington and Riyadh, will not occur until the kingdom joins the accords. 'This agreement will ultimately be approved by President Trump, but its finalization is subject to Saudi Arabia joining the Abraham Accords,' the US official said.",
+  "srcRef": "V25",
+  "llmClass": "fait",
+  "extractPieces": [
+   "The final step of the deal, an exchange of notes between Washington and Riyadh, will not occur until the kingdom joins the accords. 'This agreement will ultimately be approved by President Trump, but its finalization is subject to Saudi Arabia joining the Abraham Accords,' the US official said."
+  ],
+  "faitVerifie": "The final step of the deal, an exchange of notes between Washington and Riyadh, will not occur until the kingdom joins the Abraham Accords",
+  "context": "No final Saudi nuclear power deal until Riyadh recognizes Israel, US says (Reuters, 12 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F158",
+  "fait": "Many Democrats say the agreement could spark a nuclear weapons race in the Middle East",
+  "extract": "The Senate on Tuesday rejected a resolution that would have blocked the agreement, which many Democrats, who take control of Congress in January, say could spark a nuclear weapons race in the Middle East.",
+  "srcRef": "V25",
+  "llmClass": "fait",
+  "extractPieces": [
+   "The Senate on Tuesday rejected a resolution that would have blocked the agreement, which many Democrats, who take control of Congress in January, say could spark a nuclear weapons race in the Middle East."
+  ],
+  "faitVerifie": "Many Democrats say the agreement could spark a nuclear weapons race in the Middle East",
+  "context": "No final Saudi nuclear power deal until Riyadh recognizes Israel, US says (Reuters, 12 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F159",
+  "fait": "US President Donald Trump said Saudi Arabia is 'very close' to joining the Abraham Accords",
+  "extract": "US President Donald Trump said after meeting Israeli Prime Minister Gadi Eisenkot in Florida that Saudi Arabia is \"very close\" to joining the Abraham Accords",
+  "srcRef": "V26",
+  "llmClass": "fait",
+  "extractPieces": [
+   "US President Donald Trump said after meeting Israeli Prime Minister Gadi Eisenkot in Florida that Saudi Arabia is \"very close\" to joining the Abraham Accords"
+  ],
+  "faitVerifie": "US President Donald Trump said Saudi Arabia is 'very close' to joining the Abraham Accords",
+  "context": "Trump says Saudi Arabia is 'very close' to joining Abraham Accords (Yeni Safak/AA, 23 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F160",
+  "fait": "Riyadh has refused to establish ties with Israel without a path to a Palestinian state",
+  "extract": "Riyadh has refused to establish ties with Israel without a path to a Palestinian state, a position that Eisenkot's government opposes",
+  "srcRef": "V26",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Riyadh has refused to establish ties with Israel without a path to a Palestinian state, a position that Eisenkot's government opposes"
+  ],
+  "faitVerifie": "Riyadh has refused to establish ties with Israel without a path to a Palestinian state",
+  "context": "Trump says Saudi Arabia is 'very close' to joining Abraham Accords (Yeni Safak/AA, 23 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F161",
+  "fait": "The Abraham Accords were first signed in September 2020",
+  "extract": "The Abraham Accords were first signed in September 2020 and normalized relations between Israel and Arab countries including the United Arab Emirates, Bahrain and Morocco",
+  "srcRef": "V26",
+  "llmClass": "fait",
+  "extractPieces": [
+   "The Abraham Accords were first signed in September 2020 and normalized relations between Israel and Arab countries including the United Arab Emirates, Bahrain and Morocco"
+  ],
+  "faitVerifie": "The Abraham Accords were first signed in September 2020",
+  "context": "Trump says Saudi Arabia is 'very close' to joining Abraham Accords (Yeni Safak/AA, 23 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F162",
+  "fait": "Türkiye, Egypt, Kuwait, Pakistan, Qatar and Saudi Arabia issued a joint statement about Sudan's paramilitary Rapid Support Forces",
+  "extract": "Türkiye, Egypt, Kuwait, Pakistan, Qatar and Saudi Arabia said in a joint statement that reports of armed elements affiliated with Sudan's paramilitary Rapid Support Forces crossing from Ethiopian territory could lead to military escalation and threaten regional security",
+  "srcRef": "V26",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Türkiye, Egypt, Kuwait, Pakistan, Qatar and Saudi Arabia said in a joint statement that reports of armed elements affiliated with Sudan's paramilitary Rapid Support Forces crossing from Ethiopian territory could lead to military escalation and threaten regional security"
+  ],
+  "faitVerifie": "Türkiye, Egypt, Kuwait, Pakistan, Qatar and Saudi Arabia issued a joint statement about Sudan's paramilitary Rapid Support Forces",
+  "context": "Trump says Saudi Arabia is 'very close' to joining Abraham Accords (Yeni Safak/AA, 23 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F163",
+  "fait": "The article mentions Turkey's Accumulation",
+  "extract": "Turkey's Accumulation. International Media Group.",
+  "srcRef": "V26",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Turkey's Accumulation. International Media Group."
+  ],
+  "faitVerifie": "The article mentions Turkey's Accumulation",
+  "context": "Trump says Saudi Arabia is 'very close' to joining Abraham Accords (Yeni Safak/AA, 23 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F164",
+  "fait": "Saudi Arabia is 'very close' to joining the Abraham Accords according to Trump",
+  "extract": "US President Donald Trump said after meeting Israeli Prime Minister Gadi Eisenkot in Florida that Saudi Arabia is \"very close\" to joining the Abraham Accords",
+  "srcRef": "V26",
+  "llmClass": "fait",
+  "extractPieces": [
+   "US President Donald Trump said after meeting Israeli Prime Minister Gadi Eisenkot in Florida that Saudi Arabia is \"very close\" to joining the Abraham Accords"
+  ],
+  "faitVerifie": "Saudi Arabia is 'very close' to joining the Abraham Accords according to Trump",
+  "context": "Trump says Saudi Arabia is 'very close' to joining Abraham Accords (Yeni Safak/AA, 23 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F165",
+  "fait": "Saudi Arabia is prepared to host negotiations between Israeli Prime Minister Gadi Eizenkot and Palestinian Authority President Mahmoud Abbas",
+  "extract": "Saudi sources have reported that the Kingdom of Saudi Arabia is prepared to host negotiations between Israeli Prime Minister Gadi Eizenkot and Palestinian Authority President Mahmoud Abbas, aiming to achieve comprehensive peace in the region.",
+  "srcRef": "V27",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Saudi sources have reported that the Kingdom of Saudi Arabia is prepared to host negotiations between Israeli Prime Minister Gadi Eizenkot and Palestinian Authority President Mahmoud Abbas, aiming to achieve comprehensive peace in the region."
+  ],
+  "faitVerifie": "Saudi Arabia is prepared to host negotiations between Israeli Prime Minister Gadi Eizenkot and Palestinian Authority President Mahmoud Abbas",
+  "context": "Saudi Official: Kingdom Ready to Host Negotiations Between Eizenkot and Abbas for Comprehensive Peace (Pmedia, 23 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F166",
+  "fait": "Riyadh views the new Israeli government as an opportune moment without altering its steady stance on normalization",
+  "extract": "Riyadh views the new Israeli government as an opportune moment without altering its steady stance on normalization.",
+  "srcRef": "V27",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Riyadh views the new Israeli government as an opportune moment without altering its steady stance on normalization."
+  ],
+  "faitVerifie": "Riyadh views the new Israeli government as an opportune moment without altering its steady stance on normalization",
+  "context": "Saudi Official: Kingdom Ready to Host Negotiations Between Eizenkot and Abbas for Comprehensive Peace (Pmedia, 23 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F167",
+  "fait": "Saudi Arabia insists on the two-state solution as the sole option in exchange for full normalization with Arab countries",
+  "extract": "The sources explained that Saudi Arabia insists on the two-state solution as the sole option in exchange for full normalization with Arab countries.",
+  "srcRef": "V27",
+  "llmClass": "fait",
+  "extractPieces": [
+   "The sources explained that Saudi Arabia insists on the two-state solution as the sole option in exchange for full normalization with Arab countries."
+  ],
+  "faitVerifie": "Saudi Arabia insists on the two-state solution as the sole option in exchange for full normalization with Arab countries",
+  "context": "Saudi Official: Kingdom Ready to Host Negotiations Between Eizenkot and Abbas for Comprehensive Peace (Pmedia, 23 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F168",
+  "fait": "What matters is the new government's approach to the Palestinian issue, rather than the change of government itself",
+  "extract": "They emphasized that what matters is the new government's approach to the Palestinian issue, rather than the change of government itself.",
+  "srcRef": "V27",
+  "llmClass": "fait",
+  "extractPieces": [
+   "They emphasized that what matters is the new government's approach to the Palestinian issue, rather than the change of government itself."
+  ],
+  "faitVerifie": "What matters is the new government's approach to the Palestinian issue, rather than the change of government itself",
+  "context": "Saudi Official: Kingdom Ready to Host Negotiations Between Eizenkot and Abbas for Comprehensive Peace (Pmedia, 23 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F169",
+  "fait": "A Saudi official conveyed hope that Eizenkot would act similarly to Yitzhak Rabin in addressing the Palestinian issue",
+  "extract": "A Saudi official conveyed hope that Eizenkot would act similarly to Yitzhak Rabin in addressing the Palestinian issue, noting that Riyadh has yet to officially announce its readiness to host both parties.",
+  "srcRef": "V27",
+  "llmClass": "fait",
+  "extractPieces": [
+   "A Saudi official conveyed hope that Eizenkot would act similarly to Yitzhak Rabin in addressing the Palestinian issue, noting that Riyadh has yet to officially announce its readiness to host both parties."
+  ],
+  "faitVerifie": "A Saudi official conveyed hope that Eizenkot would act similarly to Yitzhak Rabin in addressing the Palestinian issue",
+  "context": "Saudi Official: Kingdom Ready to Host Negotiations Between Eizenkot and Abbas for Comprehensive Peace (Pmedia, 23 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F170",
+  "fait": "These statements followed a meeting between Eizenkot and U.S. President Donald Trump",
+  "extract": "These statements followed a meeting between Eizenkot and U.S. President Donald Trump, during which the Trump administration promoted a plan for normalization between Israel and Saudi Arabia alongside a peace initiative in Gaza.",
+  "srcRef": "V27",
+  "llmClass": "fait",
+  "extractPieces": [
+   "These statements followed a meeting between Eizenkot and U.S. President Donald Trump, during which the Trump administration promoted a plan for normalization between Israel and Saudi Arabia alongside a peace initiative in Gaza."
+  ],
+  "faitVerifie": "These statements followed a meeting between Eizenkot and U.S. President Donald Trump",
+  "context": "Saudi Official: Kingdom Ready to Host Negotiations Between Eizenkot and Abbas for Comprehensive Peace (Pmedia, 23 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F171",
+  "fait": "Saudi Arabia opposed promoting normalization with the former Israeli government due to its stringent policies on the Palestinian issue",
+  "extract": "Previously, Saudi Arabia opposed promoting normalization with the former Israeli government due to its stringent policies on the Palestinian issue and the situation in Syria, stressing that progress on the Palestinian file must be tangible.",
+  "srcRef": "V27",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Previously, Saudi Arabia opposed promoting normalization with the former Israeli government due to its stringent policies on the Palestinian issue and the situation in Syria, stressing that progress on the Palestinian file must be tangible."
+  ],
+  "faitVerifie": "Saudi Arabia opposed promoting normalization with the former Israeli government due to its stringent policies on the Palestinian issue",
+  "context": "Saudi Official: Kingdom Ready to Host Negotiations Between Eizenkot and Abbas for Comprehensive Peace (Pmedia, 23 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F172",
+  "fait": "Saudi Arabia is prepared to host negotiations between Eizenkot and Abbas for comprehensive peace",
+  "extract": "Saudi sources have reported that the Kingdom of Saudi Arabia is prepared to host negotiations between Israeli Prime Minister Gadi Eizenkot and Palestinian Authority President Mahmoud Abbas, aiming to achieve comprehensive peace in the region.",
+  "srcRef": "V27",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Saudi sources have reported that the Kingdom of Saudi Arabia is prepared to host negotiations between Israeli Prime Minister Gadi Eizenkot and Palestinian Authority President Mahmoud Abbas, aiming to achieve comprehensive peace in the region."
+  ],
+  "faitVerifie": "Saudi Arabia is prepared to host negotiations between Eizenkot and Abbas for comprehensive peace",
+  "context": "Saudi Official: Kingdom Ready to Host Negotiations Between Eizenkot and Abbas for Comprehensive Peace (Pmedia, 23 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F173",
+  "fait": "Riyadh has yet to officially announce its readiness to host both parties",
+  "extract": "A Saudi official conveyed hope that Eizenkot would act similarly to Yitzhak Rabin in addressing the Palestinian issue, noting that Riyadh has yet to officially announce its readiness to host both parties.",
+  "srcRef": "V27",
+  "llmClass": "fait",
+  "extractPieces": [
+   "A Saudi official conveyed hope that Eizenkot would act similarly to Yitzhak Rabin in addressing the Palestinian issue, noting that Riyadh has yet to officially announce its readiness to host both parties."
+  ],
+  "faitVerifie": "Riyadh has yet to officially announce its readiness to host both parties",
+  "context": "Saudi Official: Kingdom Ready to Host Negotiations Between Eizenkot and Abbas for Comprehensive Peace (Pmedia, 23 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F174",
+  "fait": "Trump administration promoted a plan for normalization between Israel and Saudi Arabia alongside a peace initiative in Gaza",
+  "extract": "These statements followed a meeting between Eizenkot and U.S. President Donald Trump, during which the Trump administration promoted a plan for normalization between Israel and Saudi Arabia alongside a peace initiative in Gaza.",
+  "srcRef": "V27",
+  "llmClass": "fait",
+  "extractPieces": [
+   "These statements followed a meeting between Eizenkot and U.S. President Donald Trump, during which the Trump administration promoted a plan for normalization between Israel and Saudi Arabia alongside a peace initiative in Gaza."
+  ],
+  "faitVerifie": "Trump administration promoted a plan for normalization between Israel and Saudi Arabia alongside a peace initiative in Gaza",
+  "context": "Saudi Official: Kingdom Ready to Host Negotiations Between Eizenkot and Abbas for Comprehensive Peace (Pmedia, 23 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F175",
+  "fait": "Riyadh confirms that any potential hosting would be contingent on suitable conditions to achieve concrete results",
+  "extract": "These developments come amid international efforts to revive peace negotiations between Palestinians and Israelis. Riyadh confirms that any potential hosting would be contingent on suitable conditions to achieve concrete results.",
+  "srcRef": "V27",
+  "llmClass": "fait",
+  "extractPieces": [
+   "These developments come amid international efforts to revive peace negotiations between Palestinians and Israelis. Riyadh confirms that any potential hosting would be contingent on suitable conditions to achieve concrete results."
+  ],
+  "faitVerifie": "Riyadh confirms that any potential hosting would be contingent on suitable conditions to achieve concrete results",
+  "context": "Saudi Official: Kingdom Ready to Host Negotiations Between Eizenkot and Abbas for Comprehensive Peace (Pmedia, 23 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F176",
+  "fait": "Trump is insisting that Saudi Arabia establish diplomatic relations with Israel before finalizing a multibillion-dollar civilian nuclear cooperation agreement",
+  "extract": "U.S. President Donald Trump is insisting that Saudi Arabia establish diplomatic relations with Israel before Washington finalizes a multibillion-dollar civilian nuclear cooperation agreement with the kingdom, The Wall Street Journal reported Friday, just days before the deal was expected to take effect.",
+  "srcRef": "V28",
+  "llmClass": "fait",
+  "extractPieces": [
+   "U.S. President Donald Trump is insisting that Saudi Arabia establish diplomatic relations with Israel before Washington finalizes a multibillion-dollar civilian nuclear cooperation agreement with the kingdom, The Wall Street Journal reported Friday, just days before the deal was expected to take effect."
+  ],
+  "faitVerifie": "Trump is insisting that Saudi Arabia establish diplomatic relations with Israel before finalizing a multibillion-dollar civilian nuclear cooperation agreement",
+  "context": "Trump holds up Saudi nuclear deal until kingdom normalizes ties with Israel (Ynet/WSJ, 11 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F177",
+  "fait": "Trump remains committed to making the agreement conditional on Saudi Arabia joining the Abraham Accords",
+  "extract": "A senior U.S. administration official told the newspaper that Trump remained committed to making the agreement conditional on Saudi Arabia joining the Abraham Accords.",
+  "srcRef": "V28",
+  "llmClass": "fait",
+  "extractPieces": [
+   "A senior U.S. administration official told the newspaper that Trump remained committed to making the agreement conditional on Saudi Arabia joining the Abraham Accords."
+  ],
+  "faitVerifie": "Trump remains committed to making the agreement conditional on Saudi Arabia joining the Abraham Accords",
+  "context": "Trump holds up Saudi nuclear deal until kingdom normalizes ties with Israel (Ynet/WSJ, 11 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F178",
+  "fait": "The exchange of diplomatic notes required to bring the agreement into force would not take place until Riyadh met that condition",
+  "extract": "The official said the exchange of diplomatic notes required to bring the agreement into force would not take place until Riyadh met that condition.",
+  "srcRef": "V28",
+  "llmClass": "fait",
+  "extractPieces": [
+   "The official said the exchange of diplomatic notes required to bring the agreement into force would not take place until Riyadh met that condition."
+  ],
+  "faitVerifie": "The exchange of diplomatic notes required to bring the agreement into force would not take place until Riyadh met that condition",
+  "context": "Trump holds up Saudi nuclear deal until kingdom normalizes ties with Israel (Ynet/WSJ, 11 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F179",
+  "fait": "Saudi Arabia has consistently maintained that establishing diplomatic relations with Israel requires a credible path toward an independent Palestinian state, with East Jerusalem as its capital",
+  "extract": "Saudi Arabia has consistently maintained that establishing diplomatic relations with Israel requires a credible path toward an independent Palestinian state, with East Jerusalem as its capital.",
+  "srcRef": "V28",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Saudi Arabia has consistently maintained that establishing diplomatic relations with Israel requires a credible path toward an independent Palestinian state, with East Jerusalem as its capital."
+  ],
+  "faitVerifie": "Saudi Arabia has consistently maintained that establishing diplomatic relations with Israel requires a credible path toward an independent Palestinian state, with East Jerusalem as its capital",
+  "context": "Trump holds up Saudi nuclear deal until kingdom normalizes ties with Israel (Ynet/WSJ, 11 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F180",
+  "fait": "Prime Minister Gadi Eisenkot pledged during his election campaign that a Palestinian state would not be established under his leadership",
+  "extract": "Prime Minister Gadi Eisenkot, who replaced Benjamin Netanyahu, pledged during his election campaign that a Palestinian state would not be established under his leadership.",
+  "srcRef": "V28",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Prime Minister Gadi Eisenkot, who replaced Benjamin Netanyahu, pledged during his election campaign that a Palestinian state would not be established under his leadership."
+  ],
+  "faitVerifie": "Prime Minister Gadi Eisenkot pledged during his election campaign that a Palestinian state would not be established under his leadership",
+  "context": "Trump holds up Saudi nuclear deal until kingdom normalizes ties with Israel (Ynet/WSJ, 11 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F181",
+  "fait": "The 30-year agreement would enable American companies to participate in the development of Saudi Arabia's civilian nuclear energy industry",
+  "extract": "The 30-year agreement, signed in July and submitted to Congress in August, would enable American companies to participate in the development of Saudi Arabia's civilian nuclear energy industry, opening a potentially lucrative market for U.S. nuclear technology.",
+  "srcRef": "V28",
+  "llmClass": "fait",
+  "extractPieces": [
+   "The 30-year agreement, signed in July and submitted to Congress in August, would enable American companies to participate in the development of Saudi Arabia's civilian nuclear energy industry, opening a potentially lucrative market for U.S. nuclear technology."
+  ],
+  "faitVerifie": "The 30-year agreement would enable American companies to participate in the development of Saudi Arabia's civilian nuclear energy industry",
+  "context": "Trump holds up Saudi nuclear deal until kingdom normalizes ties with Israel (Ynet/WSJ, 11 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F182",
+  "fait": "Saudi Arabia views nuclear energy as part of its broader strategy to diversify its economy and reduce its dependence on oil",
+  "extract": "Saudi Arabia views nuclear energy as part of its broader strategy to diversify its economy and reduce its dependence on oil.",
+  "srcRef": "V28",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Saudi Arabia views nuclear energy as part of its broader strategy to diversify its economy and reduce its dependence on oil."
+  ],
+  "faitVerifie": "Saudi Arabia views nuclear energy as part of its broader strategy to diversify its economy and reduce its dependence on oil",
+  "context": "Trump holds up Saudi nuclear deal until kingdom normalizes ties with Israel (Ynet/WSJ, 11 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F183",
+  "fait": "Despite the economic and strategic incentives for both Washington and Riyadh, the final implementation of the agreement remains uncertain as Trump maintains his normalization demand",
+  "extract": "Despite the economic and strategic incentives for both Washington and Riyadh, the final implementation of the agreement remains uncertain as Trump maintains his normalization demand.",
+  "srcRef": "V28",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Despite the economic and strategic incentives for both Washington and Riyadh, the final implementation of the agreement remains uncertain as Trump maintains his normalization demand."
+  ],
+  "faitVerifie": "Despite the economic and strategic incentives for both Washington and Riyadh, the final implementation of the agreement remains uncertain as Trump maintains his normalization demand",
+  "context": "Trump holds up Saudi nuclear deal until kingdom normalizes ties with Israel (Ynet/WSJ, 11 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F184",
+  "fait": "Saudi Arabia is prepared to host talks with Prime Minister Gadi Eisenkot and Palestinian Authority President Mahmoud Abbas to discuss creating a pathway for a two-state solution in exchange for normalization between Israel and Arab states",
+  "extract": "Saudi Arabia is prepared to host talks with Prime Minister Gadi Eisenkot and Palestinian Authority President Mahmoud Abbas to discuss creating a pathway for a two-state solution in exchange for normalization between Israel and Arab states, a Saudi official told KAN News on Wednesday.",
+  "srcRef": "V29",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Saudi Arabia is prepared to host talks with Prime Minister Gadi Eisenkot and Palestinian Authority President Mahmoud Abbas to discuss creating a pathway for a two-state solution in exchange for normalization between Israel and Arab states, a Saudi official told KAN News on Wednesday."
+  ],
+  "faitVerifie": "Saudi Arabia is prepared to host talks with Prime Minister Gadi Eisenkot and Palestinian Authority President Mahmoud Abbas to discuss creating a pathway for a two-state solution in exchange for normalization between Israel and Arab states",
+  "context": "Saudi prepared to host talks between Eisenkot, PA's Abbas to advance two-state solution (JPost/KAN, 23 Dec 2026) (2026); KAN = Israel's Kan News; article dated Wednesday 23 December 2026",
+  "p_yes": null
+ },
+ {
+  "id": "F185",
+  "fait": "Riyadh believed that Eisenkot's new government created an opportunity for negotiations that were not possible under former prime minister Benjamin Netanyahu's coalition",
+  "extract": "According to the official, Riyadh believed that Eisenkot's new government created an opportunity for negotiations that were not possible under former prime minister Benjamin Netanyahu's coalition.",
+  "srcRef": "V29",
+  "llmClass": "fait",
+  "extractPieces": [
+   "According to the official, Riyadh believed that Eisenkot's new government created an opportunity for negotiations that were not possible under former prime minister Benjamin Netanyahu's coalition."
+  ],
+  "faitVerifie": "Riyadh believed that Eisenkot's new government created an opportunity for negotiations that were not possible under former prime minister Benjamin Netanyahu's coalition",
+  "context": "Saudi prepared to host talks between Eisenkot, PA's Abbas to advance two-state solution (JPost/KAN, 23 Dec 2026) (2026); KAN = Israel's Kan News",
+  "p_yes": null
+ },
+ {
+  "id": "F186",
+  "fait": "Riyadh had not previously signaled a willingness to host the two leaders for such talks",
+  "extract": "Riyadh had not previously signaled a willingness to host the two leaders for such talks, according to KAN.",
+  "srcRef": "V29",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Riyadh had not previously signaled a willingness to host the two leaders for such talks, according to KAN."
+  ],
+  "faitVerifie": "Riyadh had not previously signaled a willingness to host the two leaders for such talks",
+  "context": "Saudi prepared to host talks between Eisenkot, PA’s Abbas to advance two-state solution (JPost/KAN, 23 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F187",
+  "fait": "Israel's new government under Eisenkot's leadership has been reaching out to Arab leaders since replacing Netanyahu's right-wing coalition",
+  "extract": "Israel's new government under Eisenkot's leadership has been reaching out to Arab leaders since replacing Netanyahu's right-wing coalition.",
+  "srcRef": "V29",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Israel's new government under Eisenkot's leadership has been reaching out to Arab leaders since replacing Netanyahu's right-wing coalition."
+  ],
+  "faitVerifie": "Israel's new government under Eisenkot's leadership has been reaching out to Arab leaders since replacing Netanyahu's right-wing coalition",
+  "context": "Saudi prepared to host talks between Eisenkot, PA’s Abbas to advance two-state solution (JPost/KAN, 23 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F188",
+  "fait": "Eisenkot welcomed Morocco's decision to appoint an official ambassador to Israel",
+  "extract": "Eisenkot welcomed Morocco's decision to appoint an official ambassador to Israel, saying, This is an opportunity to write a new chapter in relations between the countries.",
+  "srcRef": "V29",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Eisenkot welcomed Morocco's decision to appoint an official ambassador to Israel, saying, This is an opportunity to write a new chapter in relations between the countries."
+  ],
+  "faitVerifie": "Eisenkot welcomed Morocco's decision to appoint an official ambassador to Israel",
+  "context": "Saudi prepared to host talks between Eisenkot, PA's Abbas to advance two-state solution (JPost/KAN, 23 Dec 2026) (2026); KAN = Israel's Kan News",
+  "p_yes": null
+ },
+ {
+  "id": "F189",
+  "fait": "Saudi Arabia is willing to host peace talks between Eisenkot and Abbas",
+  "extract": "Saudi Arabia is prepared to host talks with Prime Minister Gadi Eisenkot and Palestinian Authority President Mahmoud Abbas",
+  "srcRef": "V29",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Saudi Arabia is prepared to host talks with Prime Minister Gadi Eisenkot and Palestinian Authority President Mahmoud Abbas"
+  ],
+  "faitVerifie": "Saudi Arabia is willing to host peace talks between Eisenkot and Abbas",
+  "context": "Saudi prepared to host talks between Eisenkot, PA’s Abbas to advance two-state solution (JPost/KAN, 23 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F190",
+  "fait": "Eisenkot's government has created new opportunities for negotiations not possible under Netanyahu",
+  "extract": "Riyadh believed that Eisenkot's new government created an opportunity for negotiations that were not possible under former prime minister Benjamin Netanyahu's coalition",
+  "srcRef": "V29",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Riyadh believed that Eisenkot's new government created an opportunity for negotiations that were not possible under former prime minister Benjamin Netanyahu's coalition"
+  ],
+  "faitVerifie": "Eisenkot's government has created new opportunities for negotiations not possible under Netanyahu",
+  "context": "Saudi prepared to host talks between Eisenkot, PA's Abbas to advance two-state solution (JPost/KAN, 23 Dec 2026) (2026); KAN = Israel's Kan News",
+  "p_yes": null
+ },
+ {
+  "id": "F191",
+  "fait": "Saudi Arabia remains committed to a two-state solution in exchange for normalization",
+  "extract": "the official reaffirmed Saudi Arabia's commitment to a two-state solution in exchange for normalization",
+  "srcRef": "V29",
+  "llmClass": "fait",
+  "extractPieces": [
+   "the official reaffirmed Saudi Arabia's commitment to a two-state solution in exchange for normalization"
+  ],
+  "faitVerifie": "Saudi Arabia remains committed to a two-state solution in exchange for normalization",
+  "context": "Saudi prepared to host talks between Eisenkot, PA’s Abbas to advance two-state solution (JPost/KAN, 23 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F192",
+  "fait": "Eisenkot has spoken with Egyptian President Abdel Fattah el-Sisi",
+  "extract": "Earlier this week Eisenkot spoke with Egyptian President Abdel Fattah el-Sisi, who congratulated Eisenkot on his successful formation of a new government",
+  "srcRef": "V29",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Earlier this week Eisenkot spoke with Egyptian President Abdel Fattah el-Sisi, who congratulated Eisenkot on his successful formation of a new government"
+  ],
+  "faitVerifie": "Eisenkot has spoken with Egyptian President Abdel Fattah el-Sisi",
+  "context": "Saudi prepared to host talks between Eisenkot, PA’s Abbas to advance two-state solution (JPost/KAN, 23 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F193",
+  "fait": "Eisenkot also spoke with United Arab Emirates President Sheikh Mohamed bin Zayed",
+  "extract": "Eisenkot also spoke with United Arab Emirates President Sheikh Mohamed bin Zayed on Saturday",
+  "srcRef": "V29",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Eisenkot also spoke with United Arab Emirates President Sheikh Mohamed bin Zayed on Saturday"
+  ],
+  "faitVerifie": "Eisenkot also spoke with United Arab Emirates President Sheikh Mohamed bin Zayed",
+  "context": "Saudi prepared to host talks between Eisenkot, PA’s Abbas to advance two-state solution (JPost/KAN, 23 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F194",
+  "fait": "Eisenkot welcomed Morocco's decision to appoint an ambassador to Israel",
+  "extract": "Eisenkot welcomed Morocco's decision to appoint an official ambassador to Israel",
+  "srcRef": "V29",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Eisenkot welcomed Morocco's decision to appoint an official ambassador to Israel"
+  ],
+  "faitVerifie": "Eisenkot welcomed Morocco's decision to appoint an ambassador to Israel",
+  "context": "Saudi prepared to host talks between Eisenkot, PA's Abbas to advance two-state solution (JPost/KAN, 23 Dec 2026) (2026); KAN = Israel's Kan News",
+  "p_yes": null
+ },
+ {
+  "id": "F195",
+  "fait": "Lapid has spoken with his counterparts in Jordan, Egypt, Morocco, and Bahrain",
+  "extract": "Lapid has spoken with his counterparts in Jordan, Egypt, Morocco, and Bahrain",
+  "srcRef": "V29",
+  "llmClass": "fait",
+  "extractPieces": [
+   "Lapid has spoken with his counterparts in Jordan, Egypt, Morocco, and Bahrain"
+  ],
+  "faitVerifie": "Lapid has spoken with his counterparts in Jordan, Egypt, Morocco, and Bahrain",
+  "context": "Saudi prepared to host talks between Eisenkot, PA’s Abbas to advance two-state solution (JPost/KAN, 23 Dec 2026) (2026)",
+  "p_yes": null
+ },
+ {
+  "id": "F206",
+  "srcRef": "V24",
+  "fait": "On September 15, 2020, the Abraham Accords Declaration was issued, recognizing the importance of maintaining and strengthening peace in the Middle East based on mutual understanding and coexistence, and welcoming progress in establishing diplomatic relations between Israel and its neighbors.",
+  "extract": " \r\n The Abraham Accords Declaration – The White House \r\n Skip to content \r\n This is historical material “frozen in time”. The website is no longer updated and links to external websites and some internal pages may not work. \r\n Open Menu \r\n WhiteHouse.gov \r\n WhiteHouse.gov \r\n Copy URL to your clipboard Share\r\n Economy \r\n National Security \r\n Budget \r\n Immigration \r\n Energy \r\n Search WhiteHouse.gov \r\n Open Search \r\n Statements & Releases \r\n The Abraham Accords Declaration \r\n Foreign Policy \r\n Issued on: \r\n September 15, 2020 \r\n Share: \r\n Share on Facebook \r\n Share on Twitter \r\n Copy URL to your clipboard \r\n All News \r\n View the signed document here . \r\n We, the undersigned, recognize the importance of maintaining and strengthening peace in the Middle East and around the world based on mutual understanding and coexistence, as well as respect for human dignity and freedom, including religious freedom. \r\n We encourage efforts to promote interfaith and intercultural dialogue to advance a culture of peace among the three Abrahamic religions and all humanity. \r\n We believe that the best way to address challenges is through cooperation and dialogue and that developing friendly relations among States advances the interests of lasting peace in the Middle East and around the world. \r\n We seek tolerance and respect for every person in order to make this world a place where all can enjoy a l",
+  "context": "V24 primary document",
+  "faitVerifie": "On September 15, 2020, the Abraham Accords Declaration was issued, recognizing the importance of maintaining and strengthening peace in the Middle East based on mutual understanding and coexistence, and welcoming progress in establishing diplomatic relations between Israel and its neighbors."
+ },
+ {
+  "id": "F201",
+  "srcRef": "V20",
+  "extract": "riend, security partner, or economic partner, that      multilateral arrangements:\n\nview has now fizzled to 2-4% in countries outside\n\nBahrain, while the share identifying Iran as an          · India-UAE Strategic Defense Partnership\n\nenemy has increased, becoming the majority in               (May 2026)\n\nevery country surveyed except Bahrain (67-83%\n\n\n\n6                                                        THE WASHINGTON INSTITUTE FOR NEAR EAST POLICY\n\n\fP O L I C Y N O T E 168  Figure 3.\n\n\n\n                         Regional Impact of the 2026 War and the Killing of Khamenei\n\n\n\n                         Regional Impact of the 2026 War and the Killing of Khamenei\n\n\n\n                         ",
+  "context": "Washington Institute Policy Note 168, section on views of Iran, fall 2026 poll",
+  "fait": "In the fall 2026 Gulf poll, the share of respondents identifying Iran as an enemy became the majority in every surveyed country except Bahrain, ranging from 67 to 83 percent.",
+  "faitVerifie": "In the fall 2026 Gulf poll, the share of respondents identifying Iran as an enemy became the majority in every surveyed country except Bahrain, ranging from 67 to 83 percent."
+ },
+ {
+  "id": "F203",
+  "srcRef": "V20",
+  "extract": "ICY GULF PUBLIC OPINION IN AN UNSETTLED ERA Figure 1. Key Developments Affecting the Gulf, February-October 2026 FEBRUARY China and Russia veto draft UN Security Council resolution to protect Hormuz shipping, proposed by Bahrain with support initiate military U.S. and Israel 28 from other Gulf countries. U.S. and Iran agree to temporary ceasefire mediated by Pakistan. campaign against APRIL 7 8 JUNE 17 U.S. and Iran sign Iran. Israeli 14-point memorandum of understanding to end strikes kill hostilities, brokered by Pakistan and Qatar. Supreme Leader February-July: U.S. and Israeli strikes target Iranian military, government, and other Ali Khamenei and sites. Iran responds by attacking Israeli assets as well as U.S. bases and civilian U.S.",
+  "context": "Washington Institute Policy Note 168 key developments timeline, entry of June 17, 2026",
+  "fait": "On June 17, 2026, the United States and Iran signed a 14-point memorandum of understanding to end hostilities, brokered by Pakistan and Qatar.",
+  "faitVerifie": "On June 17, 2026, the United States and Iran signed a 14-point memorandum of understanding to end hostilities, brokered by Pakistan and Qatar."
+ },
+ {
+  "id": "F204",
+  "srcRef": "V20",
+  "extract": "                                                        8 JULY\n\n\n\nsign Mecca Joint                      U.S.-brokered Israel-Lebanon                  U.S.-Iran MOU collapses after Iran\n\nDefense Agreement.                    security talks held in Rome.                  attacks ships in the Strait of Hormuz.\n\n\n\nKuwait signs new                      July-October: Iranian aggression continues, including strikes against Hormuz          Saudi Arabia and\n\nbilateral defense                     tra c, coinciding with start of Washington Institute polling period.                  Yemen's internationally\n\nagreement                                                                                        ",
+  "context": "Washington Institute Policy Note 168 key developments timeline, July 2026",
+  "fait": "In July 2026, the U.S.-Iran memorandum of understanding collapsed after Iran attacked ships in the Strait of Hormuz.",
+  "faitVerifie": "In July 2026, the U.S.-Iran memorandum of understanding collapsed after Iran attacked ships in the Strait of Hormuz."
+ },
+ {
+  "id": "F205",
+  "srcRef": "V20",
+  "extract": "ure 1. Key Developments Affecting the Gulf, February-October 2026 FEBRUARY China and Russia veto draft UN Security Council resolution to protect Hormuz shipping, proposed by Bahrain with support initiate military U.S. and Israel 28 from other Gulf countries. U.S. and Iran agree to temporary ceasefire mediated by Pakistan. campaign against APRIL 7 8 JUNE 17 U.S. and Iran sign Iran. Israeli 14-point memorandum of understanding to end strikes kill hostilities, brokered by Pakistan and Qatar. Supreme Leader February-July: U.S. and Israeli strikes target Iranian military, government, and other Ali Khamenei and sites. Iran responds by attacking Israeli assets as well as U.S. bases and civilian U.S.-Israel-Lebanon other senior infrastructure in Bahrain, Jordan, Kuwait, Oman, Qatar, Saudi Arabia, and the UAE; \"trilateral framework\" leaders. for peace is announced. e ectively closes Strait of Hormuz. In April, U.S. initiates naval blockade of Iranian ports. 26 Saudi Arabia, Pakistan, and Turkey",
+  "context": "Washington Institute Policy Note 168 key developments timeline, February-July 2026",
+  "fait": "During the February-July 2026 U.S.-Israeli military campaign against Iran, strikes targeted Iranian military and government sites as well as Supreme Leader Ali Khamenei and other senior leaders.",
+  "faitVerifie": "During the February-July 2026 U.S.-Israeli military campaign against Iran, strikes targeted Iranian military and government sites as well as Supreme Leader Ali Khamenei and other senior leaders."
+ },
+ {
+  "id": "F200",
+  "srcRef": "V20",
+  "extract": "t, Qatar, Saudi Arabia,\n\n   and the United Arab Emirates (1,000 in each country) were polled on their attitudes toward the United States\n\n   in addition to regional and extraregional stakeholders, the regional impact of the 2026 U.S.-Israel war against\n\n   Iran, regional cooperation, normalization with Israel, and views about the October 7 attack. This paper is based\n\n   on a poll fielded between October 4 and October 26, 2026, in face-to-face nationally representative surveys.\n\n   (For additional information, see the methodology discussion in Appendix A.)\n\n\n\n2                                                      THE WASHINGTON INSTITUTE FOR NEAR EAST POLICY\n\n\f                                      GULF PUBLIC OPINION IN AN UNSETTLED ERA\n\n\n\n",
+  "context": "Washington Institute Policy Note 168 introduction",
+  "fait": "The Washington Institute poll underlying Policy Note 168 was fielded between October 4 and October 26, 2026, in face-to-face nationally representative surveys.",
+  "faitVerifie": "The Washington Institute poll underlying Policy Note 168 was fielded between October 4 and October 26, 2026, in face-to-face nationally representative surveys."
+ },
+ {
+  "id": "F207",
+  "srcRef": "V20",
+  "extract": "Margin of Error by Country, Fall 2026 Sample size (unweighted n) Bahrain Kuwait Qatar Saudi Arabia UAE Margin of error (± percentage points) 1,000 1,000 1,000 1,000 1,000 ±3.14 ±3.13 ±3.12 ±3.12 ±3.15 Data weighted by gender and age. Margins of error at the 95% confidence level. 18 THE WASHINGTON INSTITUTE FOR NEAR EAST POLICY GULF PUBLIC OPINION IN AN UNSETTLED ERA Appendix B. Questionnaire Q1. C. Israel I'd like to know your opinion about some D. India ",
+  "context": "Washington Institute Policy Note 168 methodology appendix A, margin-of-error table",
+  "fait": "The poll surveyed 1,000 respondents per country with a margin of error of approximately plus or minus 3.12 to 3.15 percentage points at the 95 percent confidence level.",
+  "faitVerifie": "The poll surveyed 1,000 respondents per country with a margin of error of approximately plus or minus 3.12 to 3.15 percentage points at the 95 percent confidence level."
+ },
+ {
+  "id": "F208",
+  "srcRef": "V20",
+  "fait": "In fall 2026 polling, the share of respondents in Bahrain, Kuwait, Saudi Arabia and the United Arab Emirates who describe the United States as a friend or security partner stood at 61-65%.",
+  "extract": "Since spring 2023, perceptions of relations with the United States have improved among citizens of the four Gulf states surveyed in two polling waves (Bahrain, Kuwait, Saudi Arabia, and the United Arab Emirates). Offered five options to best describe this relationship--friend, security partner, economic partner, competitor, or enemy-- the share who say friend or security partner has increased slightly, from a range of 38-53% to 61-65%",
+  "context": "Policy Note 168, Washington Institute for Near East Policy - US image, fall 2026; the Washington Institute's October 2026 poll"
+ },
+ {
+  "id": "F209",
+  "srcRef": "V20",
+  "fait": "In Saudi Arabia, 44% of respondents viewed business contacts with Israelis as acceptable in fall 2022.",
+  "extract": "In Saudi Arabia, the drop has been particularly severe; in fall 2022, the proportion who viewed business contacts with Israelis as acceptable had climbed slowly to 44%, effectively equivalent to attitudes in Bahrain. Now, only 1% express this view.",
+  "context": "Policy Note 168, Washington Institute for Near East Policy - poll fielded October 4-26, 2026, Israel attitudes, Saudi trend; 'Saudis' = Saudi respondents"
+ },
+ {
+  "id": "F224",
+  "fait": "Now only 1% of Saudi respondents view business contacts with Israelis as acceptable.",
+  "extract": "In Saudi Arabia, the drop has been particularly severe; in fall 2022, the proportion who viewed business contacts with Israelis as acceptable had climbed slowly to 44%, effectively equivalent to attitudes in Bahrain. Now, only 1% express this view.",
+  "context": "Policy Note 168, Washington Institute for Near East Policy - poll fielded October 4-26, 2026, Israel attitudes, Saudi trend",
+  "srcRef": "V20"
+ },
+ {
+  "id": "F210",
+  "srcRef": "V20",
+  "fait": "In a 2025 question offering a middle option, 28% of Saudis said allowing Saudi business relations with Israeli companies would be a neutral development and 3% said positive.",
+  "extract": "In the Saudi context, question framing may again affect responses. With the choice cast as either\n\nagreement or disagreement, those respondents who might not reject ties outright lacked an answer category to show neutrality. Thus, in a separate question from 2025 polling formulated to provide a middle option, 28% of Saudis agreed that \"allowing Saudi business to have business relations with Israeli companies\" would be a neutral development-- far higher than the 3% who characterized it as a positive one.",
+  "context": "Policy Note 168, 2025 polling question offering a middle option on Saudi-Israel business ties; 'offered a middle option' describes that question's wording"
+ },
+ {
+  "id": "F211",
+  "srcRef": "V20",
+  "fait": "Houthis struck King Khalid International Airport in Riyadh in October 2026, killing thirteen and injuring hundreds.",
+  "extract": "Figure 1. Key Developments Affecting the Gulf, February-October 2026\n10\nHouthis strike Riyadh's King Khalid International Airport, killing thirteen and injuring hundreds.",
+  "context": "Policy Note 168, Figure 1 timeline, October 2026"
+ },
+ {
+  "id": "F212",
+  "srcRef": "V20",
+  "fait": "Kuwait signed a new bilateral defense agreement with Pakistan on August 27, 2026.",
+  "extract": "Kuwait signs new bilateral defense agreement with Pakistan.\nDefense Cooperation Agreement/Protocol Agreement--Kuwait and Pakistan (August 27, 2026)",
+  "context": "Policy Note 168, Gulf defense agreements, August 2026"
+ },
+ {
+  "id": "F213",
+  "srcRef": "V20",
+  "fait": "The U.S. and Israel initiated a military campaign against Iran in February 2026.",
+  "extract": "initiate military U.S. and Israel 28\n\nfrom other Gulf countries.\n\nU.S. and Iran agree to temporary ceasefire mediated by Pakistan.\n\ncampaign against Iran.",
+  "context": "Policy Note 168, Figure 1 timeline, February 2026 - campaign start dated 28"
+ },
+ {
+  "id": "F215",
+  "srcRef": "V21",
+  "fait": "Iran's diminished power - once a shared threat behind the Saudi-Israel rapprochement - plus warmer Riyadh-Washington ties have pushed Riyadh toward distancing from Israel, and it now sees more risk than opportunity in normalization.",
+  "extract": "abia, given the price Riyadh demands in the Palestinian context--\n\nnamely, advancing a two-state framework and presenting a clear and binding pathway to a\n\nPalestinian state. Two additional developments have reinforced Saudi Arabia's current\n\ninclination to distance itself from Israel. The first is Iran's relative weakness--previously a\n\nshared threat to Israel and Saudi Arabia that contributed to their rapprochement. The second\n\nrelates to the improvement in Riyadh-Washington relations since President Trump took\n\noffice, a trend that has led the Saudis to seek significant American \"carrots\" without paying\n\nfor them in the currency of normalization.\n\n\n\nRiyadh now identifies more risks than opportunities in normalizing relations with Israel, in part\n\ndue to the hostile Saudi public opinion. Although the royal family not only responds to public\n\nopinion but also shapes it--and until the outbreak of the war, had gradually prepared the\n\nground for normalization--the current departure from that policy reflects a substantive\n\nchange in direction. If this trajectory continues, it will constrain Saudi freedom of action and\n\nmake it difficult to reverse course. A renewed Saudi reassessment of the issue will be possible\n\nonly in the event of a fundamental change in circumstances, such as political change in Israel,\n\nand in accordance with a broader set of considerations: Washington-Riyadh relations, the\n\n\n\nSaudi Arabia's New Approach to Israel and the Normalization Process  5\n\n\fregional balance of power, and the degree of internal legitimacy Mohammed bin Salman will\n\nrequire on his path to the throne.\n\n\n\nEditors of the series: Anat Kurz, Eldad Shavit and Ela Greenberg\n\n\n\nSaudi Arabia's New Approach to Israel and the Normalization Process  6\n\n\f",
+  "context": "INSS Insight No. 2103, 23 February 2026, by Yoel Guzansky of Israel's Institute for National Security Studies"
+ },
+ {
+  "id": "F216",
+  "srcRef": "V21",
+  "fait": "Saudi reassessment of normalization becomes possible only with a fundamental change in circumstances - for example, political change in Israel.",
+  "extract": "part\n\ndue to the hostile Saudi public opinion. Although the royal family not only responds to public\n\nopinion but also shapes it--and until the outbreak of the war, had gradually prepared the\n\nground for normalization--the current departure from that policy reflects a substantive\n\nchange in direction. If this trajectory continues, it will constrain Saudi freedom of action and\n\nmake it difficult to reverse course. A renewed Saudi reassessment of the issue will be possible\n\nonly in the event of a fundamental change in circumstances, such as political change in Israel,\n\nand in accordance with a broader set of considerations: Washington-Riyadh relations, the\n\n\n\nSaudi Arabia's New Approach to Israel and the Normalization Process  5\n\n\fregional balance of power, and the degree of internal legitimacy Mohammed bin Salman will\n\nrequire on his path to the throne.\n\n\n\nEditors of the series: Anat Kurz, Eldad Shavit and Ela Greenberg\n\n\n\nSaudi Arabia's New Approach to Israel and the Normalization Process  6\n\n\f",
+  "context": "INSS Insight No. 2103, 23 February 2026, by Yoel Guzansky of Israel's Institute for National Security Studies"
+ },
+ {
+  "id": "F217",
+  "srcRef": "V25",
+  "fait": "The administration's Abraham Accords stipulation was absent from the 123 Agreement text sent to Congress in August.",
+  "extract": "di Arabia will not be finalized unless the kingdom recognizes Israel, a Trump administration official reiterated this week, raising fresh questions about the pact days after Congress failed to block it.\n\nPresident Donald Trump has said since July that a deal to share the technology with the kingdom would not proceed unless the kingdom joins the US-brokered Abraham Accords, under which several Arab states established ties with Israel. But Trump's stipulation was not included in the text of the so-called 123 Agreement when his administration sent it to Congress in August, leading to uncertainty about whether it was still a factor.\n\nThe Senate on Tuesday rejected a resolution that would have blocked the agreement, which many Democrats, who take control of Congress in January, say could spark a nuclear weapons race in the Middle East.\n\nA US official said late on Friday that the final step of the deal, an exchange of notes between Washington and Riyadh, will not occur until the kingdom joins the accords. \"This agreement will ultimately be ",
+  "context": "Reuters, Timothy Gardner, December 12 2026"
+ },
+ {
+  "id": "F218",
+  "srcRef": "V29",
+  "fait": "Riyadh believed the new Eisenkot government created an opportunity for negotiations that had not existed under Netanyahu's coalition.",
+  "extract": "NCE HISTORY OMG KABBALAH LAW SPONSORED CONTENT ADVERTISE WITH US TERMS OF USE PRIVACY POLICY CONTACT US CANCEL SUBSCRIPTION CUSTOMER SERVICE ABOUT US Jerusalem Post / Israel News Saudi prepared to host talks between Eisenkot, PA’s Abbas to advance two-state solution - report According to the official, Riyadh believed that Eisenkot’s new government created an opportunity for negotiations that were not possible under former prime minister Benjamin Netanyahu’s coalition. Follow us on Google (R) Palestinian Authority President Mahmoud Abbas. (L) Prime Minister Gadi Eisenkot. ( photo credit : Mohammed Torokman/Reuters, YONATAN SINDEL/FLASH90 ) By ASHER SMITH DECEMBER 23, 2026 12:01 Updated : DECEMBER 23, 2026 14:52 Saudi Arabia is prepared to host talks with Prime Minister Gadi Eisenkot and Palestinian Authority President Mahmoud Abbas to discuss creating a pathway for a two-state solution in exchange for normalization between Israel and Ara",
+  "context": "Saudi prepared to host talks between Eisenkot, PA's Abbas to advance two-state solution (JPost/KAN, 23 Dec 2026) (2026); KAN = Israel's Kan News"
+ },
+ {
+  "id": "F219",
+  "srcRef": "V29",
+  "fait": "The Saudi official said: 'What interests us is the actions of the new government, not the change of government itself, with an emphasis on actions by the Israeli side on the Palestinian issue.'",
+  "extract": "the official, Riyadh believed that Eisenkot’s new government created an opportunity for negotiations that were not possible under former prime minister Benjamin Netanyahu ’s coalition. However, the official reaffirmed Saudi Arabia’s commitment to a two-state solution in exchange for normalization. “What interests us is the actions of the new government, not the change of government itself, with an emphasis on actions by the Israeli side on the Palestinian issue,” he said. “We hope that Eisenkot will be like Rabin,” the official added. Riyadh had not previously signaled a willingness to host the two leaders for such talks, according to KAN. Israel’s new government under Eisenkot’s leadership has been reaching out to Arab leaders since replacing Netanyahu’s right-wing coalition. Foreign Mini",
+  "context": "Saudi prepared to host talks between Eisenkot, PA's Abbas to advance two-state solution (JPost/KAN, 23 Dec 2026) (2026); KAN = Israel's Kan News"
+ },
+ {
+  "id": "F220",
+  "srcRef": "V29",
+  "fait": "Morocco decided to appoint an official ambassador to Israel earlier in the week; Eisenkot welcomed the decision.",
+  "extract": "w government's outreach to Arab states Earlier this week Eisenkot spoke with Egyptian President Abdel Fattah el-Sisi, who congratulated Eisenkot on his successful formation of a new government. Eisenkot also spoke with United Arab Emirates President Sheikh Mohamed bin Zayed on Saturday and welcomed Morocco's decision to appoint an ambassador to Israel earlier in the week. Lapid has spoken with his counterparts in Jordan, Egypt, Morocco, and Bahrain, and made his first diplomatic trip abroad to the UAE . Eisenkot welcomed Morocco’s decision to appoint an official ambassador to Israel, saying, “This is an opportunity to write a new chapter in relations between the countries.” “Relations between Israel and Morocco are founded on a shared history, rich heritage, and values of cooperation and brotherhood, which constitute a central pillar in the stability and prosperity of the Middle East,” the prime minister said. Lapid’s visit to the UAE centered on discussions about “deepening the agreements between the countries,” according to the foreign minister. Seth J. Frantzman contributed to this report. See more on Israel | Egypt | Jordan | Saudi Arabia | UAE | Middle East | bahrain | Abraham",
+  "context": "Saudi prepared to host talks between Eisenkot, PA's Abbas to advance two-state solution (JPost/KAN, 23 Dec 2026) (2026); KAN = Israel's Kan News"
+ },
+ {
+  "id": "F221",
+  "srcRef": "V30",
+  "fait": "The first Abraham Accords agreements were signed September 15, 2020 for the UAE and Bahrain, with Morocco establishing official ties in December 2020 and Sudan signing an Accords declaration January 6, 2021.",
+  "extract": "The first agreements were signed on September 15, 2020, between Israel and the United Arab Emirates and Israel and Bahrain. Israel and Sudan agreed to normalize relations in October 2020; however, the formal signing of the documents — originally expected to take place in Washington in 2023 — was delayed due to Sudan’s domestic turmoil and the ongoing war in Gaza. In December 2020, Israel and Morocco established official diplomatic ties. Kazakhstan formally joined the grouping on November 6, 2025, although it has had normalized relations with Israel since the 1990s. The Abraham Accords represented the first formal normalization of Arab-Israeli diplomatic relations since Israel’s 1994 peace treaty with Jordan and the 1979 Egypt-Israel agreement following negotiations at Camp David. || Sudan signed an Abraham Accords Declaration on January 6, 2021, during a visit by the US secretary of the treasury, accompanied by an additional promise of assistance with obtaining loans from the World Bank. The move was widely unpopular in Sudan, and the bilateral agreement with Israel was never signed. Following the overthrow of the Sudanese government in October 2021 and the country’s descent into civil war in April 2023, Sudan drew closer to Iran and progress on relations with Israel came to a halt.",
+  "context": "MEI Abraham Accords backgrounder, history section covering the four of the Arab League signatories: UAE and Bahrain (15 September 2020), Morocco (22 December 2020), Sudan (6 January 2021 declaration); Arab League has 22 member states"
+ },
+ {
+  "id": "F222",
+  "srcRef": "V30",
+  "fait": "The accords left the Palestinian issue largely unaddressed even though resolving it had been considered a prerequisite for formal relations with Israel, prompting criticism that they undermined the 2002 Arab Peace Initiative.",
+  "extract": "did not significantly address the Palestinian issue, the resolution of which had been considered a prerequisite to formal relations with Israel. This prompted criticism that the accords undermined the 2002 Arab Peace Initiative, which sought to advance a two-state solution and ensure a just resolution for the Palestinians in exchange for Arab recognition of Israel and normalization of relations. \n Graphic produced by MEI.  ​ \n Arab Motives for Normalization with Israel \n In June 2020, following Israeli Prime Minister Benjamin Netanyahu’s pledges to annex parts of the West Bank, Emirati Ambassa",
+  "context": "MEI Abraham Accords backgrounder"
+ },
+ {
+  "id": "F223",
+  "srcRef": "V30",
+  "fait": "Progress on bringing additional Arab states into the accords faltered; Kazakhstan, a former Soviet republic, formally joined on November 6, 2025.",
+  "extract": "Progress on bringing in additional Arab states faltered while Israel maintained its military operations in Gaza and beyond. Meanwhile, US Special Envoy Steven Witkoff traveled to Baku in March 2025 to persuade Azerbaijan to join the accords as well as convince post-Soviet Central Asian governments to sign on. These accessions would be largely symbolic, as each of these former Soviet republics had recognized Israel soon after becoming independent. On November 6, during Kazakhstani President Kassym-Jomart Tokayev’s visit to the White House, President Trump announced that Astana was formally joining the Abraham Accords. As part of the visit, Astana and Washington signed 29 deals reportedly wort || Kazakhstan formally joined the grouping on November 6, 2025, although it has had normalized relations with Israel since the 1990s. The Abraham Accords represented the first formal normalization of Arab-Israeli diplomatic relations since Israel’s 1994 peace treaty with Jordan and the 1979 Egypt-Israel agreement following negotiations at Camp David. ",
+  "context": "MEI Abraham Accords backgrounder"
+ },
+ {
+  "id": "F225",
+  "srcRef": "V20",
+  "fait": "On 28 February 2026, the United States and Israel initiated a military campaign against Iran.",
+  "extract": "Figure 1. Key Developments Affecting the Gulf, February-October 2026\n\n                   FEBRUARY           China and Russia veto\n\n                                      draft UN Security Council\n\n                                      resolution to protect\n\n                                      Hormuz shipping, proposed\n\n                                      by Bahrain with support\n\ninitiate military U.S. and Israel 28  from other Gulf countries.      U.S. and Iran agree to temporary\n                                                                      ceasefire mediated by Pakistan.\n\ncampaign against                      APRIL 7                     8                 JUNE 17                                 U.S. and Iran sign\nIran. Israeli                                                                                                               14-point memorandum\n                                                                                                                            of understanding to end\nstrikes kill                                                                                                                hostilities, brokered by\n                                                                                                                            Pakistan and Qatar.\nSupreme Leader     February-July: U.S. and Israeli strikes target Iranian military, government, and other",
+  "context": "Policy Note 168, Figure 1 'Key Developments Affecting the Gulf, February-October 2026', FEBRUARY column, day 28"
+ },
+ {
+  "id": "F226",
+  "srcRef": "V20",
+  "fait": "Iran responded by attacking Israeli assets and U.S. bases and civilian infrastructure in Gulf states including Saudi Arabia.",
+  "extract": "February-July: U.S. and Israeli strikes target Iranian military, government, and other\nsites. Iran responds by attacking Israeli assets as well as U.S. bases and civilian\ninfrastructure in Bahrain, Jordan, Kuwait, Oman, Qatar, Saudi Arabia, and the UAE;\ne ectively closes Strait of Hormuz. In April, U.S. initiates naval blockade ",
+  "context": "Policy Note 168 Figure 1 timeline note on the February-July 2026 strikes on Iran and the Gulf"
+ },
+ {
+  "id": "F227",
+  "srcRef": "V26",
+  "fait": "Trump gave no timeline for Saudi Arabia's expected accession to the Abraham Accords.",
+  "extract": "US President Donald Trump said on Tuesday that Saudi Arabia is “very close” to joining the Abraham Accords, a series of US-brokered agreements aimed at normalizing diplomatic relations between Israel and several Arab countries. He spoke to reporters after a meeting with Israeli Prime Minister Gadi Eisenkot at his Mar-a-Lago estate in Florida. “I do believe Saudi Arabia is close, and many other countries are close also,” Trump said. He did not provide a timeline or name the other countries. R",
+  "context": "Yeni Safak/AA article published Wednesday 23 December 2026; Trump spoke 'on Tuesday' = 22 December 2026 after the Mar-a-Lago meeting with Eisenkot"
+ },
+ {
+  "id": "F228",
+  "srcRef": "V23",
+  "fait": "The initiative calls for full Israeli withdrawal from territories occupied since 1967 and an independent Palestinian state with East Jerusalem as capital, in return for normal relations in the context of comprehensive peace.",
+  "extract": "Having listened to the statement made by his royal highness Prince Abdullah bin Abdul Aziz,\ncrown prince of the Kingdom of Saudi Arabia, in which his highness presented his initiative calling\nfor full Israeli withdrawal from all the Arab territories occupied since June 1967, in implementation\nof Security Council Resolutions 242 and 338, reaffirmed by the Madrid Conference of 1991 and\nthe land-for-peace principle, and Israel's acceptance of an independent Palestinian state with\nEast Jerusalem as its capital, in return for the establishment of normal relations in the context of a\ncomprehensive peace with Israel,",
+  "context": "The Arab Peace Initiative, official translation adopted by the Arab summit in Beirut, 28 March 2002 (UN OCHA mirror)"
+ },
+ {
+  "id": "F229",
+  "srcRef": "V30",
+  "fait": "The first agreements were signed on September 15, 2020, between Israel and the United Arab Emirates and Israel and Bahrain.",
+  "extract": "The first agreements were signed on September 15, 2020, between Israel and the United Arab Emirates and Israel and Bahrain.",
+  "context": "MEI Abraham Accords backgrounder, history section"
+ },
+ {
+  "id": "F230",
+  "srcRef": "V30",
+  "fait": "In December 2020, Israel and Morocco established official diplomatic ties.",
+  "extract": "In December 2020, Israel and Morocco established official diplomatic ties.",
+  "context": "MEI Abraham Accords backgrounder, history section"
+ },
+ {
+  "id": "F231",
+  "srcRef": "V30",
+  "fait": "Sudan signed an Abraham Accords Declaration on January 6, 2021.",
+  "extract": "Sudan signed an Abraham Accords Declaration on January 6, 2021, during a visit by the US secretary of the treasury, accompanied by an additional promise of assistance with obtaining loans from the World Bank.",
+  "context": "MEI Abraham Accords backgrounder, Sudan section"
+ },
+ {
+  "id": "F232",
+  "srcRef": "V30",
+  "fait": "The resulting agreements did not significantly address the Palestinian issue, which had been considered a prerequisite to formal relations with Israel.",
+  "extract": "As such, the resulting agreements did not significantly address the Palestinian issue, the resolution of which had been considered a prerequisite to formal relations with Israel.",
+  "context": "MEI Abraham Accords backgrounder; Abraham Accords"
+ },
+ {
+  "id": "F233",
+  "srcRef": "V31",
+  "fait": "Saudi Arabia and Pakistan signed a formal mutual defence pact in Riyadh on 17 September 2025; under it, any aggression against either country is treated as aggression against both.",
+  "extract": "The agreement states that any aggression against either country shall be considered an aggression against both",
+  "context": "Al Jazeera and Reuters, 17 September 2025; joint statement of the Saudi-Pakistan mutual defence pact signed in Riyadh"
+ },
+ {
+  "id": "F234",
+  "srcRef": "V31",
+  "fait": "The September 2025 Saudi-Pakistan pact is described by a senior Saudi official as a comprehensive defensive agreement encompassing all military means.",
+  "extract": "This is a comprehensive defensive agreement that encompasses all military means",
+  "context": "Al Jazeera and Reuters, 17 September 2025; senior Saudi official quoted on the Saudi-Pakistan mutual defence pact"
+ },
+ {
+  "id": "F235",
+  "srcRef": "V32",
+  "fait": "Pakistan's military announced that troops were bound for Saudi Arabia; the deployment is meant to strengthen the kingdom's defensive capabilities.",
+  "extract": "Inter-Services Public Relations (ISPR), the Pakistani military's media wing, said the troops at the ceremony on Saturday were bound for Saudi Arabia, a day after the committee overseeing the Mecca defence pact between Pakistan, Saudi Arabia and Turkiye met in Islamabad. \"The troops will discharge their assigned responsibilities within Saudi territory, under agreed commitments and the established framework of defence cooperation,\" the statement said. \"This deployment will contribute towards further strengthening the Kingdom's defensive capabilities amid emerging security concerns,\" it said, referring to Saudi Arabia.",
+  "context": "Al Jazeera, 30 November 2026; ISPR (Pakistan's military media wing) announcement and statement"
+ },
+ {
+  "id": "F236",
+  "srcRef": "V32",
+  "fait": "Pakistan's Foreign Office said in October 2026 that its forces in Saudi Arabia would not cross into Yemen to attack the Houthis, but would defend Saudi territory and safeguard its sovereignty.",
+  "extract": "these forces would not cross the border into Yemen to launch attacks against the Houthis\",\" he said. \"However, they would, of course, be utilised to defend the country's territory and safeguard its sovereignty.",
+  "context": "Al Jazeera, 30 November 2026; Pakistan's Foreign Office spokesperson Sajjad Haider Khan, 9 October 2026 briefing, on Pakistani forces in Saudi Arabia"
+ },
+ {
+  "id": "F237",
+  "srcRef": "V20",
+  "fait": "The Mecca defence pact entered into force on 5 October 2026.",
+  "extract": "Mecca agreement activated with Pakistan and Turkey, committing the signatories to defend one another in the event of an attack.",
+  "context": "Washington Institute Policy Note 168, Figure 1 timeline 'Key Developments Affecting the Gulf, February-October 2026', October column (day 5)"
+ }
+]

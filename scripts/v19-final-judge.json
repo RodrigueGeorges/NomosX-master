@@ -1,0 +1,17 @@
+{
+ "wallSeconds": 24.3,
+ "provider": "kimi",
+ "model": "kimi-k3.1-pro",
+ "jsonValid": true,
+ "publishable": false,
+ "deviationCount": 1,
+ "deviations": [
+  {
+   "n": 26,
+   "deviation": "No evidence extract is provided to support the claim that a Saudi source told AFP normalization was not part of the signed deal."
+  }
+ ],
+ "reason": "The note is otherwise consistent with its evidence, but sentence 26 makes an unsupported substantive claim about the signed nuclear deal.",
+ "fatalIssue": "Sentence 26 lacks any supporting evidence extract.",
+ "costUsd": 0.023274
+}
