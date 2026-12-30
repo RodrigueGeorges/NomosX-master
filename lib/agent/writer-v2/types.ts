@@ -57,6 +57,8 @@ export interface WebPage {
   text: string;
   date?: string;
   publisher?: string;
+  /** Set when the provider knows it. Otherwise the host decides. */
+  type?: string;
 }
 
 export interface MiniVerdict {

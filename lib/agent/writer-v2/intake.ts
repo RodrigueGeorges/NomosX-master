@@ -46,7 +46,7 @@ export async function buildDossier(store: RunStore, deps: WriterDeps, question: 
     const perQuery: WebPage[][] = [];
     for (const query of queries.slice(0, 10)) {
       const usable = (await deps.search(query)).filter(p => p.text.length >= MIN_PAGE_CHARS && !isExcluded(p.url) && !seen.has(p.url));
-      usable.sort((a, b) => Number(isPrimary(classifySource(b.url))) - Number(isPrimary(classifySource(a.url))));
+      usable.sort((a, b) => Number(isPrimary(b.type ?? classifySource(b.url))) - Number(isPrimary(a.type ?? classifySource(a.url))));
       const kept = usable.slice(0, PAGES_PER_QUERY);
       kept.forEach(p => seen.add(p.url));
       perQuery.push(kept);

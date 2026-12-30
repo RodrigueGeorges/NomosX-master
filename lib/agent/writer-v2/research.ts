@@ -5,7 +5,7 @@ import { strayNumbers } from './numbers';
 import { WriterStopError, type RunStore } from './run-store';
 import type { Fact, ResearchResult, SourceMeta, Weakness, WeaknessResearch, WebPage, WriterDeps, WriterInput } from './types';
 
-const PAGES_PER_WEAKNESS = 2;
+const PAGES_PER_WEAKNESS = 3;
 const STORED_PER_WEAKNESS = 2;
 const FACTS_PER_PAGE = 4;
 const MIN_PAGE_CHARS = 600;
@@ -96,7 +96,7 @@ export async function readPassage(
 }
 
 export const asSource = (page: WebPage, n: number): SourceMeta => ({
-  srcRef: `W${n}`, title: page.title, type: classifySource(page.url), publisher: page.publisher || hostOf(page.url),
+  srcRef: `W${n}`, title: page.title, type: page.type ?? classifySource(page.url), publisher: page.publisher || hostOf(page.url),
   date: page.date, url: page.url, text: page.text,
 });
 const hostOf = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
@@ -146,7 +146,7 @@ export async function researchWeaknesses(
       let read = 0;
       const pages = await deps.search(weakness.query);
       // Looking for the text behind a press claim: official pages first.
-      if (weakness.kind === 'WEAK_SOURCE') pages.sort((a, b) => Number(isPrimary(classifySource(b.url))) - Number(isPrimary(classifySource(a.url))));
+      if (weakness.kind === 'WEAK_SOURCE') pages.sort((a, b) => Number(isPrimary(b.type ?? classifySource(b.url))) - Number(isPrimary(a.type ?? classifySource(a.url))));
       for (const page of pages) {
         if (read >= PAGES_PER_WEAKNESS) break;
         if (known.has(page.url)) continue;

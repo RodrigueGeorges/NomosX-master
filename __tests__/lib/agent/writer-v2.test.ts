@@ -6,6 +6,7 @@ import { runWriterV2, type LlmCall, type WriterDeps, type WriterInput } from '@/
 import { eventDate } from '@/lib/agent/writer-v2/dossier';
 import { countWords, longestSharedRun, normalizeTags, parseBlocks, renderBlocks, sentencesOf, tagsOf } from '@/lib/agent/writer-v2/markdown';
 import { validatePlan, wholePercents } from '@/lib/agent/writer-v2/plan';
+import { searchCorpus } from '@/lib/agent/writer-v2/corpus';
 import { disallowed, pageText, readPage } from '@/lib/agent/writer-v2/page-reader';
 import { classifySource } from '@/lib/agent/writer-v2/source-class';
 import { strayNumbers } from '@/lib/agent/writer-v2/numbers';
@@ -277,6 +278,20 @@ describe('writer v2 verification', () => {
     const { note } = (await runWriterV2(input(), deps, { dir, capUsd: 1 })).result!;
     expect(note).not.toContain('approved the budget');
     expect(note).toContain('Nobody has published the cost');
+  });
+});
+
+describe('writer v2 own index', () => {
+  const hit = (n: number, extra = {}) => ({ title: `Paper ${n}`, abstract: 'A finding about grids. '.repeat(40), year: 2030, doi: `10.1/${n}`, url: null, raw: { primary_location: { source: { display_name: 'Grid Journal' } } }, ...extra });
+  it('skips retracted papers and thin abstracts, and keeps one paper', async () => {
+    const asked: string[] = [];
+    const pages = await searchCorpus('grid', {
+      find: async () => [hit(1, { abstract: 'Short.' }), hit(2, { raw: { is_retracted: true } }), hit(3), hit(4), hit(5)],
+      isRetracted: async doi => { asked.push(doi); return doi === '10.1/3'; },
+    });
+    expect(pages.map(p => p.url)).toEqual(['https://doi.org/10.1/4']);
+    expect(pages[0]).toMatchObject({ publisher: 'Grid Journal', type: expect.stringContaining('academic') });
+    expect(asked).toEqual(['10.1/3', '10.1/4']);
   });
 });
 

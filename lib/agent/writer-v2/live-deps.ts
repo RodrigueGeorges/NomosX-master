@@ -2,6 +2,7 @@
 import { minicheckCheck, minicheckEnabled } from '../../quant/minicheck-client';
 import { callLLM, type LLMRequest } from '../../llm/unified-llm';
 import { runDelphiForesight } from '../foresight-delphi';
+import { liveCorpus } from './corpus';
 import { readPage } from './page-reader';
 import type { Family, LlmCall, Role, ScenarioEstimate, WebPage, WriterDeps } from './types';
 
@@ -57,7 +58,11 @@ export function liveDeps(log: (l: string) => void = console.log): WriterDeps {
   return {
     family: role => FAMILY[role],
     log,
-    search: query => searchWeb(query, log),
+    async search(query) {
+      const own = await liveCorpus(query);
+      log(`[writer-v2] own index: ${own.length ? `"${own[0].title.slice(0, 70)}"` : 'nothing usable'} for "${query}"`);
+      return [...own, ...await searchWeb(query, log)];
+    },
     async llm(call: LlmCall) {
       const res = await callLLM({
         ...ROUTES[call.role],
