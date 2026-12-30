@@ -77,8 +77,9 @@ export function mapProspectiveToRenderFormat(analysis: any): any {
           chain: `Evidence: ${link.evidence || ''} → Warrant: ${link.warrant || ''} → Status: ${link.temporalStatus || ''}`,
           confidence: link.temporalStatus === 'present_fact' ? 'high' : link.temporalStatus === 'active_mechanism' ? 'medium' : 'low',
           epistemicLevel: link.temporalStatus === 'present_fact' ? 'demonstrated' : link.temporalStatus === 'active_mechanism' ? 'suggested' : 'projected',
-          counterfactual: `If ${link.evidence?.slice(0, 100) || 'this evidence'} were not observed, the causal chain would break at this link.`,
-          alternativeExplanation: `An alternative explanation is that this observation is driven by confounding factors not captured in the source data.`,
+          // Printed as \"Falsified if\" and \"Alternative explanation\": only what the analysis really wrote.
+          counterfactual: link.counterfactual || '',
+          alternativeExplanation: link.alternativeExplanation || '',
           sources: link.sourceRef ? [`[SRC-${link.sourceRef}]`] : (link.sources || []),
         }))
       : [],
