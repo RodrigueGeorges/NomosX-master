@@ -1,0 +1,287 @@
+/** @jest-environment node */
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { runWriterV2, type LlmCall, type WriterDeps, type WriterInput } from '@/lib/agent/writer-v2';
+import { eventDate } from '@/lib/agent/writer-v2/dossier';
+import { countWords, longestSharedRun, normalizeTags, parseBlocks, renderBlocks, sentencesOf, tagsOf } from '@/lib/agent/writer-v2/markdown';
+import { validatePlan, wholePercents } from '@/lib/agent/writer-v2/plan';
+import { strayNumbers } from '@/lib/agent/writer-v2/numbers';
+import { withoutOpeningWord } from '@/lib/agent/writer-v2/verify';
+import { bestWindow, isExcluded } from '@/lib/agent/writer-v2/research';
+import { lastJson } from '@/lib/agent/writer-v2/run-store';
+import { fromLegacy } from '@/lib/agent/writer-v2/legacy-input';
+
+// ── An invented subject: nothing here exists ──
+const FACTS: Array<[string, string, string]> = [
+  ['F1', 'Norland closed the Vesper Strait to tankers on 3 March 2031.', 'On 3 March 2031 the government of Norland shut the Vesper Strait to all tankers.'],
+  ['F2', 'Sudmark signed a power cable agreement with Ostia on 9 May 2031.', 'Sudmark and Ostia signed an agreement for a power cable on 9 May 2031.'],
+  ['F3', 'Sudmark imported 62% of its electricity from Norland in 2030.', 'In 2030 some 62% of electricity consumed in Sudmark was imported from Norland.'],
+  ['F4', 'The Ostia cable is planned to carry 900 megawatts.', 'Plans foresee a capacity of 900 megawatts for the cable.'],
+  ['F5', 'Norland offered Sudmark a price cut in June 2031.', 'In June 2031 Norland proposed lower prices to Sudmark.'],
+  ['F6', 'The Harbour Institute said Sudmark sees more risk than benefit in Norland contracts.', 'Sudmark now perceives more risk than benefit in contracts with Norland, the Harbour Institute argues.'],
+  ['F7', 'Sudmark has not signed the Norland price offer.', 'The offer from Norland has not been signed by Sudmark.'],
+  ['F8', 'Ostia approved the cable budget in July 2031.', 'The parliament of Ostia approved the budget for the cable in July 2031.'],
+];
+const OWN_TEXT = `${'Background on regional power markets and tariffs. '.repeat(20)}In 2027 some 81% of electricity in Sudmark came from Norland. ${'More background on grids. '.repeat(20)}`;
+const WEB_TEXT = `${'Regional energy news and analysis for readers. '.repeat(20)}Sudmark and Ostia first signed a cable protocol on 12 October 2029. ${'Other news follows here. '.repeat(20)}`;
+
+const input = (): WriterInput => ({
+  question: 'Will Sudmark renew its power contract with Norland?',
+  today: '2031-09-01',
+  facts: FACTS.map(([id, fait, extract]) => ({ id, fait, extract, srcRef: '1', context: 'Harbour Review, 2031' })),
+  sources: [{ srcRef: '1', title: 'Harbour Review', type: 'institute', publisher: 'Harbour Institute', date: '2031', url: 'https://example.org/review', text: OWN_TEXT }],
+});
+
+const thesis = (claim: string) => ({ claim, why: 'Dependence became a risk.', for: ['F1', 'F2', 'F3', 'F6'], against: ['F5'], breaksIf: 'A signed renewal.' });
+const PLAN = {
+  thesis: 'Sudmark will not renew the Norland contract by 31 December 2032.',
+  whatChanged: 'The cable plan is older than the closure.',
+  steps: [
+    { claim: 'Sudmark depended on Norland.', factIds: ['F3'] }, { claim: 'The closure showed the risk.', factIds: ['F1'] },
+    { claim: 'A cable plan already existed.', factIds: ['F10'] }, { claim: 'It was signed after the closure.', factIds: ['F2'] },
+    { claim: 'Money followed.', factIds: ['F8'] }, { claim: 'So the old contract loses value.', factIds: [] },
+  ],
+  weakestStep: 5, objection: 'Norland offers lower prices.', answer: 'The offer is still unsigned.', unresolved: ['The cable cost is unknown.'],
+  horizon: '2032-12-31',
+  scenarios: [
+    { name: 'No renewal', description: 'The contract lapses.', thesisHolds: true },
+    { name: 'Renewal', description: 'A new contract is signed.', thesisHolds: false },
+    { name: 'Short bridge', description: 'A stopgap deal is signed.', thesisHolds: false },
+  ],
+  tests: [
+    { question: 'Has Sudmark signed the offer?', by: '2032-03-31' }, { question: 'Has cable laying begun?', by: '2032-03-31' },
+    { question: 'Has the strait reopened?', by: '2032-03-31' }, { question: 'Has Ostia cut the budget?', by: '2032-03-31' },
+  ],
+};
+const DRAFT = `# Sudmark Is Buying Its Way Out of Norland
+
+## The answer
+
+Sudmark will not renew the Norland contract by 31 December 2032. We put this at 71%. Dependence turned into a danger, and an exit exists.
+
+## The closure changed the price of dependence
+
+In 2030 Norland supplied 62% of the power used in Sudmark [F3]. Then Norland shut the Vesper Strait to tankers on 3 March 2031 [F1]. The exit was not improvised: Sudmark and Ostia had a cable protocol as early as 12 October 2029 [F10].
+
+The two countries turned it into an agreement on 9 May 2031 [F2]. Ostia's parliament voted the money in July 2031 [F8].
+
+## The case against our view
+
+Norland proposed a price cut in June 2031 [F5]. Sudmark has left it unsigned [F7]. Cheap power is tempting, but it does not remove the danger.
+
+## Who wants what
+
+| Actor | Wants | Lever | Constraint |
+|---|---|---|---|
+| Sudmark | Safe power | Its signature | Cost of the cable |
+
+## Scenarios
+
+{{SCENARIOS}}
+
+1. Has Sudmark signed the offer by 31 March 2032?
+2. Has cable laying begun by 31 March 2032?
+
+## Limits
+
+- The cost of the cable is unknown.`;
+
+interface Overrides {
+  draft?: string;
+  minicheck?: WriterDeps['minicheck'];
+  family?: WriterDeps['family'];
+  onCall?: (c: LlmCall) => string | undefined;
+  replyFamily?: string;
+  costPerCall?: number;
+}
+
+function fakeDeps(o: Overrides = {}) {
+  const calls: LlmCall[] = [];
+  const family: WriterDeps['family'] = o.family ?? (role => (role === 'checker' ? 'kimi' : role === 'critic' ? 'nemotron' : 'glm'));
+  const answer = (c: LlmCall): string => {
+    const forced = o.onCall?.(c);
+    if (forced !== undefined) return forced;
+    if (c.step === 'theses') return `Thinking...\n\`\`\`json\n${JSON.stringify({ candidates: [thesis('No renewal by 2032.'), thesis('Renewal by 2032.'), thesis('A bridge deal by 2032.')], chosen: 0, reason: 'Best supported.', leastSure: 'The price offer.' })}\n\`\`\``;
+    if (c.step === 'critic') return `\`\`\`json\n${JSON.stringify({ weaknesses: [
+      { kind: 'MISSING_MEASURE', problem: 'How dependent was Sudmark on Norland electricity before?', query: 'Sudmark electricity Norland share', factIds: ['F3'], fromMemory: false },
+      { kind: 'ANTECEDENT', problem: 'The Ostia cable may predate the closure.', query: 'Sudmark Ostia cable protocol first', factIds: ['F2'], fromMemory: true },
+    ] })}\n\`\`\``;
+    if (c.step.startsWith('read:')) {
+      if (c.user.includes('12 October 2029')) return JSON.stringify({ facts: [
+        { fait: 'Sudmark and Ostia first signed a cable protocol on 12 October 2029.', extract: 'Sudmark and Ostia first signed a cable protocol on 12 October 2029.' },
+        { fait: 'Sudmark regrets the protocol.', extract: 'Sudmark deeply regrets the protocol it signed.' },
+      ] });
+      if (c.user.includes('81%')) return JSON.stringify({ facts: c.user.includes('How dependent') ? [{ fait: 'In 2027 81% of electricity in Sudmark came from Norland.', extract: 'In 2027 some 81% of electricity in Sudmark came from Norland.' }] : [] });
+      return '{"facts":[]}';
+    }
+    if (c.step === 'plan') return `\`\`\`json\n${JSON.stringify(PLAN)}\n\`\`\``;
+    if (c.step === 'draft') return o.draft ?? DRAFT;
+    if (c.step === 'sense' || c.step === 'analysis') return (c.user.match(/### PAIR \d+/g) ?? []).map(p => `${p.slice(4)}: YES`).join('\n');
+    if (c.step.startsWith('repair:')) return 'Sudmark has left it unsigned [F7].';
+    if (c.step === 'final-read') return '{"edits":[]}';
+    throw new Error(`unexpected step ${c.step}`);
+  };
+  const deps: WriterDeps = {
+    family,
+    log: l => { if (process.env.W2LOG) console.log(l); },
+    llm: async c => { calls.push(c); return { content: answer(c), family: o.replyFamily ?? family(c.role), model: 'recorded', costUsd: o.costPerCall ?? 0 }; },
+    search: async q => (q.includes('protocol') ? [
+      { title: 'Paywalled', url: 'https://closed.example/a', text: 'Subscribe.' },
+      { title: 'Licence', url: 'https://core.ac.uk/x', text: WEB_TEXT },
+      { title: 'Cable history', url: 'https://news.example/cable', text: WEB_TEXT, date: '2029-10-13', publisher: 'News Example' },
+    ] : []),
+    minicheck: o.minicheck ?? (async () => ({ supported: true, detail: 'supported 0.9' })),
+    forecast: async ({ scenarios }) => ({ costUsd: 0, scenarios: scenarios.map((s, i) => ({ ...s, probability: [0.706, 0.176, 0.118][i], low: [0.5, 0.14, 0.05][i], high: [0.71, 0.35, 0.18][i] })) }),
+  };
+  return { deps, calls };
+}
+
+let dir: string;
+beforeEach(() => { dir = mkdtempSync(path.join(tmpdir(), 'writer-v2-')); });
+afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+describe('writer v2, whole run on recorded answers', () => {
+  it('attacks the thesis, completes the dossier and produces a sourced note', async () => {
+    const { deps, calls } = fakeDeps();
+    const run = await runWriterV2(input(), deps, { dir, capUsd: 1 });
+    // Found in a source we already had, then on the web.
+    expect(run.research.facts.map(f => [f.id, f.srcRef])).toEqual([['F9', '1'], ['F10', 'W1']]);
+    expect(run.research.rejected).toEqual([{ fait: 'Sudmark regrets the protocol.', reason: 'extract_not_in_source' }]);
+    expect(run.research.items[1].pages.map(p => p.status)).toEqual(expect.arrayContaining(['too_short', 'excluded', 'read']));
+    const { note, dropped, sentenceMap } = run.result!;
+    expect(dropped).toEqual([]);
+    expect(note).not.toMatch(/\[F\d/);
+    expect(note).not.toContain('{{');
+    expect(note).toContain('as early as 12 October 2029 [2].');
+    expect(note).toContain('| **No renewal.** The contract lapses. | 71% | 50–71% |');
+    expect(note).toContain('2. News Example, *Cable history*, 2029-10-13. press or web. https://news.example/cable');
+    expect(sentenceMap).toHaveLength(7);
+    // The writer reasons freely: no JSON mode for thinking or drafting steps.
+    for (const step of ['theses', 'critic', 'plan', 'draft']) expect(calls.find(c => c.step === step)!.json).toBeUndefined();
+    expect(calls.find(c => c.step === 'draft')!.user).toContain('Probability of the thesis by 2032-12-31: 71%');
+  });
+
+  it('stops where asked, and resumes without paying twice', async () => {
+    const first = fakeDeps({ costPerCall: 0.01 });
+    const a = await runWriterV2(input(), first.deps, { dir, capUsd: 1, until: 'research' });
+    expect(a.result).toBeUndefined();
+    const second = fakeDeps({ costPerCall: 0.01 });
+    const b = await runWriterV2(input(), second.deps, { dir, capUsd: 1, until: 'draft' });
+    expect(second.calls.map(c => c.step)).toEqual(['plan', 'draft']);
+    expect(b.costUsd).toBeCloseTo(a.costUsd + 0.02);
+  });
+
+  it('never reuses a checkpoint made from other inputs', async () => {
+    await runWriterV2(input(), fakeDeps().deps, { dir, capUsd: 1, until: 'research' });
+    const changed = input();
+    changed.facts[0].fait += ' The closure still holds.';
+    const again = fakeDeps();
+    await runWriterV2(changed, again.deps, { dir, capUsd: 1, until: 'research' });
+    expect(again.calls.map(c => c.step)).toContain('theses');
+  });
+});
+
+describe('writer v2 fails closed', () => {
+  it('stops when MiniCheck is unavailable', async () => {
+    await expect(runWriterV2(input(), fakeDeps({ minicheck: async () => null }).deps, { dir, capUsd: 1 })).rejects.toThrow('MiniCheck unavailable');
+  });
+  it('stops when another model family answers', async () => {
+    await expect(runWriterV2(input(), fakeDeps({ replyFamily: 'openai' }).deps, { dir, capUsd: 1 })).rejects.toThrow('No silent fallback');
+  });
+  it('stops before the call that could pass the cap, and counts a crashed run', async () => {
+    await expect(runWriterV2(input(), fakeDeps({ costPerCall: 0.1 }).deps, { dir, capUsd: 0.3 })).rejects.toThrow('cap $0.30');
+    const spent = readFileSync(path.join(dir, 'ledger.jsonl'), 'utf8').trim().split('\n').reduce((n, l) => n + JSON.parse(l).costUsd, 0);
+    expect(spent).toBeCloseTo(0.3);
+    expect(spent).toBeLessThan(0.301);
+    const retry = fakeDeps({ costPerCall: 0.1 });
+    await expect(runWriterV2(input(), retry.deps, { dir, capUsd: 0.3 })).rejects.toThrow('cap $0.30');
+  });
+  it('refuses a checker of the writer\'s family', async () => {
+    await expect(runWriterV2(input(), fakeDeps({ family: () => 'kimi' }).deps, { dir, capUsd: 1 })).rejects.toThrow('critic cannot be of the writer');
+  });
+  it('does not take an unreadable verdict for a clean one', async () => {
+    await expect(runWriterV2(input(), fakeDeps({ onCall: c => (c.step === 'sense' ? 'All fine!' : undefined) }).deps, { dir, capUsd: 1 })).rejects.toThrow('unreadable verdict');
+  });
+});
+
+describe('writer v2 verification', () => {
+  it('repairs the whole block, with the note in view', async () => {
+    const draft = DRAFT.replace('Sudmark has left it unsigned [F7].', 'Sudmark refused it on 4 August 2031 [F7].');
+    const { deps, calls } = fakeDeps({ draft, onCall: c => (c.step.startsWith('repair:') ? 'Norland proposed a price cut in June 2031 [F5]. Sudmark has left it unsigned [F7].' : undefined) });
+    const run = await runWriterV2(input(), deps, { dir, capUsd: 1 });
+    const repair = calls.filter(c => c.step.startsWith('repair:'));
+    expect(repair).toHaveLength(1);
+    expect(repair[0].user).toContain('# Sudmark Is Buying');
+    expect(repair[0].user).toContain('not_in_fact');
+    expect(run.result!.note).not.toContain('refused');
+  });
+  it('removes a sentence that cannot be repaired, and says so', async () => {
+    const bad = 'Sudmark lost 4,000 jobs.';
+    const { deps } = fakeDeps({ draft: DRAFT.replace('Cheap power is tempting', `${bad} Cheap power is tempting`), onCall: c => (c.step.startsWith('repair:') ? `${bad} Cheap power is tempting.` : undefined) });
+    const run = await runWriterV2(input(), deps, { dir, capUsd: 1 });
+    expect(run.result!.note).not.toContain('4,000');
+    expect(run.result!.note).toContain('Cheap power is tempting.');
+    expect(run.result!.dropped).toMatchObject([{ sentence: bad, reason: 'number_without_fact' }]);
+  });
+  it('undoes a final edit that adds a fact or breaks a check', async () => {
+    const old = 'Norland proposed a price cut in June 2031 [F5]. Sudmark has left it unsigned [F7]. Cheap power is tempting, but it does not remove the danger.';
+    const { deps } = fakeDeps({ onCall: c => (c.step === 'final-read' ? JSON.stringify({ edits: [
+      { old, new: `${old} Ostia approved the budget in July 2031 [F8].` },
+      { old: '- The cost of the cable is unknown.', new: '- Nobody has published the cost of the cable.' },
+    ] }) : undefined) });
+    const { note } = (await runWriterV2(input(), deps, { dir, capUsd: 1 })).result!;
+    expect(note).not.toContain('approved the budget');
+    expect(note).toContain('Nobody has published the cost');
+  });
+});
+
+describe('writer v2 helpers', () => {
+  it('splits sentences around abbreviations and moves tags inside', () => {
+    expect(normalizeTags('It closed in March. [F12] Then it reopened.')).toBe('It closed in March [F12]. Then it reopened.');
+    expect(sentencesOf('- The U.S. Senate voted 50-49 [F1]. **Trump agreed.** Mr. Smith left on 3.5 terms [F2, F3].')).toHaveLength(3);
+    expect(tagsOf('x [F2, F3] [F2].')).toEqual(['F2', 'F3']);
+  });
+  it('keeps blocks when parsing and rendering', () => {
+    expect(renderBlocks(parseBlocks(DRAFT))).toBe(DRAFT);
+    expect(countWords('# A b\n\nc [F1] d')).toBe(4);
+  });
+  it('catches an invented day, in both date orders', () => {
+    expect(strayNumbers('It ended on 4 August 2031.', 'It ended in August 2031')).toEqual(['4']);
+    expect(strayNumbers('It ended on August 4, 2031.', 'It ended in July 2031')).toEqual(['4', 'august']);
+    expect(strayNumbers('It cost 4,000 and may rise.', 'about 4000')).toEqual([]);
+    expect(withoutOpeningWord('Then Norland closed it.')).toBe('Norland closed it.');
+    expect(withoutOpeningWord('Norland closed it.')).toBe('Norland closed it.');
+  });
+  it('counts names in copied runs, like the judge', () => {
+    expect(longestSharedRun('a Palestinian state with East Jerusalem as its capital', 'independent Palestinian state with East Jerusalem as its capital, in return')).toBe(8);
+  });
+  it('rounds to 100', () => {
+    expect(wholePercents([0.798, 0.176, 0.026])).toEqual([80, 17, 3]);
+    expect(wholePercents([0.333, 0.333, 0.333]).reduce((a, b) => a + b)).toBe(100);
+  });
+  it('rejects a plan whose tests are past or whose thesis always holds', () => {
+    const known = new Set([...FACTS.map(f => f[0]), 'F10']);
+    expect(validatePlan(PLAN, known, '2031-09-01')).toBeNull();
+    expect(validatePlan(PLAN, known, '2032-06-01')).toMatch('each test');
+    expect(validatePlan({ ...PLAN, scenarios: PLAN.scenarios.map(s => ({ ...s, thesisHolds: true })) }, known, '2031-09-01')).toMatch('one or two');
+    expect(validatePlan(PLAN, new Set(['F1']), '2031-09-01')).toMatch('unknown fact ids');
+  });
+  it('reads dates, windows, hosts and JSON', () => {
+    expect([eventDate('On March 3, 2031 x'), eventDate('9 May 2031'), eventDate('in June 2031'), eventDate('in 2030'), eventDate('no')]).toEqual(['2031-03-03', '2031-05-09', '2031-06', '2030', '']);
+    expect(bestWindow(OWN_TEXT, ['norland'], 600).text).toContain('Norland');
+    expect([isExcluded('https://www.bis.org/x'), isExcluded('https://notbis.org/x'), isExcluded('nope')]).toEqual([true, false, true]);
+    expect(lastJson('I weigh {this}.\n```json\n{"a":1}\n```')).toEqual({ a: 1 });
+  });
+  it('refuses a base whose sources are missing', () => {
+    const facts = [{ id: 'F1', fait: 'a', extract: 'b', srcRef: 'V20' }];
+    expect(fromLegacy('q', '2031-09-01', facts, [[{ srcRef: 20, title: 'T', type: 'think_tank' }]]).sources[0]).toMatchObject({ srcRef: 'V20', type: 'think tank' });
+    expect(() => fromLegacy('q', '2031-09-01', facts, [[]])).toThrow('unknown sources: V20');
+  });
+});
+
+it('contains no topic-specific data', () => {
+  const root = path.join(process.cwd(), 'lib/agent/writer-v2');
+  const code = readdirSync(root).map(f => readFileSync(path.join(root, f), 'utf8')).join('\n');
+  expect(code).not.toMatch(/saudi|riyadh|israel|palestin|abraham|iran|turk|pakistan|trump|eisenkot|mecca|gulf|houthi|\b20[23]\d\b/i);
+});

@@ -1153,6 +1153,14 @@ export function modelFamilyOf(modelId: string): string {
   return m.split('/')[0] || 'unknown';
 }
 
+/** A pinned call answered by another family is an error, never a vote. */
+export function assertPinnedModelServed(pinned: string | undefined, served: string | undefined | null): void {
+  if (!pinned || !served) return;
+  const want = modelFamilyOf(pinned);
+  const got = modelFamilyOf(served);
+  if (got !== want) throw new Error(`pinned model ${pinned} was answered by ${served} (${got}, not ${want})`);
+}
+
 async function callFreepool(request: LLMRequest, signal?: AbortSignal): Promise<LLMResponse> {
   return callFreepoolInner(request, signal);
 }
@@ -1223,7 +1231,10 @@ async function callFreepoolInner(request: LLMRequest, signal?: AbortSignal): Pro
           ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
           ...(request.tools?.length ? { tools: request.tools as any } : {}),
           // OpenRouter caps the `models` array at 3 entries — model + 2 fallbacks.
-          ...(ep.modelFallbacks?.length ? { models: [model, ...ep.modelFallbacks].slice(0, 3) } : {}),
+          // A PINNED model never carries fallbacks: OpenRouter would answer with
+          // any free model and the vote would still be filed under the pinned
+          // family (jury independence, no silent fallback).
+          ...(!request.forceModel && ep.modelFallbacks?.length ? { models: [model, ...ep.modelFallbacks].slice(0, 3) } : {}),
           // Thinking toggle (NIM qwen/nemotron reasoning models): off means the
           // whole output budget goes to the answer, not the reasoning trace.
           ...(request.disableThinking ? { chat_template_kwargs: { enable_thinking: false }, reasoning_effort: 'none' } : {}),
@@ -1247,6 +1258,7 @@ async function callFreepoolInner(request: LLMRequest, signal?: AbortSignal): Pro
         }
         const content = completion.choices?.[0]?.message?.content ?? "";
         if (!content) throw new Error(`freepool/${ep.name} returned empty content`);
+        assertPinnedModelServed(request.forceModel, completion.model);
         const tokensInput = completion.usage?.prompt_tokens ?? promptTokens;
         const tokensOutput = completion.usage?.completion_tokens ?? 0;
         recordFreepoolUsage(ep.name, tokensInput + tokensOutput);
