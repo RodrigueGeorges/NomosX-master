@@ -102,7 +102,7 @@ export const asSource = (page: WebPage, n: number): SourceMeta => ({
 export function integrity(page: WebPage): Pick<SourceMeta, 'replication' | 'arithmetic'> {
   const doi = page.url.match(/^https?:\/\/(?:dx\.)?doi\.org\/(.+)$/)?.[1];
   const replication = doi ? replicationNote(replicationsLocally(doi) ?? undefined) : undefined;
-  const arithmetic = page.type?.startsWith('academic') ? statIssues(page.text).slice(0, 3).join(' ; ') : '';
+  const arithmetic = /^(academic|preprint)/.test(page.type ?? '') ? statIssues(page.text).slice(0, 3).join(' ; ') : '';
   return { ...(replication && { replication }), ...(arithmetic && { arithmetic }) };
 }
 const hostOf = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };

@@ -8,7 +8,7 @@ import { countWords, longestSharedRun, normalizeTags, parseBlocks, renderBlocks,
 import { validatePlan, wholePercents } from '@/lib/agent/writer-v2/plan';
 import { searchCorpus } from '@/lib/agent/writer-v2/corpus';
 import { disallowed, isBlockPage, openPage, pageText, readPage } from '@/lib/agent/writer-v2/page-reader';
-import { classifySource } from '@/lib/agent/writer-v2/source-class';
+import { classifySource, isPrimary } from '@/lib/agent/writer-v2/source-class';
 import { strayNumbers } from '@/lib/agent/writer-v2/numbers';
 import { assemble } from '@/lib/agent/writer-v2/assemble';
 import { withoutOpeningWord } from '@/lib/agent/writer-v2/verify';
@@ -311,6 +311,8 @@ describe('writer v2 open sources', () => {
     'ebi.ac.uk': { resultList: { result: [{ title: 'Closed', doi: '10.2/a', license: 'cc by-nc', abstractText: long }, { title: 'Power cable health', doi: '10.2/b', license: 'cc by', abstractText: long, firstPublicationDate: '2031-06-07' }] } },
     'www.gov.uk': { results: [{ title: 'Power cable treaty', link: '/government/treaties/x', description: 'A treaty', public_timestamp: '2031-09-10T00:00:00Z' }] },
     'api.openalex.org': { results: [{ title: 'Power cable paper', doi: 'https://doi.org/10.4/d', publication_date: '2031-08-11', abstract_inverted_index: { Power: [0], cable: [1], agreement: [2] } }] },
+    'doaj.org': { results: [{ id: 'a1', bibjson: { title: 'Power cable journal study', abstract: long, year: '2031', month: '8', identifier: [{ type: 'doi', id: '10.5/e' }], journal: { title: 'Open Grid' } } }] },
+    'api.archives-ouvertes.fr': { response: { docs: [{ title_s: ['Power cable, a French view'], abstract_s: [long], producedDate_tdate: '2031-08-13T00:00:00Z', uri_s: 'https://hal.science/hal-1' }] } },
     'www.osti.gov': [{ osti_id: 7, title: 'Power cable test', description: long, publication_date: '2031-08-12T00:00:00Z', research_orgs: ['Grid Laboratory'] }],
     'api.gdeltproject.org': { articles: [{ title: 'Power cable signed', url: 'https://news.test/a', seendate: '20310913T101500Z', domain: 'news.test' }] },
     'reliefweb.int': { data: [{ fields: { title: 'Power cable update', body: long, url_alias: 'https://reliefweb.int/report/x', date: { original: '2031-08-09T00:00:00+00:00' }, source: [{ name: 'Relief Agency' }] } }] },
@@ -318,14 +320,14 @@ describe('writer v2 open sources', () => {
   const reply = async (url: string) => { const k = Object.keys(answers).find(h => new URL(url).hostname.endsWith(h)); if (!k) throw new Error('HTTP 500'); return answers[k]; };
   const csv = 'number,url,sha1,latestPubDate,title,latestPDF,latestHTML\nR1,reports/R1.html,x,2031-09-01,"Power Cable Agreements, Explained",files/r1.pdf,files/r1.html\nR2,reports/R2.html,x,2031-09-02,Fish,files/r2.pdf,files/r2.html\n';
   const rss = '<rss version="2.0"><channel><title>x</title><item><title>Power cable outlook</title><link>https://institute.test/a</link><pubDate>Mon, 08 Sep 2031 10:00:00 GMT</pubDate><description>On the agreement</description></item></channel></rss>';
-  const text = async (url: string) => { if (url.endsWith('.csv')) return csv; if (url.includes('csis.org')) return rss; throw new Error('HTTP 404'); };
+  const text = async (url: string) => { if (url.endsWith('.csv')) return csv; if (url.includes('csis.org')) return rss; if (url.includes('arxiv.org')) return `<feed><title>x</title><entry><id>http://arxiv.org/abs/3108.1</id><published>2031-08-14T00:00:00Z</published><title>Power cable\n model</title><summary>${long}</summary></entry></feed>`; throw new Error('HTTP 404'); };
   const http = { get: reply, post: reply, text };
 
   it('reads the documented answer of every source', async () => {
     for (const s of OPEN_SOURCES) {
       const pages = await s.find('power cable agreement', http, 'k');
       expect([s.id, pages.length]).toEqual([s.id, 1]);
-      expect(pages[0]).toMatchObject({ title: expect.stringMatching(/ower cable/i), url: expect.stringMatching(/^https:/), date: expect.stringMatching(/^2031-0\d-\d\d$/) });
+      expect(pages[0]).toMatchObject({ title: expect.stringMatching(/ower cable/i), url: expect.stringMatching(/^https:/), date: expect.stringMatching(/^2031-0\d(-\d\d)?$/) });
       expect(pages[0].text).not.toContain('<');
     }
   });
@@ -339,9 +341,17 @@ describe('writer v2 open sources', () => {
     expect(asked.join()).not.toContain('reliefweb');
     expect(logs.join()).toContain('world-bank: unavailable');
     expect(logs.join()).not.toContain('secret');
-    expect(pages.map(p => p.type)).toEqual(['official document', 'government research report', 'government research report, read as abstract', undefined]);
+    expect(pages.map(p => p.type)).toEqual(['official document', 'government research report', 'academic paper, read as abstract', undefined]);
     expect(pages.map(p => p.publisher)).not.toContain('Grid Lab');
   }, 15_000);
+  it('still finds research when OpenAlex refuses', async () => {
+    const pages = await searchOpenSources('power cable agreement', {
+      env: {}, isRetracted: async () => false, read: async () => '', log: () => {},
+      http: { ...http, get: async u => { if (u.includes('openalex')) throw new Error('HTTP 429'); return reply(u); } },
+    }, OPEN_SOURCES.filter(s => ['openalex', 'doaj', 'arxiv'].includes(s.id)));
+    expect(pages.map(p => p.publisher)).toEqual(['Open Grid']);
+    expect([isPrimary('preprint, read as abstract'), isPrimary('academic paper, read as abstract')]).toEqual([false, true]);
+  });
   it('stops asking a source that failed twice in a row', async () => {
     let calls = 0;
     const failures = new Map<string, number>();

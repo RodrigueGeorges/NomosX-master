@@ -51,12 +51,12 @@ function once<T>(http: Http, url: string, load: (url: string) => Promise<T>): Pr
   return cache.get(url)!;
 }
 
-/** GDELT asks for one request every five seconds. */
-let gdeltNext = 0;
-async function gdeltTurn(): Promise<void> {
+/** Some services ask for a pause between two requests: 5 seconds for GDELT, 3 for arXiv. */
+const nextTurn = new Map<string, number>();
+async function turn(service: string, pauseMs: number): Promise<void> {
   const now = Date.now();
-  const wait = Math.max(0, gdeltNext - now);
-  gdeltNext = now + wait + 6000;
+  const wait = Math.max(0, (nextTurn.get(service) ?? 0) - now);
+  nextTurn.set(service, now + wait + pauseMs);
   if (wait) await new Promise(r => setTimeout(r, wait));
 }
 
@@ -181,6 +181,41 @@ export const OPEN_SOURCES: OpenSource[] = [
       }));
     },
   },
+  // The next three have their own quota: research goes on when OpenAlex refuses.
+  {
+    id: 'doaj', kind: 'research', what: 'Open access journals, peer reviewed', licence: 'metadata and abstracts CC0',
+    async find(q, http) {
+      const d = await http.get(`https://doaj.org/api/search/articles/${enc(shortQuery(q))}?pageSize=8`);
+      return list(d?.results).map(r => ({ id: r.id, b: r.bibjson ?? {} })).filter(({ b }) => b.title).map(({ id, b }) => {
+        const doi = list(b.identifier).find(i => i.type === 'doi')?.id;
+        return {
+          title: clean(b.title), url: doi ? `https://doi.org/${doi}` : `https://doaj.org/article/${id}`, text: clean(b.abstract), publisher: b.journal?.title,
+          date: b.year ? [b.year, b.month && String(b.month).padStart(2, '0')].filter(Boolean).join('-') : undefined, type: 'academic paper, read as abstract',
+        };
+      });
+    },
+  },
+  {
+    id: 'hal', kind: 'research', what: 'French public research', licence: 'metadata CC0',
+    async find(q, http) {
+      const first = (x: any) => (Array.isArray(x) ? x[0] : x);
+      const d = await http.get(`https://api.archives-ouvertes.fr/search/?q=${enc(shortQuery(q).split(' ').join(' AND '))}&wt=json&rows=8&fl=docid,title_s,abstract_s,producedDate_tdate,doiId_s,uri_s`);
+      return list(d?.response?.docs).filter(r => r.title_s && r.uri_s).map(r => ({
+        title: clean(first(r.title_s)), url: r.doiId_s ? `https://doi.org/${r.doiId_s}` : r.uri_s, text: clean(list(typeof r.abstract_s === 'string' ? [r.abstract_s] : r.abstract_s).join(' ')), date: day(r.producedDate_tdate), publisher: 'HAL', type: 'academic paper, read as abstract',
+      }));
+    },
+  },
+  {
+    id: 'arxiv', kind: 'research', what: 'Preprints: AI, physics, economics', licence: 'metadata and abstracts CC0',
+    async find(q, http) {
+      await turn('arxiv', 3500);
+      const xml = await http.text(`https://export.arxiv.org/api/query?search_query=${enc(shortQuery(q).split(' ').map(w => `all:${w}`).join(' AND '))}&max_results=8&sortBy=relevance`);
+      const tag = (entry: string, name: string) => clean(entry.match(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`))?.[1]);
+      return (xml.match(/<entry>[\s\S]*?<\/entry>/g) ?? []).map(e => ({
+        title: tag(e, 'title'), url: tag(e, 'id').replace(/^http:/, 'https:'), text: tag(e, 'summary'), date: day(tag(e, 'published')), publisher: 'arXiv', type: 'preprint, read as abstract',
+      }));
+    },
+  },
   {
     id: 'osti', kind: 'research', what: 'US Department of Energy laboratories: energy, nuclear, materials', licence: 'US government, abstracts',
     async find(q, http) {
@@ -193,7 +228,7 @@ export const OPEN_SOURCES: OpenSource[] = [
   {
     id: 'gdelt', kind: 'press', what: 'World press of the last three months, by date and country', licence: 'free for any use with credit, articles read on their own site',
     async find(q, http) {
-      await gdeltTurn();
+      await turn('gdelt', 6000);
       const d = await http.get(`https://api.gdeltproject.org/api/v2/doc/doc?query=${enc(`${shortQuery(q).split(' ').slice(0, 4).join(' ')} sourcelang:english`)}&mode=ArtList&maxrecords=20&format=json&sort=HybridRel&timespan=3months`);
       return list(d?.articles).map(r => ({
         title: clean(r.title), url: r.url, text: '', date: String(r.seendate ?? '').replace(/^(\d{4})(\d{2})(\d{2}).*/, '$1-$2-$3') || undefined, publisher: r.domain,
@@ -238,8 +273,8 @@ export async function searchOpenSources(
       return [];
     }
   }));
-  const ranked = found.flat().map(({ p, kind }) => ({ p, kind, score: matchScore(query, p), title: matchScore(query, { ...p, text: '', hint: '' }) })).filter(x => x.score >= MIN_MATCH)
-    .sort((a, b) => (b.score + b.title / 2) - (a.score + a.title / 2) || (b.p.date ?? '').localeCompare(a.p.date ?? ''));
+  const ranked = found.flat().map(({ p, kind }) => ({ p, kind, score: matchScore(query, p), title: matchScore(query, { ...p, text: '', hint: '' }), penalty: p.type?.startsWith('preprint') ? 0.2 : 0 })).filter(x => x.score >= MIN_MATCH)
+    .sort((a, b) => (b.score + b.title / 2 - b.penalty) - (a.score + a.title / 2 - a.penalty) || (b.p.date ?? '').localeCompare(a.p.date ?? ''));
   const best = await Promise.all(KINDS.map(async kind => {
     for (const { p } of ranked.filter(x => x.kind === kind).slice(0, TRIES)) {
       const doi = p.url.match(/^https:\/\/doi\.org\/(.+)$/)?.[1];
