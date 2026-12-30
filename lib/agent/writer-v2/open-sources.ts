@@ -81,10 +81,11 @@ export const OPEN_SOURCES: OpenSource[] = [
     },
   },
   {
-    // Harvard Dataverse refuses programs (403). It registers its datasets here, as do most repositories.
-    id: 'datacite', what: 'Research datasets of all repositories, Harvard Dataverse included', licence: 'metadata CC0',
+    // Harvard Dataverse refuses programs (403) and registers its datasets here, under this prefix.
+    // Without the prefix the search takes longer than we can wait.
+    id: 'datacite', what: 'Research datasets of Harvard Dataverse', licence: 'metadata CC0',
     async find(q, http) {
-      const d = await http.get(`https://api.datacite.org/dois?query=${enc(`titles.title:(${shortQuery(q).split(' ').slice(0, 3).join(' AND ')})`)}&resource-type-id=dataset&sort=relevance&page[size]=8`);
+      const d = await http.get(`https://api.datacite.org/dois?query=${enc(`titles.title:(${shortQuery(q).split(' ').slice(0, 3).join(' AND ')})`)}&prefix=10.7910&resource-type-id=dataset&page[size]=8`);
       return list(d?.data).map(r => r.attributes ?? {}).filter(a => a.doi && a.titles?.[0]?.title).map(a => ({
         title: clean(a.titles[0].title), url: `https://doi.org/${a.doi}`, text: clean(list(a.descriptions).map(x => x.description).join(' ')),
         date: day(a.published ?? a.publicationYear), publisher: clean(a.publisher?.name ?? a.publisher), type: 'research dataset, read as description',
@@ -126,26 +127,36 @@ export function matchScore(query: string, page: WebPage): number {
 
 export async function searchOpenSources(
   query: string,
-  deps: { http: Http; read: (url: string) => Promise<string>; env: Record<string, string | undefined>; isRetracted: (doi: string) => Promise<boolean>; log: (l: string) => void },
+  deps: { http: Http; read: (url: string) => Promise<string>; env: Record<string, string | undefined>; isRetracted: (doi: string) => Promise<boolean>; log: (l: string) => void; failures?: Map<string, number> },
   limit = 2,
   sources = OPEN_SOURCES,
 ): Promise<WebPage[]> {
   if (!shortQuery(query)) return [];
   const found = await Promise.all(sources.map(async s => {
     const key = s.key ? deps.env[s.key] ?? '' : '';
-    if (s.key && !key) return [];
-    try { return (await s.find(query, deps.http, key)).filter(p => /^https?:\/\//.test(p.url ?? '')); } catch (e) {
+    // Two failures in a row: left alone for the rest of the run.
+    const failed = deps.failures?.get(s.id) ?? 0;
+    if ((s.key && !key) || failed >= 2) return [];
+    try {
+      const pages = (await s.find(query, deps.http, key)).filter(p => /^https?:\/\//.test(p.url ?? ''));
+      deps.failures?.delete(s.id);
+      return pages.map(p => ({ p, from: s.id }));
+    } catch (e) {
+      deps.failures?.set(s.id, failed + 1);
       // Never log the address: it can carry a key.
       deps.log(`[writer-v2] open source ${s.id}: unavailable (${((e as Error).message ?? '').split(/https?:/)[0].slice(0, 80)})`);
       return [];
     }
   }));
-  const ranked = found.flat().map(p => ({ p, score: matchScore(query, p), title: matchScore(query, { ...p, text: '' }) })).filter(x => x.score >= MIN_MATCH)
+  const ranked = found.flat().map(({ p, from }) => ({ p, from, score: matchScore(query, p), title: matchScore(query, { ...p, text: '' }) })).filter(x => x.score >= MIN_MATCH)
     .sort((a, b) => (b.score + b.title / 2) - (a.score + a.title / 2) || (b.p.date ?? '').localeCompare(a.p.date ?? ''));
   const out: WebPage[] = [];
+  // One document per source: two texts of the same archive rarely say two things.
+  const used = new Set<string>();
   let tried = 0;
-  for (const { p } of ranked) {
+  for (const { p, from } of ranked) {
     if (out.length >= limit || tried >= limit * 3) break;
+    if (used.has(from)) continue;
     tried++;
     const doi = p.url.match(/^https:\/\/doi\.org\/(.+)$/)?.[1];
     if (doi && await deps.isRetracted(doi)) continue;
@@ -154,7 +165,7 @@ export async function searchOpenSources(
     if (text.length < MIN_TEXT) continue;
     // An opened page answers for itself, without its title. One passage must carry the words together: a long law contains them all somewhere.
     const passage = bestWindow(text, keywords(query), 3000).text;
-    if (matchScore(query, { ...p, title: opened ? '' : p.title, text: passage }) >= MIN_MATCH_READ) out.push({ ...p, text });
+    if (matchScore(query, { ...p, title: opened ? '' : p.title, text: passage }) >= MIN_MATCH_READ) { out.push({ ...p, text }); used.add(from); }
   }
   return out;
 }

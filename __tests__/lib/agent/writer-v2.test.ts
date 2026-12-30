@@ -335,6 +335,13 @@ describe('writer v2 open sources', () => {
     expect(pages.map(p => p.publisher)).toEqual(expect.arrayContaining(['Energy Department', 'European Union, EUR-Lex']));
     expect(pages.map(p => p.publisher)).not.toContain('Grid Lab');
   });
+  it('stops asking a source that failed twice in a row', async () => {
+    let calls = 0;
+    const failures = new Map<string, number>();
+    const dead = [{ id: 'dead', what: '', licence: '', find: async () => { calls++; throw new Error('timeout'); } }];
+    for (let i = 0; i < 4; i++) await searchOpenSources('power cable', { http, env: {}, read: async () => '', isRetracted: async () => false, log: () => {}, failures }, 2, dead);
+    expect(calls).toBe(2);
+  });
   it('reads the official machine address and refuses a page that only shares its title', async () => {
     const asked: string[] = [];
     const run = (body: string) => searchOpenSources('power cable agreement', { http, env: {}, isRetracted: async () => false, log: () => {}, read: async u => { asked.push(u); return body; } }, 1,
@@ -363,8 +370,9 @@ describe('writer v2 open sources', () => {
     const page = (title: string, date: string, text: string) => ({ title, date, text, url: `https://x.org/${date}` });
     const old = page('Power cable agreement', '1959-01-01', long), recent = page('Power cable agreement', '2031-01-01', long);
     const stray = page('State agreement on cable rules', '2032-01-01', 'Agreement on cable rules between a state and an agency. '.repeat(15));
+    const from = (id: string, ...found: any[]) => ({ id, what: '', licence: '', find: async () => found });
     const pages = await searchOpenSources('power cable agreement ministries', { http, env: {}, read: async () => '', isRetracted: async () => false, log: () => {} }, 3,
-      [{ id: 's', what: '', licence: '', find: async () => [stray, old, recent] }]);
+      [from('a', stray), from('b', old), from('c', recent, { ...old, date: '1960-01-01' })]);
     expect(pages.map(p => p.date)).toEqual(['2031-01-01', '1959-01-01']);
   });
   it('keeps only licences open to commercial reuse', () => {

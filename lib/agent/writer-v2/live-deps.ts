@@ -57,13 +57,14 @@ async function searchWeb(query: string, log: (l: string) => void): Promise<WebPa
 
 export function liveDeps(log: (l: string) => void = console.log): WriterDeps {
   if (!minicheckEnabled()) throw new Error('NOMOSX_MINICHECK=1 and QUANT_SERVICE_URL are required');
+  const failures = new Map<string, number>();
   return {
     family: role => FAMILY[role],
     log,
     async search(query) {
       const [own, open] = await Promise.all([
         liveCorpus(query),
-        searchOpenSources(query, { http, read: readPage, env: process.env, isRetracted, log }),
+        searchOpenSources(query, { http, read: readPage, env: process.env, isRetracted, log, failures }),
       ]);
       log(`[writer-v2] open sources: ${open.map(p => `${p.publisher} "${p.title.slice(0, 50)}"`).join(' ; ') || 'nothing close enough'} for "${query}"`);
       log(`[writer-v2] own index: ${own.length ? `"${own[0].title.slice(0, 70)}"` : 'nothing usable'} for "${query}"`);

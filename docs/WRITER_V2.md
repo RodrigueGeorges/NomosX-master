@@ -35,7 +35,7 @@ Test C starts from `{"question": "...", "today": "..."}` alone. Below 40 facts, 
 ## Known limits
 
 - The critic, Nemotron, also sits on the jury. It never sees the note as critic, but the two roles are not fully independent.
-- Then up to two documents from the free sources in `open-sources.ts`: Federal Register, govinfo, EUR-Lex, World Bank, DataCite (datasets, Harvard Dataverse included), Europe PMC and ReliefWeb. govinfo and ReliefWeb need a free key or name. The Springer Nature API is left out: its free access is for non-commercial use. Check them all with `scripts/probe-open-sources.mts`.
+- Then up to two documents from the free sources in `open-sources.ts`: Federal Register, govinfo, EUR-Lex, World Bank, DataCite (Harvard Dataverse datasets), Europe PMC and ReliefWeb. govinfo and ReliefWeb need a free key or name. The Springer Nature API is left out: its free access is for non-commercial use. Check them all with `scripts/probe-open-sources.mts`.
 - A site that serves a block page with HTTP 200 is treated as a refusal. Federal Register texts are read on govinfo and EU texts on Cellar, the addresses meant for programs.
 - Research papers are checked against three local controls, all free. Retraction Watch: a retracted paper is dropped. FLoRA (CC BY 4.0): failed or mixed replications are shown to every model and printed in the references. `stats-check.ts`: p-values, confidence intervals and percentages that do not add up are shown to the models, never printed.
 - The two lists are local copies: `git clone --depth 1 https://gitlab.com/crossref/retraction-watch-data data/retraction-watch-data` and `git clone --depth 1 https://github.com/forrtproject/flora-validation data/flora-validation`.
