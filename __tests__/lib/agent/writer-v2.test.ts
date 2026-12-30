@@ -307,10 +307,9 @@ describe('writer v2 open sources', () => {
     'govinfo.gov': { results: [{ title: 'Hearing on power cable', packageId: 'CHRG-1', granuleId: null, dateIssued: '2031-02-03', governmentAuthor: ['Senate'] }] },
     'publications.europa.eu': { results: { bindings: [{ celex: { value: '32031R0001' }, title: { value: 'Regulation on power cable' }, date: { value: '2031-03-04' } }] } },
     'worldbank.org': { documents: { D1: { display_title: 'Power cable report', url: 'http://documents.worldbank.org/x', abstracts: { 'cdata!': long }, docdt: '2031-04-05T00:00:00Z' }, facets: {} } },
-    'dataverse.harvard.edu': { data: { items: [{ type: 'dataset', name: 'Power cable data', url: 'https://doi.org/10.7910/DVN/1', description: `<p>${long}</p>`, published_at: '2031-05-06T00:00:00Z', name_of_dataverse: 'Grid Lab' }] } },
+    'api.datacite.org': { data: [{ attributes: { doi: '10.7910/DVN/1', titles: [{ title: 'Power cable data' }], descriptions: [{ description: `<p>${long}</p>` }], published: '2031-05-06', publisher: 'Grid Lab' } }] },
     'ebi.ac.uk': { resultList: { result: [{ title: 'Closed', doi: '10.2/a', license: 'cc by-nc', abstractText: long }, { title: 'Power cable health', doi: '10.2/b', license: 'cc by', abstractText: long, firstPublicationDate: '2031-06-07' }] } },
     'reliefweb.int': { data: [{ fields: { title: 'Power cable update', body: long, url_alias: 'https://reliefweb.int/report/x', date: { original: '2031-08-09T00:00:00+00:00' }, source: [{ name: 'Relief Agency' }] } }] },
-    'springernature.com': { records: [{ title: 'Power cable physics', doi: '10.3/c', abstract: { p: [long] }, publicationDate: '2031-07-08', publicationName: 'Grid Letters' }] },
   };
   const reply = async (url: string) => { const k = Object.keys(answers).find(h => new URL(url).hostname.endsWith(h)); if (!k) throw new Error('HTTP 500'); return answers[k]; };
   const http = { get: reply, post: reply };
@@ -330,11 +329,19 @@ describe('writer v2 open sources', () => {
       env: {}, isRetracted: async d => d === '10.7910/DVN/1', read: async () => long, log: l => logs.push(l),
       http: { get: async u => { asked.push(u); if (u.includes('worldbank')) throw new Error('fetch failed https://x?api_key=secret'); return reply(u); }, post: reply },
     }, 9);
-    expect(asked.join()).not.toContain('springernature');
+    expect(asked.join()).not.toContain('reliefweb');
     expect(logs.join()).toContain('world-bank: unavailable');
     expect(logs.join()).not.toContain('secret');
     expect(pages.map(p => p.publisher)).toEqual(expect.arrayContaining(['Energy Department', 'European Union, EUR-Lex']));
     expect(pages.map(p => p.publisher)).not.toContain('Grid Lab');
+  });
+  it('prefers the recent document and drops one that only shares a word or two', async () => {
+    const page = (title: string, date: string, text: string) => ({ title, date, text, url: `https://x.org/${date}` });
+    const old = page('Power cable agreement', '1959-01-01', long), recent = page('Power cable agreement', '2031-01-01', long);
+    const stray = page('State agreement on cable rules', '2032-01-01', 'Agreement on cable rules between a state and an agency. '.repeat(15));
+    const pages = await searchOpenSources('power cable agreement ministries', { http, env: {}, read: async () => '', isRetracted: async () => false, log: () => {} }, 3,
+      [{ id: 's', what: '', licence: '', find: async () => [stray, old, recent] }]);
+    expect(pages.map(p => p.date)).toEqual(['2031-01-01', '1959-01-01']);
   });
   it('keeps only licences open to commercial reuse', () => {
     expect(['cc by', 'CC BY 4.0', 'cc0', 'https://creativecommons.org/licenses/by/4.0/', 'cc by-nc', 'CC BY-NC-SA', '', undefined].map(reusable)).toEqual([true, true, true, true, false, false, false, false]);

@@ -4,6 +4,7 @@
  * skipped. Check them all for $0: scripts/probe-open-sources.mts
  */
 import { keywords } from './keywords';
+import { bestWindow } from './research';
 import type { WebPage } from './types';
 
 export interface OpenSource {
@@ -75,11 +76,13 @@ export const OPEN_SOURCES: OpenSource[] = [
     },
   },
   {
-    id: 'dataverse', what: 'Research datasets: polls, conflict and economic series', licence: 'CC0 by default, set per dataset',
+    // Harvard Dataverse refuses programs (403). It registers its datasets here, as do most repositories.
+    id: 'datacite', what: 'Research datasets of all repositories, Harvard Dataverse included', licence: 'metadata CC0',
     async find(q, http) {
-      const d = await http.get(`https://dataverse.harvard.edu/api/search?q=${enc(shortQuery(q))}&type=dataset&per_page=6`);
-      return list(d?.data?.items).filter(r => r.type === 'dataset').map(r => ({
-        title: clean(r.name), url: r.url, text: clean(r.description), date: day(r.published_at), publisher: clean(r.name_of_dataverse) || 'Harvard Dataverse', type: 'research dataset, read as description',
+      const d = await http.get(`https://api.datacite.org/dois?query=${enc(shortQuery(q).split(' ').join(' AND '))}&resource-type-id=dataset&sort=relevance&page[size]=8`);
+      return list(d?.data).map(r => r.attributes ?? {}).filter(a => a.doi && a.titles?.[0]?.title).map(a => ({
+        title: clean(a.titles[0].title), url: `https://doi.org/${a.doi}`, text: clean(list(a.descriptions).map(x => x.description).join(' ')),
+        date: day(a.published ?? a.publicationYear), publisher: clean(a.publisher?.name ?? a.publisher), type: 'research dataset, read as description',
       }));
     },
   },
@@ -89,15 +92,6 @@ export const OPEN_SOURCES: OpenSource[] = [
       const d = await http.get(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${enc(`${shortQuery(q)} AND OPEN_ACCESS:y`)}&format=json&resultType=core&pageSize=8`);
       return list(d?.resultList?.result).filter(r => r.doi && reusable(r.license)).map(r => ({
         title: clean(r.title), url: `https://doi.org/${r.doi}`, text: clean(r.abstractText), date: day(r.firstPublicationDate), publisher: r.journalInfo?.journal?.title, type: 'academic paper, read as abstract',
-      }));
-    },
-  },
-  {
-    id: 'springer-nature', what: 'Nature and SpringerLink, open access articles only', licence: 'open access, licence of each article', key: 'SPRINGER_API_KEY',
-    async find(q, http, key) {
-      const d = await http.get(`https://api.springernature.com/openaccess/json?q=${enc(shortQuery(q))}&p=6&api_key=${enc(key)}`);
-      return list(d?.records).filter(r => r.doi).map(r => ({
-        title: clean(r.title), url: `https://doi.org/${r.doi}`, text: clean(typeof r.abstract === 'string' ? r.abstract : list(r.abstract?.p).join(' ')), date: day(r.publicationDate), publisher: r.publicationName, type: 'academic paper, read as abstract',
       }));
     },
   },
@@ -116,6 +110,8 @@ export const OPEN_SOURCES: OpenSource[] = [
 const MIN_TEXT = 600;
 /** Share of the query's words a document must carry to be worth reading. */
 const MIN_MATCH = 0.5;
+/** Stricter once the text is open: a title alone can be too short to judge. */
+const MIN_MATCH_READ = 0.75;
 
 export function matchScore(query: string, page: WebPage): number {
   const words = keywords(query).filter(w => !/^\d+$/.test(w));
@@ -139,7 +135,8 @@ export async function searchOpenSources(
       return [];
     }
   }));
-  const ranked = found.flat().map(p => ({ p, score: matchScore(query, p) })).filter(x => x.score >= MIN_MATCH).sort((a, b) => b.score - a.score);
+  const ranked = found.flat().map(p => ({ p, score: matchScore(query, p) })).filter(x => x.score >= MIN_MATCH)
+    .sort((a, b) => b.score - a.score || (b.p.date ?? '').localeCompare(a.p.date ?? ''));
   const out: WebPage[] = [];
   let tried = 0;
   for (const { p } of ranked) {
@@ -148,7 +145,10 @@ export async function searchOpenSources(
     const doi = p.url.match(/^https:\/\/doi\.org\/(.+)$/)?.[1];
     if (doi && await deps.isRetracted(doi)) continue;
     const text = p.text.length >= MIN_TEXT || doi ? p.text : await deps.read(p.url) || p.text;
-    if (text.length >= MIN_TEXT) out.push({ ...p, text });
+    if (text.length < MIN_TEXT) continue;
+    // One passage must carry the words together: a long law contains them all somewhere.
+    const passage = bestWindow(text, keywords(query), 3000).text;
+    if (matchScore(query, { ...p, text: passage }) >= MIN_MATCH_READ) out.push({ ...p, text });
   }
   return out;
 }
