@@ -33,7 +33,7 @@ for (const s of OPEN_SOURCES) {
   const { text, reason } = await openPage(at);
   console.log(`${s.id.padEnd(17)} ${reason}, ${text.length} chars | ${at}${text ? `\n                  "${text.slice(0, 160).replace(/\s+/g, ' ')}"` : ''}`);
 }
-const kept = await searchOpenSources(query, { http, read: readPage, env: process.env, isRetracted: async (d: string) => retractedLocally(d) === true, log: console.log }, 4);
+const kept = await searchOpenSources(query, { http, read: readPage, env: process.env, isRetracted: async (d: string) => retractedLocally(d) === true, log: console.log });
 for (const p of kept) console.log(`KEPT  ${p.date ?? 'no date'} | ${p.publisher} | ${p.text.length} chars | ${p.title.slice(0, 80)}\n      "${p.text.slice(0, 160).replace(/\s+/g, ' ')}"`);
 if (!kept.length) console.log('KEPT  nothing');
 process.exit(0);

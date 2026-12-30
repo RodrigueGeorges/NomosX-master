@@ -4,11 +4,18 @@
  * skipped. Check them all for $0: scripts/probe-open-sources.mts
  */
 import { keywords } from './keywords';
+import { invertedIndexToText } from '../../text';
+import { FEEDS, readFeed } from './feeds';
 import { bestWindow } from './research';
+import { parseCsv } from './retractions';
 import type { WebPage } from './types';
+
+/** One document of each kind per query: four angles rather than four copies. */
+export const KINDS = ['official', 'analysis', 'research', 'press'] as const;
 
 export interface OpenSource {
   id: string;
+  kind: (typeof KINDS)[number];
   what: string;
   licence: string;
   /** Free key to request. Without it the source is skipped. */
@@ -17,6 +24,7 @@ export interface OpenSource {
 }
 
 export interface Http {
+  text: (url: string) => Promise<string>;
   get: (url: string) => Promise<any>;
   post: (url: string, body: unknown, type?: 'json' | 'form') => Promise<any>;
 }
@@ -34,9 +42,27 @@ export const reusable = (licence: unknown): boolean => {
   return /\bcc ?0\b|\bcc by\b|public domain|creativecommons\.org\/(licenses\/by\/|publicdomain)/.test(l) && !/\bnc\b|\/by nc/.test(l);
 };
 
+/** Lists that serve every query of a run are fetched once. A failure is not kept. */
+const fetched = new WeakMap<Http, Map<string, Promise<any>>>();
+function once<T>(http: Http, url: string, load: (url: string) => Promise<T>): Promise<T> {
+  const cache = fetched.get(http) ?? new Map<string, Promise<any>>();
+  fetched.set(http, cache);
+  if (!cache.has(url)) cache.set(url, load(url).catch(e => { cache.delete(url); throw e; }));
+  return cache.get(url)!;
+}
+
+/** GDELT asks for one request every five seconds. */
+let gdeltNext = 0;
+async function gdeltTurn(): Promise<void> {
+  const now = Date.now();
+  const wait = Math.max(0, gdeltNext - now);
+  gdeltNext = now + wait + 6000;
+  if (wait) await new Promise(r => setTimeout(r, wait));
+}
+
 export const OPEN_SOURCES: OpenSource[] = [
   {
-    id: 'federal-register', what: 'US rules, notices and presidential documents', licence: 'US public domain',
+    id: 'federal-register', kind: 'official', what: 'US rules, notices and presidential documents', licence: 'US public domain',
     async find(q, http) {
       const fields = ['title', 'abstract', 'html_url', 'publication_date', 'document_number', 'agencies'].map(f => `fields[]=${f}`).join('&');
       const d = await http.get(`https://www.federalregister.gov/api/v1/documents.json?conditions[term]=${enc(shortQuery(q))}&per_page=6&order=relevance&${fields}`);
@@ -47,7 +73,7 @@ export const OPEN_SOURCES: OpenSource[] = [
     },
   },
   {
-    id: 'govinfo', what: 'US Congress: hearings, reports, bills, laws', licence: 'US public domain', key: 'DATA_GOV_API_KEY',
+    id: 'govinfo', kind: 'official', what: 'US Congress: hearings, reports, bills, laws', licence: 'US public domain', key: 'DATA_GOV_API_KEY',
     async find(q, http, key) {
       const d = await http.post(`https://api.govinfo.gov/search?api_key=${enc(key)}`, { query: shortQuery(q), pageSize: 6, offsetMark: '*', sorts: [{ field: 'score', sortOrder: 'DESC' }] });
       return list(d?.results).filter(r => r.packageId).map(r => ({
@@ -57,7 +83,7 @@ export const OPEN_SOURCES: OpenSource[] = [
     },
   },
   {
-    id: 'eur-lex', what: 'EU law and Commission documents', licence: 'free reuse, Decision 2011/833/EU',
+    id: 'eur-lex', kind: 'official', what: 'EU law and Commission documents', licence: 'free reuse, Decision 2011/833/EU',
     async find(q, http) {
       // Queries open with the actors: the last words are the common ones.
       const words = shortQuery(q).split(' ').filter(w => /^[a-z]+$/.test(w)).slice(0, 3);
@@ -72,7 +98,7 @@ export const OPEN_SOURCES: OpenSource[] = [
     },
   },
   {
-    id: 'world-bank', what: 'World Bank reports and working papers', licence: 'mostly CC BY',
+    id: 'world-bank', kind: 'official', what: 'World Bank reports and working papers', licence: 'mostly CC BY',
     async find(q, http) {
       const d = await http.get(`https://search.worldbank.org/api/v3/wds?format=json&qterm=${enc(shortQuery(q))}&rows=6&fl=docdt,abstracts,display_title,url,docty`);
       return list(d?.documents).filter(r => r?.display_title).map(r => ({
@@ -83,7 +109,7 @@ export const OPEN_SOURCES: OpenSource[] = [
   {
     // Harvard Dataverse refuses programs (403) and registers its datasets here, under this prefix.
     // Without the prefix the search takes longer than we can wait.
-    id: 'datacite', what: 'Research datasets of Harvard Dataverse', licence: 'metadata CC0',
+    id: 'datacite', kind: 'research', what: 'Research datasets of Harvard Dataverse', licence: 'metadata CC0',
     async find(q, http) {
       const d = await http.get(`https://api.datacite.org/dois?query=${enc(`titles.title:(${shortQuery(q).split(' ').slice(0, 3).join(' AND ')})`)}&prefix=10.7910&resource-type-id=dataset&page[size]=8`);
       return list(d?.data).map(r => r.attributes ?? {}).filter(a => a.doi && a.titles?.[0]?.title).map(a => ({
@@ -93,7 +119,7 @@ export const OPEN_SOURCES: OpenSource[] = [
     },
   },
   {
-    id: 'europe-pmc', what: 'Life sciences and public health, open licences only', licence: 'CC BY or CC0, others refused',
+    id: 'europe-pmc', kind: 'research', what: 'Life sciences and public health, open licences only', licence: 'CC BY or CC0, others refused',
     async find(q, http) {
       const d = await http.get(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${enc(`${shortQuery(q)} AND OPEN_ACCESS:y`)}&format=json&resultType=core&pageSize=8`);
       return list(d?.resultList?.result).filter(r => r.doi && reusable(r.license)).map(r => ({
@@ -102,7 +128,7 @@ export const OPEN_SOURCES: OpenSource[] = [
     },
   },
   {
-    id: 'reliefweb', what: 'UN and humanitarian field reports', licence: 'read and cited, never redistributed', key: 'RELIEFWEB_APPNAME',
+    id: 'reliefweb', kind: 'analysis', what: 'UN and humanitarian field reports', licence: 'read and cited, never redistributed', key: 'RELIEFWEB_APPNAME',
     async find(q, http, key) {
       const fields = ['title', 'body', 'url_alias', 'date.original', 'source.name'].map(f => `fields[include][]=${f}`).join('&');
       const d = await http.get(`https://api.reliefweb.int/v2/reports?appname=${enc(key)}&query[value]=${enc(shortQuery(q))}&query[operator]=AND&limit=6&${fields}`);
@@ -111,24 +137,88 @@ export const OPEN_SOURCES: OpenSource[] = [
       }));
     },
   },
+  {
+    id: 'gov-uk', kind: 'official', what: 'UK government policy papers, statements, treaties', licence: 'Open Government Licence v3',
+    async find(q, http) {
+      const d = await http.get(`https://www.gov.uk/api/search.json?q=${enc(shortQuery(q))}&count=8&fields=title,description,link,public_timestamp,organisations`);
+      return list(d?.results).filter(r => String(r.link).startsWith('/')).map(r => ({
+        title: clean(r.title), url: `https://www.gov.uk${r.link}`, text: '', hint: clean(r.description), date: day(r.public_timestamp), publisher: r.organisations?.[0]?.title ?? 'UK Government', type: 'official document',
+      }));
+    },
+  },
+  {
+    id: 'crs', kind: 'analysis', what: 'Congressional Research Service reports, full text', licence: 'US public domain',
+    async find(q, http) {
+      const [head, ...rows] = await once(http, 'https://www.everycrsreport.com/reports.csv', async u => parseCsv(await http.text(u)));
+      const at = (n: string) => head.indexOf(n);
+      const [num, title, date, html] = [at('number'), at('title'), at('latestPubDate'), at('latestHTML')];
+      if (Math.min(num, title, date, html) < 0) throw new Error('unexpected columns');
+      return rows.filter(r => r[html]).map(r => ({
+        title: clean(r[title]), url: `https://www.everycrsreport.com/reports/${r[num]}.html`, readAt: `https://www.everycrsreport.com/${r[html]}`,
+        text: '', date: day(r[date]), publisher: 'Congressional Research Service', type: 'government research report',
+      })).map(p => ({ p, s: matchScore(q, p) })).filter(x => x.s >= MIN_MATCH)
+        .sort((a, b) => b.s - a.s || (b.p.date ?? '').localeCompare(a.p.date ?? '')).slice(0, 6).map(x => x.p);
+    },
+  },
+  {
+    id: 'institutes', kind: 'analysis', what: `${FEEDS.length} feeds of institutes and international bodies, latest posts`, licence: 'read and cited, never redistributed',
+    async find(q, http) {
+      const all = await Promise.all(FEEDS.map(([publisher, url, type]) => once(http, url, async u => {
+        try { return await readFeed(await http.text(u), publisher, type); } catch { return []; }
+      })));
+      if (!all.some(f => f.length)) throw new Error('no feed answers');
+      return all.flat().filter(p => matchScore(q, p) >= MIN_MATCH);
+    },
+  },
+  {
+    id: 'openalex', kind: 'research', what: 'Papers of the last three years, beyond our own index', licence: 'metadata and abstracts CC0',
+    async find(q, http) {
+      const since = new Date(Date.now() - 3 * 365 * 86_400_000).toISOString().slice(0, 10);
+      const key = process.env.OPENALEX_API_KEY ? `&api_key=${enc(process.env.OPENALEX_API_KEY)}` : '';
+      const d = await http.get(`https://api.openalex.org/works?search=${enc(shortQuery(q))}&filter=has_abstract:true,is_retracted:false,from_publication_date:${since}&per-page=8${key}`);
+      return list(d?.results).filter(r => r.doi).map(r => ({
+        title: clean(r.title), url: r.doi, text: clean(invertedIndexToText(r.abstract_inverted_index)), date: day(r.publication_date), publisher: r.primary_location?.source?.display_name, type: 'academic paper, read as abstract',
+      }));
+    },
+  },
+  {
+    id: 'osti', kind: 'research', what: 'US Department of Energy laboratories: energy, nuclear, materials', licence: 'US government, abstracts',
+    async find(q, http) {
+      const d = await http.get(`https://www.osti.gov/api/v1/records?q=${enc(shortQuery(q))}&rows=8`);
+      return list(d).filter(r => r.osti_id).map(r => ({
+        title: clean(r.title), url: `https://www.osti.gov/biblio/${r.osti_id}`, text: clean(r.description ?? r.abstract), date: day(r.publication_date), publisher: clean(list(r.research_orgs)[0]) || 'US Department of Energy, OSTI', type: 'government research report, read as abstract',
+      }));
+    },
+  },
+  {
+    id: 'gdelt', kind: 'press', what: 'World press of the last three months, by date and country', licence: 'free for any use with credit, articles read on their own site',
+    async find(q, http) {
+      await gdeltTurn();
+      const d = await http.get(`https://api.gdeltproject.org/api/v2/doc/doc?query=${enc(`${shortQuery(q).split(' ').slice(0, 4).join(' ')} sourcelang:english`)}&mode=ArtList&maxrecords=20&format=json&sort=HybridRel&timespan=3months`);
+      return list(d?.articles).map(r => ({
+        title: clean(r.title), url: r.url, text: '', date: String(r.seendate ?? '').replace(/^(\d{4})(\d{2})(\d{2}).*/, '$1-$2-$3') || undefined, publisher: r.domain,
+      }));
+    },
+  },
 ];
 
 const MIN_TEXT = 600;
+/** Pages opened per kind before giving up. */
+const TRIES = 4;
 /** Share of the query's words a document must carry to be worth reading. */
-const MIN_MATCH = 0.5;
+const MIN_MATCH = 0.4;
 /** Stricter once the text is open: a title alone can be too short to judge. */
 const MIN_MATCH_READ = 0.75;
 
 export function matchScore(query: string, page: WebPage): number {
   const words = keywords(query).filter(w => !/^\d+$/.test(w));
-  const text = `${page.title} ${page.text}`.toLowerCase();
+  const text = `${page.title} ${page.hint ?? ''} ${page.text}`.toLowerCase();
   return words.length ? words.filter(w => text.includes(w)).length / words.length : 0;
 }
 
 export async function searchOpenSources(
   query: string,
   deps: { http: Http; read: (url: string) => Promise<string>; env: Record<string, string | undefined>; isRetracted: (doi: string) => Promise<boolean>; log: (l: string) => void; failures?: Map<string, number> },
-  limit = 2,
   sources = OPEN_SOURCES,
 ): Promise<WebPage[]> {
   if (!shortQuery(query)) return [];
@@ -140,7 +230,7 @@ export async function searchOpenSources(
     try {
       const pages = (await s.find(query, deps.http, key)).filter(p => /^https?:\/\//.test(p.url ?? ''));
       deps.failures?.delete(s.id);
-      return pages.map(p => ({ p, from: s.id }));
+      return pages.map(p => ({ p, kind: s.kind }));
     } catch (e) {
       deps.failures?.set(s.id, failed + 1);
       // Never log the address: it can carry a key.
@@ -148,24 +238,20 @@ export async function searchOpenSources(
       return [];
     }
   }));
-  const ranked = found.flat().map(({ p, from }) => ({ p, from, score: matchScore(query, p), title: matchScore(query, { ...p, text: '' }) })).filter(x => x.score >= MIN_MATCH)
+  const ranked = found.flat().map(({ p, kind }) => ({ p, kind, score: matchScore(query, p), title: matchScore(query, { ...p, text: '', hint: '' }) })).filter(x => x.score >= MIN_MATCH)
     .sort((a, b) => (b.score + b.title / 2) - (a.score + a.title / 2) || (b.p.date ?? '').localeCompare(a.p.date ?? ''));
-  const out: WebPage[] = [];
-  // One document per source: two texts of the same archive rarely say two things.
-  const used = new Set<string>();
-  let tried = 0;
-  for (const { p, from } of ranked) {
-    if (out.length >= limit || tried >= limit * 3) break;
-    if (used.has(from)) continue;
-    tried++;
-    const doi = p.url.match(/^https:\/\/doi\.org\/(.+)$/)?.[1];
-    if (doi && await deps.isRetracted(doi)) continue;
-    const opened = p.text.length >= MIN_TEXT || doi ? '' : await deps.read(p.readAt ?? p.url);
-    const text = opened || p.text;
-    if (text.length < MIN_TEXT) continue;
-    // An opened page answers for itself, without its title. One passage must carry the words together: a long law contains them all somewhere.
-    const passage = bestWindow(text, keywords(query), 3000).text;
-    if (matchScore(query, { ...p, title: opened ? '' : p.title, text: passage }) >= MIN_MATCH_READ) { out.push({ ...p, text }); used.add(from); }
-  }
-  return out;
+  const best = await Promise.all(KINDS.map(async kind => {
+    for (const { p } of ranked.filter(x => x.kind === kind).slice(0, TRIES)) {
+      const doi = p.url.match(/^https:\/\/doi\.org\/(.+)$/)?.[1];
+      if (doi && await deps.isRetracted(doi)) continue;
+      const opened = p.text.length >= MIN_TEXT || doi ? '' : await deps.read(p.readAt ?? p.url);
+      const text = opened || p.text;
+      if (text.length < MIN_TEXT) continue;
+      // An opened page answers for itself, without its title. One passage must carry the words together: a long law contains them all somewhere.
+      const passage = bestWindow(text, keywords(query), 3000).text;
+      if (matchScore(query, { ...p, hint: '', title: opened ? '' : p.title, text: passage }) >= MIN_MATCH_READ) return { ...p, text };
+    }
+    return null;
+  }));
+  return best.filter((p): p is NonNullable<typeof p> => p !== null);
 }

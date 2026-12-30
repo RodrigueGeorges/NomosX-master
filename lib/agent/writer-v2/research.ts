@@ -8,8 +8,8 @@ import { strayNumbers } from './numbers';
 import { WriterStopError, type RunStore } from './run-store';
 import type { Fact, ResearchResult, SourceMeta, Weakness, WeaknessResearch, WebPage, WriterDeps, WriterInput } from './types';
 
-/** One from our index, two from the free sources, two from the web. */
-const PAGES_PER_WEAKNESS = 5;
+/** One from our index, four kinds of free sources, two from the web. */
+const PAGES_PER_WEAKNESS = 7;
 const STORED_PER_WEAKNESS = 2;
 const FACTS_PER_PAGE = 4;
 const MIN_PAGE_CHARS = 600;

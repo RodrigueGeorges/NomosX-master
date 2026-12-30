@@ -63,6 +63,8 @@ export interface WebPage {
   publisher?: string;
   /** Official machine address of the text, when it differs from the page we cite. */
   readAt?: string;
+  /** Words of a summary that help to choose the page. Never read as its text. */
+  hint?: string;
   /** Set when the provider knows it. Otherwise the host decides. */
   type?: string;
 }
