@@ -33,6 +33,7 @@ const enc = encodeURIComponent;
 const clean = (s: unknown): string => String(s ?? '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 const day = (s: unknown): string | undefined => String(s ?? '').match(/^\d{4}(-\d{2}(-\d{2})?)?/)?.[0];
 const list = (x: any): any[] => (Array.isArray(x) ? x : x && typeof x === 'object' ? Object.values(x) : []);
+const yearsAgo = (n: number): string => new Date(Date.now() - n * 365 * 86_400_000).toISOString().slice(0, 10);
 /** Official engines require every word: five are enough. */
 export const shortQuery = (query: string): string => keywords(query).filter(w => !/^\d+$/.test(w)).slice(0, 5).join(' ');
 
@@ -153,7 +154,7 @@ export const OPEN_SOURCES: OpenSource[] = [
       const at = (n: string) => head.indexOf(n);
       const [num, title, date, html] = [at('number'), at('title'), at('latestPubDate'), at('latestHTML')];
       if (Math.min(num, title, date, html) < 0) throw new Error('unexpected columns');
-      return rows.filter(r => r[html]).map(r => ({
+      return rows.filter(r => r[html] && r[date] >= yearsAgo(10)).map(r => ({
         title: clean(r[title]), url: `https://www.everycrsreport.com/reports/${r[num]}.html`, readAt: `https://www.everycrsreport.com/${r[html]}`,
         text: '', date: day(r[date]), publisher: 'Congressional Research Service', type: 'government research report',
       })).map(p => ({ p, s: matchScore(q, p) })).filter(x => x.s >= MIN_MATCH)
@@ -167,34 +168,23 @@ export const OPEN_SOURCES: OpenSource[] = [
         try { return await readFeed(await http.text(u), publisher, type); } catch { return []; }
       })));
       if (!all.some(f => f.length)) throw new Error('no feed answers');
-      return all.flat().filter(p => matchScore(q, p) >= MIN_MATCH);
+      // Some feeds carry their archive, and a summary can hold the words by chance: recent posts, with the subject in the title.
+      return all.flat().filter(p => (p.date ?? '') >= yearsAgo(2) && matchScore(q, p) >= MIN_MATCH && matchScore(q, { ...p, hint: '' }) > 1 / 3);
     },
   },
   {
     id: 'openalex', kind: 'research', what: 'Papers of the last three years, beyond our own index', licence: 'metadata and abstracts CC0',
     async find(q, http) {
-      const since = new Date(Date.now() - 3 * 365 * 86_400_000).toISOString().slice(0, 10);
       const key = process.env.OPENALEX_API_KEY ? `&api_key=${enc(process.env.OPENALEX_API_KEY)}` : '';
-      const d = await http.get(`https://api.openalex.org/works?search=${enc(shortQuery(q))}&filter=has_abstract:true,is_retracted:false,from_publication_date:${since}&per-page=8${key}`);
-      return list(d?.results).filter(r => r.doi).map(r => ({
+      const d = await http.get(`https://api.openalex.org/works?search=${enc(shortQuery(q))}&filter=has_abstract:true,is_retracted:false,from_publication_date:${yearsAgo(3)}&per-page=25${key}`);
+      // Anyone can register a DOI. Keep the journals that OpenAlex counts as core or that DOAJ has reviewed.
+      const vetted = (r: any) => r.primary_location?.source?.is_core === true || r.primary_location?.source?.is_in_doaj === true;
+      return list(d?.results).filter(r => r.doi && vetted(r)).map(r => ({
         title: clean(r.title), url: r.doi, text: clean(invertedIndexToText(r.abstract_inverted_index)), date: day(r.publication_date), publisher: r.primary_location?.source?.display_name, type: 'academic paper, read as abstract',
       }));
     },
   },
-  // The next three have their own quota: research goes on when OpenAlex refuses.
-  {
-    id: 'doaj', kind: 'research', what: 'Open access journals, peer reviewed', licence: 'metadata and abstracts CC0',
-    async find(q, http) {
-      const d = await http.get(`https://doaj.org/api/search/articles/${enc(shortQuery(q))}?pageSize=8`);
-      return list(d?.results).map(r => ({ id: r.id, b: r.bibjson ?? {} })).filter(({ b }) => b.title).map(({ id, b }) => {
-        const doi = list(b.identifier).find(i => i.type === 'doi')?.id;
-        return {
-          title: clean(b.title), url: doi ? `https://doi.org/${doi}` : `https://doaj.org/article/${id}`, text: clean(b.abstract), publisher: b.journal?.title,
-          date: b.year ? [b.year, b.month && String(b.month).padStart(2, '0')].filter(Boolean).join('-') : undefined, type: 'academic paper, read as abstract',
-        };
-      });
-    },
-  },
+  // HAL and arXiv have their own quota: research goes on when OpenAlex refuses. DOAJ is out, it answers programs with a 403.
   {
     id: 'hal', kind: 'research', what: 'French public research', licence: 'metadata CC0',
     async find(q, http) {
@@ -219,7 +209,7 @@ export const OPEN_SOURCES: OpenSource[] = [
   {
     id: 'osti', kind: 'research', what: 'US Department of Energy laboratories: energy, nuclear, materials', licence: 'US government, abstracts',
     async find(q, http) {
-      const d = await http.get(`https://www.osti.gov/api/v1/records?q=${enc(shortQuery(q))}&rows=8`);
+      const d = await http.get(`https://www.osti.gov/api/v1/records?q=${enc(shortQuery(q).split(' ').slice(0, 3).join(' AND '))}&rows=8`);
       return list(d).filter(r => r.osti_id).map(r => ({
         title: clean(r.title), url: `https://www.osti.gov/biblio/${r.osti_id}`, text: clean(r.description ?? r.abstract), date: day(r.publication_date), publisher: clean(list(r.research_orgs)[0]) || 'US Department of Energy, OSTI', type: 'government research report, read as abstract',
       }));
@@ -241,7 +231,7 @@ const MIN_TEXT = 600;
 /** Pages opened per kind before giving up. */
 const TRIES = 4;
 /** Share of the query's words a document must carry to be worth reading. */
-const MIN_MATCH = 0.4;
+const MIN_MATCH = 0.5;
 /** Stricter once the text is open: a title alone can be too short to judge. */
 const MIN_MATCH_READ = 0.75;
 

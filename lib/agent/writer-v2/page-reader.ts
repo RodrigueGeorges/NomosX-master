@@ -44,7 +44,14 @@ export function pageText(html: string): string {
   const root = $('article').length ? $('article').first() : $('main').length ? $('main').first() : $('body');
   const parts = root.find('h1,h2,h3,p,li,blockquote,td,pre').toArray()
     .map(el => $(el).text().replace(/\s+/g, ' ').trim()).filter(t => t.length > 30);
-  return [...new Set(parts)].join('\n\n');
+  const text = [...new Set(parts)].join('\n\n');
+  if (text.length >= 300) return text;
+  // Older pages have no paragraphs, only blocks and line breaks.
+  root.find('br').replaceWith('\n');
+  root.find('div,tr,section').append('\n');
+  const lines = root.text().split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(l => l.length > 30);
+  const plain = [...new Set(lines)].join('\n');
+  return plain.length > text.length ? plain : text;
 }
 
 /** The text, or why there is none. */

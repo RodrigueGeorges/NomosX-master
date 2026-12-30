@@ -310,8 +310,7 @@ describe('writer v2 open sources', () => {
     'api.datacite.org': { data: [{ attributes: { doi: '10.7910/DVN/1', titles: [{ title: 'Power cable data' }], descriptions: [{ description: `<p>${long}</p>` }], published: '2031-05-06', publisher: 'Grid Lab' } }] },
     'ebi.ac.uk': { resultList: { result: [{ title: 'Closed', doi: '10.2/a', license: 'cc by-nc', abstractText: long }, { title: 'Power cable health', doi: '10.2/b', license: 'cc by', abstractText: long, firstPublicationDate: '2031-06-07' }] } },
     'www.gov.uk': { results: [{ title: 'Power cable treaty', link: '/government/treaties/x', description: 'A treaty', public_timestamp: '2031-09-10T00:00:00Z' }] },
-    'api.openalex.org': { results: [{ title: 'Power cable paper', doi: 'https://doi.org/10.4/d', publication_date: '2031-08-11', abstract_inverted_index: { Power: [0], cable: [1], agreement: [2] } }] },
-    'doaj.org': { results: [{ id: 'a1', bibjson: { title: 'Power cable journal study', abstract: long, year: '2031', month: '8', identifier: [{ type: 'doi', id: '10.5/e' }], journal: { title: 'Open Grid' } } }] },
+    'api.openalex.org': { results: [{ title: 'Power cable paper', doi: 'https://doi.org/10.4/d', publication_date: '2031-08-11', abstract_inverted_index: { Power: [0], cable: [1], agreement: [2] }, primary_location: { source: { display_name: 'Grid Review', is_core: true } } }, { title: 'Power cable in a journal nobody vetted', doi: 'https://doi.org/10.4/z', publication_date: '2031-08-11', abstract_inverted_index: { Power: [0] }, primary_location: { source: { display_name: 'Pay to print', is_core: false } } }] },
     'api.archives-ouvertes.fr': { response: { docs: [{ title_s: ['Power cable, a French view'], abstract_s: [long], producedDate_tdate: '2031-08-13T00:00:00Z', uri_s: 'https://hal.science/hal-1' }] } },
     'www.osti.gov': [{ osti_id: 7, title: 'Power cable test', description: long, publication_date: '2031-08-12T00:00:00Z', research_orgs: ['Grid Laboratory'] }],
     'api.gdeltproject.org': { articles: [{ title: 'Power cable signed', url: 'https://news.test/a', seendate: '20310913T101500Z', domain: 'news.test' }] },
@@ -348,8 +347,8 @@ describe('writer v2 open sources', () => {
     const pages = await searchOpenSources('power cable agreement', {
       env: {}, isRetracted: async () => false, read: async () => '', log: () => {},
       http: { ...http, get: async u => { if (u.includes('openalex')) throw new Error('HTTP 429'); return reply(u); } },
-    }, OPEN_SOURCES.filter(s => ['openalex', 'doaj', 'arxiv'].includes(s.id)));
-    expect(pages.map(p => p.publisher)).toEqual(['Open Grid']);
+    }, OPEN_SOURCES.filter(s => ['openalex', 'hal', 'arxiv'].includes(s.id)));
+    expect(pages.map(p => p.publisher)).toEqual(['HAL']);
     expect([isPrimary('preprint, read as abstract'), isPrimary('academic paper, read as abstract')]).toEqual([false, true]);
   });
   it('stops asking a source that failed twice in a row', async () => {
@@ -381,6 +380,7 @@ describe('writer v2 open sources', () => {
     });
     expect((await openPage('https://eu.test/celex/1', eu)).text).toContain('Power cable');
     expect((await openPage('https://us.test/a.htm', serve({ '/a.htm': () => new Response(`<html><body><pre>${long}</pre></body></html>`, { headers: html }) }))).text).toContain('Power cable');
+    expect((await openPage('https://old.test/a', serve({ '/a': () => new Response(`<html><body><div>${long}<br>A second line of the old report, without any paragraph.</div></body></html>`, { headers: html }) }))).text).toContain('A second line of the old report');
     expect((await openPage('https://wait.test/a', serve({ '/a': () => new Response('challenge', { status: 202, headers: html }) }))).reason).toBe('HTTP 202');
   });
   it('prefers the recent document and drops one that only shares a word or two', async () => {
