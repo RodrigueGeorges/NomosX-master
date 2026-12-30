@@ -2,11 +2,13 @@
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+const mockProvider = jest.fn();
+jest.mock('@/lib/http-client', () => ({ ...jest.requireActual('@/lib/http-client'), fetchFromProvider: (...a: unknown[]) => mockProvider(...a) }));
 import { runWriterV2, type LlmCall, type WriterDeps, type WriterInput } from '@/lib/agent/writer-v2';
 import { eventDate, renderDossier } from '@/lib/agent/writer-v2/dossier';
 import { countWords, longestSharedRun, normalizeTags, parseBlocks, renderBlocks, sentencesOf, tagsOf } from '@/lib/agent/writer-v2/markdown';
 import { validatePlan, wholePercents } from '@/lib/agent/writer-v2/plan';
-import { searchCorpus } from '@/lib/agent/writer-v2/corpus';
+import { isRetracted, searchCorpus } from '@/lib/agent/writer-v2/corpus';
 import { disallowed, isBlockPage, openPage, pageText, readPage } from '@/lib/agent/writer-v2/page-reader';
 import { classifySource, isPrimary } from '@/lib/agent/writer-v2/source-class';
 import { strayNumbers } from '@/lib/agent/writer-v2/numbers';
@@ -326,6 +328,25 @@ describe('writer v2 abstracts', () => {
     const pages = await searchCorpus('grid', { find: async () => [row('10.1/lost'), row('10.1/back')], isRetracted: async () => false, restore: async doi => (doi === '10.1/back' ? `${real} `.repeat(6) : null) });
     expect(pages.map(p => p.title)).toEqual(['10.1/back']);
     expect(pages[0].text).toContain('did not reduce');
+  });
+});
+
+describe('writer v2 retractions', () => {
+  const answer = (crossref: any) => {
+    mockProvider.mockImplementation(async (name: string) => {
+      if (name === 'crossref' && crossref) return crossref;
+      throw new Error('HTTP 503');
+    });
+  };
+  it('leaves out a paper that nobody could check', async () => {
+    answer(null);
+    expect(await isRetracted('10.9999/unknown-paper')).toBe(true);
+  });
+  it('reads the retraction that Crossref lists on the paper, and keeps a clean one', async () => {
+    answer({ message: { type: 'journal-article', 'updated-by': [{ type: 'retraction' }] } });
+    expect(await isRetracted('10.9999/pulled')).toBe(true);
+    answer({ message: { type: 'journal-article' } });
+    expect(await isRetracted('10.9999/clean')).toBe(false);
   });
 });
 

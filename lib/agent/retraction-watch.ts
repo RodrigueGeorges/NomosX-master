@@ -48,7 +48,7 @@ export async function checkRetraction(
 
   // ── Try OpenAlex first (has explicit is_retracted field) ────────────────
   try {
-    const url = `https://api.openalex.org/works/doi:${encodeURIComponent(cleanDOI)}?select=is_retracted,id,retraction_count`;
+    const url = `https://api.openalex.org/works/doi:${encodeURIComponent(cleanDOI)}?select=id,is_retracted`;
     const data: any = await fetchFromProvider('openalex', url, {
       timeout: 10000,
       retries: 1,
@@ -89,7 +89,9 @@ export async function checkRetraction(
       );
       const hasRetractionRelation = work.relation?.['is-retraction-of'] != null;
 
-      const isRetracted = type.includes('retraction') || hasRetractionAssertion || hasRetractionRelation;
+      // Crossref lists the retraction on the retracted work itself, under updated-by.
+      const hasRetractionUpdate = (work['updated-by'] ?? []).some((u: any) => /retraction|withdrawal|removal/i.test(String(u?.type ?? '')));
+      const isRetracted = type.includes('retraction') || hasRetractionAssertion || hasRetractionRelation || hasRetractionUpdate;
 
       return {
         sourceId,

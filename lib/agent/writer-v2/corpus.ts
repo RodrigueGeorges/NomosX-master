@@ -35,12 +35,13 @@ export async function searchCorpus(query: string, deps: CorpusDeps, limit = 1): 
   return out;
 }
 
-/** Local copy first, then the online check. */
+/** Local copy first, then the online check. A paper nobody could check is left out, like a retracted one. */
 export async function isRetracted(doi: string): Promise<boolean> {
   const local = retractedLocally(doi);
   if (local !== null) return local;
   const { checkRetraction } = await import('../retraction-watch');
-  return (await checkRetraction(doi, doi)).isRetracted;
+  const check = await checkRetraction(doi, doi);
+  return check.isRetracted || check.checkedVia === 'skipped';
 }
 
 export async function restoreAbstract(doi: string): Promise<string | null> {
