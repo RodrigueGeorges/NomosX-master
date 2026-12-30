@@ -8,10 +8,10 @@ async function ask(url: string, init: RequestInit, timeout = TIMEOUT_MS): Promis
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res;
 }
-const json = async (url: string, init: RequestInit): Promise<any> => (await ask(url, init)).json();
+const json = async (url: string, init: RequestInit, timeout?: number): Promise<any> => (await ask(url, init, timeout)).json();
 export const http: Http = {
   text: async url => (await ask(url, { headers: { 'User-Agent': AGENT, Accept: 'application/rss+xml, application/xml, text/csv, text/plain, */*;q=0.5' } }, 30_000)).text(),
-  get: url => json(url, { headers: { 'User-Agent': AGENT, Accept: 'application/json' } }),
+  get: (url, timeout) => json(url, { headers: { 'User-Agent': AGENT, Accept: 'application/json' } }, timeout),
   post: (url, body, type = 'json') => json(url, {
     method: 'POST',
     headers: { 'User-Agent': AGENT, Accept: 'application/json, application/sparql-results+json', 'Content-Type': type === 'json' ? 'application/json' : 'application/x-www-form-urlencoded' },

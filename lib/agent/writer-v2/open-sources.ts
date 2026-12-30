@@ -25,7 +25,7 @@ export interface OpenSource {
 
 export interface Http {
   text: (url: string) => Promise<string>;
-  get: (url: string) => Promise<any>;
+  get: (url: string, timeoutMs?: number) => Promise<any>;
   post: (url: string, body: unknown, type?: 'json' | 'form') => Promise<any>;
 }
 
@@ -76,8 +76,9 @@ export const OPEN_SOURCES: OpenSource[] = [
   {
     id: 'govinfo', kind: 'official', what: 'US Congress: hearings, reports, bills, laws', licence: 'US public domain', key: 'DATA_GOV_API_KEY',
     async find(q, http, key) {
-      const d = await http.post(`https://api.govinfo.gov/search?api_key=${enc(key)}`, { query: shortQuery(q), pageSize: 6, offsetMark: '*', sorts: [{ field: 'score', sortOrder: 'DESC' }] });
-      return list(d?.results).filter(r => r.packageId).map(r => ({
+      const d = await http.post(`https://api.govinfo.gov/search?api_key=${enc(key)}`, { query: shortQuery(q), pageSize: 25, offsetMark: '*', sorts: [{ field: 'score', sortOrder: 'DESC' }] });
+      // CREC holds floor speeches: a member's opinion, not an official document. CMR exists in PDF only.
+      return list(d?.results).filter(r => r.packageId && !/^(CREC|CMR)-/.test(r.packageId) && (r.dateIssued ?? '') >= yearsAgo(8)).slice(0, 8).map(r => ({
         title: clean(r.title), date: day(r.dateIssued), text: '', publisher: clean(r.governmentAuthor?.[0]) || 'US Government Publishing Office', type: 'official document',
         url: `https://www.govinfo.gov/content/pkg/${r.packageId}/html/${r.granuleId ?? r.packageId}.htm`,
       }));
@@ -109,10 +110,10 @@ export const OPEN_SOURCES: OpenSource[] = [
   },
   {
     // Harvard Dataverse refuses programs (403) and registers its datasets here, under this prefix.
-    // Without the prefix the search takes longer than we can wait.
+    // Measured on the service: three words take 20 s and find nothing, two take 10 s. The match filter does the rest.
     id: 'datacite', kind: 'research', what: 'Research datasets of Harvard Dataverse', licence: 'metadata CC0',
     async find(q, http) {
-      const d = await http.get(`https://api.datacite.org/dois?query=${enc(`titles.title:(${shortQuery(q).split(' ').slice(0, 3).join(' AND ')})`)}&prefix=10.7910&resource-type-id=dataset&page[size]=8`);
+      const d = await http.get(`https://api.datacite.org/dois?query=${enc(`titles.title:(${shortQuery(q).split(' ').slice(0, 2).join(' AND ')})`)}&prefix=10.7910&resource-type-id=dataset&page[size]=8`, 25_000);
       return list(d?.data).map(r => r.attributes ?? {}).filter(a => a.doi && a.titles?.[0]?.title).map(a => ({
         title: clean(a.titles[0].title), url: `https://doi.org/${a.doi}`, text: clean(list(a.descriptions).map(x => x.description).join(' ')),
         date: day(a.published ?? a.publicationYear), publisher: clean(a.publisher?.name ?? a.publisher), type: 'research dataset, read as description',

@@ -304,7 +304,7 @@ describe('writer v2 open sources', () => {
   const long = 'Power cable agreement between ministries and grid operators. '.repeat(15);
   const answers: Record<string, any> = {
     'federalregister.gov': { results: [{ title: 'Power cable notice', document_number: '2031-1', abstract: long, html_url: 'https://www.federalregister.gov/d/1', publication_date: '2031-01-02', agencies: [{ name: 'Energy Department' }] }] },
-    'govinfo.gov': { results: [{ title: 'Hearing on power cable', packageId: 'CHRG-1', granuleId: null, dateIssued: '2031-02-03', governmentAuthor: ['Senate'] }] },
+    'govinfo.gov': { results: [{ title: 'Speech on power cable', packageId: 'CREC-2031-02-03', dateIssued: '2031-02-03' }, { title: 'Old power cable hearing', packageId: 'CHRG-0', dateIssued: '1999-02-03' }, { title: 'Hearing on power cable', packageId: 'CHRG-1', granuleId: null, dateIssued: '2031-02-03', governmentAuthor: ['Senate'] }] },
     'publications.europa.eu': { results: { bindings: [{ celex: { value: '32031R0001' }, title: { value: 'Regulation on power cable' }, date: { value: '2031-03-04' } }] } },
     'worldbank.org': { documents: { D1: { display_title: 'Power cable report', url: 'http://documents.worldbank.org/x', abstracts: { 'cdata!': long }, docdt: '2031-04-05T00:00:00Z' }, facets: {} } },
     'api.datacite.org': { data: [{ attributes: { doi: '10.7910/DVN/1', titles: [{ title: 'Power cable data' }], descriptions: [{ description: `<p>${long}</p>` }], published: '2031-05-06', publisher: 'Grid Lab' } }] },
