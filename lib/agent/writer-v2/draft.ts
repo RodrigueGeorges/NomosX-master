@@ -18,6 +18,7 @@ ARGUMENT
 FACTS
 - After each factual sentence put the id of the fact it rests on, before the full stop: "... in March [F12]."
 - One fact per cited sentence. Write it in your own words: never more than six words in a row from the source.
+- A cited sentence is checked alone: name its actor. Never start one with "it", "they" or "the three states".
 - Keep the strength of the source: a possibility stays a possibility, one official stays one official.
 - Say who said it. An institute's opinion is not an official position. Introduce each person at first mention.
 - Sentences without an id are your analysis. Never hide a date, a number or an event in them.

@@ -136,6 +136,7 @@ export class Verifier {
 const REPAIR_SYSTEM = `You repair ONE block of a note. You see the whole note so that the block still fits the argument.
 Rewrite the whole block, not only the faulty sentence. Keep its role, its fact ids and its Markdown marker ("- " or "1. ") if it has one.
 One fact per cited sentence, with the id before the full stop: "... in March [F12]." Own words, at most six words in a row from the source.
+A cited sentence is checked alone, so name its actor instead of writing "it" or "they".
 If a statement cannot be supported by the facts given, take it out and make the rest flow. Do not add a fact.
 Output only the repaired block, on one line.`;
 
