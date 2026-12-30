@@ -6,6 +6,7 @@ import { runWriterV2, type LlmCall, type WriterDeps, type WriterInput } from '@/
 import { eventDate } from '@/lib/agent/writer-v2/dossier';
 import { countWords, longestSharedRun, normalizeTags, parseBlocks, renderBlocks, sentencesOf, tagsOf } from '@/lib/agent/writer-v2/markdown';
 import { validatePlan, wholePercents } from '@/lib/agent/writer-v2/plan';
+import { disallowed, pageText, readPage } from '@/lib/agent/writer-v2/page-reader';
 import { classifySource } from '@/lib/agent/writer-v2/source-class';
 import { strayNumbers } from '@/lib/agent/writer-v2/numbers';
 import { withoutOpeningWord } from '@/lib/agent/writer-v2/verify';
@@ -34,7 +35,7 @@ const input = (): WriterInput => ({
   sources: [{ srcRef: '1', title: 'Harbour Review', type: 'institute', publisher: 'Harbour Institute', date: '2031', url: 'https://example.org/review', text: OWN_TEXT }],
 });
 
-const thesis = (claim: string) => ({ claim, why: 'Dependence became a risk.', for: ['F1', 'F2', 'F3', 'F6'], against: ['F5'], breaksIf: 'A signed renewal.' });
+const thesis = (claim: string) => ({ claim, why: 'Dependence became a risk.', for: ['F1', 'F2', 'F3', 'F6'], against: ['F5'], by: '2032-12-31', breaksIf: 'A signed renewal.' });
 const PLAN = {
   thesis: 'Sudmark will not renew the Norland contract by 31 December 2032.',
   whatChanged: 'The cable plan is older than the closure.',
@@ -279,7 +280,44 @@ describe('writer v2 verification', () => {
   });
 });
 
+describe('writer v2 page reader', () => {
+  const site = (robots: string, page: { status?: number; body?: string } = {}) => {
+    const asked: string[] = [];
+    const fetcher = async (u: string) => {
+      asked.push(u);
+      if (u.endsWith('/robots.txt')) return new Response(robots, { status: 200 });
+      return new Response(page.body ?? `<nav><p>${'menu '.repeat(20)}</p></nav><article><p>${'A real paragraph of the article. '.repeat(3)}</p></article>`, { status: page.status ?? 200, headers: { 'content-type': 'text/html' } });
+    };
+    return { asked, fetcher };
+  };
+  it('reads the article and not the menu', async () => {
+    const s = site('User-agent: *\nDisallow: /private');
+    const text = await readPage('https://a.example/x', s.fetcher);
+    expect(text).toContain('A real paragraph');
+    expect(text).not.toContain('menu');
+  });
+  it('leaves a site alone when it says no', async () => {
+    const closed = site('User-agent: *\nDisallow: /');
+    expect(await readPage('https://b.example/x', closed.fetcher)).toBe('');
+    expect(closed.asked).toEqual(['https://b.example/robots.txt']);
+    const refused = site('', { status: 403 });
+    expect(await readPage('https://c.example/x', refused.fetcher)).toBe('');
+    expect(refused.asked).toHaveLength(2);
+  });
+  it('reads robots groups', () => {
+    expect(disallowed('User-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nDisallow: /admin # x\nDisallow:')).toEqual(['/admin']);
+    expect(disallowed('User-agent: nomosxbot\nDisallow: /\n\nUser-agent: *\nDisallow:')).toEqual(['/']);
+    expect(pageText('<body><p>short</p></body>')).toBe('');
+  });
+});
+
 describe('writer v2 helpers', () => {
+  it('refuses a thesis that only describes the present', async () => {
+    const past = { ...thesis('Dependence is high today.'), by: '2031-09-01' };
+    const { deps, calls } = fakeDeps({ onCall: c => (c.step === 'theses' ? JSON.stringify({ candidates: [past, past, past], chosen: 0, reason: 'x', leastSure: 'y' }) : undefined) });
+    await expect(runWriterV2(input(), deps, { dir, capUsd: 1 })).rejects.toThrow('forecast');
+    expect(calls).toHaveLength(2);
+  });
   it('splits sentences around abbreviations and moves tags inside', () => {
     expect(normalizeTags('It closed in March. [F12] Then it reopened.')).toBe('It closed in March [F12]. Then it reopened.');
     expect(sentencesOf('- The U.S. Senate voted 50-49 [F1]. **Trump agreed.** Mr. Smith left on 3.5 terms [F2, F3].')).toHaveLength(3);

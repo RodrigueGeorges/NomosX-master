@@ -86,6 +86,7 @@ export class RunStore {
       const data = lastJson(await this.ask({ ...call, user }));
       problem = data === null ? 'no readable JSON block' : valid(data) ?? '';
       if (!problem) return data as T;
+      this.deps.log(`[writer-v2] ${call.step}: answer ${attempt} refused, ${problem}`);
     }
     throw new WriterStopError(`${call.step}: ${problem}`);
   }

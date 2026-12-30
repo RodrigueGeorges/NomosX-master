@@ -93,6 +93,8 @@ export interface Thesis {
   why: string;
   for: string[];
   against: string[];
+  /** ISO date by which the claim is right or wrong. */
+  by: string;
   breaksIf: string;
 }
 

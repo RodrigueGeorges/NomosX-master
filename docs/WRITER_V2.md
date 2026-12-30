@@ -35,5 +35,5 @@ Test C starts from `{"question": "...", "today": "..."}` alone. Below 40 facts, 
 ## Known limits
 
 - The critic, Nemotron, also sits on the jury. It never sees the note as critic, but the two roles are not fully independent.
-- Search depends on the credits of Linkup, Exa, Tavily or Jina. No result is reported as "not settled", never guessed.
+- Search tries Linkup, Exa, Tavily and Jina, then a free route: Bing News links, then one direct read of each page, robots.txt respected, no archive and no proxy reader. The free route favours recent press and will miss older official texts.
 - Sources are classified by host. An institute or a state agency that is not in the list counts as press: strict, never generous.

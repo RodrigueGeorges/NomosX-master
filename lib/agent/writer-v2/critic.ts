@@ -28,7 +28,7 @@ Think in plain text first. Then end with one JSON block:
 \`\`\``;
 
 export async function attackThesis(store: RunStore, input: WriterInput, thesis: Thesis): Promise<Weakness[]> {
-  const user = `QUESTION: ${input.question}\nTODAY: ${input.today}\n\nTHESIS: ${thesis.claim}\nMECHANISM: ${thesis.why}\nCARRIED BY: ${thesis.for.join(', ')}\n\nDOSSIER\n${renderDossier(input.facts, input.sources, 0)}`;
+  const user = `QUESTION: ${input.question}\nTODAY: ${input.today}\n\nTHESIS: ${thesis.claim} (by ${thesis.by})\nMECHANISM: ${thesis.why}\nCARRIED BY: ${thesis.for.join(', ')}\n\nDOSSIER\n${renderDossier(input.facts, input.sources, 0)}`;
   const out = await store.step('2-critic', { SYSTEM, user }, () =>
     store.askData<{ weaknesses: Weakness[] }>({ step: 'critic', role: 'critic', system: SYSTEM, user, maxTokens: 6000 }, d => {
       if (!Array.isArray(d.weaknesses) || d.weaknesses.length === 0) return 'at least one weakness is required';

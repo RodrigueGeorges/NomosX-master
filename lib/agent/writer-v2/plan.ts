@@ -44,7 +44,7 @@ export async function planArgument(
   const rivals = theses.candidates.filter((_, i) => i !== theses.chosen);
   const found = research.items.map((it, i) =>
     `${i + 1}. ${it.weakness.kind}: ${it.weakness.problem}\n   new facts: ${it.newFactIds.join(', ') || 'none, not settled'}`).join('\n');
-  const user = `QUESTION: ${input.question}\nTODAY: ${input.today}\n\nYOUR THESIS: ${thesis.claim}\nMECHANISM: ${thesis.why}\nLEAST SURE OF: ${theses.leastSure}\nRIVALS:\n${rivals.map(r => `- ${r.claim}`).join('\n')}\n\nWEAKNESSES RAISED\n${found}\n\nDOSSIER, INCLUDING THE NEW FACTS\n${renderDossier(input.facts, input.sources)}`;
+  const user = `QUESTION: ${input.question}\nTODAY: ${input.today}\n\nYOUR THESIS: ${thesis.claim} (by ${thesis.by})\nMECHANISM: ${thesis.why}\nLEAST SURE OF: ${theses.leastSure}\nRIVALS:\n${rivals.map(r => `- ${r.claim} (by ${r.by})`).join('\n')}\n\nWEAKNESSES RAISED\n${found}\n\nDOSSIER, INCLUDING THE NEW FACTS\n${renderDossier(input.facts, input.sources)}`;
   const known = new Set(input.facts.map(f => f.id));
   const plan = await store.step('4-plan', { SYSTEM, user }, () =>
     store.askData<Plan>({ step: 'plan', role: 'writer', system: SYSTEM, user, maxTokens: 9000 }, d => validatePlan(d, known, input.today)));

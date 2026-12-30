@@ -6,6 +6,7 @@ import { WriterStopError, type RunStore } from './run-store';
 import type { Fact, ResearchResult, SourceMeta, Weakness, WeaknessResearch, WebPage, WriterDeps, WriterInput } from './types';
 
 const PAGES_PER_WEAKNESS = 2;
+const STORED_PER_WEAKNESS = 2;
 const FACTS_PER_PAGE = 4;
 const MIN_PAGE_CHARS = 600;
 const WINDOW_CHARS = 9000;
@@ -107,12 +108,17 @@ const hostOf = (url: string) => { try { return new URL(url).hostname.replace(/^w
 export async function researchWeaknesses(
   store: RunStore, deps: WriterDeps, input: WriterInput, weaknesses: Weakness[],
 ): Promise<ResearchResult> {
-  return store.step('3-research', { weaknesses, facts: input.facts.map(f => f.id), v: 2 }, async () => {
+  return store.step('3-research', { weaknesses, facts: input.facts.map(f => f.id), v: 3 }, async () => {
     const facts: Fact[] = [];
     const sources: SourceMeta[] = [];
     const rejected: ResearchResult['rejected'] = [];
     const items: WeaknessResearch[] = [];
     const known = new Set(input.sources.map(s => s.url).filter(Boolean));
+    const said = new Set(input.facts.map(f => keywords(f.fait).join(' ')));
+    // Drop what the dossier already says, then renumber without a gap.
+    const fresh = (found: Fact[]) => found
+      .filter(f => { const k = keywords(f.fait).join(' '); return !said.has(k) && said.add(k); })
+      .map((f, i) => ({ ...f, id: `F${nextId + i}` }));
     let nextId = nextFactId(input.facts);
     let nextWeb = Math.max(0, ...input.sources.map(s => Number(s.srcRef.match(/^W(\d+)$/)?.[1] ?? 0))) + 1;
 
@@ -124,16 +130,17 @@ export async function researchWeaknesses(
         item.newFactIds.push(...found.map(f => f.id));
       };
 
-      const terms = keywords(`${weakness.query} ${weakness.problem}`);
+      // The query alone: a long objection drags in words every document contains.
+      const terms = keywords(weakness.query);
       const stored = input.sources.filter(s => (s.text ?? '').length >= MIN_PAGE_CHARS);
       const weights = rarity(terms, stored.map(s => s.text!));
       const own = stored
         .map(s => ({ s, w: bestWindow(s.text!, terms, WINDOW_CHARS, weights) }))
-        .sort((a, b) => b.w.score - a.w.score)[0];
-      if (own && own.w.score > 0.25) {
-        const found = await readFor(store, deps, weakness, own.s, own.w.text, nextId, rejected);
+        .sort((a, b) => b.w.score - a.w.score).filter(o => o.w.score > 0.25).slice(0, STORED_PER_WEAKNESS);
+      for (const { s, w } of own) {
+        const found = fresh(await readFor(store, deps, weakness, s, w.text, nextId, rejected));
         take(found);
-        item.pages.push({ title: own.s.title, url: own.s.url ?? own.s.srcRef, status: found.length ? 'read' : 'no_fact' });
+        item.pages.push({ title: s.title, url: s.url ?? s.srcRef, status: found.length ? 'read' : 'no_fact' });
       }
 
       let read = 0;
@@ -149,7 +156,7 @@ export async function researchWeaknesses(
         read++;
         known.add(page.url);
         const source = asSource(page, nextWeb);
-        const found = await readFor(store, deps, weakness, source, bestWindow(page.text, terms).text, nextId, rejected);
+        const found = fresh(await readFor(store, deps, weakness, source, bestWindow(page.text, terms).text, nextId, rejected));
         if (found.length) { sources.push(source); nextWeb++; take(found); }
         item.pages.push({ title: page.title, url: page.url, status: found.length ? 'read' : 'no_fact' });
       }

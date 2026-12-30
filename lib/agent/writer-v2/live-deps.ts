@@ -2,6 +2,7 @@
 import { minicheckCheck, minicheckEnabled } from '../../quant/minicheck-client';
 import { callLLM, type LLMRequest } from '../../llm/unified-llm';
 import { runDelphiForesight } from '../foresight-delphi';
+import { readPage } from './page-reader';
 import type { Family, LlmCall, Role, ScenarioEstimate, WebPage, WriterDeps } from './types';
 
 const FAMILY: Record<Role, Family> = { writer: 'glm', reader: 'glm', critic: 'nemotron', checker: 'kimi' };
@@ -10,13 +11,15 @@ const FAMILY: Record<Role, Family> = { writer: 'glm', reader: 'glm', critic: 'ne
  * Routing within the run contract (assertLlmRunContract):
  * - writer: GLM-5.3 on a reasoning task. Depth comes from the task, not from a
  *   flag, so jsonMode and disableThinking stay off and the model really thinks.
+ * - reader: GLM-5.2. The volume model (glm-4.5-air) returned an empty list on
+ *   eight passages out of eight, one of which held the answer.
  * - critic: Nemotron, free, reasoning on. Kimi is reserved for final_judge.
  * - checker: Kimi on fact_check, the one authorised exception beside
  *   final_judge (batched sense and analysis control).
  */
 const ROUTES: Record<Role, Partial<LLMRequest>> = {
   writer: { provider: 'glm', task: 'strategic_analyst', temperature: 0.5, timeoutMs: 600_000 },
-  reader: { provider: 'glm', task: 'reader_v3', jsonMode: true, temperature: 0, timeoutMs: 180_000 },
+  reader: { provider: 'glm', forceModel: 'glm-5.2', task: 'reader_v3', jsonMode: true, temperature: 0, timeoutMs: 180_000 },
   critic: { provider: 'freepool', forceEndpoint: 'openrouter', forceModel: 'nvidia/nemotron-3-ultra-550b-a55b:free', task: 'elenchus', temperature: 0.4, timeoutMs: 600_000 },
   // Kimi stays reserved for final_judge; fact_check is the exception the run contract allows.
   checker: { provider: 'kimi', forceModel: 'kimi-k3.1-pro', task: 'fact_check', disableThinking: true, timeoutMs: 180_000 },
@@ -38,8 +41,15 @@ async function searchWeb(query: string, log: (l: string) => void): Promise<WebPa
       .map(r => ({ title: String(r.title ?? ''), url: String(r.url), text: String(r.abstract ?? ''), date: r.publishedDate ? String(r.publishedDate).slice(0, 10) : undefined, publisher: r.institutions?.[0] }));
     if (pages.length) { log(`[writer-v2] search ${name}: ${pages.length} results for "${query}"`); return pages; }
   }
-  log(`[writer-v2] search: nothing for "${query}"`);
-  return [];
+  // Free route, always available: Bing News for the links, then the publishers' own pages.
+  const { searchBingNews } = await import('../../providers/news-rss-search');
+  const links = (await searchBingNews(query, 8)).slice(0, 6);
+  const pages = await Promise.all(links.map(async (r): Promise<WebPage> => ({
+    title: String(r.title ?? ''), url: String(r.url), text: await readPage(String(r.url)),
+    date: r.publishedDate ? String(r.publishedDate).slice(0, 10) : undefined, publisher: r.institutions?.[0],
+  })));
+  log(`[writer-v2] search bing-news: ${links.length} links, ${pages.filter(p => p.text.length >= 600).length} readable for "${query}"`);
+  return pages;
 }
 
 export function liveDeps(log: (l: string) => void = console.log): WriterDeps {
