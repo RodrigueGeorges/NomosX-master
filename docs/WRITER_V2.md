@@ -10,7 +10,7 @@ It adds no gate, changes no threshold and never publishes. Final judge and jury 
 | 2. Hostile specialist, at most 8 weaknesses | `critic.ts` | Nemotron, free | `2-critic.json` |
 | 3. One round of research: stored sources, then the web | `research.ts` | reader + MiniCheck | `3-research.json` |
 | 4. Argument plan, scenarios, four dated tests | `plan.ts` | writer | `4-plan.json` |
-| 5. Probabilities | `foresight-delphi.ts` | Delphi | `5-scenarios.json` |
+| 5. Probabilities: plain average of three blind forecasters, range = their disagreement | `forecast.ts` | writer, Nemotron, Qwen | `5-scenarios.json` |
 | 6. Draft in Markdown, reasoning on, no JSON | `draft.ts` | writer | `6-draft.json` |
 | 7. Checks, block repair, final read | `verify.ts` | Kimi + MiniCheck, writer | `7-verified.json` |
 | 8. Citations and bibliography, by code | `assemble.ts` | none | `note.md` |
@@ -43,3 +43,9 @@ Test C starts from `{"question": "...", "today": "..."}` alone. Below 40 facts, 
 - Each query first asks our own index for one paper, retracted papers excluded, and then the web.
 - Search tries Linkup, Exa, Tavily and Jina, then a free route: Bing News links, then one direct read of each page, robots.txt respected, no archive and no proxy reader. The free route favours recent press and will miss older official texts.
 - Sources are classified by host. An institute or a state agency that is not in the list counts as press: strict, never generous.
+
+## From the radar
+
+    node --import tsx scripts/radar-subjects.mts --dir runs/radar-1 --max 3
+
+Radar, editor-in-chief, question checks. Each kept question is a `subject-N.json` that `writer-v2.mts` takes as `--input`. Nothing is published.

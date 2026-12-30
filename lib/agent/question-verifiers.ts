@@ -279,17 +279,18 @@ FORECAST QUESTION TO VERIFY: ${candidate}` },
       added += (ver as { costUsd?: number })?.costUsd ?? 0;
       const vc = typeof ver === 'string' ? ver : String((ver as { content?: string })?.content ?? '');
       const vp = parseJson<Record<string, unknown>>(vc);
-      if (vp) {
-        if (vp.verdict === 'reject') {
-          const motif = typeof vp.motif === 'string' && MOTIF_RE.test(vp.motif) ? vp.motif : 'low_quality';
-          return fail(`verifier_${motif}`);
-        }
-        if (vp.resolvable === false) return fail('verifier_unresolvable');
-        if (vp.trivial === true) return fail('verifier_trivial');
-        if (typeof vp.ambiguity === 'number' && vp.ambiguity > 0.7) return fail('verifier_ambiguous');
+      if (!vp?.verdict) return fail('verifier_error');
+      if (vp.verdict === 'reject') {
+        const motif = typeof vp.motif === 'string' && MOTIF_RE.test(vp.motif) ? vp.motif : 'low_quality';
+        return fail(`verifier_${motif}`);
       }
+      if (vp.resolvable === false) return fail('verifier_unresolvable');
+      if (vp.trivial === true) return fail('verifier_trivial');
+      if (typeof vp.ambiguity === 'number' && vp.ambiguity > 0.7) return fail('verifier_ambiguous');
     } catch (verErr) {
-      console.warn('[QUESTION-VERIFY] independent verifier failed (fail-open):', verErr);
+      // An unavailable verifier is not a pass: the next radar topic gets its turn.
+      console.warn('[QUESTION-VERIFY] independent verifier failed, question refused:', verErr);
+      return fail('verifier_error');
     }
 
     // ── Base-rate band — trivially-decidable questions are not forecasts.

@@ -1,14 +1,13 @@
 /** Real models, search and verifier. The only file that spends money. */
 import { minicheckCheck, minicheckEnabled } from '../../quant/minicheck-client';
 import { callLLM, type LLMRequest } from '../../llm/unified-llm';
-import { runDelphiForesight } from '../foresight-delphi';
 import { isRetracted, liveCorpus } from './corpus';
 import { http } from './http';
 import { searchOpenSources } from './open-sources';
 import { isBlockPage, readPage } from './page-reader';
-import type { Family, LlmCall, Role, ScenarioEstimate, WebPage, WriterDeps } from './types';
+import type { Family, LlmCall, Role, WebPage, WriterDeps } from './types';
 
-const FAMILY: Record<Role, Family> = { writer: 'glm', reader: 'glm', critic: 'nemotron', checker: 'kimi' };
+const FAMILY: Record<Role, Family> = { writer: 'glm', reader: 'glm', critic: 'nemotron', checker: 'kimi', forecaster: 'qwen' };
 
 /**
  * Routing within the run contract (assertLlmRunContract):
@@ -17,6 +16,7 @@ const FAMILY: Record<Role, Family> = { writer: 'glm', reader: 'glm', critic: 'ne
  * - reader: GLM-5.2. The volume model (glm-4.5-air) returned an empty list on
  *   eight passages out of eight, one of which held the answer.
  * - critic: Nemotron, free, reasoning on. Kimi is reserved for final_judge.
+ * - forecaster: Qwen, free, thinking off (it burns the answer budget). Third family beside writer and critic.
  * - checker: Kimi on fact_check, the one authorised exception beside
  *   final_judge (batched sense and analysis control).
  */
@@ -24,6 +24,7 @@ const ROUTES: Record<Role, Partial<LLMRequest>> = {
   writer: { provider: 'glm', task: 'strategic_analyst', temperature: 0.5, timeoutMs: 600_000 },
   reader: { provider: 'glm', forceModel: 'glm-5.2', task: 'reader_v3', jsonMode: true, temperature: 0, timeoutMs: 180_000 },
   critic: { provider: 'freepool', forceEndpoint: 'openrouter', forceModel: 'nvidia/nemotron-3-ultra-550b-a55b:free', task: 'elenchus', temperature: 0.4, timeoutMs: 600_000 },
+  forecaster: { provider: 'freepool', forceEndpoint: 'nvidia', forceModel: 'qwen/qwen4-35b-a3b', task: 'elenchus', temperature: 0.3, disableThinking: true, timeoutMs: 300_000 },
   // Kimi stays reserved for final_judge; fact_check is the exception the run contract allows.
   checker: { provider: 'kimi', forceModel: 'kimi-k3.1-pro', task: 'fact_check', disableThinking: true, timeoutMs: 180_000 },
 };
@@ -84,21 +85,6 @@ export function liveDeps(log: (l: string) => void = console.log): WriterDeps {
       const res = await minicheckCheck([{ claim, document }]);
       const v = res?.results?.[0];
       return v ? { supported: v.label === 'supported', detail: `${v.label} ${v.raw ?? v.score}` } : null;
-    },
-    async forecast({ question, scenarios, evidence, context }) {
-      const res = await runDelphiForesight(question, scenarios.map(s => s.name), scenarios.map(s => s.description), evidence, context);
-      const byName = new Map(res.scenarios.map(s => [s.name, s]));
-      return {
-        costUsd: res.costUsd ?? 0,
-        scenarios: scenarios.map((s): ScenarioEstimate => {
-          const e = byName.get(s.name);
-          if (!e) throw new Error(`no estimate for scenario "${s.name}"`);
-          // The honest range is the disagreement between methods, not the
-          // convergence interval, which is close to zero by construction.
-          const methods = [e.baseRate, e.fermiEstimate, e.expertEstimate, e.extremizedEstimate, e.calibratedProbability];
-          return { ...s, probability: e.calibratedProbability, low: Math.min(...methods), high: Math.max(...methods) };
-        }),
-      };
     },
   };
 }

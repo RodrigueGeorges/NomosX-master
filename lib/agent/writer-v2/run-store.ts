@@ -8,7 +8,7 @@ export class BudgetExceededError extends Error {}
 export class WriterStopError extends Error {}
 
 /** Upper bound reserved before each call, so the cap holds BEFORE spending. */
-const RESERVE_USD: Record<string, number> = { writer: 0.12, critic: 0.12, reader: 0.02, checker: 0.03 };
+const RESERVE_USD: Record<string, number> = { writer: 0.12, critic: 0.12, reader: 0.02, checker: 0.03, forecaster: 0.02 };
 
 /**
  * Checkpoints and money. A checkpoint is reused only when the hash of its

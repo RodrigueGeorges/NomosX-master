@@ -162,4 +162,10 @@ describe('verifyDispatchQuestion', () => {
     expect(v.pass).toBe(false);
     expect(v.motif).toBe('verifier_error');
   });
+
+  it('refuses a good question when only the independent verifier is down', async () => {
+    mockCall.mockImplementation(async (r: any) => { if (r.task === 'fact_check') throw new Error('verifier down'); return GOOD; });
+    const v = await verifyDispatchQuestion({ question: 'Renewable deployment determinants', topicTitle: 'Global energy transition', signalContext: 'IEA report' });
+    expect(v).toMatchObject({ pass: false, motif: 'verifier_error' });
+  });
 });

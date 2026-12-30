@@ -1,4 +1,5 @@
 import { PrismaClient, Prisma } from '@prisma/client';
+import { assertPublicationUnlocked } from './publication-lock';
 
 declare global { 
   var __prisma: PrismaClient | undefined; 
@@ -74,6 +75,7 @@ function applyReplayWriteGuard(client: PrismaClient): PrismaClient {
             }
             return dummyWriteResult(operation, args);
           }
+          assertPublicationUnlocked(model, operation, args);
           return query(args);
         },
       },

@@ -1,6 +1,6 @@
 import { renderDossier } from './dossier';
 import type { RunStore } from './run-store';
-import type { Plan, ResearchResult, ScenarioEstimate, ThesesResult, WriterDeps, WriterInput } from './types';
+import type { Plan, ResearchResult, ScenarioEstimate, ThesesResult, WriterInput } from './types';
 
 const SYSTEM = `You are the lead analyst of a prospective think tank. A specialist attacked your thesis and new research came back.
 
@@ -62,24 +62,6 @@ export function wholePercents(probabilities: number[]): number[] {
   return out;
 }
 
-export async function estimateScenarios(
-  store: RunStore, deps: WriterDeps, input: WriterInput, plan: Plan,
-): Promise<ScenarioEstimate[]> {
-  const used = new Set(plan.steps.flatMap(s => s.factIds));
-  const evidence = input.facts.filter(f => used.has(f.id)).map(f => `[${f.id}] ${f.fait}`);
-  const context = `Research question: ${input.question}. Today is ${input.today}. Horizon: ${plan.horizon}. The scenarios are mutually exclusive and exhaustive: probabilities sum to 100%.`;
-  const args = {
-    question: `Which scenario best describes the situation on ${plan.horizon}?`,
-    scenarios: plan.scenarios.map(({ name, description }) => ({ name, description })), evidence, context,
-  };
-  return store.step('5-scenarios', args, async () => {
-    store.reserve(0.05, 'scenarios');
-    const res = await deps.forecast(args);
-    store.charge(res.costUsd, 'scenarios', 'forecast');
-    return res.scenarios;
-  });
-}
-
 const pct = (p: number) => Math.round(p * 100);
 
 export function scenarioTable(scenarios: ScenarioEstimate[]): string {
@@ -89,7 +71,7 @@ export function scenarioTable(scenarios: ScenarioEstimate[]): string {
     const high = Math.max(pct(s.high), whole[i]);
     return `| **${s.name}.** ${s.description.replace(/\|/g, '/')} | ${whole[i]}% | ${low}–${high}% |`;
   });
-  return ['| Scenario | Estimate | Range across our methods |', '|---|---|---|', ...rows].join('\n');
+  return ['| Scenario | Estimate | Range across our forecasters |', '|---|---|---|', ...rows].join('\n');
 }
 
 /** Probability of the headline claim: the scenarios in which it holds. */

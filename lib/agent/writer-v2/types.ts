@@ -36,8 +36,8 @@ export interface WriterInput {
   sources: SourceMeta[];
 }
 
-export type Role = 'writer' | 'critic' | 'reader' | 'checker';
-export type Family = 'glm' | 'kimi' | 'nemotron';
+export type Role = 'writer' | 'critic' | 'reader' | 'checker' | 'forecaster';
+export type Family = 'glm' | 'kimi' | 'nemotron' | 'qwen';
 
 export interface LlmCall {
   step: string;
@@ -89,12 +89,6 @@ export interface WriterDeps {
   search: (query: string) => Promise<WebPage[]>;
   /** null = verifier unavailable. The run stops: never a silent pass. */
   minicheck: (claim: string, document: string) => Promise<MiniVerdict | null>;
-  forecast: (input: {
-    question: string;
-    scenarios: Array<{ name: string; description: string }>;
-    evidence: string[];
-    context: string;
-  }) => Promise<{ scenarios: ScenarioEstimate[]; costUsd: number }>;
   log: (line: string) => void;
 }
 

@@ -9,7 +9,8 @@ import { assemble } from './assemble';
 import { attackThesis } from './critic';
 import { buildDossier } from './intake';
 import { SCENARIO_SLOT, writeDraft } from './draft';
-import { estimateScenarios, planArgument } from './plan';
+import { estimateScenarios } from './forecast';
+import { planArgument } from './plan';
 import { researchWeaknesses } from './research';
 import { RunStore, WriterStopError } from './run-store';
 import { proposeTheses } from './thesis';
@@ -41,9 +42,10 @@ export async function runWriterV2(given: WriterInput, deps: WriterDeps, options:
   if (!given.question.trim()) throw new WriterStopError('a question is required');
   if (given.facts.length > 0 && given.facts.length < 8) throw new WriterStopError('at least 8 verified facts are required');
   const until = options.until ?? 'all';
-  for (const role of ['critic', 'checker'] as const) {
+  for (const role of ['critic', 'checker', 'forecaster'] as const) {
     if (deps.family(role) === deps.family('writer')) throw new WriterStopError(`the ${role} cannot be of the writer's family`);
   }
+  if (deps.family('forecaster') === deps.family('critic')) throw new WriterStopError('the forecasters must come from three families');
   const store = new RunStore(options.dir, options.capUsd, deps);
   const input: WriterInput = given.facts.length ? given : await buildDossier(store, deps, given.question, given.today);
 
@@ -57,7 +59,7 @@ export async function runWriterV2(given: WriterInput, deps: WriterDeps, options:
 
   const full: WriterInput = { ...input, facts: [...input.facts, ...research.facts], sources: [...input.sources, ...research.sources] };
   const plan = await planArgument(store, full, theses, research);
-  const scenarios = await estimateScenarios(store, deps, full, plan);
+  const scenarios = await estimateScenarios(store, full, plan);
   if (until === 'plan') return { ...partial, costUsd: store.spentUsd };
 
   const draft = await writeDraft(store, full, plan, scenarios);

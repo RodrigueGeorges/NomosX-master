@@ -20,6 +20,9 @@ import { bestWindow, isExcluded } from '@/lib/agent/writer-v2/research';
 import { lastJson } from '@/lib/agent/writer-v2/run-store';
 import { fromLegacy } from '@/lib/agent/writer-v2/legacy-input';
 
+import { pool, validateVote } from '@/lib/agent/writer-v2/forecast';
+import { pickSubjects } from '@/lib/agent/writer-v2/radar';
+
 // ── An invented subject: nothing here exists ──
 const FACTS: Array<[string, string, string]> = [
   ['F1', 'Norland closed the Vesper Strait to tankers on 3 March 2031.', 'On 3 March 2031 the government of Norland shut the Vesper Strait to all tankers.'],
@@ -95,6 +98,9 @@ Norland proposed a price cut in June 2031 [F5]. Sudmark has left it unsigned [F7
 
 - The cost of the cable is unknown.`;
 
+/** Average 71/17/12, ranges 50-85, 10-35, 5-15. */
+const VOTES: Record<string, number[]> = { writer: [85, 10, 5], critic: [78, 6, 16], forecaster: [50, 35, 15] };
+
 interface Overrides {
   draft?: string;
   minicheck?: WriterDeps['minicheck'];
@@ -106,7 +112,7 @@ interface Overrides {
 
 function fakeDeps(o: Overrides = {}) {
   const calls: LlmCall[] = [];
-  const family: WriterDeps['family'] = o.family ?? (role => (role === 'checker' ? 'kimi' : role === 'critic' ? 'nemotron' : 'glm'));
+  const family: WriterDeps['family'] = o.family ?? (role => (role === 'checker' ? 'kimi' : role === 'critic' ? 'nemotron' : role === 'forecaster' ? 'qwen' : 'glm'));
   const answer = (c: LlmCall): string => {
     const forced = o.onCall?.(c);
     if (forced !== undefined) return forced;
@@ -124,6 +130,7 @@ function fakeDeps(o: Overrides = {}) {
       return '{"facts":[]}';
     }
     if (c.step === 'plan') return `\`\`\`json\n${JSON.stringify(PLAN)}\n\`\`\``;
+    if (c.step.startsWith('forecast:')) return JSON.stringify({ baseRate: 'Contracts closed by war rarely resume.', probabilities: VOTES[c.step.slice(9)], reason: 'x', wouldChange: 'y' });
     if (c.step === 'draft') return o.draft ?? DRAFT;
     if (c.step === 'sense' || c.step === 'analysis') return (c.user.match(/### PAIR \d+/g) ?? []).map(p => `${p.slice(4)}: YES`).join('\n');
     if (c.step.startsWith('repair:')) return 'Sudmark has left it unsigned [F7].';
@@ -140,7 +147,6 @@ function fakeDeps(o: Overrides = {}) {
       { title: 'Cable history', url: 'https://news.example/cable', text: WEB_TEXT, date: '2029-10-13', publisher: 'News Example' },
     ] : []),
     minicheck: o.minicheck ?? (async () => ({ supported: true, detail: 'supported 0.9' })),
-    forecast: async ({ scenarios }) => ({ costUsd: 0, scenarios: scenarios.map((s, i) => ({ ...s, probability: [0.706, 0.176, 0.118][i], low: [0.5, 0.14, 0.05][i], high: [0.71, 0.35, 0.18][i] })) }),
   };
   return { deps, calls };
 }
@@ -162,7 +168,7 @@ describe('writer v2, whole run on recorded answers', () => {
     expect(note).not.toMatch(/\[F\d/);
     expect(note).not.toContain('{{');
     expect(note).toContain('as early as 12 October 2029 [2].');
-    expect(note).toContain('| **No renewal.** The contract lapses. | 71% | 50–71% |');
+    expect(note).toContain('| **No renewal.** The contract lapses. | 71% | 50–85% |');
     expect(note).toContain('2. News Example, *Cable history*, 2029-10-13. press. https://news.example/cable');
     expect(sentenceMap).toHaveLength(7);
     // The writer reasons freely: no JSON mode for thinking or drafting steps.
@@ -176,8 +182,8 @@ describe('writer v2, whole run on recorded answers', () => {
     expect(a.result).toBeUndefined();
     const second = fakeDeps({ costPerCall: 0.01 });
     const b = await runWriterV2(input(), second.deps, { dir, capUsd: 1, until: 'draft' });
-    expect(second.calls.map(c => c.step)).toEqual(['plan', 'draft']);
-    expect(b.costUsd).toBeCloseTo(a.costUsd + 0.02);
+    expect(second.calls.map(c => c.step)).toEqual(['plan', 'forecast:writer', 'forecast:critic', 'forecast:forecaster', 'draft']);
+    expect(b.costUsd).toBeCloseTo(a.costUsd + 0.05);
   });
 
   it('never reuses a checkpoint made from other inputs', async () => {
@@ -466,6 +472,55 @@ describe('writer v2 page reader', () => {
     expect(disallowed('User-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nDisallow: /admin # x\nDisallow:')).toEqual(['/admin']);
     expect(disallowed('User-agent: nomosxbot\nDisallow: /\n\nUser-agent: *\nDisallow:')).toEqual(['/']);
     expect(pageText('<body><p>short</p></body>')).toBe('');
+  });
+});
+
+describe('writer v2 forecast', () => {
+  const two = [{ name: 'A', description: 'a' }, { name: 'B', description: 'b' }];
+  const vote = (...probabilities: number[]) => ({ baseRate: 'x', probabilities, reason: '', wouldChange: '' });
+  it('never ends up surer than its forecasters', () => {
+    const [a] = pool(two, [vote(60, 40), vote(60, 40), vote(60, 40)]);
+    expect(a.probability).toBeCloseTo(0.6, 10);
+    const [b] = pool(two, [vote(70, 30), vote(60, 40), vote(50, 50)]);
+    expect([b.low, b.probability, b.high].map(x => Math.round(x * 100))).toEqual([50, 60, 70]);
+  });
+  it('refuses a vote that does not add up, is certain or has no base rate', () => {
+    expect(validateVote(vote(60, 30), 2)).toContain('add up');
+    expect(validateVote(vote(100, 0), 2)).toContain('from 1 to 97');
+    expect(validateVote({ probabilities: [50, 50] }, 2)).toContain('base rate');
+    expect(validateVote(vote(97, 3), 2)).toBeNull();
+  });
+  it('asks three families, shows them everything but the thesis', async () => {
+    const { deps, calls } = fakeDeps();
+    await runWriterV2(input(), deps, { dir, capUsd: 1, until: 'plan' });
+    const asked = calls.filter(c => c.step.startsWith('forecast:'));
+    expect(asked.map(c => deps.family(c.role))).toEqual(['glm', 'nemotron', 'qwen']);
+    for (const c of asked) { expect(c.user).toContain('[F9]'); expect(c.user).not.toContain(PLAN.thesis); }
+  });
+  it('stops when one forecaster is missing', async () => {
+    const { deps } = fakeDeps({ onCall: c => (c.step === 'forecast:forecaster' ? 'I cannot say.' : undefined) });
+    await expect(runWriterV2(input(), deps, { dir, capUsd: 1 })).rejects.toThrow('forecast:forecaster');
+  });
+});
+
+describe('radar to writer v2', () => {
+  const topic = (title: string) => ({ title, summary: `${title} summary`, source: 'Wire', publishedAt: new Date('2031-01-02') });
+  const base = (verify: any, reasoning = 'matters') => ({
+    log: () => {}, sweep: async () => [topic('A'), topic('B')], verify,
+    triage: async (t: any[]) => ({ costUsd: 0.01, decisions: t.map((x, i) => ({ topic: x, reasoning, priority: i, forecastQuestion: `Will ${x.title}?` })) }),
+  });
+  it('keeps verified questions only, best first, and never passes the editor as evidence', async () => {
+    const seen: any[] = [];
+    const verify = async (q: any) => { seen.push(q); return { pass: q.topicTitle === 'A', motif: 'ambiguous', forecastQuestion: q.candidateForecastQuestion, costUsd: 0.01 }; };
+    const out = await pickSubjects(base(verify) as any, '2031-01-03', 2);
+    expect(seen.map(q => q.topicTitle)).toEqual(['B', 'A']);
+    expect(seen[0].signalContext).not.toContain('matters');
+    expect(out.subjects.map(s => s.question)).toEqual(['Will A?']);
+    expect(out.refused).toEqual([{ title: 'B', reason: 'ambiguous' }]);
+    expect(out.costUsd).toBeCloseTo(0.03);
+  });
+  it('stops when the editor-in-chief did not really choose', async () => {
+    await expect(pickSubjects(base(async () => ({ pass: true }), 'Fallback: by source type') as any, '2031-01-03', 1)).rejects.toThrow('unavailable');
   });
 });
 
