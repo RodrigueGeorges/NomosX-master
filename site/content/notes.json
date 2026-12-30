@@ -1,0 +1,21 @@
+[
+  {
+    "slug": "riyadh-security-without-israel",
+    "sha256": "427a44275adc2ee02e707cdaa27ef29b2217fba7cfa951115f0edf3ea6ce98ce",
+    "date": "2026-12-30",
+    "region": "Middle East",
+    "summary": "Washington hoped that fear of Iran would draw Riyadh towards Israel. War came, and Riyadh turned to Pakistan and Turkey.",
+    "origin": "Editorial note published by NomosX. It was not produced by the automated NomosX pipeline.",
+    "scenarios": [
+      { "name": "Stalled", "p": 80, "text": "No Saudi accession. Defence ties deepen without Israel." },
+      { "name": "Accession", "p": 17, "text": "Saudi Arabia formally joins, with a Palestinian pathway it accepts." },
+      { "name": "Rupture", "p": 3, "text": "Escalation freezes talks and at least one Arab signatory downgrades ties." }
+    ],
+    "forecast": {
+      "claim": "Saudi Arabia will not formally join the Abraham Accords by 31 December 2027.",
+      "likelihood": "Just over 80% likely",
+      "due": "2027-12-31",
+      "outcome": null
+    }
+  }
+]
