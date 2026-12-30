@@ -35,6 +35,7 @@ Test C starts from `{"question": "...", "today": "..."}` alone. Below 40 facts, 
 ## Known limits
 
 - The critic, Nemotron, also sits on the jury. It never sees the note as critic, but the two roles are not fully independent.
+- Then up to two documents from the free sources in `open-sources.ts`: Federal Register, govinfo, EUR-Lex, World Bank, Dataverse, Europe PMC, Springer Nature open access and ReliefWeb. govinfo, Springer and ReliefWeb need a free key or name. Check them all with `scripts/probe-open-sources.mts`.
 - Each query first asks our own index for one paper, retracted papers excluded, and then the web.
 - Search tries Linkup, Exa, Tavily and Jina, then a free route: Bing News links, then one direct read of each page, robots.txt respected, no archive and no proxy reader. The free route favours recent press and will miss older official texts.
 - Sources are classified by host. An institute or a state agency that is not in the list counts as press: strict, never generous.

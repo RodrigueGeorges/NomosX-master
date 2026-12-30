@@ -1,5 +1,6 @@
 import { WriterStopError, type RunStore } from './run-store';
-import { asSource, bestWindow, isExcluded, keywords, readPassage } from './research';
+import { keywords } from './keywords';
+import { asSource, bestWindow, isExcluded, readPassage } from './research';
 import { classifySource, isPrimary } from './source-class';
 import type { Fact, ResearchResult, SourceMeta, WebPage, WriterDeps, WriterInput } from './types';
 
@@ -8,7 +9,7 @@ export const MIN_FACTS = 40;
 export const MIN_SOURCES = 8;
 const MAX_FACTS = 90;
 const MAX_SOURCES = 18;
-const PAGES_PER_QUERY = 3;
+const PAGES_PER_QUERY = 4;
 const FACTS_PER_PASSAGE = 6;
 const PASSAGES_PER_PAGE = 2;
 const WINDOW = 9000;

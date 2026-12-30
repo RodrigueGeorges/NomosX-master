@@ -16,4 +16,4 @@ export function classifySource(url: string | undefined): SourceClass {
 }
 
 export const isPrimary = (type: string | undefined): boolean =>
-  /official|government|treaty|institut|think.?tank|survey|research|academic|peer|dataset|statistic/i.test(type ?? '');
+  /official|government|treaty|institut|think.?tank|survey|research|academic|peer|open access|dataset|statistic/i.test(type ?? '');

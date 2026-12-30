@@ -2,7 +2,9 @@
 import { minicheckCheck, minicheckEnabled } from '../../quant/minicheck-client';
 import { callLLM, type LLMRequest } from '../../llm/unified-llm';
 import { runDelphiForesight } from '../foresight-delphi';
-import { liveCorpus } from './corpus';
+import { isRetracted, liveCorpus } from './corpus';
+import { http } from './http';
+import { searchOpenSources } from './open-sources';
 import { readPage } from './page-reader';
 import type { Family, LlmCall, Role, ScenarioEstimate, WebPage, WriterDeps } from './types';
 
@@ -59,9 +61,13 @@ export function liveDeps(log: (l: string) => void = console.log): WriterDeps {
     family: role => FAMILY[role],
     log,
     async search(query) {
-      const own = await liveCorpus(query);
+      const [own, open] = await Promise.all([
+        liveCorpus(query),
+        searchOpenSources(query, { http, read: readPage, env: process.env, isRetracted, log }),
+      ]);
+      log(`[writer-v2] open sources: ${open.map(p => `${p.publisher} "${p.title.slice(0, 50)}"`).join(' ; ') || 'nothing close enough'} for "${query}"`);
       log(`[writer-v2] own index: ${own.length ? `"${own[0].title.slice(0, 70)}"` : 'nothing usable'} for "${query}"`);
-      return [...own, ...await searchWeb(query, log)];
+      return [...own, ...open, ...await searchWeb(query, log)];
     },
     async llm(call: LlmCall) {
       const res = await callLLM({

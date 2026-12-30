@@ -1,11 +1,12 @@
 import { deterministicEntityCheck, sliceExtractPieces } from '../fact-verifier';
 import { nextFactId } from './dossier';
+import { keywords } from './keywords';
 import { classifySource, isPrimary } from './source-class';
 import { strayNumbers } from './numbers';
 import { WriterStopError, type RunStore } from './run-store';
 import type { Fact, ResearchResult, SourceMeta, Weakness, WeaknessResearch, WebPage, WriterDeps, WriterInput } from './types';
 
-const PAGES_PER_WEAKNESS = 3;
+const PAGES_PER_WEAKNESS = 4;
 const STORED_PER_WEAKNESS = 2;
 const FACTS_PER_PAGE = 4;
 const MIN_PAGE_CHARS = 600;
@@ -27,11 +28,6 @@ export function isExcluded(url: string): boolean {
     const host = new URL(url).hostname.replace(/^www\./, '');
     return EXCLUDED_HOSTS.some(h => host === h || host.endsWith(`.${h}`));
   } catch { return true; }
-}
-
-const STOP = new Set('the a an of and or to in on for with by at from is are was were be that this it its as not but who what when which has have had will would could than then into over under about after before their his her they'.split(' '));
-export function keywords(text: string): string[] {
-  return [...new Set((text.toLowerCase().match(/[a-z0-9]{3,}/g) ?? []).filter(w => !STOP.has(w)))];
 }
 
 /** Rare words say more than common ones: weight by how few documents use them. */

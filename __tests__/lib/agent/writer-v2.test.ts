@@ -11,6 +11,8 @@ import { disallowed, pageText, readPage } from '@/lib/agent/writer-v2/page-reade
 import { classifySource } from '@/lib/agent/writer-v2/source-class';
 import { strayNumbers } from '@/lib/agent/writer-v2/numbers';
 import { withoutOpeningWord } from '@/lib/agent/writer-v2/verify';
+import { matchScore, OPEN_SOURCES, reusable, searchOpenSources, shortQuery } from '@/lib/agent/writer-v2/open-sources';
+import { parseCsv, retractedDois } from '@/lib/agent/writer-v2/retractions';
 import { bestWindow, isExcluded } from '@/lib/agent/writer-v2/research';
 import { lastJson } from '@/lib/agent/writer-v2/run-store';
 import { fromLegacy } from '@/lib/agent/writer-v2/legacy-input';
@@ -292,6 +294,55 @@ describe('writer v2 own index', () => {
     expect(pages.map(p => p.url)).toEqual(['https://doi.org/10.1/4']);
     expect(pages[0]).toMatchObject({ publisher: 'Grid Journal', type: expect.stringContaining('academic') });
     expect(asked).toEqual(['10.1/3', '10.1/4']);
+  });
+});
+
+describe('writer v2 open sources', () => {
+  const long = 'Power cable agreement between ministries and grid operators. '.repeat(15);
+  const answers: Record<string, any> = {
+    'federalregister.gov': { results: [{ title: 'Power cable notice', abstract: long, html_url: 'https://www.federalregister.gov/d/1', publication_date: '2031-01-02', agencies: [{ name: 'Energy Department' }] }] },
+    'govinfo.gov': { results: [{ title: 'Hearing on power cable', packageId: 'CHRG-1', granuleId: null, dateIssued: '2031-02-03', governmentAuthor: ['Senate'] }] },
+    'publications.europa.eu': { results: { bindings: [{ celex: { value: '32031R0001' }, title: { value: 'Regulation on power cable' }, date: { value: '2031-03-04' } }] } },
+    'worldbank.org': { documents: { D1: { display_title: 'Power cable report', url: 'http://documents.worldbank.org/x', abstracts: { 'cdata!': long }, docdt: '2031-04-05T00:00:00Z' }, facets: {} } },
+    'dataverse.harvard.edu': { data: { items: [{ type: 'dataset', name: 'Power cable data', url: 'https://doi.org/10.7910/DVN/1', description: `<p>${long}</p>`, published_at: '2031-05-06T00:00:00Z', name_of_dataverse: 'Grid Lab' }] } },
+    'ebi.ac.uk': { resultList: { result: [{ title: 'Closed', doi: '10.2/a', license: 'cc by-nc', abstractText: long }, { title: 'Power cable health', doi: '10.2/b', license: 'cc by', abstractText: long, firstPublicationDate: '2031-06-07' }] } },
+    'reliefweb.int': { data: [{ fields: { title: 'Power cable update', body: long, url_alias: 'https://reliefweb.int/report/x', date: { original: '2031-08-09T00:00:00+00:00' }, source: [{ name: 'Relief Agency' }] } }] },
+    'springernature.com': { records: [{ title: 'Power cable physics', doi: '10.3/c', abstract: { p: [long] }, publicationDate: '2031-07-08', publicationName: 'Grid Letters' }] },
+  };
+  const reply = async (url: string) => { const k = Object.keys(answers).find(h => new URL(url).hostname.endsWith(h)); if (!k) throw new Error('HTTP 500'); return answers[k]; };
+  const http = { get: reply, post: reply };
+
+  it('reads the documented answer of every source', async () => {
+    for (const s of OPEN_SOURCES) {
+      const pages = await s.find('power cable agreement', http, 'k');
+      expect([s.id, pages.length]).toEqual([s.id, 1]);
+      expect(pages[0]).toMatchObject({ title: expect.stringContaining('ower cable'), url: expect.stringMatching(/^https:/), date: expect.stringMatching(/^2031-0\d-0\d$/) });
+      expect(pages[0].text).not.toContain('<');
+    }
+  });
+  it('skips a source without its free key, survives a dead one, never logs an address', async () => {
+    const logs: string[] = [];
+    const asked: string[] = [];
+    const pages = await searchOpenSources('power cable agreement', {
+      env: {}, isRetracted: async d => d === '10.7910/DVN/1', read: async () => long, log: l => logs.push(l),
+      http: { get: async u => { asked.push(u); if (u.includes('worldbank')) throw new Error('fetch failed https://x?api_key=secret'); return reply(u); }, post: reply },
+    }, 9);
+    expect(asked.join()).not.toContain('springernature');
+    expect(logs.join()).toContain('world-bank: unavailable');
+    expect(logs.join()).not.toContain('secret');
+    expect(pages.map(p => p.publisher)).toEqual(expect.arrayContaining(['Energy Department', 'European Union, EUR-Lex']));
+    expect(pages.map(p => p.publisher)).not.toContain('Grid Lab');
+  });
+  it('keeps only licences open to commercial reuse', () => {
+    expect(['cc by', 'CC BY 4.0', 'cc0', 'https://creativecommons.org/licenses/by/4.0/', 'cc by-nc', 'CC BY-NC-SA', '', undefined].map(reusable)).toEqual([true, true, true, true, false, false, false, false]);
+    expect(shortQuery('Will the Sudmark cable agreement with Ostia be signed in 2031 again?').split(' ')).toHaveLength(5);
+    expect(matchScore('power cable', { title: 'Fish', url: '', text: 'cable' })).toBe(0.5);
+  });
+  it('reads Retraction Watch, reinstatements included', () => {
+    expect(parseCsv('a,"b, ""c""\nd"\r\ne,f')).toEqual([['a', 'b, "c"\nd'], ['e', 'f']]);
+    const set = retractedDois('Record ID,OriginalPaperDOI,RetractionNature\n1,10.1/A,Retraction\n2,10.1/b,Correction\n3,10.1/c,Retraction\n4,10.1/c,Reinstatement\n5,Unavailable,Retraction');
+    expect([...set]).toEqual(['10.1/a']);
+    expect(() => retractedDois('x,y\n1,2')).toThrow('unexpected columns');
   });
 });
 

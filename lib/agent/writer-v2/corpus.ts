@@ -2,6 +2,7 @@
  * Our own index, read before the web. One paper per query: enough to bring in
  * research, not enough to crowd out this week's events.
  */
+import { retractedLocally } from './retractions';
 import type { WebPage } from './types';
 
 /** An abstract shorter than this rarely holds a checkable finding. */
@@ -28,13 +29,17 @@ export async function searchCorpus(query: string, deps: CorpusDeps, limit = 1): 
   return out;
 }
 
+/** Local copy first, then the online check. */
+export async function isRetracted(doi: string): Promise<boolean> {
+  const local = retractedLocally(doi);
+  if (local !== null) return local;
+  const { checkRetraction } = await import('../retraction-watch');
+  return (await checkRetraction(doi, doi)).isRetracted;
+}
+
 export async function liveCorpus(query: string): Promise<WebPage[]> {
   // The query expansion would spend outside the ledger. The raw query is enough here.
   process.env.NOMOSX_INDEX_HYDE = '0';
   const { searchNomosxIndex } = await import('../../providers/nomosx-index');
-  const { checkRetraction } = await import('../retraction-watch');
-  return searchCorpus(query, {
-    find: searchNomosxIndex,
-    isRetracted: async doi => (await checkRetraction(doi, doi)).isRetracted,
-  });
+  return searchCorpus(query, { find: searchNomosxIndex, isRetracted });
 }
