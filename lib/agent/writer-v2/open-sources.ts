@@ -38,9 +38,12 @@ export const OPEN_SOURCES: OpenSource[] = [
   {
     id: 'federal-register', what: 'US rules, notices and presidential documents', licence: 'US public domain',
     async find(q, http) {
-      const fields = ['title', 'abstract', 'html_url', 'publication_date', 'type', 'agencies'].map(f => `fields[]=${f}`).join('&');
+      const fields = ['title', 'abstract', 'html_url', 'publication_date', 'document_number', 'agencies'].map(f => `fields[]=${f}`).join('&');
       const d = await http.get(`https://www.federalregister.gov/api/v1/documents.json?conditions[term]=${enc(shortQuery(q))}&per_page=6&order=relevance&${fields}`);
-      return list(d?.results).map(r => ({ title: clean(r.title), url: r.html_url, text: clean(r.abstract), date: day(r.publication_date), publisher: r.agencies?.[0]?.name ?? 'Federal Register', type: 'official document' }));
+      return list(d?.results).map(r => ({ title: clean(r.title), url: r.html_url, text: clean(r.abstract),
+        // The site is closed to programs. The same text is published on govinfo.
+        readAt: r.document_number && r.publication_date ? `https://www.govinfo.gov/content/pkg/FR-${r.publication_date}/html/${r.document_number}.htm` : undefined,
+        date: day(r.publication_date), publisher: r.agencies?.[0]?.name ?? 'Federal Register', type: 'official document' }));
     },
   },
   {
@@ -56,13 +59,15 @@ export const OPEN_SOURCES: OpenSource[] = [
   {
     id: 'eur-lex', what: 'EU law and Commission documents', licence: 'free reuse, Decision 2011/833/EU',
     async find(q, http) {
-      const words = shortQuery(q).split(' ').filter(w => /^[a-z]+$/.test(w)).sort((a, b) => b.length - a.length).slice(0, 2);
+      // Queries open with the actors: the last words are the common ones.
+      const words = shortQuery(q).split(' ').filter(w => /^[a-z]+$/.test(w)).slice(0, 3);
       if (words.length < 2) return [];
       const sparql = `PREFIX cdm: <http://publications.europa.eu/ontology/cdm#> SELECT DISTINCT ?celex ?title ?date WHERE { ?w cdm:resource_legal_id_celex ?celex ; cdm:work_date_document ?date . ?e cdm:expression_belongs_to_work ?w ; cdm:expression_uses_language <http://publications.europa.eu/resource/authority/language/ENG> ; cdm:expression_title ?title . ?title bif:contains "${words.map(w => `'${w}'`).join(' AND ')}" . } ORDER BY DESC(?date) LIMIT 6`;
       const d = await http.post('https://publications.europa.eu/webapi/rdf/sparql', { query: sparql, format: 'application/sparql-results+json' }, 'form');
-      return list(d?.results?.bindings).filter(b => b.celex?.value).map(b => ({
+      return list(d?.results?.bindings).filter(b => /^[1-9]/.test(b.celex?.value ?? '')).map(b => ({
         title: clean(b.title?.value), date: day(b.date?.value), text: '', publisher: 'European Union, EUR-Lex', type: 'official document',
-        url: `https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:${enc(b.celex.value)}`,
+        url: `https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:${enc(b.celex.value)}`,
+        readAt: `https://publications.europa.eu/resource/celex/${enc(b.celex.value)}`,
       }));
     },
   },
@@ -79,7 +84,7 @@ export const OPEN_SOURCES: OpenSource[] = [
     // Harvard Dataverse refuses programs (403). It registers its datasets here, as do most repositories.
     id: 'datacite', what: 'Research datasets of all repositories, Harvard Dataverse included', licence: 'metadata CC0',
     async find(q, http) {
-      const d = await http.get(`https://api.datacite.org/dois?query=${enc(shortQuery(q).split(' ').join(' AND '))}&resource-type-id=dataset&sort=relevance&page[size]=8`);
+      const d = await http.get(`https://api.datacite.org/dois?query=${enc(`titles.title:(${shortQuery(q).split(' ').slice(0, 3).join(' AND ')})`)}&resource-type-id=dataset&sort=relevance&page[size]=8`);
       return list(d?.data).map(r => r.attributes ?? {}).filter(a => a.doi && a.titles?.[0]?.title).map(a => ({
         title: clean(a.titles[0].title), url: `https://doi.org/${a.doi}`, text: clean(list(a.descriptions).map(x => x.description).join(' ')),
         date: day(a.published ?? a.publicationYear), publisher: clean(a.publisher?.name ?? a.publisher), type: 'research dataset, read as description',
@@ -135,8 +140,8 @@ export async function searchOpenSources(
       return [];
     }
   }));
-  const ranked = found.flat().map(p => ({ p, score: matchScore(query, p) })).filter(x => x.score >= MIN_MATCH)
-    .sort((a, b) => b.score - a.score || (b.p.date ?? '').localeCompare(a.p.date ?? ''));
+  const ranked = found.flat().map(p => ({ p, score: matchScore(query, p), title: matchScore(query, { ...p, text: '' }) })).filter(x => x.score >= MIN_MATCH)
+    .sort((a, b) => (b.score + b.title / 2) - (a.score + a.title / 2) || (b.p.date ?? '').localeCompare(a.p.date ?? ''));
   const out: WebPage[] = [];
   let tried = 0;
   for (const { p } of ranked) {
@@ -144,11 +149,12 @@ export async function searchOpenSources(
     tried++;
     const doi = p.url.match(/^https:\/\/doi\.org\/(.+)$/)?.[1];
     if (doi && await deps.isRetracted(doi)) continue;
-    const text = p.text.length >= MIN_TEXT || doi ? p.text : await deps.read(p.url) || p.text;
+    const opened = p.text.length >= MIN_TEXT || doi ? '' : await deps.read(p.readAt ?? p.url);
+    const text = opened || p.text;
     if (text.length < MIN_TEXT) continue;
-    // One passage must carry the words together: a long law contains them all somewhere.
+    // An opened page answers for itself, without its title. One passage must carry the words together: a long law contains them all somewhere.
     const passage = bestWindow(text, keywords(query), 3000).text;
-    if (matchScore(query, { ...p, text: passage }) >= MIN_MATCH_READ) out.push({ ...p, text });
+    if (matchScore(query, { ...p, title: opened ? '' : p.title, text: passage }) >= MIN_MATCH_READ) out.push({ ...p, text });
   }
   return out;
 }

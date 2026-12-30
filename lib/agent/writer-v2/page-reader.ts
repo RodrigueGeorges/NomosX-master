@@ -34,30 +34,49 @@ export function disallowed(txt: string): string[] {
 const matches = (path: string, rule: string) =>
   new RegExp(`^${rule.replace(/[.+?^{}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}`).test(path);
 
+/** A refusal served as a normal page. Reading it as the document would put a false text behind a real title. */
+export const isBlockPage = (text: string): boolean => text.length < 5000
+  && /captcha|automated scraping|unusual traffic|are (?:you )?(?:a )?human|not a robot|enable javascript|access denied|checking your browser|request access for/i.test(text);
+
 export function pageText(html: string): string {
   const $ = cheerio.load(html);
   $('script,style,noscript,nav,header,footer,aside,form,iframe').remove();
   const root = $('article').length ? $('article').first() : $('main').length ? $('main').first() : $('body');
-  const parts = root.find('h1,h2,h3,p,li,blockquote,td').toArray()
+  const parts = root.find('h1,h2,h3,p,li,blockquote,td,pre').toArray()
     .map(el => $(el).text().replace(/\s+/g, ' ').trim()).filter(t => t.length > 30);
   return [...new Set(parts)].join('\n\n');
 }
 
-export async function readPage(url: string, fetcher: Fetch = fetch): Promise<string> {
+/** The text, or why there is none. */
+export async function openPage(url: string, fetcher: Fetch = fetch, hops = 1): Promise<{ text: string; reason: string }> {
+  const none = (reason: string) => ({ text: '', reason });
   let target: URL;
-  try { target = new URL(url); } catch { return ''; }
-  if (target.protocol !== 'https:' && target.protocol !== 'http:') return '';
-  const get = (u: string) => fetcher(u, { headers: { 'User-Agent': AGENT, Accept: 'text/html,text/plain' }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  try { target = new URL(url); } catch { return none('bad address'); }
+  if (target.protocol !== 'https:' && target.protocol !== 'http:') return none('bad address');
+  const get = (u: string) => fetcher(u, { headers: { 'User-Agent': AGENT, Accept: 'text/html,application/xhtml+xml,text/plain', 'Accept-Language': 'eng, en;q=0.9' }, signal: AbortSignal.timeout(TIMEOUT_MS) });
   try {
     if (!robots.has(target.origin)) {
       robots.set(target.origin, get(`${target.origin}/robots.txt`)
         .then(async r => (r.ok ? disallowed(await r.text()) : r.status === 404 ? [] : ['/']), () => ['/']));
     }
     const path = target.pathname + target.search;
-    if ((await robots.get(target.origin)!).some(rule => matches(path, rule))) return '';
+    if ((await robots.get(target.origin)!).some(rule => matches(path, rule))) return none('robots.txt');
     const res = await get(url);
-    if (!res.ok || !/text\/(html|plain)/.test(res.headers.get('content-type') ?? '')) return '';
-    if (Number(res.headers.get('content-length') ?? 0) > MAX_BYTES) return '';
-    return pageText((await res.text()).slice(0, MAX_BYTES));
-  } catch { return ''; }
+    // The EU archive lists the parts of a document: the first one is the text, the others are annexes.
+    if (res.status === 300 && hops > 0) {
+      const first = (await res.text()).match(/href="([^"]+\/DOC_1)"/)?.[1];
+      const next = first && new URL(first, url);
+      return next && next.hostname === target.hostname ? openPage(next.href.replace(/^http:/, 'https:'), fetcher, hops - 1) : none('several parts, none readable');
+    }
+    if (res.status !== 200) return none(`HTTP ${res.status}`);
+    const type = res.headers.get('content-type') ?? '';
+    if (!/text\/(html|plain)|xhtml/.test(type)) return none(type || 'no type');
+    if (Number(res.headers.get('content-length') ?? 0) > MAX_BYTES) return none('too large');
+    const body = (await res.text()).slice(0, MAX_BYTES);
+    const text = /text\/plain/.test(type) ? body.trim() : pageText(body);
+    if (isBlockPage(text)) return none('block page');
+    return { text, reason: text ? 'read' : 'no text' };
+  } catch (e) { return none((e as Error).name); }
 }
+
+export const readPage = async (url: string, fetcher: Fetch = fetch): Promise<string> => (await openPage(url, fetcher)).text;

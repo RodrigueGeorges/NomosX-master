@@ -7,7 +7,7 @@ import { eventDate, renderDossier } from '@/lib/agent/writer-v2/dossier';
 import { countWords, longestSharedRun, normalizeTags, parseBlocks, renderBlocks, sentencesOf, tagsOf } from '@/lib/agent/writer-v2/markdown';
 import { validatePlan, wholePercents } from '@/lib/agent/writer-v2/plan';
 import { searchCorpus } from '@/lib/agent/writer-v2/corpus';
-import { disallowed, pageText, readPage } from '@/lib/agent/writer-v2/page-reader';
+import { disallowed, isBlockPage, openPage, pageText, readPage } from '@/lib/agent/writer-v2/page-reader';
 import { classifySource } from '@/lib/agent/writer-v2/source-class';
 import { strayNumbers } from '@/lib/agent/writer-v2/numbers';
 import { assemble } from '@/lib/agent/writer-v2/assemble';
@@ -303,7 +303,7 @@ describe('writer v2 own index', () => {
 describe('writer v2 open sources', () => {
   const long = 'Power cable agreement between ministries and grid operators. '.repeat(15);
   const answers: Record<string, any> = {
-    'federalregister.gov': { results: [{ title: 'Power cable notice', abstract: long, html_url: 'https://www.federalregister.gov/d/1', publication_date: '2031-01-02', agencies: [{ name: 'Energy Department' }] }] },
+    'federalregister.gov': { results: [{ title: 'Power cable notice', document_number: '2031-1', abstract: long, html_url: 'https://www.federalregister.gov/d/1', publication_date: '2031-01-02', agencies: [{ name: 'Energy Department' }] }] },
     'govinfo.gov': { results: [{ title: 'Hearing on power cable', packageId: 'CHRG-1', granuleId: null, dateIssued: '2031-02-03', governmentAuthor: ['Senate'] }] },
     'publications.europa.eu': { results: { bindings: [{ celex: { value: '32031R0001' }, title: { value: 'Regulation on power cable' }, date: { value: '2031-03-04' } }] } },
     'worldbank.org': { documents: { D1: { display_title: 'Power cable report', url: 'http://documents.worldbank.org/x', abstracts: { 'cdata!': long }, docdt: '2031-04-05T00:00:00Z' }, facets: {} } },
@@ -334,6 +334,30 @@ describe('writer v2 open sources', () => {
     expect(logs.join()).not.toContain('secret');
     expect(pages.map(p => p.publisher)).toEqual(expect.arrayContaining(['Energy Department', 'European Union, EUR-Lex']));
     expect(pages.map(p => p.publisher)).not.toContain('Grid Lab');
+  });
+  it('reads the official machine address and refuses a page that only shares its title', async () => {
+    const asked: string[] = [];
+    const run = (body: string) => searchOpenSources('power cable agreement', { http, env: {}, isRetracted: async () => false, log: () => {}, read: async u => { asked.push(u); return body; } }, 1,
+      OPEN_SOURCES.filter(s => s.id === 'eur-lex'));
+    expect(await run('Regulation on something else entirely, about fish. '.repeat(20))).toEqual([]);
+    expect((await run(long))[0].url).toContain('eur-lex.europa.eu');
+    expect(asked[0]).toBe('https://publications.europa.eu/resource/celex/32031R0001');
+    const [fr] = await OPEN_SOURCES[0].find('power cable', http, '');
+    expect(fr.readAt).toBe('https://www.govinfo.gov/content/pkg/FR-2031-01-02/html/2031-1.htm');
+  });
+  it('never takes a block page for a document, and opens the first part of an EU file', async () => {
+    const wall = '<body><p>Due to aggressive automated scraping, programmatic access to these sites is limited to our developer APIs.</p><p>Complete the CAPTCHA (bot test) below and click Request Access.</p></body>';
+    const html = { 'content-type': 'text/html' };
+    const serve = (pages: Record<string, () => Response>) => (async (u: string) => (pages[new URL(u).pathname] ?? (() => new Response('', { status: 404 })))()) as any;
+    expect(await openPage('https://wall.test/doc', serve({ '/doc': () => new Response(wall, { headers: html }) }))).toEqual({ text: '', reason: 'block page' });
+    expect(isBlockPage(`${long.repeat(8)} captcha`)).toBe(false);
+    const eu = serve({
+      '/celex/1': () => new Response('<a href="http://eu.test/cellar/x/DOC_2">b</a><a href="http://eu.test/cellar/x/DOC_1">a</a>', { status: 300, headers: html }),
+      '/cellar/x/DOC_1': () => new Response(`<body><p>${long}</p></body>`, { headers: { 'content-type': 'application/xhtml+xml' } }),
+    });
+    expect((await openPage('https://eu.test/celex/1', eu)).text).toContain('Power cable');
+    expect((await openPage('https://us.test/a.htm', serve({ '/a.htm': () => new Response(`<html><body><pre>${long}</pre></body></html>`, { headers: html }) }))).text).toContain('Power cable');
+    expect((await openPage('https://wait.test/a', serve({ '/a': () => new Response('challenge', { status: 202, headers: html }) }))).reason).toBe('HTTP 202');
   });
   it('prefers the recent document and drops one that only shares a word or two', async () => {
     const page = (title: string, date: string, text: string) => ({ title, date, text, url: `https://x.org/${date}` });

@@ -5,7 +5,7 @@ import { runDelphiForesight } from '../foresight-delphi';
 import { isRetracted, liveCorpus } from './corpus';
 import { http } from './http';
 import { searchOpenSources } from './open-sources';
-import { readPage } from './page-reader';
+import { isBlockPage, readPage } from './page-reader';
 import type { Family, LlmCall, Role, ScenarioEstimate, WebPage, WriterDeps } from './types';
 
 const FAMILY: Record<Role, Family> = { writer: 'glm', reader: 'glm', critic: 'nemotron', checker: 'kimi' };
@@ -67,7 +67,7 @@ export function liveDeps(log: (l: string) => void = console.log): WriterDeps {
       ]);
       log(`[writer-v2] open sources: ${open.map(p => `${p.publisher} "${p.title.slice(0, 50)}"`).join(' ; ') || 'nothing close enough'} for "${query}"`);
       log(`[writer-v2] own index: ${own.length ? `"${own[0].title.slice(0, 70)}"` : 'nothing usable'} for "${query}"`);
-      return [...own, ...open, ...await searchWeb(query, log)];
+      return [...own, ...open, ...await searchWeb(query, log)].filter(p => !isBlockPage(p.text));
     },
     async llm(call: LlmCall) {
       const res = await callLLM({

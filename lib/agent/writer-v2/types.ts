@@ -61,6 +61,8 @@ export interface WebPage {
   text: string;
   date?: string;
   publisher?: string;
+  /** Official machine address of the text, when it differs from the page we cite. */
+  readAt?: string;
   /** Set when the provider knows it. Otherwise the host decides. */
   type?: string;
 }

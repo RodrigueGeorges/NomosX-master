@@ -1,7 +1,7 @@
 import type { Http } from './open-sources';
 
 const AGENT = 'NomosXBot/1.0 (+https://nomosx.netlify.app)';
-const TIMEOUT_MS = 20_000;
+const TIMEOUT_MS = 12_000;
 
 async function json(url: string, init: RequestInit): Promise<any> {
   const res = await fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
