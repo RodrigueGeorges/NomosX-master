@@ -39,7 +39,7 @@ export async function GET(
     const pMatch = pub.html?.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
     const description = pMatch
       ? pMatch[1].replace(/<[^>]+>/g, '').trim().slice(0, 200)
-      : `A peer-reviewed research brief by the NomosX Think Tank.`;
+      : `A research brief by the NomosX Think Tank.`;
 
     return NextResponse.json({
       id: pub.id,

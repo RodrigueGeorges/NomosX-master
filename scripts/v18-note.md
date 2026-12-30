@@ -25,11 +25,11 @@ Public opinion narrows the room further. In late 2022, 44% of Saudis polled acce
 
 ## Palestinian diplomacy: more leverage, less control
 
-The 2002 Arab Peace Initiative offered Israel normal relations with the Arab states in return for full withdrawal, a Palestinian state with East Jerusalem as its capital, and an agreed solution for refugees [4]. The Accords broke that sequence. They largely left the Palestinian question aside [5].
+The 2002 Arab Peace Initiative offered Israel normal relations with the Arab states. In return it asked for full withdrawal, an agreed solution for refugees, and a Palestinian state whose capital would be East Jerusalem [4]. The Accords broke that sequence. They largely left the Palestinian question aside [5].
 
 Riyadh has partly restored it. A Saudi official told Israel's Kan news on 23 December that the kingdom was prepared to host Prime Minister Gadi Eisenkot and President Mahmoud Abbas. The aim would be a pathway to two states, in exchange for normalization [6].
 
-The obstacle is explicit. During his campaign, Eisenkot pledged that no Palestinian state would be established under his leadership [7].
+The obstacle is explicit. During his campaign, Eisenkot promised that he would not allow a Palestinian state while in office [7].
 
 The Palestinian position therefore depends on a condition that Riyadh sets, and that Riyadh could one day soften. The likeliest softening is a change of words: from a state to a "pathway".
 

@@ -1,0 +1,31 @@
+[
+ {
+  "sentence": "The 2002 Arab Peace Initiative offered Israel normal relations with the Arab states",
+  "facts": [
+   "F228",
+   "F147"
+  ],
+  "label": "not_supported",
+  "score": 0.6478,
+  "raw": "p_yes=0.3522"
+ },
+ {
+  "sentence": "In return it asked for full withdrawal, an agreed solution for refugees, and a Palestinian state whose capital would be East Jerusalem",
+  "facts": [
+   "F228",
+   "F144"
+  ],
+  "label": "supported",
+  "score": 0.6619,
+  "raw": "p_yes=0.6619"
+ },
+ {
+  "sentence": "During his campaign, Eisenkot promised that he would not allow a Palestinian state while in office",
+  "facts": [
+   "F180"
+  ],
+  "label": "supported",
+  "score": 0.9758,
+  "raw": "p_yes=0.9758"
+ }
+]

@@ -1,21 +1,12 @@
 {
- "wallSeconds": 36.1,
+ "wallSeconds": 15.2,
  "provider": "kimi",
  "model": "kimi-k3.1-pro",
  "jsonValid": true,
- "publishable": false,
- "deviationCount": 2,
- "deviations": [
-  {
-   "n": 11,
-   "deviation": "Copies eight consecutive words from the evidence: “Palestinian state with East Jerusalem as its capital.”"
-  },
-  {
-   "n": 15,
-   "deviation": "Copies eight consecutive words from the evidence: “Palestinian state would be established under his leadership.”"
-  }
- ],
- "reason": "The factual claims and attributions are otherwise supported and coherent, but two sentences exceed the permitted verbatim-overlap threshold and require rephrasing.",
- "fatalIssue": "Sentences 11 and 15 each reproduce eight consecutive words from their evidence.",
- "costUsd": 0.027114
+ "publishable": true,
+ "deviationCount": 0,
+ "deviations": [],
+ "reason": "Every numbered sentence is supported by its cited evidence, with dates, actors, figures, conditions, and degrees of certainty accurately preserved.",
+ "fatalIssue": "",
+ "costUsd": 0.019272
 }
