@@ -185,6 +185,6 @@ export const config = {
   // routes to handle locale prefixing; the rest (CSRF, headers) applies to
   // API routes too.
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|favicon.svg|favicon.ico|robots.txt|sitemap.xml|feed.xml|brand/|providers/|figures/|notes/).*)',
+    '/((?!_next/static|_next/image|favicon.ico|favicon.svg|favicon.ico|robots.txt|sitemap.xml|feed.xml|brand/|providers/|figures/).*)',
   ],
 };

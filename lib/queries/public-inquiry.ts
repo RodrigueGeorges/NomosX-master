@@ -4,6 +4,7 @@ import { getPublicationFormat } from '@/lib/publication-formats';
 import { getPublicationInLocale } from '@/lib/agent/translation-service';
 import { getResearcherForDomain, RESEARCHERS } from '@/lib/researchers';
 import { resolveDomainKey } from '@/lib/brand/god-fields';
+import { editorialInquiry } from '@/lib/editorial-notes';
 
 const TOPIC_KEYWORDS = [
   'ai', 'artificial intelligence', 'machine learning', 'climate', 'regulation',
@@ -109,6 +110,8 @@ export interface InquiryData {
   forecastRevisions: unknown[];
   /** R-1: the signal's original question when a held-retry run reformulated it. */
   initialQuestion?: string | null;
+  /** Audited note shipped with the code: no database row, so no export, vote or simulation. */
+  shippedWithCode?: boolean;
 }
 
 export interface RelatedInquiryData {
@@ -123,6 +126,8 @@ export async function fetchInquiryData(slug: string, locale: string = 'en'): Pro
   inquiry: InquiryData | null;
   related: RelatedInquiryData[];
 }> {
+  const note = editorialInquiry(slug);
+  if (note) return { inquiry: note, related: [] };
   try {
     const article = await prisma.thinkTankPublication.findFirst({
       where: publicPublicationWhere({ OR: [{ id: slug }, { publicId: slug }] }, { includeUnderReview: true }),

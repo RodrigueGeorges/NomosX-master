@@ -113,10 +113,10 @@ function SectionEyebrow({ label, anchorId }: { label: string; anchorId: string }
   );
 }
 
-export function LegacyInquiryBody({ html, className }: { html: string; className?: string }) {
+export function LegacyInquiryBody({ html, className, withPullQuote = true }: { html: string; className?: string; withPullQuote?: boolean }) {
   const t = useTranslations("Editorial");
   const { intro, sections } = splitSections(stripBoilerplate(html));
-  const pullQuote = extractPullQuote(intro || sections[0]?.html || "");
+  const pullQuote = withPullQuote ? extractPullQuote(intro || sections[0]?.html || "") : null;
   const hasStructure = sections.length > 0;
 
   if (!hasStructure) {
@@ -173,7 +173,7 @@ export function LegacyInquiryBody({ html, className }: { html: string; className
               nx.prose,
               "article-content",
               s.isSources
-                ? "text-black/60 dark:text-white/60 text-sm [&_a]:text-black/60 [&_a]:dark:text-white/60"
+                ? "text-black/60 dark:text-white/60 text-sm [&_a]:[overflow-wrap:anywhere] [&_a]:text-black/60 [&_a]:dark:text-white/60"
                 : "text-black/80 dark:text-white/80 leading-relaxed"
             )}
             dangerouslySetInnerHTML={{ __html: sanitizeHtml(s.html) }}

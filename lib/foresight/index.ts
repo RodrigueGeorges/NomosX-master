@@ -29,7 +29,7 @@ export {
 
 export { FORESIGHT_LAYERS, FORESIGHT_METHODOLOGY } from "./constants";
 export { getForesightConfig, isForesightEnabled } from "./config";
-export { resolvePublicationPersona } from "./persona-gate";
+// persona-gate and persist-run use the database: import them directly, on the server only.
+// Exported here, they loaded Prisma in the reader's browser and broke every publication page.
 export { renderSimulationHtmlSection, appendSimulationToHtml, htmlHasForesightSection } from "./html-section";
-export { persistForesightRun } from "./persist-run";
 export type { PersistForesightRunInput } from "./persist-run";

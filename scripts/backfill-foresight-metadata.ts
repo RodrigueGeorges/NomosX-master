@@ -16,8 +16,8 @@ import {
   appendSimulationToHtml,
   htmlHasForesightSection,
   renderSimulationHtmlSection,
-  persistForesightRun,
 } from "../lib/foresight";
+import { persistForesightRun } from "../lib/foresight/persist-run";
 import type { SimulationReport } from "../lib/agent/simulation-agent";
 import type { Inquiry, InquiryDepth } from "../lib/types/inquiry";
 
