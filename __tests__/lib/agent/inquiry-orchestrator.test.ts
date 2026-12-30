@@ -11,6 +11,7 @@
 const mockTxPubCreate = jest.fn(async () => ({ id: 'pub-1', publicId: 'pub-slug' }));
 const mockTxBriefUpdate = jest.fn(async () => ({}));
 
+jest.mock('@/lib/foresight/persist-run', () => ({ persistForesightRun: jest.fn(async () => {}) }));
 jest.mock('@/lib/db', () => ({
   prisma: {
     vertical: {
@@ -68,7 +69,6 @@ jest.mock('@/lib/agent/devils-advocate', () => ({
 
 jest.mock('@/lib/foresight', () => ({
   buildForesightPersistPayload: jest.fn(() => ({})),
-  persistForesightRun: jest.fn(async () => {}),
 }));
 
 // Fire-and-forget learning tail — keep it inert in unit tests.

@@ -27,7 +27,8 @@ jest.mock('@/lib/agent/inquiry-pipeline', () => ({ runInquiryPipeline: jest.fn()
 jest.mock('@/lib/agent/publication-gate', () => ({ evaluatePublicationGate: jest.fn() }));
 jest.mock('@/lib/publication-visibility', () => ({ evaluatePublicationReadiness: jest.fn() }));
 jest.mock('@/lib/agent/researcher-ownership', () => ({ requestResearcherSignOff: jest.fn() }));
-jest.mock('@/lib/foresight', () => ({ buildForesightPersistPayload: () => ({}), persistForesightRun: jest.fn() }));
+jest.mock('@/lib/foresight', () => ({ buildForesightPersistPayload: () => ({}), }));
+jest.mock('@/lib/foresight/persist-run', () => ({ persistForesightRun: jest.fn() }));
 jest.mock('@/lib/llm/unified-llm', () => ({ callLLM: jest.fn(() => { throw new Error('No live LLM allowed'); }) }));
 jest.mock('@/lib/agent/semantic-engine', () => ({ embedText: jest.fn(), cosineSimilarity: jest.fn() }));
 jest.mock('@/lib/agent/nli-verifier', () => ({ verifyCitationsNLI: jest.fn() }));

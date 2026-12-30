@@ -22,6 +22,8 @@ export interface FeaturedVerdictData {
   /** Owning desk — resolved from the brief's sign-off or domain. */
   desk?: { id: string; name: string; signed: boolean };
   href?: string;
+  /** Written outside the pipeline: the nine seats never deliberated on it, so they are not shown. */
+  withoutCouncil?: boolean;
 }
 
 interface FeaturedVerdictCardProps {
@@ -102,6 +104,7 @@ export function FeaturedVerdictCard({ data, className, animate = true }: Feature
       </h2>
 
       {/* The deliberation — nine seats converge from scatter to order */}
+      {!data.withoutCouncil && (
       <div className="mb-6">
         <div
           className="nx-council"
@@ -157,6 +160,7 @@ export function FeaturedVerdictCard({ data, className, animate = true }: Feature
           </p>
         </div>
       </div>
+      )}
 
       {/* The position — lede */}
       {data.verdictBody && (

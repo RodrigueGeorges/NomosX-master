@@ -36,7 +36,8 @@ import { captureInputSync } from "./frozen-inputs";
 import { toJsonSafe, stripPgUnsafeControls } from "@/lib/json-safe";
 import { evaluatePublicationReadiness } from "@/lib/publication-visibility";
 import { requestResearcherSignOff, type SignOffResult } from "./researcher-ownership";
-import { buildForesightPersistPayload, persistForesightRun, type ForesightBundle } from "@/lib/foresight";
+import { buildForesightPersistPayload, type ForesightBundle } from "@/lib/foresight";
+import { persistForesightRun } from "@/lib/foresight/persist-run";
 import type { Inquiry, InquiryDepth } from "@/lib/types/inquiry";
 import type { Providers, StrategicPipelineOptions } from "./pipeline-v2";
 

@@ -7,6 +7,7 @@ import { publicPublicationWhere } from '@/lib/publication-visibility';
 import { htmlHasForesightSection } from '@/lib/foresight';
 import { extractBriefSummary, isPositionFirstBrief } from '@/lib/agent/brief-html-extract';
 import { buildFeaturedVerdict } from '@/lib/brand/featured-verdict';
+import { editorialVerdict, withEditorialNotes } from '@/lib/editorial-notes';
 
 /**
  * GET /api/public/briefs
@@ -214,12 +215,14 @@ export async function GET(req: NextRequest) {
           };
         });
 
+        // Notes shipped with the code join the first unfiltered page.
+        const listed = page === 1 && type === 'all' && !search ? withEditorialNotes(transformedBriefs, limit) : transformedBriefs;
         const totalPages = Math.ceil(totalCount / limit);
         const featuredVerdict =
-          featured === '1' && briefs.length > 0 ? buildFeaturedVerdict(briefs[0]) : null;
+          featured === '1' ? editorialVerdict(listed[0]?.id) ?? (briefs.length > 0 ? buildFeaturedVerdict(briefs[0]) : null) : null;
 
         return NextResponse.json({
-          briefs: transformedBriefs,
+          briefs: listed,
           featuredVerdict,
           pagination: {
             page,

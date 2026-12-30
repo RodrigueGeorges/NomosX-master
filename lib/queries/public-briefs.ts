@@ -4,12 +4,17 @@ import { getPublicationFormat } from '@/lib/publication-formats';
 import { htmlHasForesightSection } from '@/lib/foresight';
 import { extractBriefSummary, isPositionFirstBrief } from '@/lib/agent/brief-html-extract';
 import type { BriefLike } from '@/lib/inquiry-mapper';
+import { withEditorialNotes } from '@/lib/editorial-notes';
 
 /**
  * Server-side brief fetcher — mirrors the /api/public/briefs logic
  * but callable directly from Server Components (no HTTP roundtrip).
  */
 export async function fetchPublicBriefs(limit = 48): Promise<BriefLike[]> {
+  return withEditorialNotes(await fetchDatabaseBriefs(limit), limit);
+}
+
+async function fetchDatabaseBriefs(limit: number): Promise<BriefLike[]> {
   try {
     const where = publicPublicationWhere({ AND: [] });
 

@@ -57,6 +57,7 @@ export function InquiryClient({
   const [forecastRevisions, setForecastRevisions] = useState<any[]>([]);
 
   useEffect(() => {
+    if (inquiry.shippedWithCode) return;
     let cancelled = false;
     fetch(`/api/inquiry/${inquiry.id}/foresight`)
       .then((r) => (r.ok ? r.json() : null))
@@ -69,7 +70,7 @@ export function InquiryClient({
     // Fire-and-forget view count increment (non-blocking)
     fetch(`/api/articles/${inquiry.id}/view`, { method: "POST" }).catch(() => {});
     return () => { cancelled = true; };
-  }, [inquiry.id]);
+  }, [inquiry.id, inquiry.shippedWithCode]);
 
   async function handleShare() {
     const shareData = {
@@ -208,6 +209,7 @@ export function InquiryClient({
             >
               {listening ? <VolumeX size={16} /> : <Volume2 size={16} />}
             </button>
+            {!inquiry.shippedWithCode && (<>
             <button
               type="button"
               onClick={handleExport}
@@ -246,6 +248,7 @@ export function InquiryClient({
                 <FileDown size={16} />
               )}
             </button>
+            </>)}
             </div>
             {exportError && (
               <p role="alert" className="absolute top-full right-0 mt-2 text-xs text-rose-400 bg-rose-950/80 px-3 py-1.5 rounded">
@@ -453,11 +456,11 @@ export function InquiryClient({
             {editorial ? (
               <EditorialInquiryBody data={editorial} />
             ) : (
-              <LegacyInquiryBody html={extractLegacyArticleBody(inquiry.content)} />
+              <LegacyInquiryBody html={extractLegacyArticleBody(inquiry.content)} withPullQuote={!inquiry.shippedWithCode} />
             )}
 
             <div className="print:hidden">
-              {foresightLoading && <ForesightPanelSkeleton />}
+              {!inquiry.shippedWithCode && foresightLoading && <ForesightPanelSkeleton />}
 
               {!foresightLoading && foresight.available && (
                 <div className="mt-12">
@@ -516,13 +519,13 @@ export function InquiryClient({
 
             <div className="print:hidden">
               {/* Reader feedback — error reporting + rating */}
-              <ReaderFeedback publicationId={inquiry.id} />
+              {!inquiry.shippedWithCode && <ReaderFeedback publicationId={inquiry.id} />}
 
               {/* Like / Dislike / Comment / Share */}
-              <PublicationActions publicationId={inquiry.id} publicationTitle={inquiry.title} />
+              {!inquiry.shippedWithCode && <PublicationActions publicationId={inquiry.id} publicationTitle={inquiry.title} />}
 
               {/* Commission CTA — convert readers into paying clients */}
-              <CommissionCTA />
+              {!inquiry.shippedWithCode && <CommissionCTA />}
             </div>
 
             {related.length > 0 && (

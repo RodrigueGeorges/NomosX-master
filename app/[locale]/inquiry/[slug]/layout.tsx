@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { publicPublicationWhere } from "@/lib/publication-visibility";
 import { getPublicationFormat } from "@/lib/publication-formats";
 import { inquiryUrl } from "@/lib/public-urls";
+import { editorialInquiry } from "@/lib/editorial-notes";
 import { BreadcrumbJsonLd, ArticleJsonLd } from "@/components/seo/JsonLd";
 
 interface Props {
@@ -47,6 +48,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!/^[a-zA-Z0-9_-]+$/.test(slug)) {
     return {};
   }
+
+  // Its metadata comes from the page.
+  if (editorialInquiry(slug)) return {};
 
   const article = await prisma.thinkTankPublication
     .findFirst({
@@ -99,7 +103,7 @@ export default async function InquiryLayout({ params, children }: Props) {
 
   let articleLd: ReactNode = null;
 
-  if (/^[a-zA-Z0-9_-]+$/.test(slug)) {
+  if (/^[a-zA-Z0-9_-]+$/.test(slug) && !editorialInquiry(slug)) {
     const article = await prisma.thinkTankPublication
       .findFirst({
         where: publicPublicationWhere({ OR: [{ id: slug }, { publicId: slug }] }),
