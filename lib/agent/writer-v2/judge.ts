@@ -13,7 +13,7 @@ export interface JudgedNote { question: string; note: string; facts: Fact[]; sen
 export type Vote = CriteriaJudgment & { errored?: boolean; costUsd?: number; effectiveFamily?: string };
 
 export interface JudgeDeps {
-  final: (system: string, user: string) => Promise<{ content: string; family: string; model: string; costUsd: number }>;
+  final: (system: string, user: string) => Promise<{ content: string; family: string; model: string; costUsd: number; incomplete?: string }>;
   seats: JurySeat[];
   familyOf: (seat: JurySeat) => string;
   criteria: string[];
@@ -75,6 +75,7 @@ export async function judgeNote(store: RunStore, deps: JudgeDeps, input: JudgedN
     store.reserve(0.2, 'final judge');
     const res = await deps.final(SYSTEM, user);
     store.charge(res.costUsd, 'final judge', 'judge', res.model);
+    if (res.incomplete) throw new WriterStopError(`final judge: ${res.incomplete}`);
     if (res.family !== 'kimi') throw new WriterStopError(`final judge answered by ${res.family}, expected kimi`);
     const d = lastJson(res.content);
     if (typeof d?.publishable !== 'boolean' || !Array.isArray(d.deviations)) throw new WriterStopError('final judge: unreadable verdict');

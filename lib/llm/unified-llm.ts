@@ -1269,6 +1269,7 @@ async function callFreepoolInner(request: LLMRequest, signal?: AbortSignal): Pro
           provider: "freepool" as const,
           family: "freepool" as const,
           effectiveFamily: modelFamilyOf(model),
+          finishReason: (completion.choices?.[0]?.finish_reason ?? undefined) as any,
           tokensInput,
           tokensOutput,
           costUsd: 0,
@@ -1580,6 +1581,8 @@ export interface LLMResponse {
   cachedInputTokens?: number;
   costUsd: number;
   cached: boolean;
+  /** The visible answer was empty: content is the model's private reasoning. */
+  fromReasoning?: boolean;
   /** Tool calls requested by the model (empty if the model produced a final answer). */
   toolCalls?: ToolCall[];
   /** Why the model stopped generating: "stop" (final answer), "tool_calls" (wants tools), "length" (token limit). */
@@ -1890,12 +1893,14 @@ async function callOpenAICompatible(
   const choice = (completion as any).choices?.[0];
   const message = choice?.message;
   let content = message?.content || "";
+  let fromReasoning = false;
   // Reasoning models (GLM-5.2, DeepSeek-R1, Kimi K3) can leave `content` empty
   // and stream the answer — or exhaust the token budget — inside `reasoning_content`.
   // Fall back to it so we don't discard a whole (paid) call — BUT NOT in jsonMode,
   // where reasoning_content is prose and will never be valid JSON.
   if (!content.trim() && message?.reasoning_content && !request.jsonMode) {
     content = message.reasoning_content;
+    fromReasoning = true;
   }
   const finishReason = choice?.finish_reason;
   const tokensInput = (completion as any).usage?.prompt_tokens || 0;
@@ -1945,6 +1950,7 @@ async function callOpenAICompatible(
     costUsd: successCost,
     cached: false,
     toolCalls,
+    ...(fromReasoning ? { fromReasoning } : {}),
     finishReason: finishReason as any,
   };
 }

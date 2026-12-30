@@ -22,7 +22,8 @@ import { fromLegacy } from '@/lib/agent/writer-v2/legacy-input';
 
 import { pool, validateVote } from '@/lib/agent/writer-v2/forecast';
 import { judgeNote, type JudgeDeps } from '@/lib/agent/writer-v2/judge';
-import { RunStore } from '@/lib/agent/writer-v2/run-store';
+import { incompleteAnswer, RunStore } from '@/lib/agent/writer-v2/run-store';
+import { invertedIndexToText, isWordListAbstract } from '@/lib/text';
 import { pickSubjects } from '@/lib/agent/writer-v2/radar';
 
 // ── An invented subject: nothing here exists ──
@@ -301,10 +302,48 @@ describe('writer v2 own index', () => {
     const pages = await searchCorpus('grid', {
       find: async () => [hit(1, { abstract: 'Short.' }), hit(2, { raw: { is_retracted: true } }), hit(3), hit(4), hit(5)],
       isRetracted: async doi => { asked.push(doi); return doi === '10.1/3'; },
+      restore: async () => null,
     });
     expect(pages.map(p => p.url)).toEqual(['https://doi.org/10.1/4']);
     expect(pages[0]).toMatchObject({ publisher: 'Grid Journal', type: expect.stringContaining('academic') });
     expect(asked).toEqual(['10.1/3', '10.1/4']);
+  });
+});
+
+describe('writer v2 abstracts', () => {
+  const real = 'The tariff did not reduce imports in the first year but the tariff did reduce imports in the second year and the effect was not reversed.';
+  it('rebuilds an OpenAlex abstract word for word, negations included', () => {
+    const inv: Record<string, number[]> = {};
+    real.split(' ').forEach((w, i) => (inv[w] ??= []).push(i));
+    expect(invertedIndexToText(inv)).toBe(real);
+    expect(invertedIndexToText({})).toBeNull();
+  });
+  it('never uses a stored word list: the exact abstract comes back, or the paper is left out', async () => {
+    const damaged = Array.from({ length: 180 }, (_, i) => `word${i}`).join(' ');
+    expect(isWordListAbstract(damaged)).toBe(true);
+    expect(isWordListAbstract(real.repeat(3))).toBe(false);
+    const row = (doi: string) => ({ title: doi, abstract: damaged, year: 2030, doi, url: null });
+    const pages = await searchCorpus('grid', { find: async () => [row('10.1/lost'), row('10.1/back')], isRetracted: async () => false, restore: async doi => (doi === '10.1/back' ? `${real} `.repeat(6) : null) });
+    expect(pages.map(p => p.title)).toEqual(['10.1/back']);
+    expect(pages[0].text).toContain('did not reduce');
+  });
+});
+
+describe('writer v2 cut answers', () => {
+  const call = { step: 'x', role: 'reader' as const, system: '', user: '', maxTokens: 10 };
+  const store = (replies: Array<string | undefined>) => new RunStore(mkdtempSync(path.join(tmpdir(), 'cut-')), 1, {
+    family: () => 'glm', log: () => {}, llm: async () => ({ content: '{"facts":[]}', family: 'glm', model: 'm', costUsd: 0.01, incomplete: replies.shift() }),
+  } as any);
+  it('asks once more, charges both, and stops when cut twice', async () => {
+    const once = store(['cut']);
+    expect(await once.ask(call)).toBe('{"facts":[]}');
+    expect(once.spentUsd).toBeCloseTo(0.02);
+    await expect(store(['cut', 'cut']).ask(call)).rejects.toThrow('twice');
+  });
+  it('knows a cut answer and a leaked reasoning', () => {
+    expect(incompleteAnswer({ finishReason: 'stop' })).toBeUndefined();
+    expect(incompleteAnswer({ finishReason: 'length' })).toContain('cut');
+    expect(incompleteAnswer({ finishReason: 'stop', fromReasoning: true })).toContain('reasoning');
   });
 });
 

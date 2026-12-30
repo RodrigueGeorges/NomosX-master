@@ -21,7 +21,7 @@ for (const f of ['note.md', 'base.json', 'sentence-map.json']) if (!existsSync(p
 
 const load = async (p: string): Promise<any> => { const m: any = await import(p); return m.default ?? m; };
 const { judgeNote } = await load('../lib/agent/writer-v2/judge');
-const { RunStore } = await load('../lib/agent/writer-v2/run-store');
+const { RunStore, incompleteAnswer } = await load('../lib/agent/writer-v2/run-store');
 const { callLLM } = await load('../lib/llm/unified-llm');
 const jury = await load('../lib/agent/binary-criteria-judge');
 
@@ -30,7 +30,7 @@ const deps: any = {
   wait: (ms: number) => new Promise(r => setTimeout(r, ms)),
   final: async (system: string, user: string) => {
     const r = await callLLM({ task: 'final_judge', temperature: 0.1, maxTokens: 8000, disableThinking: true, enableCache: false, traceName: 'writer-v2:final-judge', messages: [{ role: 'system', content: system }, { role: 'user', content: user }] });
-    return { content: String(r.content ?? ''), family: String(r.effectiveFamily ?? r.family), model: r.model, costUsd: r.costUsd ?? 0 };
+    return { content: String(r.content ?? ''), family: String(r.effectiveFamily ?? r.family), model: r.model, costUsd: r.costUsd ?? 0, incomplete: incompleteAnswer(r) };
   },
   seats: jury.DEFAULT_JURY_SEATS,
   familyOf: jury.seatFamily,

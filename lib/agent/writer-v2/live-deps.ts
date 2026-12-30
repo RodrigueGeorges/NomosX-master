@@ -5,6 +5,7 @@ import { isRetracted, liveCorpus } from './corpus';
 import { http } from './http';
 import { searchOpenSources } from './open-sources';
 import { isBlockPage, readPage } from './page-reader';
+import { incompleteAnswer } from './run-store';
 import type { Family, LlmCall, Role, WebPage, WriterDeps } from './types';
 
 const FAMILY: Record<Role, Family> = { writer: 'glm', reader: 'glm', critic: 'nemotron', checker: 'kimi', forecaster: 'qwen' };
@@ -79,7 +80,7 @@ export function liveDeps(log: (l: string) => void = console.log): WriterDeps {
         traceName: `writer-v2:${call.step}`,
         messages: [{ role: 'system', content: call.system }, { role: 'user', content: call.user }],
       } as LLMRequest);
-      return { content: String(res.content ?? ''), family: String(res.effectiveFamily ?? res.family), model: res.model, costUsd: res.costUsd ?? 0 };
+      return { content: String(res.content ?? ''), family: String(res.effectiveFamily ?? res.family), model: res.model, costUsd: res.costUsd ?? 0, incomplete: incompleteAnswer(res) };
     },
     async minicheck(claim, document) {
       const res = await minicheckCheck([{ claim, document }]);

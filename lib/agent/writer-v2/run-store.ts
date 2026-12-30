@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseJson } from '../json-utils';
-import type { LlmCall, WriterDeps } from './types';
+import type { LlmCall, LlmReply, WriterDeps } from './types';
 
 export class BudgetExceededError extends Error {}
 export class WriterStopError extends Error {}
@@ -65,14 +65,24 @@ export class RunStore {
     appendFileSync(this.ledger, `${JSON.stringify(entry)}\n`);
   }
 
-  async ask(call: LlmCall): Promise<string> {
+  private async askOnce(call: LlmCall): Promise<LlmReply> {
     this.reserve(RESERVE_USD[call.role] ?? 0.12, call.step);
     const reply = await this.deps.llm(call);
     this.charge(reply.costUsd, call.step, call.role, reply.model);
+    return reply;
+  }
+
+  async ask(call: LlmCall): Promise<string> {
+    let reply = await this.askOnce(call);
+    if (reply.incomplete) {
+      this.deps.log(`[writer-v2] ${call.step}: ${reply.incomplete}, asked once more`);
+      reply = await this.askOnce(call);
+    }
     const expected = this.deps.family(call.role);
     if (reply.family !== expected) {
       throw new WriterStopError(`${call.step}: answered by ${reply.family}, expected ${expected}. No silent fallback.`);
     }
+    if (reply.incomplete) throw new WriterStopError(`${call.step}: ${reply.incomplete}, twice`);
     if (!reply.content.trim()) throw new WriterStopError(`${call.step}: empty answer`);
     return reply.content;
   }
@@ -102,4 +112,10 @@ export function lastJson(text: string): any | null {
   if (start < 0) return null;
   try { return JSON.parse(text.slice(start, text.lastIndexOf('}') + 1)); } catch { /* tolerant parse below */ }
   return parseJson(text.slice(start));
+}
+
+/** A cut answer is closed by the JSON repair and then looks whole: it must never pass for one. */
+export function incompleteAnswer(res: { finishReason?: string; fromReasoning?: boolean }): string | undefined {
+  if (res.fromReasoning) return 'only its private reasoning came back';
+  return res.finishReason === 'length' ? 'the answer was cut at its length limit' : undefined;
 }

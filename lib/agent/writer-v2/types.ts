@@ -53,6 +53,8 @@ export interface LlmReply {
   family: string;
   model: string;
   costUsd: number;
+  /** Set when the answer was cut, or when only private reasoning came back. */
+  incomplete?: string;
 }
 
 export interface WebPage {

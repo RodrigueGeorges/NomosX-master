@@ -19,7 +19,7 @@ export function injectAdversarialSection(html: string, daStats: any, label: stri
   if (!(daStats && !daStats.skipped && !daStats.error && (daStats.fatalChallenges > 0 || daStats.majorChallenges > 0))) {
     return html;
   }
-  const esc = (s: string) => s.replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
+  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const challenges = (daStats.topChallenges || []) as { type: string; text: string }[];
   const vulnerabilities = (daStats.vulnerabilityTexts || []) as string[];
   const severityLabel = daStats.fatalChallenges > 0 ? 'Adversarial review — dissenting opinion' : 'Adversarial review';
