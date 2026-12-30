@@ -1,0 +1,150 @@
+{
+ "nemotron-3-ultra-or": {
+  "falsifiable_thesis": {
+   "id": "falsifiable_thesis",
+   "label": "Thesis is a falsifiable, dated claim (not a topic)",
+   "passed": true,
+   "reason": "The verdict states a precise, dated claim — \"Saudi Arabia will not formally join the Abraham Accords by 31 December 2027\" — that a future observation could prove wrong.",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "scenario_probability": {
+   "id": "scenario_probability",
+   "label": "Central scenario carries a probability and an interval",
+   "passed": true,
+   "reason": "The note presents three scenarios to 31 December 2027, each with a central probability estimate and an explicit probability range (e.g., Stalled 80% with range 50–80%, Accession 17% with range 14–35%, Rupture 3% with range 2–18%), satisfying the requirement for probabilities and intervals.",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "required_elements": {
+   "id": "required_elements",
+   "label": "The mandatory analytical elements are present (base rate, quantitative core, actor map, tipping points, watch indicators, decision consequences)",
+   "passed": true,
+   "reason": "All six required elements are present: base rate (no Arab state joined since 2021), quantitative core (80%/17%/3% scenarios, 61–65% US favorability, 1% Saudi acceptance, 1,000 respondents ±3 pts), actor map (table with 5 actors, wants, levers, constraints), tipping points (four yes/no tests by 30 Ju",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "ranked_sources": {
+   "id": "ranked_sources",
+   "label": "Each substantive section rests on at least one high-authority source",
+   "passed": true,
+   "reason": "Each substantive section cites at least one primary or institutional source: Security uses Washington Institute polling [1], Saudi Press Agency [2], INSS [3]; Palestinian diplomacy cites Arab Peace Initiative [4], MEI [5], Kan/Jerusalem Post [6], Ynet [7], Saudi MFA [12]; Counter-arguments cite Trum",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "counter_evidence": {
+   "id": "counter_evidence",
+   "label": "Contrary sources are discussed, not merely cited",
+   "passed": true,
+   "reason": "The note includes a dedicated \"The case against our view\" section that states four contrary arguments (Trump's confidence, US nuclear lever, Israeli government change, Morocco's ambassador appointment) and directly answers each by explaining why they do not meet Saudi conditions or are weaker than t",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "conclusions_bounded": {
+   "id": "conclusions_bounded",
+   "label": "Conclusions do not exceed the evidence; projections are labeled",
+   "passed": true,
+   "reason": "Projections are explicitly labeled as estimates and scenarios with probability ranges, and no causal or numerical claims exceed the cited evidence.",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "decision_ready": {
+   "id": "decision_ready",
+   "label": "A decision-maker knows what to do or watch",
+   "passed": true,
+   "reason": "The note provides four specific yes-or-no tests by 30 June 2027 with clear implications for scenario probabilities, giving a decision-maker concrete signals to watch and actions to take.",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  },
+  "format_style": {
+   "id": "format_style",
+   "label": "Fixed format and style rules respected",
+   "passed": true,
+   "reason": "The note follows a stable structure with bottom line first, ordered sections, and listed sources, without marketing tone or filler.",
+   "costUsd": 0,
+   "effectiveFamily": "nemotron",
+   "judgeProvider": "freepool"
+  }
+ },
+ "qwen4-35b-nothink": {
+  "falsifiable_thesis": {
+   "id": "falsifiable_thesis",
+   "label": "Thesis is a falsifiable, dated claim (not a topic)",
+   "passed": true,
+   "reason": "The thesis states a specific, dated claim — \"Saudi Arabia will not formally join the Abraham Accords by 31 December 2027 (just over 80% likely)\" — which a future observation (Saudi accession before that date) could definitively prove wrong.",
+   "costUsd": 0,
+   "effectiveFamily": "qwen",
+   "judgeProvider": "freepool"
+  },
+  "scenario_probability": {
+   "id": "scenario_probability",
+   "label": "Central scenario carries a probability and an interval",
+   "passed": true,
+   "reason": "YES",
+   "costUsd": 0,
+   "effectiveFamily": "qwen",
+   "judgeProvider": "freepool"
+  },
+  "required_elements": {
+   "id": "required_elements",
+   "label": "The mandatory analytical elements are present (base rate, quantitative core, actor map, tipping points, watch indicators, decision consequences)",
+   "passed": true,
+   "reason": "All six required elements are present: a base rate (\"We found no Arab state that has joined since January 2021\"), a quantitative core (multiple figures with units including 80%, 17%, 3% probabilities, 44%→1% polling shift, 1,000 respondents, ~3-point margin of error), an actor map (the \"Who wants wh",
+   "costUsd": 0,
+   "effectiveFamily": "qwen",
+   "judgeProvider": "freepool"
+  },
+  "ranked_sources": {
+   "id": "ranked_sources",
+   "label": "Each substantive section rests on at least one high-authority source",
+   "passed": true,
+   "reason": "YES",
+   "costUsd": 0,
+   "effectiveFamily": "qwen",
+   "judgeProvider": "freepool"
+  },
+  "counter_evidence": {
+   "id": "counter_evidence",
+   "label": "Contrary sources are discussed, not merely cited",
+   "passed": true,
+   "reason": "YES",
+   "costUsd": 0,
+   "effectiveFamily": "qwen",
+   "judgeProvider": "freepool"
+  },
+  "conclusions_bounded": {
+   "id": "conclusions_bounded",
+   "label": "Conclusions do not exceed the evidence; projections are labeled",
+   "passed": true,
+   "reason": "The note consistently labels its probabilistic projections as \"NomosX estimates,\" explicitly cautions readers to \"treat both as judgements, not measurements,\" provides ranges across methods, and the \"Limits\" section transparently acknowledges evidentiary gaps — no causal or numerical claim exceeds w",
+   "costUsd": 0,
+   "effectiveFamily": "qwen",
+   "judgeProvider": "freepool"
+  },
+  "decision_ready": {
+   "id": "decision_ready",
+   "label": "A decision-maker knows what to do or watch",
+   "passed": true,
+   "reason": "The note provides four specific yes-or-no tests with explicit conditional consequences (e.g., \"A yes to the first would move us most: we would at least double our accession estimate\"), plus actionable guidance for each actor — a decision-maker can clearly name signals to watch and what each signal w",
+   "costUsd": 0,
+   "effectiveFamily": "qwen",
+   "judgeProvider": "freepool"
+  },
+  "format_style": {
+   "id": "format_style",
+   "label": "Fixed format and style rules respected",
+   "passed": true,
+   "reason": "The note follows a stable structure with bottom line first, clearly ordered sections, numbered sources listed at the end, and no marketing tone, filler, or repeated paragraphs.",
+   "costUsd": 0,
+   "effectiveFamily": "qwen",
+   "judgeProvider": "freepool"
+  }
+ }
+}

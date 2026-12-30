@@ -1,0 +1,12 @@
+{
+ "wallSeconds": 14,
+ "provider": "kimi",
+ "model": "kimi-k3.1-pro",
+ "jsonValid": true,
+ "publishable": true,
+ "deviationCount": 0,
+ "deviations": [],
+ "reason": "All 28 sentences accurately reflect their cited evidence, with no substantive entity, date, modality, causality, fusion, or copying discrepancies.",
+ "fatalIssue": "",
+ "costUsd": 0.020072000000000003
+}

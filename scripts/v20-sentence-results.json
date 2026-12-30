@@ -1,0 +1,53 @@
+[
+ {
+  "sentence": "Saudi Arabia and Pakistan had signed a mutual-defence pact in September 2025",
+  "facts": [
+   "F233"
+  ],
+  "src": "src [10] Al Jazeera/Reuters 17 Sep 2025",
+  "label": "supported",
+  "score": 0.975,
+  "raw": "p_yes=0.9750"
+ },
+ {
+  "sentence": "On 7 August 2026 Riyadh concluded a joint defence agreement with Turkey and Pakistan",
+  "facts": [
+   "F140",
+   "F102"
+  ],
+  "src": "src [2] SPA 7 Aug 2026",
+  "label": "supported",
+  "score": 0.9879,
+  "raw": "p_yes=0.9879"
+ },
+ {
+  "sentence": "The joint defence agreement with Turkey and Pakistan was activated on 5 October",
+  "facts": [
+   "F237"
+  ],
+  "src": "src [1] Policy Note 168 Fig.1",
+  "label": "not_supported",
+  "score": 0.5879,
+  "raw": "p_yes=0.4121"
+ },
+ {
+  "sentence": "The Saudi foreign ministry said in February 2024 that the kingdom would not open ties with Israel until a Palestinian state on the 1967 borders is recognized",
+  "facts": [
+   "F238"
+  ],
+  "src": "src [12] SPA 7 Feb 2024",
+  "label": "supported",
+  "score": 0.9669,
+  "raw": "p_yes=0.9669"
+ },
+ {
+  "sentence": "A Saudi source told AFP that normalization was not part of the signed deal",
+  "facts": [
+   "F239"
+  ],
+  "src": "src [13] MEE citing AFP 12 Dec 2026",
+  "label": "supported",
+  "score": 0.9458,
+  "raw": "p_yes=0.9458"
+ }
+]

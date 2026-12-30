@@ -1,0 +1,241 @@
+[
+ {
+  "id": "S1",
+  "src": "1",
+  "sentence": "The United States and Israel opened a military campaign against Iran on 28 February.",
+  "facts": [
+   "F225"
+  ]
+ },
+ {
+  "id": "S2",
+  "src": "1",
+  "sentence": "Iran's response hit targets in several Gulf states, including Saudi Arabia.",
+  "facts": [
+   "F226"
+  ]
+ },
+ {
+  "id": "S3a",
+  "src": "10",
+  "sentence": "Saudi Arabia and Pakistan had signed a mutual-defence pact in September 2025.",
+  "facts": [
+   "F233"
+  ]
+ },
+ {
+  "id": "S3b",
+  "src": "1",
+  "sentence": "The joint defence agreement with Turkey and Pakistan was activated on 5 October.",
+  "facts": [
+   "F237"
+  ]
+ },
+ {
+  "id": "S3c",
+  "src": "11",
+  "sentence": "Pakistan has since announced a troop deployment to Saudi Arabia, but has said its forces will not cross into Yemen.",
+  "facts": [
+   "F235",
+   "F236"
+  ]
+ },
+ {
+  "id": "S4",
+  "src": "2",
+  "sentence": "An armed attack on one party counts as an attack on all three.",
+  "facts": [
+   "F142",
+   "F140",
+   "F102"
+  ]
+ },
+ {
+  "id": "S5",
+  "src": "1",
+  "sentence": "On 10 October a Houthi strike on Riyadh's international airport killed thirteen people.",
+  "facts": [
+   "F211"
+  ]
+ },
+ {
+  "id": "S6",
+  "src": "1",
+  "sentence": "Kuwait signed its own defence agreement with Pakistan on 27 August.",
+  "facts": [
+   "F212",
+   "F103"
+  ]
+ },
+ {
+  "id": "S7",
+  "src": "1",
+  "sentence": "In the Washington Institute's October poll, 61% to 65% of respondents in Bahrain, Kuwait, Saudi Arabia and the UAE called the United States a friend or a security partner.",
+  "facts": [
+   "F208"
+  ]
+ },
+ {
+  "id": "S8",
+  "src": "1",
+  "sentence": "In late 2022, 44% of Saudis polled accepted business contacts with Israelis.",
+  "facts": [
+   "F209"
+  ]
+ },
+ {
+  "id": "S9",
+  "src": "1",
+  "sentence": "In October 2026, 1% did.",
+  "facts": [
+   "F224"
+  ]
+ },
+ {
+  "id": "S10",
+  "src": "1",
+  "sentence": "Offered a middle option in 2025, 28% of Saudis described such ties as neutral, and 3% as positive.",
+  "facts": [
+   "F210",
+   "F209",
+   "F224"
+  ]
+ },
+ {
+  "id": "S11a",
+  "src": "4",
+  "sentence": "The 2002 Arab Peace Initiative offered Israel normal relations with the Arab states.",
+  "facts": [
+   "F228",
+   "F147"
+  ]
+ },
+ {
+  "id": "S11b",
+  "src": "4",
+  "sentence": "In return it asked for full withdrawal, an agreed solution for refugees, and a Palestinian state whose capital would be East Jerusalem.",
+  "facts": [
+   "F228",
+   "F144"
+  ]
+ },
+ {
+  "id": "S12",
+  "src": "5",
+  "sentence": "They largely left the Palestinian question aside.",
+  "facts": [
+   "F232"
+  ]
+ },
+ {
+  "id": "S13",
+  "src": "6",
+  "sentence": "A Saudi official told Israel's Kan news on 23 December that the kingdom was prepared to host Prime Minister Gadi Eisenkot and President Mahmoud Abbas.",
+  "facts": [
+   "F184"
+  ]
+ },
+ {
+  "id": "S14",
+  "src": "6",
+  "sentence": "The aim would be a pathway to two states, in exchange for normalization.",
+  "facts": [
+   "F184",
+   "F191"
+  ]
+ },
+ {
+  "id": "S15",
+  "src": "7",
+  "sentence": "During his campaign, Eisenkot promised that he would not allow a Palestinian state while in office.",
+  "facts": [
+   "F180"
+  ]
+ },
+ {
+  "id": "S16",
+  "src": "8",
+  "sentence": "He said on 22 December that Saudi Arabia was close to joining, without giving a date.",
+  "facts": [
+   "F159",
+   "F227"
+  ]
+ },
+ {
+  "id": "S17",
+  "src": "9",
+  "sentence": "A US official says the civil nuclear agreement will not be finalized until Riyadh joins the Accords.",
+  "facts": [
+   "F153",
+   "F157"
+  ]
+ },
+ {
+  "id": "S18",
+  "src": "6",
+  "sentence": "The Saudi official quoted by Kan sees an opening that did not exist under Benjamin Netanyahu.",
+  "facts": [
+   "F218",
+   "F190"
+  ]
+ },
+ {
+  "id": "S19",
+  "src": "3",
+  "sentence": "Guzansky, writing before that change, named political change in Israel as one thing that could reopen the question.",
+  "facts": [
+   "F216",
+   "F137"
+  ]
+ },
+ {
+  "id": "S20",
+  "src": "6",
+  "sentence": "Morocco has decided to appoint an ambassador to Israel.",
+  "facts": [
+   "F220",
+   "F194"
+  ]
+ },
+ {
+  "id": "S21",
+  "src": "6",
+  "sentence": "The same official said Riyadh would judge the new government by its actions on the Palestinian issue.",
+  "facts": [
+   "F219"
+  ]
+ },
+ {
+  "id": "S22",
+  "src": "9",
+  "sentence": "The text sent to Congress in August did not contain Trump's condition.",
+  "facts": [
+   "F217"
+  ]
+ },
+ {
+  "id": "S22b",
+  "src": "13",
+  "sentence": "A Saudi source told AFP that normalization was not part of the signed deal.",
+  "facts": [
+   "F239"
+  ]
+ },
+ {
+  "id": "S24",
+  "src": "1",
+  "sentence": "The poll has 1,000 respondents per country and a margin of error of about three points.",
+  "facts": [
+   "F207",
+   "F200"
+  ]
+ },
+ {
+  "id": "S25",
+  "src": "12",
+  "sentence": "The Saudi foreign ministry said in February 2024 that the kingdom would not open ties with Israel until a Palestinian state on the 1967 borders is recognized.",
+  "facts": [
+   "F238"
+  ]
+ }
+]

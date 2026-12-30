@@ -1,0 +1,269 @@
+{
+ "raw": "A1: OK\nA2: OK\nA3: OK\nA4: OK\nA5: OK\nA6: OK\nA7: OK\nA8: OK\nA9: OK\nA10: OK\nA11: OK\nA12: OK\nA13: OK\nA14: OK\nA15: OK\nA16: OK\nA17: OK\nA18: OK\nA19: OK\nA20: OK\nA21: OK\nA22: OK\nA23: OK\nA24: OK\nA25: OK\nA26: OK\nA27: OK\nA28: OK\nA29: OK\nA30: OK\nA31: OK\nA32: OK\nA33: OK\nA34: OK\nA35: OK\nA36: OK\nA37: OK\nA38: OK\nA39: OK\nA40: OK\nA41: OK\nA42: OK\nA43: OK\nA44: OK",
+ "results": [
+  {
+   "n": 1,
+   "sentence": "Saudi Arabia will not formally join the Abraham Accords by 31 December 2027 (just over 80% likely).",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 2,
+   "sentence": "The Accords carried a strategic hope, above all in Washington: fear of Iran would draw Gulf capitals and Israel into a shared security order.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 3,
+   "sentence": "The year 2026 tested that hope. War came, and Riyadh deepened its ties with Islamabad and added Ankara.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 4,
+   "sentence": "For Palestinians, the consequence cuts both ways.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 5,
+   "sentence": "Their statehood demand has regained weight because Riyadh still attaches it to recognition.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 6,
+   "sentence": "But the price is now negotiated by others.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 7,
+   "sentence": "This is not a break with Washington.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 8,
+   "sentence": "Riyadh is adding guarantors, not replacing one. Israel is simply not among them.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 9,
+   "sentence": "An Israeli assessment published in February helps explain why.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 10,
+   "sentence": "Public opinion narrows the room further.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 11,
+   "sentence": "In late 2022, 44% of Saudis polled accepted business contacts with Israelis.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 12,
+   "sentence": "One caution: wording matters.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 13,
+   "sentence": "The Accords broke that sequence.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 14,
+   "sentence": "Riyadh has partly restored it.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 15,
+   "sentence": "The obstacle is explicit.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 16,
+   "sentence": "The new pact was used.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 17,
+   "sentence": "On 7 August 2026 Riyadh concluded a joint defence agreement with Turkey and Pakistan.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 18,
+   "sentence": "The Palestinian position therefore depends on a condition that Riyadh sets, and that Riyadh could one day soften.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 19,
+   "sentence": "The likeliest softening is a change of words.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 20,
+   "sentence": "In 2024 the ministry spoke of a recognized state.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 21,
+   "sentence": "In 2026 an unnamed official speaks of a \"pathway\".",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 22,
+   "sentence": "That is not a new policy, but it shows where one could start.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 23,
+   "sentence": "Four facts point the other way.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 24,
+   "sentence": "We take these seriously, which is why accession is not a remote scenario here.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 25,
+   "sentence": "But none of them meets the Saudi condition.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 26,
+   "sentence": "The nuclear lever is also weaker than it looks.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 27,
+   "sentence": "History advises patience too.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 28,
+   "sentence": "We found no Arab state that has joined since January 2021.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 29,
+   "sentence": "The ranges are wide.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 30,
+   "sentence": "Our 80% sits at the top of its range, and our 17% near the bottom of its own.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 31,
+   "sentence": "Treat both as judgements, not measurements.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 32,
+   "sentence": "A yes to the first would move us most: we would at least double our accession estimate.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 33,
+   "sentence": "A yes to the third would mean Washington had given away its main lever.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 34,
+   "sentence": "A yes to the fourth would point to rupture.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 35,
+   "sentence": "Pressure on Riyadh alone is unlikely to work, because the missing concession is Israeli.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 36,
+   "sentence": "Decide early whether the nuclear agreement is worth more as a lever or as a deal.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 37,
+   "sentence": "Waiting is affordable while other defence ties grow.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 38,
+   "sentence": "Prepare now for the hard question: what wording on Palestinian statehood would be enough?",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 39,
+   "sentence": "Influence lies in defining the \"pathway\" before others do.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 40,
+   "sentence": "Put precise, dated terms to Riyadh before any meeting with Eisenkot.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 41,
+   "sentence": "Our sources include no official Palestinian document.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 42,
+   "sentence": "The official Saudi statement we cite on Palestinian statehood dates from 2024, and the 2026 offer comes from an unnamed official.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 43,
+   "sentence": "Polling in a monarchy may understate dissent.",
+   "verdict": "OK",
+   "reason": ""
+  },
+  {
+   "n": 44,
+   "sentence": "This note was researched, drafted and checked with AI models.",
+   "verdict": "OK",
+   "reason": ""
+  }
+ ]
+}
