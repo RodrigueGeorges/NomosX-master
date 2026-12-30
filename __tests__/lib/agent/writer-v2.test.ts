@@ -3,15 +3,18 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { runWriterV2, type LlmCall, type WriterDeps, type WriterInput } from '@/lib/agent/writer-v2';
-import { eventDate } from '@/lib/agent/writer-v2/dossier';
+import { eventDate, renderDossier } from '@/lib/agent/writer-v2/dossier';
 import { countWords, longestSharedRun, normalizeTags, parseBlocks, renderBlocks, sentencesOf, tagsOf } from '@/lib/agent/writer-v2/markdown';
 import { validatePlan, wholePercents } from '@/lib/agent/writer-v2/plan';
 import { searchCorpus } from '@/lib/agent/writer-v2/corpus';
 import { disallowed, pageText, readPage } from '@/lib/agent/writer-v2/page-reader';
 import { classifySource } from '@/lib/agent/writer-v2/source-class';
 import { strayNumbers } from '@/lib/agent/writer-v2/numbers';
+import { assemble } from '@/lib/agent/writer-v2/assemble';
 import { withoutOpeningWord } from '@/lib/agent/writer-v2/verify';
 import { matchScore, OPEN_SOURCES, reusable, searchOpenSources, shortQuery } from '@/lib/agent/writer-v2/open-sources';
+import { replicationIndex, replicationNote } from '@/lib/agent/writer-v2/replications';
+import { pValue, statIssues } from '@/lib/agent/writer-v2/stats-check';
 import { parseCsv, retractedDois } from '@/lib/agent/writer-v2/retractions';
 import { bestWindow, isExcluded } from '@/lib/agent/writer-v2/research';
 import { lastJson } from '@/lib/agent/writer-v2/run-store';
@@ -343,6 +346,39 @@ describe('writer v2 open sources', () => {
     const set = retractedDois('Record ID,OriginalPaperDOI,RetractionNature\n1,10.1/A,Retraction\n2,10.1/b,Correction\n3,10.1/c,Retraction\n4,10.1/c,Reinstatement\n5,Unavailable,Retraction');
     expect([...set]).toEqual(['10.1/a']);
     expect(() => retractedDois('x,y\n1,2')).toThrow('unexpected columns');
+  });
+});
+
+describe('writer v2 integrity of papers', () => {
+  it('reads FLoRA and reports only contested findings', () => {
+    const index = replicationIndex('id,doi_o,doi_r,year_r,outcome_replication\n1,10.1/A,10.2/x,2030,failed\n2,10.1/a,10.2/y,2031,successful\n3,10.1/b,10.2/z,2031,successful\n4,10.1/c,NA,NA,uninformative\n5,NA,10.2/z,2031,failed');
+    expect([...index.keys()]).toEqual(['10.1/a', '10.1/b']);
+    expect(replicationNote(index.get('10.1/a'))).toBe('replication attempts on record: 1 failed, 1 successful (latest https://doi.org/10.2/y), per FORRT FLoRA, CC BY 4.0');
+    expect(replicationNote(index.get('10.1/b'))).toBeUndefined();
+    expect(replicationNote(undefined)).toBeUndefined();
+    expect(() => replicationIndex('a,b\n1,2')).toThrow('doi_o is missing');
+  });
+  it('recomputes p-values like a reference library', () => {
+    expect(pValue.t(2.0, 28)).toBeCloseTo(0.0552852, 6);
+    expect(pValue.F(3.1, 2, 57)).toBeCloseTo(0.0527226, 6);
+    expect(pValue.chi2(3.841459, 1)).toBeCloseTo(0.05, 6);
+    expect(pValue.z(1.959964)).toBeCloseTo(0.05, 6);
+  });
+  it('flags numbers that cannot hold and leaves honest ones alone', () => {
+    const bad = ['t(28) = 2.00, p < .01', 'F(2, 57) = 3.10, p = .01', 'HR 1.42 (95% CI 1.50-1.87)', '45 of 120 patients (47.5%)'];
+    const good = ['t(28) = 2.00, p = .055', 't(28) = 2.00, p = .028', '\u03c72(1) = 3.84, p = .05', 'F(2, 57) = 3.10, p > .05', 'HR 1.42 (95% CI 1.08\u20131.87)', 'fell by 12% (95% CI -15 to -9)', '45 of 120 patients (37.5%)', '1,045 of 2,090 (50%)', 'In 3 of 4 cases (75%)', 'chi(2)=0.246, p=0.6197', 'OR 1.18 \u00b1 .08 [95% CI 1.03, 1.36]', 'b = -.17, SE = .04 (95% CI [-.25, -.08])'];
+    expect(bad.map(t => statIssues(t).length)).toEqual([1, 1, 1, 1]);
+    expect(good.flatMap(statIssues)).toEqual([]);
+  });
+  it('tells the writer and the reader, and prints no arithmetic doubt', () => {
+    const facts = [{ id: 'F1', fait: 'The trial found an effect.', extract: 'found an effect', srcRef: 'W1' }];
+    const sources = [{ srcRef: 'W1', title: 'Trial', replication: 'replication attempts on record: 1 failed', arithmetic: '"45 of 120 (47.5%)" is 37.5%' }];
+    const seen = renderDossier(facts, sources);
+    expect(seen).toContain('CAUTION, replication attempts');
+    expect(seen).toContain('CAUTION, numbers to check');
+    const { note } = assemble(parseBlocks('# T\n\nThe trial found an effect [F1].'), facts, sources, []);
+    expect(note).toContain('Note: replication attempts on record: 1 failed.');
+    expect(note).not.toContain('47.5%');
   });
 });
 

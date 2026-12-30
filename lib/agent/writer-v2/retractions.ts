@@ -18,7 +18,7 @@ export function parseCsv(text: string): string[][] {
   return rows;
 }
 
-const normal = (doi: string) => doi.trim().toLowerCase().replace(/^https?:\/\/(dx\.)?doi\.org\//, '');
+export const normalDoi = (doi: string) => doi.trim().toLowerCase().replace(/^https?:\/\/(dx\.)?doi\.org\//, '');
 
 export function retractedDois(csv: string): Set<string> {
   const [head, ...rows] = parseCsv(csv.replace(/^\uFEFF/, ''));
@@ -27,7 +27,7 @@ export function retractedDois(csv: string): Set<string> {
   const out = new Set<string>();
   const reinstated = new Set<string>();
   for (const r of rows) {
-    const d = normal(r[doi] ?? '');
+    const d = normalDoi(r[doi] ?? '');
     if (!d.startsWith('10.')) continue;
     if (/^retraction$/i.test(r[nature] ?? '')) out.add(d);
     if (/^reinstatement$/i.test(r[nature] ?? '')) reinstated.add(d);
@@ -40,5 +40,5 @@ let cache: Set<string> | null | undefined;
 /** true or false from the local copy, null when there is none. */
 export function retractedLocally(doi: string, file = 'data/retraction-watch-data/retraction_watch.csv'): boolean | null {
   if (cache === undefined) cache = existsSync(file) ? retractedDois(readFileSync(file, 'utf8')) : null;
-  return cache ? cache.has(normal(doi)) : null;
+  return cache ? cache.has(normalDoi(doi)) : null;
 }

@@ -22,6 +22,10 @@ export interface SourceMeta {
   date?: string;
   url?: string;
   text?: string;
+  /** Replications on record that did not confirm it. Printed in the references. */
+  replication?: string;
+  /** Numbers that do not add up in the text we read. Internal: a lead to check, never printed. */
+  arithmetic?: string;
 }
 
 export interface WriterInput {

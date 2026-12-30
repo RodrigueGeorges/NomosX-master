@@ -33,7 +33,7 @@ export function assemble(blocks: Block[], facts: Fact[], sources: SourceMeta[], 
   const bibliography = [...numbers.entries()].map(([ref, n]) => {
     const s = srcByRef.get(ref);
     const parts = s ? [s.publisher, `*${s.title}*`, s.date].filter(Boolean).join(', ') : `Source ${ref}`;
-    return `${n}. ${parts}.${s?.type ? ` ${s.type}.` : ''}${s?.url ? ` ${s.url}` : ''}`;
+    return `${n}. ${parts}.${s?.type ? ` ${s.type}.` : ''}${s?.url ? ` ${s.url}` : ''}${s?.replication ? ` Note: ${s.replication}.` : ''}`;
   });
   let note = renderBlocks(out);
   if (!note.includes(AI_LINE)) note += `\n\n${AI_LINE}`;

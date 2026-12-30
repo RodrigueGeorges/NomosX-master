@@ -35,7 +35,7 @@ export function renderDossier(facts: Fact[], sources: SourceMeta[], extractChars
   const used = [...new Set(facts.map(f => f.srcRef))].sort();
   const sourceLines = used.map(ref => {
     const s = byRef.get(ref);
-    return s ? `source ${ref}: ${s.title} | ${s.publisher || 'publisher unknown'} | ${s.type || 'type unknown'} | ${s.date || 'date unknown'}` : `source ${ref}: unknown`;
+    return s ? `source ${ref}: ${s.title} | ${s.publisher || 'publisher unknown'} | ${s.type || 'type unknown'} | ${s.date || 'date unknown'}${s.replication ? ` | CAUTION, ${s.replication}` : ''}${s.arithmetic ? ` | CAUTION, numbers to check: ${s.arithmetic}` : ''}` : `source ${ref}: unknown`;
   });
   return [
     'SOURCES', ...sourceLines, '',

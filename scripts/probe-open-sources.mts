@@ -18,4 +18,7 @@ for (const s of OPEN_SOURCES) {
 }
 const known = retractedLocally('10.1016/S0140-6736(97)11096-0');
 console.log(`${known === null ? 'SKIP ' : known ? 'OK   ' : 'FAIL '} retraction-watch  ${known === null ? 'no local copy' : known ? 'a known retraction is found' : 'a known retraction is missing'}`);
+const { replicationsLocally } = await load('../lib/agent/writer-v2/replications');
+const rep = replicationsLocally('10.1037/h0093718');
+console.log(`${rep === null ? 'SKIP ' : rep ? 'OK   ' : 'FAIL '} flora             ${rep === null ? 'no local copy' : rep ? `a known replication is found (${rep.successful} successful, ${rep.failed} failed, ${rep.mixed} mixed)` : 'a known replication is missing'}`);
 process.exit(0);

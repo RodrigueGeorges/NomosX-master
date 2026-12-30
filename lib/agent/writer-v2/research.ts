@@ -1,7 +1,9 @@
 import { deterministicEntityCheck, sliceExtractPieces } from '../fact-verifier';
 import { nextFactId } from './dossier';
 import { keywords } from './keywords';
+import { replicationNote, replicationsLocally } from './replications';
 import { classifySource, isPrimary } from './source-class';
+import { statIssues } from './stats-check';
 import { strayNumbers } from './numbers';
 import { WriterStopError, type RunStore } from './run-store';
 import type { Fact, ResearchResult, SourceMeta, Weakness, WeaknessResearch, WebPage, WriterDeps, WriterInput } from './types';
@@ -93,8 +95,15 @@ export async function readPassage(
 
 export const asSource = (page: WebPage, n: number): SourceMeta => ({
   srcRef: `W${n}`, title: page.title, type: page.type ?? classifySource(page.url), publisher: page.publisher || hostOf(page.url),
-  date: page.date, url: page.url, text: page.text,
+  date: page.date, url: page.url, text: page.text, ...integrity(page),
 });
+/** Research papers only: what is known against the finding. Nothing is removed on that ground. */
+export function integrity(page: WebPage): Pick<SourceMeta, 'replication' | 'arithmetic'> {
+  const doi = page.url.match(/^https?:\/\/(?:dx\.)?doi\.org\/(.+)$/)?.[1];
+  const replication = doi ? replicationNote(replicationsLocally(doi) ?? undefined) : undefined;
+  const arithmetic = page.type?.startsWith('academic') ? statIssues(page.text).slice(0, 3).join(' ; ') : '';
+  return { ...(replication && { replication }), ...(arithmetic && { arithmetic }) };
+}
 const hostOf = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
 
 /**
