@@ -124,10 +124,11 @@ describe('evidence-independence veto — collapsed citation clusters cap at 55',
 describe('rescoreTrustFromStats — coverage override for the veto-bound probe', () => {
   const sources = Array.from({ length: 10 }, (_, i) => ({ id: `s${i}`, provider: `p${i % 4}`, qualityScore: 70 }));
   const html = '<p>[SRC-1] [SRC-2]</p>';
+  const evaluated = { claimGrounding: { groundedness: 75 }, factChecker: { integrityScore: 90 }, citationVerifier: { integrity: 90 }, critic: { overallScore: 70 } };
 
   it('measured coverage is low on a 2-citation HTML; override reports full coverage', () => {
-    const measured = rescoreTrustFromStats({}, html, sources);
-    const optimistic = rescoreTrustFromStats({}, html, sources, { citationCoverage: 1, groundedness: 1 });
+    const measured = rescoreTrustFromStats(evaluated, html, sources);
+    const optimistic = rescoreTrustFromStats(evaluated, html, sources, { citationCoverage: 1, groundedness: 1 });
     expect(optimistic.score).toBeGreaterThan(measured.score);
   });
 
@@ -136,6 +137,22 @@ describe('rescoreTrustFromStats — coverage override for the veto-bound probe',
     const optimistic = rescoreTrustFromStats(stats, html, sources, { citationCoverage: 1, groundedness: 1 });
     expect(optimistic.score).toBeLessThanOrEqual(50);
     expect(optimistic.vetoes.some(v => v.includes('critic reject'))).toBe(true);
+  });
+});
+
+describe('a note nobody evaluated', () => {
+  const sources = Array.from({ length: 20 }, (_, i) => ({ id: `s${i}`, provider: `p${i % 8}`, qualityScore: 70 }));
+  const html = sources.map((_, i) => `<p>x [SRC-${i + 1}]</p>`).join('');
+  const all = { claimGrounding: { groundedness: 90 }, factChecker: { integrityScore: 95 }, citationVerifier: { integrity: 95 }, critic: { overallScore: 80 } };
+
+  it('cannot reach the publication bar on neutral defaults', () => {
+    const none = rescoreTrustFromStats({}, html, sources);
+    expect(none.score).toBeLessThanOrEqual(50);
+    expect(none.vetoes.join()).toContain('not evaluated: claim grounding, fact check, citation check, critic');
+    expect(rescoreTrustFromStats(all, html, sources).score).toBeGreaterThanOrEqual(65);
+  });
+  it.each(Object.keys(all))('is capped when only %s crashed', key => {
+    expect(rescoreTrustFromStats({ ...all, [key]: { error: 'down' } }, html, sources).score).toBeLessThanOrEqual(50);
   });
 });
 

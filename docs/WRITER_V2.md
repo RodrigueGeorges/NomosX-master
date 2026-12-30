@@ -49,3 +49,9 @@ Test C starts from `{"question": "...", "today": "..."}` alone. Below 40 facts, 
     node --import tsx scripts/radar-subjects.mts --dir runs/radar-1 --max 3
 
 Radar, editor-in-chief, question checks. Each kept question is a `subject-N.json` that `writer-v2.mts` takes as `--input`. Nothing is published.
+
+## Judge and jury
+
+    node --import tsx scripts/judge-note.mts --run runs/note-1 --input runs/radar-1/subject-1.json --cap 0.40
+
+Kimi compares every cited sentence with its extracts, then each juror votes on the eight criteria. Votes are saved one by one: if a juror is silent, run the same command later. `judgement/verdict.json` is tied to the note by its SHA-256. Nothing is published.

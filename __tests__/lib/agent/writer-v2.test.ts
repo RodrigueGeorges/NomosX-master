@@ -21,6 +21,8 @@ import { lastJson } from '@/lib/agent/writer-v2/run-store';
 import { fromLegacy } from '@/lib/agent/writer-v2/legacy-input';
 
 import { pool, validateVote } from '@/lib/agent/writer-v2/forecast';
+import { judgeNote, type JudgeDeps } from '@/lib/agent/writer-v2/judge';
+import { RunStore } from '@/lib/agent/writer-v2/run-store';
 import { pickSubjects } from '@/lib/agent/writer-v2/radar';
 
 // ── An invented subject: nothing here exists ──
@@ -500,6 +502,58 @@ describe('writer v2 forecast', () => {
   it('stops when one forecaster is missing', async () => {
     const { deps } = fakeDeps({ onCall: c => (c.step === 'forecast:forecaster' ? 'I cannot say.' : undefined) });
     await expect(runWriterV2(input(), deps, { dir, capUsd: 1 })).rejects.toThrow('forecast:forecaster');
+  });
+});
+
+describe('final judge and jury on a finished run', () => {
+  const seats = [{ provider: 'freepool', label: 'a', forceModel: 'nemotron' }, { provider: 'freepool', label: 'b', forceModel: 'qwen' }] as any[];
+  const judgeDeps = (o: Partial<JudgeDeps> & { answer?: any } = {}) => {
+    const asked: string[] = [];
+    const deps: JudgeDeps = {
+      log: () => {}, wait: async () => {}, seats, criteria: ['c1', 'c2'], familyOf: s => s.forceModel!,
+      final: async (_s, user) => ({ content: JSON.stringify(o.answer ?? { checked: user.match(/\] SENTENCE:/g)!.length, deviations: [], publishable: true, reason: 'ok' }), family: 'kimi', model: 'k', costUsd: 0.05 }),
+      vote: async (seat, id) => { asked.push(`${seat.label}/${id}`); return { id, label: id, passed: true, reason: 'yes', effectiveFamily: seat.forceModel }; },
+      aggregate: m => ({ criteria: m[0].criteria, passedCount: 2, total: 2, allPassed: m.every(x => x.allPassed), costUsd: 0 }),
+      ...o,
+    };
+    return { deps, asked };
+  };
+  const finished = async () => {
+    const { deps } = fakeDeps();
+    const { result } = await runWriterV2(input(), deps, { dir, capUsd: 1 });
+    return { question: 'Q?', note: result!.note, facts: result!.facts, sentenceMap: result!.sentenceMap };
+  };
+  const store = (deps: any) => new RunStore(path.join(dir, 'judgement'), 1, deps);
+
+  it('judges the very note the run wrote, and binds the verdict to its text', async () => {
+    const run = await finished();
+    const { deps, asked } = judgeDeps();
+    const v = await judgeNote(store(deps), deps, run);
+    expect(v).toMatchObject({ passed: true, judge: { checked: run.sentenceMap.length } });
+    expect(v.noteSha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(asked).toEqual(['a/c1', 'a/c2', 'b/c1', 'b/c2']);
+  });
+  it('refuses an edited note, a partial reading and another family', async () => {
+    const run = await finished();
+    const { deps } = judgeDeps();
+    await expect(judgeNote(store(deps), deps, { ...run, note: run.note.replace(/Sudmark/g, 'Westmark') })).rejects.toThrow('not the one this run wrote');
+    const lazy = judgeDeps({ answer: { checked: 1, deviations: [], publishable: true } }).deps;
+    await expect(judgeNote(store(lazy), lazy, run)).rejects.toThrow('compared 1 sentences');
+    const other = judgeDeps({ final: async () => ({ content: '{}', family: 'glm', model: 'g', costUsd: 0 }) }).deps;
+    await expect(judgeNote(store(other), other, run)).rejects.toThrow('expected kimi');
+  });
+  it('does not pass on a substantive deviation, whatever the judge concludes', async () => {
+    const run = await finished();
+    const { deps } = judgeDeps({ answer: { checked: run.sentenceMap.length, deviations: [{ n: 1, deviation: 'wrong date', substantive: true }], publishable: true } });
+    expect((await judgeNote(store(deps), deps, run)).passed).toBe(false);
+  });
+  it('never invents a silent vote, and asks only for the missing ones next time', async () => {
+    const run = await finished();
+    const down = judgeDeps({ vote: async (seat, id) => ({ id, label: id, passed: seat.label === 'a', reason: 'timeout', errored: seat.label === 'b', effectiveFamily: seat.forceModel }) }).deps;
+    await expect(judgeNote(store(down), down, run)).rejects.toThrow('juror b gave no vote on c1');
+    const { deps, asked } = judgeDeps();
+    expect((await judgeNote(store(deps), deps, run)).passed).toBe(true);
+    expect(asked).toEqual(['b/c1', 'b/c2']);
   });
 });
 

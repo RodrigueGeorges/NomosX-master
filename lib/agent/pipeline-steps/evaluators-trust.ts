@@ -13,7 +13,7 @@
  */
 
 import type { EvidenceBank } from '../evidence-bank';
-import { computeTrustScore, countDistinctCitedSources } from './trust-score';
+import { computeTrustScore, countDistinctCitedSources, unevaluatedChecks } from './trust-score';
 import { recordDegradedStep } from '../degraded-steps';
 
 export interface EvaluatorsTrustDeps {
@@ -377,6 +377,7 @@ export async function runEvaluatorsAndTrust(deps: EvaluatorsTrustDeps): Promise<
           : ((stats.factChecker as any)?.fatalIssues ?? 0),
         evidenceIndependence: (stats as any).evidenceIndependence?.verdict ?? null,
         evidenceCitedCount: (stats as any).evidenceIndependence?.citedCount ?? 0,
+        unevaluated: unevaluatedChecks(stats),
       },
     );
     const deterministicScore = trustResult.score;

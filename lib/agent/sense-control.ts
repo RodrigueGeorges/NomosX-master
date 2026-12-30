@@ -106,9 +106,8 @@ Same sense, strength and modality? First token YES or NO.` },
       costUsd: res.costUsd ?? 0,
     };
   } catch (err) {
-    // fail-open on infrastructure: the control is additive to MiniCheck — an
-    // unavailable control never blocks a sentence MiniCheck already passed.
-    // The error is recorded so the report counts uncontrollable sentences.
-    return { pass: true, reason: 'control_unavailable: ' + (err instanceof Error ? err.message.slice(0, 120) : String(err).slice(0, 120)), errored: true, costUsd: 0 };
+    // An unavailable control is not a pass. The caller sees errored and can
+    // retry; the sentence stays uncontrolled until then.
+    return { pass: false, reason: 'control_unavailable: ' + (err instanceof Error ? err.message.slice(0, 120) : String(err).slice(0, 120)), errored: true, costUsd: 0 };
   }
 }

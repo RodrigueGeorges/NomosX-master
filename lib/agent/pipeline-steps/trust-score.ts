@@ -41,6 +41,8 @@ export interface TrustVetoes {
   evidenceIndependence?: 'independent' | 'thin' | 'collapsed' | null;
   /** Cited-source count backing the independence verdict. */
   evidenceCitedCount?: number;
+  /** Checks that never ran or crashed. Their neutral defaults alone add up to 82/100. */
+  unevaluated?: string[];
 }
 
 export interface TrustScoreResult {
@@ -162,7 +164,25 @@ export function computeTrustScore(c: TrustComponents, v: TrustVetoes = {}): Trus
     cap(50, `HallDetect veto — risk ${v.hallDetectScore}/100`);
   }
 
+  if (v.unevaluated?.length) {
+    cap(UNEVALUATED_CAP, `not evaluated: ${v.unevaluated.join(', ')}`);
+  }
+
   return { score: Math.min(100, Math.max(0, score)), vetoes };
+}
+
+/** Below every publication bar (65), the moderate tier included (55). */
+export const UNEVALUATED_CAP = 50;
+
+/** An absent or crashed check is not a passed check. */
+export function unevaluatedChecks(stats: Record<string, any>): string[] {
+  const measured: Array<[string, any, string]> = [
+    ['claim grounding', stats.claimGrounding, 'groundedness'],
+    ['fact check', stats.factChecker, 'integrityScore'],
+    ['citation check', stats.citationVerifier, 'integrity'],
+    ['critic', stats.critic, 'overallScore'],
+  ];
+  return measured.filter(([, e, field]) => !e || e.error || !Number.isFinite(e[field])).map(([name]) => name);
 }
 
 /**
@@ -230,6 +250,7 @@ export function rescoreTrustFromStats(
       factIntegritySub85: !factStale && typeof factStats?.integrityScore === 'number' && factStats.integrityScore < 85,
       evidenceIndependence: (stats as any).evidenceIndependence?.verdict ?? null,
       evidenceCitedCount: (stats as any).evidenceIndependence?.citedCount ?? 0,
+      unevaluated: unevaluatedChecks(stats),
     },
   );
 }
